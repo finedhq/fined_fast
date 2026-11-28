@@ -176,7 +176,7 @@ function Day() {
   const onAnswer = useCallback(
     async (card, answer) => {
       const id = card.card_id;
-      setQuestions((qs) => ({ ...qs, [id]: { ...qs[id], busy: true, error: null } }));
+      setQuestions((qs) => ({ ...qs, [id]: { ...qs[id], busy: true, pending: answer, error: null } }));
       try {
         const res = await answerWinterArcQuestion(n, id, answer);
         setQuestions((qs) => ({
@@ -191,7 +191,7 @@ function Day() {
           }));
         }
       } catch (e) {
-        setQuestions((qs) => ({ ...qs, [id]: { ...qs[id], busy: false, error: e.message || "Couldn't send your answer. Please try again." } }));
+        setQuestions((qs) => ({ ...qs, [id]: { ...qs[id], busy: false, pending: null, error: e.message || "Couldn't send your answer. Please try again." } }));
       }
     },
     [n]
