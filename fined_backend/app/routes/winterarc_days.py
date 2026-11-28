@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 # pyrefly: ignore [missing-import]
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from app.config import settings
@@ -541,10 +541,24 @@ def _get_row(email: str, card_id: str) -> Optional[dict]:
     return res.data[0] if res and res.data else None
 
 
+def _sync_after_answer(email: str, now: datetime):
+    """Write any streak bonus or extra reset a finished question has earned."""
+    try:
+        _sync_rewards(email, _progress(email, now), now)
+    except Exception:
+        pass  # the hub (/me) syncs again on the next visit
+
+
 @router.post("/days/{day}/answer")
-async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depends(get_current_user)):
+async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depends(get_current_user),
+                          background: BackgroundTasks = None):
     """Mark one try at a question. A question finishes on a right answer or
-    on its last try; only then are the answer key and explanation sent."""
+    on its last try; only then are the answer key and explanation sent.
+
+    Kept to two database round trips so the answer shows quickly: this
+    person's points and their row for the question are read side by side,
+    then the try is written. Streak bonuses and extra resets are checked
+    after the reply has gone (the hub checks them again on every visit)."""
     email = _email(user)
     now = _now()
     await asyncio.to_thread(_require_member, user, email)
@@ -557,12 +571,17 @@ async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depend
     if not R.answer_fits(card.get("card_data") or {}, answer):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "That answer doesn't fit this question. Please try again.")
     right = quiz_is_right(card.get("card_data") or {}, answer)
-    repaired = day in _repaired(await asyncio.to_thread(_my_points, email))
+    points_rows, row = await asyncio.gather(
+        asyncio.to_thread(_my_points, email),
+        asyncio.to_thread(_get_row, email, card["card_id"]),
+    )
+    repaired = day in _repaired(points_rows)
 
     # Two taps at once must not both count: each try only lands if nobody
     # else changed the row since it was read; otherwise read again.
-    for _ in range(4):
-        row = await asyncio.to_thread(_get_row, email, card["card_id"])
+    for attempt in range(4):
+        if attempt:
+            row = await asyncio.to_thread(_get_row, email, card["card_id"])
         if row and row.get("finished"):
             raise HTTPException(status.HTTP_409_CONFLICT, "This question is already finished.")
         tries = (row or {}).get("tries", 0) + 1
@@ -604,9 +623,12 @@ async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depend
         if finished:
             out["card_data"] = card.get("card_data")
             out["answer"] = answer
-            # Finishing a day can complete a streak bonus or a full week
-            progress = await asyncio.to_thread(_progress, email, now)
-            await asyncio.to_thread(_sync_rewards, email, progress, now)
+            # Finishing a day can complete a streak bonus or a full week:
+            # checked once the reply has gone, so the answer isn't kept waiting
+            if background is not None:
+                background.add_task(_sync_after_answer, email, now)
+            else:
+                await asyncio.to_thread(_sync_after_answer, email, now)
         return out
     raise HTTPException(status.HTTP_409_CONFLICT, "Please try again.")
 

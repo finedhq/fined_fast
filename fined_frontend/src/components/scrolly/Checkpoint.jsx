@@ -17,7 +17,9 @@
 // finished the card has no answer key, `picked` stays empty and a wrong try
 // shows how many tries and points are left; `challenge` is
 // { finished, points, on_offer, tries_left, feedback, busy, error, tried }
-// (`tried` = wrong answers so far: a single-choice option is greyed out).
+// (`tried` = wrong answers so far: a single-choice option is greyed out;
+// `pending` = the try on its way to the server: that option lights up at once
+// so the tap never feels ignored while the server marks it).
 import { Suspense, lazy, useState } from "react";
 import SafeText from "./SafeText";
 import { getCardFinstars } from "../../utils/finstars";
@@ -27,15 +29,16 @@ const OrderBook = lazy(() => import("./figures/OrderBook"));
 const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
 const letter = (i) => String.fromCharCode(65 + i);
 
-function ChoiceAnswer({ d, picked, onPick, tried = [] }) {
+function ChoiceAnswer({ d, picked, onPick, tried = [], pending = null }) {
   const answered = picked != null;
   return (
     <div className="checkpoint-options-grid">
       {(d.options || []).map((o, i) => {
         const wasTried = !answered && tried.includes(o.id); // a wrong WinterArc try
-        const mark = wasTried ? " wrong" : !answered ? "" : o.is_correct ? " correct" : o.id === picked ? " wrong" : "";
+        const checking = !answered && pending != null && pending === o.id;
+        const mark = checking ? " is-checking" : wasTried ? " wrong" : !answered ? "" : o.is_correct ? " correct" : o.id === picked ? " wrong" : "";
         return (
-          <button key={o.id ?? i} type="button" className={`checkpoint-option-btn${mark}`} disabled={answered || wasTried} onClick={() => onPick(o.id)}>
+          <button key={o.id ?? i} type="button" className={`checkpoint-option-btn${mark}`} disabled={answered || wasTried} aria-busy={checking || undefined} onClick={() => onPick(o.id)}>
             <span className="option-badge-letter">{letter(i)}</span>
             <span>{o.text}</span>
           </button>
@@ -303,10 +306,13 @@ export default function Checkpoint({ card, picked, onPick, challenge }) {
         </div>
         <h2 className="checkpoint-question">{d.question}</h2>
         {d.instruction && <p className="checkpoint-instruction">{d.instruction}</p>}
-        <fieldset className="checkpoint-fieldset" disabled={!!challenge?.busy}>
-          <Answer d={d} picked={answered ? picked : null} onPick={onPick} tried={challenge?.tried} />
+        <fieldset className={`checkpoint-fieldset${challenge?.busy ? " is-busy" : ""}`} disabled={!!challenge?.busy}>
+          <Answer d={d} picked={answered ? picked : null} onPick={onPick} tried={challenge?.tried} pending={challenge?.busy ? challenge.pending : null} />
         </fieldset>
-        {challenge && !answered && (challenge.feedback || challenge.error) && (
+        {challenge?.busy && !answered && (
+          <p className="checkpoint-try is-checking" role="status">Checking your answer…</p>
+        )}
+        {challenge && !challenge.busy && !answered && (challenge.feedback || challenge.error) && (
           <p className={`checkpoint-try${challenge.error ? " is-error" : ""}`} role="status">
             {challenge.error || challenge.feedback}
           </p>
