@@ -184,6 +184,15 @@ export const isBeforeStart = () => Date.now() < Date.parse(WINTERARC.startsAt);
 /** After the end of Day 30. */
 export const isChallengeOver = () => Date.now() >= Date.parse(WINTERARC.startsAt) + WINTERARC.totalDays * 86400000;
 
+// Partner clubs (E-Cell RBU 2026-11-29, FCC VJTI 2026-11-30): same perks each.
+// key = the "How did you hear" answer (backend services/winterarc_ecp.py).
+//   label  on the join form    name  on boards and admin    list  whose member list
+export const PARTNERS = [
+  { key: "ecell_rbu", label: "E Cell, RBU", name: "E-Cell RBU", list: "E-Cell's" },
+  { key: "fcc_vjti", label: "FCC, VJTI", name: "FCC VJTI", list: "FCC's" },
+];
+export const partnerOf = (key) => PARTNERS.find((p) => p.key === key) || null;
+
 // The referral contest running right now, if any (checked when the page loads)
 export const CURRENT_REFERRAL_CONTEST = WINTERARC.show.referralContest
   ? WINTERARC.referralContests.find((c) => Date.now() < Date.parse(c.endsAt)) || null

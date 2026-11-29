@@ -14,6 +14,7 @@ from app.services import winterarc_ecp as E
 from test_winterarc_engine import DB
 
 ECP_ME = AuthUser(email="ecp@x.com", sub="e1")
+FCC_ME = AuthUser(email="fcc@x.com", sub="f1")
 OTHER = AuthUser(email="other@x.com", sub="o1")
 ADMIN = AuthUser(email="boss@x.com", sub="a1", roles=["Admin"])
 
@@ -38,6 +39,7 @@ def db(monkeypatch):
         {"id": "w4", "email": "other@x.com", "name": "Om Pal", "referral_code": "DDD444", "heard_from": "instagram"},
         {"id": "w5", "email": "gone@x.com", "name": "Gone", "referral_code": "EEE555", "heard_from": "ecell_rbu",
          "disqualified_at": "2026-12-01T00:00:00+05:30"},
+        {"id": "w6", "email": "fcc@x.com", "name": "Ravi Iyer", "referral_code": "FFF666", "heard_from": "fcc_vjti"},
     ]
     fake.tables["winterarc_board_final"] = [
         board_row("other@x.com", "Om P.", 120, 1),
@@ -45,6 +47,7 @@ def db(monkeypatch):
         board_row("ecp@x.com", "Asha R.", 90, 3),
         board_row("gone@x.com", "Gone", 90, 3),
         board_row("ecp3@x.com", "Neha", 90, 3, reached="2026-12-02T11:00:00+05:30"),
+        board_row("fcc@x.com", "Ravi I.", 80, 6),
     ]
     fake.tables["winterarc_board_week"] = [
         {**board_row("ecp@x.com", "Asha R.", 40, 1), "week_no": 1},
@@ -55,6 +58,7 @@ def db(monkeypatch):
         {"contest": "nov", "code": "DDD444", "referrer_name": "Om Pal", "referrals": 9, "reached_at": "2026-12-05", "rank": 1, "joined": 9},
         {"contest": "nov", "code": "BBB222", "referrer_name": "Vikram Shah", "referrals": 4, "reached_at": "2026-12-06", "rank": 2, "joined": 6},
         {"contest": "nov", "code": "AAA111", "referrer_name": "Asha Rao", "referrals": 2, "reached_at": "2026-12-04", "rank": 3, "joined": 5},
+        {"contest": "nov", "code": "FFF666", "referrer_name": "Ravi Iyer", "referrals": 1, "reached_at": "2026-12-07", "rank": 4, "joined": 2},
         {"contest": "dec", "code": "AAA111", "referrer_name": "Asha Rao", "referrals": 7, "reached_at": "2026-12-20", "rank": 1, "joined": 7},
     ]
     return fake
@@ -75,7 +79,7 @@ def test_short_name():
 
 def test_ecp_board_is_ranked_among_ecp_members(db):
     out = run(wd.leaderboard(None, "ecp", ECP_ME))
-    assert out["board"] == "ecp" and out["ecp"] is True
+    assert out["board"] == "ecell_rbu" and out["ecp"] is True and out["partner"] == "ecell_rbu"
     # Om (not ECP) and Gone (disqualified) are left out; the tie at 90 stays a tie
     assert [(r["name"], r["rank"]) for r in out["rows"]] == [("Vikram S.", 1), ("Asha R.", 2), ("Neha", 2)]
     assert out["me"]["name"] == "Asha R." and out["me"]["me"] is True
@@ -96,8 +100,42 @@ def test_ecp_board_only_for_ecp_members(db):
 def test_main_board_says_whether_you_are_ecp(db):
     assert run(wd.leaderboard(None, None, ECP_ME))["ecp"] is True
     out = run(wd.leaderboard(None, None, OTHER))
-    assert out["ecp"] is False and out["board"] == "all"
-    assert len(out["rows"]) == 5
+    assert out["ecp"] is False and out["board"] == "all" and out["partner"] is None
+    assert len(out["rows"]) == 6
+
+
+# --- FCC VJTI: the same perks, its own members ------------------------------
+
+def test_fcc_board_is_ranked_among_fcc_members(db):
+    out = run(wd.leaderboard(None, "fcc_vjti", FCC_ME))
+    assert out["board"] == "fcc_vjti" and out["partner"] == "fcc_vjti" and out["ecp"] is False
+    assert out["partner_name"] == "FCC VJTI"
+    assert [(r["name"], r["rank"]) for r in out["rows"]] == [("Ravi I.", 1)]
+
+
+def test_partner_boards_are_kept_apart(db):
+    for who, board in ((FCC_ME, "ecell_rbu"), (ECP_ME, "fcc_vjti"), (OTHER, "fcc_vjti")):
+        with pytest.raises(HTTPException) as e:
+            run(wd.leaderboard(None, board, who))
+        assert e.value.status_code == 403
+    assert run(wd.leaderboard(None, "fcc_vjti", ADMIN))["rows"]
+
+
+def test_main_board_names_your_partner(db):
+    out = run(wd.leaderboard(None, None, FCC_ME))
+    assert out["partner"] == "fcc_vjti" and out["partner_name"] == "FCC VJTI" and out["ecp"] is False
+
+
+def test_fcc_referral_race(db):
+    out = run(wd.partner_referrals("fcc_vjti", FCC_ME))
+    assert out["partner"] == "fcc_vjti" and out["prize"] == "₹500"
+    assert [(r["name"], r["friends"], r["rank"]) for r in out["rows"]] == [("Ravi I.", 1, 1)]
+    with pytest.raises(HTTPException) as e:
+        run(wd.partner_referrals("fcc_vjti", ECP_ME))
+    assert e.value.status_code == 403
+    with pytest.raises(HTTPException) as e:
+        run(wd.partner_referrals("nobody", FCC_ME))
+    assert e.value.status_code == 404
 
 
 def test_unknown_board_is_404(db):
@@ -134,6 +172,17 @@ def test_referral_rows_need_one_counted_friend(db):
 
 def test_ecell_rbu_is_a_sign_up_answer():
     assert "ecell_rbu" in wa.HEARD_FROM
+    assert "fcc_vjti" in wa.HEARD_FROM
+
+
+def test_admin_list_check_for_fcc():
+    people = [
+        {"id": "1", "email": "r@x.com", "name": "Ravi Iyer", "heard_from": "fcc_vjti"},
+        {"id": "2", "email": "a@x.com", "name": "Asha Rao", "heard_from": "ecell_rbu"},
+    ]
+    out = ecp_check(people, ["r@x.com", "Asha Rao"], "fcc_vjti")
+    assert {r["id"]: r["on_list"] for r in out["ecp_signups"]} == {"1": True}
+    assert [p["id"] for p in out["listed_other"]] == ["2"]
 
 
 def test_admin_list_check():

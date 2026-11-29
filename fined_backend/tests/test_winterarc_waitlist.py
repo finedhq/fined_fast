@@ -164,3 +164,10 @@ def test_joined_people_can_switch_to_e_cell_rbu(db):
     # ...but any other answer on a second visit changes nothing
     join(email="a@x.com", heard_from="instagram")
     assert db.rows[0]["heard_from"] == "ecell_rbu"
+
+
+def test_joined_people_can_switch_to_fcc_vjti(db):
+    # FCC VJTI (2026-11-30) works like E-Cell RBU: picking it later marks them
+    join(email="b@x.com", heard_from="friend")
+    join(email="b@x.com", heard_from="fcc_vjti")
+    assert db.rows[0]["heard_from"] == "fcc_vjti"

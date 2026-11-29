@@ -12,9 +12,20 @@
 # order and ties. The ECP referral prize is the 'nov' referral contest (friend
 # joins with the link by 10 Dec and finishes Days 1-3 by the end of 10 Dec,
 # migration 018), cut down to ECP referrers.
+#
+# Partner clubs (2026-11-30): FCC, VJTI gets exactly the same perks as E-Cell
+# RBU (owner's call). Each partner is one "How did you hear" answer; its
+# members, boards and referral prize work the same way, each ranked among
+# that partner's members only.
 
 ECP = "ecell_rbu"
 ECP_LABEL = "E Cell, RBU"
+PARTNERS = {
+    # key (= heard_from): label on the join form, name on the boards
+    "ecell_rbu": {"label": "E Cell, RBU", "name": "E-Cell RBU"},
+    "fcc_vjti": {"label": "FCC, VJTI", "name": "FCC VJTI"},
+}
+ALIASES = {"ecp": "ecell_rbu"}  # older links and clients say board=ecp
 REFERRAL_CONTEST = "nov"      # closes 10 Dec 2026, 11:59 pm IST
 REFERRAL_PRIZE = "₹500"
 REFERRAL_MIN = 1              # the proposal names no minimum: most friends wins
@@ -23,10 +34,20 @@ CONTESTS = "winterarc_referral_contests"
 CHUNK = 100                   # emails or codes per `in` filter, to keep URLs short
 
 
-def members(sb) -> list:
-    """Every ECP member's list row (not disqualified)."""
+def partner_key(value):
+    """A partner key from a board/partner name ('ecp' means E-Cell RBU), or None."""
+    key = ALIASES.get(value, value)
+    return key if key in PARTNERS else None
+
+
+def partner_name(key) -> str:
+    return PARTNERS.get(key, {}).get("name", "")
+
+
+def members(sb, partner: str = ECP) -> list:
+    """Every member of this partner club (not disqualified)."""
     rows = (sb.from_(WAITLIST).select("id, email, name, college, referral_code, disqualified_at")
-            .eq("heard_from", ECP).execute().data or [])
+            .eq("heard_from", partner).execute().data or [])
     return [r for r in rows if not r.get("disqualified_at")]
 
 

@@ -103,7 +103,8 @@ async def winterarc_metrics(user: AuthUser = Depends(require_admin)):
 
 
 @router.get("/referral-contest")
-async def referral_contest(contest: Optional[str] = None, ecp: bool = False, user: AuthUser = Depends(require_admin)):
+async def referral_contest(contest: Optional[str] = None, ecp: bool = False, partner: Optional[str] = None,
+                           user: AuthUser = Depends(require_admin)):
     """A top-referrer contest (migration 014): 'nov' (by 10 Dec, extended from 30 Nov) or 'dec'
     (1-30 Dec); the one running now if not given. A friend counts when they
     joined with the link inside the contest's dates and have a FinEd account
@@ -119,11 +120,12 @@ async def referral_contest(contest: Optional[str] = None, ecp: bool = False, use
                .select("code, referrer_name, referrals, reached_at, rank, joined").eq("contest", key).execute())
         return res.data or []
 
-    if ecp:
-        # The ECP referral prize: the same contest, ECP referrers only, ranked
-        # among them; the most counted friends wins (services/winterarc_ecp.py)
-        rows = await asyncio.to_thread(lambda: E.referral_rows(supabase, E.members(supabase), key))
-        return {"contest": key, "ecp": True, "closes_at": R.contest_closes(key).isoformat(), "minimum": E.REFERRAL_MIN,
+    partner = E.partner_key(partner) if partner else (E.ECP if ecp else None)
+    if partner:
+        # A partner club's referral prize: the same contest, that club's
+        # referrers only, ranked among them; the most counted friends wins
+        rows = await asyncio.to_thread(lambda: E.referral_rows(supabase, E.members(supabase, partner), key))
+        return {"contest": key, "ecp": partner == E.ECP, "partner": partner, "closes_at": R.contest_closes(key).isoformat(), "minimum": E.REFERRAL_MIN,
                 "prize": E.REFERRAL_PRIZE, "friend_days": R.REFERRAL_FRIEND_DAYS,
                 "results_on": R.contest_results_on(key), "rows": rows[:50]}
     rows = R.contest_standings(await asyncio.to_thread(load))

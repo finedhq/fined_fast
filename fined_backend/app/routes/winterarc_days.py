@@ -108,14 +108,22 @@ def _joined(email: str) -> bool:
     return bool(row) and not row.get("disqualified_at")
 
 
+def _partner(email: str) -> Optional[str]:
+    """This person's partner club (E-Cell RBU, FCC VJTI...), if any
+    (services/winterarc_ecp.py)."""
+    if not _joined(email):
+        return None
+    return E.partner_key((_member(email) or {}).get("heard_from"))
+
+
 def _is_ecp(email: str) -> bool:
-    """An E-Cell RBU Community Program member (services/winterarc_ecp.py)."""
-    return _joined(email) and (_member(email) or {}).get("heard_from") == E.ECP
+    """An E-Cell RBU Community Program member."""
+    return _partner(email) == E.ECP
 
 
-def _ecp_members() -> list:
-    """Every ECP member's list row. Cached for a minute (same for everyone)."""
-    return _cached(("ecp_members",), lambda: E.members(supabase))
+def _partner_members(partner: str = E.ECP) -> list:
+    """Every member of a partner club. Cached for a minute (same for everyone)."""
+    return _cached(("partner_members", partner), lambda: E.members(supabase, partner))
 
 
 def _course(fresh: bool = False) -> Optional[dict]:
@@ -670,33 +678,39 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
                       user: AuthUser = Depends(get_current_user)):
     """A weekly board (week=1..5) or the final board (no week): the top 50
     and the viewer's own row. Members only; names are first name + initial.
-    board=ecp: the same board for E-Cell RBU Community Program members only,
-    ranked among them; only they (and admins) can see it."""
+    board=<partner> (ecell_rbu, fcc_vjti; 'ecp' = ecell_rbu): the same board
+    for that partner club's members only, ranked among them; only they (and
+    admins) can see it."""
     email = _email(user)
     await asyncio.to_thread(_require_member, user, email)
     if week is not None and week not in [w for w, _, _ in R.WEEKS]:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no such week.")
-    if board not in (None, "", "all", "ecp"):
+    partner = E.partner_key(board)
+    if board not in (None, "", "all") and not partner:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no such board.")
     view = "winterarc_board_week" if week else "winterarc_board_final"
     cols = "email, display_name, points, on_time_days, rank"
-    viewer_ecp = await asyncio.to_thread(_is_ecp, email)
+    viewer_partner = await asyncio.to_thread(_partner, email)
     strip = lambda r: {"name": r["display_name"], "points": r["points"], "on_time_days": r["on_time_days"],
                        "rank": r["rank"], "me": r["email"] == email}
     now = _now()
     closed = now >= (R.week_closes(week) if week else R.ends_at())
+    who = {"ecp": viewer_partner == E.ECP, "partner": viewer_partner,
+           "partner_name": E.partner_name(viewer_partner) or None}
 
-    if board == "ecp":
-        if not (viewer_ecp or is_admin(user)):
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "This board is only for E-Cell RBU community members.")
+    if partner:
+        if not (viewer_partner == partner or is_admin(user)):
+            raise HTTPException(status.HTTP_403_FORBIDDEN,
+                                f"This board is only for {E.partner_name(partner)} community members.")
 
-        def ecp_rows():
+        def partner_rows():
             eq = {"week_no": week} if week else {}
-            return E.rerank(E.board_rows(supabase, view, cols + ", reached_at", E.emails(_ecp_members()), **eq))
+            emails = E.emails(_partner_members(partner))
+            return E.rerank(E.board_rows(supabase, view, cols + ", reached_at", emails, **eq))
 
-        rows = await asyncio.to_thread(ecp_rows)
+        rows = await asyncio.to_thread(partner_rows)
         me = next((r for r in rows if r["email"] == email), None)
-        return {"week": week, "board": "ecp", "ecp": viewer_ecp, "closed": closed,
+        return {"week": week, "board": partner, **who, "closed": closed,
                 "rows": [strip(r) for r in rows[:BOARD_SIZE]], "me": strip(me) if me else None}
 
     def top():
@@ -716,7 +730,7 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
     return {
         "week": week,
         "board": "all",
-        "ecp": viewer_ecp,
+        **who,
         "closed": closed,
         "rows": [strip(r) for r in rows],
         "me": strip(me) if me else None,
@@ -725,17 +739,26 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
 
 @router.get("/ecp/referrals")
 async def ecp_referrals(user: AuthUser = Depends(get_current_user)):
-    """The ECP referral prize: the ECP member who brings in the most friends
-    by 10 Dec wins it. A friend counts once they joined with your link and
-    finished Days 1, 2 and 3 by the end of 10 Dec (the 'nov' contest,
-    migration 018). ECP members (and admins) only; checked by hand before
-    it's paid."""
+    """The E-Cell RBU referral prize (older clients; same as the partner route)."""
+    return await partner_referrals(E.ECP, user)
+
+
+@router.get("/partners/{partner}/referrals")
+async def partner_referrals(partner: str, user: AuthUser = Depends(get_current_user)):
+    """A partner club's referral prize: the member who brings in the most
+    friends by 10 Dec wins it. A friend counts once they joined with your link
+    and finished Days 1, 2 and 3 by the end of 10 Dec (the 'nov' contest,
+    migration 018). That club's members (and admins) only; checked by hand
+    before it's paid."""
+    key = E.partner_key(partner)
+    if not key:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no such partner.")
     email = _email(user)
     await asyncio.to_thread(_require_member, user, email)
-    viewer_ecp = await asyncio.to_thread(_is_ecp, email)
-    if not (viewer_ecp or is_admin(user)):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "This is only for E-Cell RBU community members.")
-    rows = await asyncio.to_thread(lambda: E.referral_rows(supabase, _ecp_members()))
+    viewer_partner = await asyncio.to_thread(_partner, email)
+    if not (viewer_partner == key or is_admin(user)):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, f"This is only for {E.partner_name(key)} community members.")
+    rows = await asyncio.to_thread(lambda: E.referral_rows(supabase, _partner_members(key)))
     code = (await asyncio.to_thread(_member, email) or {}).get("referral_code")
     strip = lambda r: {"name": E.short_name(r.get("referrer_name")), "friends": r.get("referrals") or 0,
                        "joined": r.get("joined") or 0, "rank": r["rank"], "leading": r["leading"],
@@ -743,6 +766,8 @@ async def ecp_referrals(user: AuthUser = Depends(get_current_user)):
     mine = next((r for r in rows if code and r["code"] == code), None)
     closes = R.contest_closes(E.REFERRAL_CONTEST)
     return {
+        "partner": key,
+        "partner_name": E.partner_name(key),
         "prize": E.REFERRAL_PRIZE,
         "minimum": E.REFERRAL_MIN,
         "friend_days": R.REFERRAL_FRIEND_DAYS,

@@ -586,10 +586,11 @@ export function getWinterArcMetrics() {
   return request("/winterarc/admin/metrics");
 }
 
-export function getWinterArcReferralContest(contest, ecp = false) {
+// partner: a partner club key for that club's referral prize (to 10 Dec)
+export function getWinterArcReferralContest(contest, partner = null) {
   const q = new URLSearchParams();
   if (contest) q.set("contest", contest);
-  if (ecp) q.set("ecp", "true");
+  if (partner) q.set("partner", partner);
   return request(`/winterarc/admin/referral-contest${q.toString() ? `?${q}` : ""}`);
 }
 
@@ -601,7 +602,7 @@ export function spendWinterArcReset(day) {
   });
 }
 
-// board "ecp": the same board for E-Cell RBU Community Program members only
+// board: a partner club key (ecell_rbu, fcc_vjti) for that club's members only
 export function getWinterArcLeaderboard(week, board) {
   const q = new URLSearchParams();
   if (week) q.set("week", week);
@@ -609,7 +610,7 @@ export function getWinterArcLeaderboard(week, board) {
   return request(`/winterarc/leaderboard${q.toString() ? `?${q}` : ""}`);
 }
 
-// The ECP referral prize (most friends by 10 Dec), ECP members only
-export function getWinterArcEcpReferrals() {
-  return request("/winterarc/ecp/referrals");
+// A partner club's referral prize (most friends by 10 Dec), its members only
+export function getWinterArcPartnerReferrals(partner) {
+  return request(`/winterarc/partners/${encodeURIComponent(partner)}/referrals`);
 }

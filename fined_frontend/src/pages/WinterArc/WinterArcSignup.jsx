@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { PiArrowRightBold, PiCheckCircleFill, PiGoogleLogoBold, PiLockSimpleBold } from "react-icons/pi";
-import { WINTERARC as W } from "./winterarcConfig";
+import { PARTNERS, WINTERARC as W } from "./winterarcConfig";
 import { joinWinterArcWaitlist } from "../../services/api";
 import { getAttribution } from "../../utils/attribution";
 import { trackEvent } from "../../utils/analytics";
@@ -15,8 +15,8 @@ import { HUB_PATH, JOIN_PATH } from "./useJoinWinterArc";
 const HEARD_OPTIONS = [
   ["", "Choose one"],
   ["college", "My college or a campus event"],
-  // E-Cell RBU Community Program members pick this for their ECP perks
-  ["ecell_rbu", "E Cell, RBU"],
+  // Partner clubs: members pick their club for its perks (winterarcConfig PARTNERS)
+  ...PARTNERS.map((p) => [p.key, p.label]),
   ["friend", "A friend"],
   ["instagram", "Instagram"],
   ["linkedin", "LinkedIn"],
