@@ -22,11 +22,11 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 HEARD_FROM = {
     "college", "friend", "instagram", "linkedin", "whatsapp",
     "youtube", "search", "fined_site", "other",
-    # E-Cell RBU Community Program (2026-11-29): how ECP members are recognised
-    # for their perks (services/winterarc_ecp.py)
-    "ecell_rbu",
+    # Partner clubs: how their members are recognised for their perks
+    # (services/winterarc_ecp.py). E-Cell RBU 2026-11-29, FCC VJTI 2026-11-30.
+    "ecell_rbu", "fcc_vjti",
 }
-ECP_HEARD = "ecell_rbu"
+PARTNER_HEARD = {"ecell_rbu", "fcc_vjti"}
 
 
 class WaitlistRequest(BaseModel):
@@ -117,18 +117,18 @@ async def join_waitlist(body: WaitlistRequest):
         heard = "other"
 
     # Already on the list: keep the first-touch source, just return their code.
-    # One exception: someone who joined before the E-Cell RBU option existed
-    # (or picked something else) can come back and pick it, so their ECP perks
-    # apply. E-Cell's member list is checked before any perk is given.
+    # One exception: someone who joined before a partner club's option existed
+    # (or picked something else) can come back and pick it, so that club's
+    # perks apply. The club's member list is checked before any perk is given.
     existing = _find_by_email(email)
     if body.newsletter:
         _subscribe(email)
     if existing:
-        if heard == ECP_HEARD and existing.get("heard_from") != ECP_HEARD and existing.get("id"):
+        if heard in PARTNER_HEARD and existing.get("heard_from") != heard and existing.get("id"):
             try:
-                supabase.from_(TABLE).update({"heard_from": ECP_HEARD}).eq("id", existing["id"]).execute()
+                supabase.from_(TABLE).update({"heard_from": heard}).eq("id", existing["id"]).execute()
             except Exception as exc:
-                print(f"[winterarc] could not switch to E-Cell RBU: {exc}")
+                print(f"[winterarc] could not switch to {heard}: {exc}")
         return {"referral_code": existing["referral_code"], "already_joined": True}
 
     # The referral code box (filled in from a friend's link, or typed): a code

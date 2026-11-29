@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { getWinterArcMetrics, getWinterArcReferralContest } from "../../services/api";
 import WinterArcAdminShell, { Loading, Notice } from "./WinterArcAdminShell";
+import { PARTNERS, partnerOf } from "../WinterArc/winterarcConfig";
 
 const COLS = [
   ["signed_up", "Signed up"],
@@ -78,8 +79,8 @@ export default function AdminWinterArcMetrics() {
   const [contest, setContest] = useState(null);
   // Which contest to show: the one running now (null) or a chosen one
   const [contestKey, setContestKey] = useState(null);
-  // ECP only: the ECP referral prize (most friends by 10 Dec, ECP referrers only)
-  const [contestEcp, setContestEcp] = useState(false);
+  // A partner club's referral prize (most friends by 10 Dec, that club's referrers only)
+  const [contestPartner, setContestPartner] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -87,13 +88,14 @@ export default function AdminWinterArcMetrics() {
   }, []);
   useEffect(() => {
     let live = true;
-    getWinterArcReferralContest(contestEcp ? "nov" : contestKey, contestEcp)
+    getWinterArcReferralContest(contestPartner ? "nov" : contestKey, contestPartner)
       .then((c) => live && setContest(c))
-      .catch(() => live && setContest({ rows: [], failed: true, contest: contestEcp ? "nov" : contestKey }));
+      .catch(() => live && setContest({ rows: [], failed: true, contest: contestPartner ? "nov" : contestKey }));
     return () => {
       live = false;
     };
-  }, [contestKey, contestEcp]);
+  }, [contestKey, contestPartner]);
+  const club = partnerOf(contestPartner);
 
   const shell = (body) => (
     <WinterArcAdminShell
@@ -133,18 +135,20 @@ export default function AdminWinterArcMetrics() {
 
       <section className="adm-card">
         <div className="adm-card-head">
-          <h2>{contestEcp ? "ECP referral prize (₹500, ECP members, to 10 Dec)" : "Avalanche Award (₹500 each contest)"}</h2>
+          <h2>{club ? `${club.name} referral prize (₹500, ${club.name} members, to 10 Dec)` : "Avalanche Award (₹500 each contest)"}</h2>
           {contest?.rows?.length > 0 && (
             <CsvButton
-              onClick={() => download(`winterarc-referral-contest-${contestEcp ? "ecp-" : ""}${contest.contest}-${stamp}.csv`, ["Rank", "Code", "Referrer", "Joined", "Counted (3 days)", `Eligible (${min}+)`, "Leading", "Reached that count at"], contest.rows.map((r) => [r.rank, r.code, r.referrer_name, r.joined, r.referrals, r.eligible ? "yes" : "no", r.leading ? "yes" : "", r.reached_at]))}
+              onClick={() => download(`winterarc-referral-contest-${club ? `${club.key}-` : ""}${contest.contest}-${stamp}.csv`, ["Rank", "Code", "Referrer", "Joined", "Counted (3 days)", `Eligible (${min}+)`, "Leading", "Reached that count at"], contest.rows.map((r) => [r.rank, r.code, r.referrer_name, r.joined, r.referrals, r.eligible ? "yes" : "no", r.leading ? "yes" : "", r.reached_at]))}
             />
           )}
         </div>
         <div className="adm-seg" role="group" aria-label="Contest">
           {[["nov", "By 10 Dec"], ["dec", "1–30 Dec"]].map(([k, l]) => (
-            <button key={k} type="button" className={!contestEcp && contest?.contest === k ? "on" : ""} aria-pressed={!contestEcp && contest?.contest === k} onClick={() => { setContestEcp(false); setContestKey(k); }}>{l}</button>
+            <button key={k} type="button" className={!club && contest?.contest === k ? "on" : ""} aria-pressed={!club && contest?.contest === k} onClick={() => { setContestPartner(null); setContestKey(k); }}>{l}</button>
           ))}
-          <button type="button" className={contestEcp ? "on" : ""} aria-pressed={contestEcp} onClick={() => setContestEcp(true)}>ECP only (to 10 Dec)</button>
+          {PARTNERS.map((p) => (
+            <button key={p.key} type="button" className={contestPartner === p.key ? "on" : ""} aria-pressed={contestPartner === p.key} onClick={() => setContestPartner(p.key)}>{p.name} only (to 10 Dec)</button>
+          ))}
         </div>
         <p className="adm-note" style={{ margin: "10px 0 12px" }}>
           Counts a friend who joined with the referral link inside the contest's dates and has a FinEd account with the same

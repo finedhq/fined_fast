@@ -201,96 +201,7 @@
 .wa-invite-stats dt { font-size: 0.76rem; color: var(--wa-muted); font-weight: 700; }
 .wa-invite-stats dd { margin: 2px 0 0; font-family: var(--wa-display); font-weight: 800; font-size: 1.3rem; color: var(--wa-ink); }
 
-/* ---------- Leaderboards ---------- */
-.wa-tabs { margin-top: 24px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
-.wa-tab {
-  flex: none;
-  scroll-snap-align: start;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 104px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  border: 1.5px solid var(--wa-border);
-  background: var(--wa-white);
-  cursor: pointer;
-  text-align: left;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-.wa-tab span { font-family: var(--wa-display); font-weight: 800; font-size: 0.95rem; color: var(--wa-ink); }
-.wa-tab small { font-size: 0.74rem; color: var(--wa-muted); }
-.wa-tab:hover { border-color: var(--wa-purple-border); }
-.wa-tab[aria-selected="true"] { background: var(--wa-purple); border-color: var(--wa-purple); }
-.wa-tab[aria-selected="true"] span { color: var(--wa-white); }
-.wa-tab[aria-selected="true"] small { color: rgba(255, 255, 255, 0.78); }
-
-.wa-board-status { margin: 16px 0 4px !important; display: flex; align-items: center; gap: 8px; font-size: 0.92rem; color: var(--wa-ink-3); }
-.wa-board-status svg { color: var(--wa-purple); flex: none; }
-.wa-board-status.is-closed, .wa-board-status.is-closed svg { color: #B7791F; }
-
-.wa-podium { list-style: none; margin: 26px 0 18px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 12px; border-bottom: 2px solid var(--wa-ink); }
-.wa-step { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; animation: wa-rise 0.6s var(--wa-ease) both; }
-.wa-step.is-p1 { animation-delay: 0.08s; }
-.wa-step.is-p3 { animation-delay: 0.16s; }
-.wa-step-crown { color: var(--wa-amber); font-size: 1.6rem; margin-bottom: -2px; }
-.wa-step-name { margin-top: 8px; max-width: 100%; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wa-step-points { margin: 2px 0 10px; font-size: 0.86rem; color: var(--wa-ink-3); font-weight: 700; }
-.wa-step-block {
-  width: 100%;
-  display: grid;
-  justify-items: center;
-  padding-top: 12px;
-  border-radius: 16px 16px 0 0;
-  font-family: var(--wa-display);
-  font-weight: 800;
-  font-size: 1.35rem;
-}
-.wa-step.is-p1 .wa-step-block { height: 128px; background: linear-gradient(160deg, #FFD15C, var(--wa-amber)); color: var(--wa-ink); border: 2px solid var(--wa-ink); border-bottom: 0; box-shadow: 4px 0 0 0 var(--wa-ink); }
-.wa-step.is-p2 .wa-step-block { height: 98px; background: var(--wa-ice-2); color: var(--wa-purple); }
-.wa-step.is-p3 .wa-step-block { height: 76px; background: var(--wa-purple-surface); color: var(--wa-purple); border: 1px solid var(--wa-purple-border); border-bottom: 0; }
-.wa-step.is-me .wa-step-name { color: var(--wa-purple); }
-
-.wa-avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-family: var(--wa-display);
-  font-weight: 800;
-  color: var(--wa-purple);
-  background: var(--wa-ice);
-  box-shadow: 0 0 0 2px var(--wa-white), 0 0 0 3.5px var(--wa-purple-border);
-}
-.wa-avatar.is-md { width: 36px; height: 36px; font-size: 0.8rem; }
-.wa-avatar.is-lg { width: 58px; height: 58px; font-size: 1.1rem; }
-.wa-step.is-p1 .wa-avatar { background: var(--wa-gold-tint); color: var(--wa-ink); box-shadow: 0 0 0 2px var(--wa-white), 0 0 0 3.5px var(--wa-amber); }
-
-.wa-ranks { list-style: none; margin: 0; padding: 0; background: var(--wa-white); border: 1px solid var(--wa-border); border-radius: 20px; overflow: hidden; }
-.wa-rank-row { display: grid; grid-template-columns: 48px 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--wa-border); }
-.wa-rank-row:first-child { border-top: 0; }
-.wa-rank-num { font-family: var(--wa-display); font-weight: 800; color: var(--wa-muted); }
-.wa-rank-name { min-width: 0; display: flex; flex-direction: column; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wa-rank-name small { font-weight: 600; font-size: 0.78rem; color: var(--wa-muted); }
-.wa-rank-points { font-family: var(--wa-display); font-weight: 800; font-size: 1.05rem; }
-.wa-rank-row.is-me { background: var(--wa-gold-tint); }
-.wa-rank-row.is-me .wa-rank-num { color: #B7791F; }
-.wa-ranks-me { margin-top: 12px; position: sticky; bottom: 12px; box-shadow: var(--wa-shadow); }
-
-.wa-board-empty {
-  margin-top: 22px;
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 20px;
-  align-items: center;
-  padding: 24px;
-  background: var(--wa-white);
-  border: 1px solid var(--wa-border);
-  border-radius: 20px;
-}
-.wa .wa-board-empty h2 { font-size: 1.2rem; }
-.wa-board-empty p { margin: 6px 0 14px; color: var(--wa-ink-3); }
-.wa-icon-tile { width: 96px; height: 96px; border-radius: 20px; display: grid; place-items: center; font-size: 2.6rem; color: var(--wa-purple); background: linear-gradient(150deg, var(--wa-ice), var(--wa-ice-2)); }
+/* Leaderboards: WinterArcLeaderboard.css (game look, 2026-11-30) */
 
 /* ---------- Messages: sign in, join, not open, errors ---------- */
 .wa-msg-page { min-height: 100dvh; display: grid; align-items: center; margin-top: 0; padding: 96px 0 64px; }
@@ -355,13 +266,6 @@
   .wa-week-days { gap: 5px; }
   .wa-msg-card { grid-template-columns: minmax(0, 1fr); padding: 26px 22px; gap: 20px; }
   .wa-msg-art { order: -1; width: 92px; font-size: 2.6rem; box-shadow: 4px 4px 0 0 var(--wa-ink); }
-  .wa-board-empty { grid-template-columns: minmax(0, 1fr); }
-  .wa-step.is-p1 .wa-step-block { height: 104px; }
-  .wa-step.is-p2 .wa-step-block { height: 80px; }
-  .wa-step.is-p3 .wa-step-block { height: 62px; }
-  .wa-avatar.is-lg { width: 48px; height: 48px; font-size: 0.95rem; }
-  .wa-rank-row { grid-template-columns: 40px 32px minmax(0, 1fr) auto; gap: 10px; padding: 12px; }
-  .wa-avatar.is-md { width: 32px; height: 32px; }
 }
 
 /* ---------- Phones: a calmer hub ----------
@@ -482,21 +386,3 @@
   display: grid; place-items: center; border: 1px solid var(--wa-border); background: var(--wa-white); color: var(--wa-ink-3); cursor: pointer;
 }
 .wa-welcome-close:focus-visible { outline: 3px solid var(--wa-electric); outline-offset: 2px; }
-
-
-/* ---------- E-Cell RBU (ECP) board ---------- */
-.wa-board-switch { margin-top: 20px; display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--wa-white); border: 1.5px solid var(--wa-border); }
-.wa-board-switch button { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-family: var(--wa-display); font-weight: 800; font-size: 0.9rem; color: var(--wa-ink-3); cursor: pointer; }
-.wa-board-switch button.is-on { background: var(--wa-purple); color: var(--wa-white); }
-.wa-ecp-ref { margin-top: 20px; padding: 18px; border-radius: 20px; background: var(--wa-white); border: 2px solid var(--wa-ink); box-shadow: 5px 6px 0 var(--wa-ink); }
-.wa-ecp-ref-head { display: flex; gap: 14px; align-items: flex-start; }
-.wa-ecp-ref-head h2 { margin: 0; font-family: var(--wa-display); font-weight: 800; font-size: 1.15rem; color: var(--wa-ink); }
-.wa-ecp-ref-head p { margin: 4px 0 0; font-size: 0.9rem; color: var(--wa-ink-3); }
-.wa-ecp-ref-icon { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 1.4rem; color: var(--wa-ink); background: var(--wa-amber); border: 2px solid var(--wa-ink); }
-.wa-ecp-ref-me { margin: 14px 0 0; padding: 12px 0; border-top: 1px dashed var(--wa-border); border-bottom: 1px dashed var(--wa-border); display: grid; grid-template-columns: repeat(3, 1fr); }
-.wa-ecp-ref-me div { text-align: center; }
-.wa-ecp-ref-me div + div { border-left: 1px solid var(--wa-border); }
-.wa-ecp-ref-me dt { font-size: 0.74rem; color: var(--wa-muted); font-weight: 700; }
-.wa-ecp-ref-me dd { margin: 2px 0 0; font-family: var(--wa-display); font-weight: 800; font-size: 1.3rem; color: var(--wa-purple); }
-.wa-ecp-ref-list { margin: 12px 0; }
-.wa-ecp-skeleton { height: 180px; margin-top: 20px; }

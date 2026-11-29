@@ -70,12 +70,21 @@ class ReasonRequest(BaseModel):
 
 
 class EcpCheckRequest(BaseModel):
-    # E-Cell's member list: one email or full name per entry
+    # A partner club's member list: one email or full name per entry
     entries: list[str] = Field(max_length=5000)
+    partner: str = E.ECP
 
 
 class EcpMarkRequest(BaseModel):
     on: bool
+    partner: str = E.ECP
+
+
+def _partner_or_404(value) -> str:
+    key = E.partner_key(value)
+    if not key:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no such partner.")
+    return key
 
 
 # --- Lookups -----------------------------------------------------------------
@@ -366,10 +375,12 @@ async def reinstate(person_id: str, user: AuthUser = Depends(require_admin)):
 
 @router.get("/winners")
 async def winners(week: Optional[int] = None, day: Optional[int] = None, ecp: bool = False,
-                  user: AuthUser = Depends(require_admin)):
+                  partner: Optional[str] = None, user: AuthUser = Depends(require_admin)):
     """A board's top 10 with email, college and account, for verifying:
     a day's board (day=1..30, migration 014), a week's, or the final board.
-    ecp=true: that board for ECP members only, ranked among them."""
+    partner=<key> (or ecp=true for E-Cell RBU): that board for the partner
+    club's members only, ranked among them."""
+    partner = _partner_or_404(partner) if partner else (E.ECP if ecp else None)
     if week is not None and week not in [w for w, _, _ in R.WEEKS]:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no such week.")
     if day is not None and not R.valid_day(day):
@@ -381,9 +392,9 @@ async def winners(week: Optional[int] = None, day: Optional[int] = None, ecp: bo
         cols = "email, display_name, points, on_time_days, rank, reached_at"
 
     def top():
-        if ecp:
+        if partner:
             eq = {"day_no": day} if day else {"week_no": week} if week else {}
-            return E.rerank(E.board_rows(supabase, view, cols, E.emails(E.members(supabase)), **eq))[:10]
+            return E.rerank(E.board_rows(supabase, view, cols, E.emails(E.members(supabase, partner)), **eq))[:10]
         q = supabase.from_(view).select(cols)
         if day:
             q = q.eq("day_no", day)
@@ -400,7 +411,8 @@ async def winners(week: Optional[int] = None, day: Optional[int] = None, ecp: bo
     return {
         "week": week,
         "day": day,
-        "ecp": ecp,
+        "ecp": partner == E.ECP,
+        "partner": partner,
         "closed": now >= closes,
         "closes_at": closes.isoformat(),
         "prize": R.DAILY_PRIZE if day else None,
@@ -416,7 +428,7 @@ def _norm_name(name) -> str:
     return " ".join((name or "").lower().split())
 
 
-def ecp_check(people: list, entries: list) -> dict:
+def ecp_check(people: list, entries: list, partner: str = E.ECP) -> dict:
     """Match E-Cell's member list (emails or full names) against the WinterArc
     list. Returns the ECP sign-ups (each marked on the list or not), people on
     the list who picked something else (so they can be marked), and list
@@ -445,8 +457,8 @@ def ecp_check(people: list, entries: list) -> dict:
             hit = True
         return hit
 
-    signed = [p for p in people if p.get("heard_from") == E.ECP]
-    others = [p for p in people if p.get("heard_from") != E.ECP]
+    signed = [p for p in people if p.get("heard_from") == partner]
+    others = [p for p in people if p.get("heard_from") != partner]
     pick = lambda p: {k: p.get(k) for k in ("id", "name", "email", "college", "heard_from", "disqualified_at")}
     ecp_rows = [{**pick(p), "on_list": on_list(p)} for p in signed]
     listed_other = [pick(p) for p in others if on_list(p)]
@@ -462,17 +474,19 @@ def ecp_check(people: list, entries: list) -> dict:
 
 @router.post("/ecp/check")
 async def check_ecp_list(body: EcpCheckRequest, user: AuthUser = Depends(require_admin)):
-    """Check E-Cell's member list. The list is only compared here, never saved."""
+    """Check a partner club's member list. It's only compared here, never saved."""
+    partner = _partner_or_404(body.partner)
     people = await asyncio.to_thread(_all, WAITLIST, WAITLIST_COLUMNS)
-    return ecp_check(people, body.entries)
+    return {**ecp_check(people, body.entries, partner), "partner": partner}
 
 
 @router.post("/people/{person_id}/ecp")
 async def mark_ecp(person_id: str, body: EcpMarkRequest, user: AuthUser = Depends(require_admin)):
     """Mark someone as an ECP member (they're on E-Cell's list but picked
     something else), or take it back (their answer becomes "other")."""
+    partner = _partner_or_404(body.partner)
     await asyncio.to_thread(_person, person_id)
     await asyncio.to_thread(lambda: supabase.from_(WAITLIST).update(
-        {"heard_from": E.ECP if body.on else "other"}).eq("id", person_id).execute())
+        {"heard_from": partner if body.on else "other"}).eq("id", person_id).execute())
     days_api.clear_cache()
-    return {"ok": True, "ecp": body.on}
+    return {"ok": True, "ecp": body.on and partner == E.ECP, "partner": partner if body.on else None}

@@ -1,43 +1,120 @@
 // WinterArc leaderboards (/winterarc/leaderboard): one board per leaderboard
 // week plus the overall board. Members only; names are first name + initial.
 // Ranked by points, then days finished on time, then who got there first.
-// Top 3 stand on a podium; everyone else is a ranked list; your own row
-// stays pinned at the bottom when you're outside the top 50.
-// E-Cell RBU Community Program (ECP) members also get an ECP board: the same
-// boards, ranked among ECP members only, plus the ECP referral prize.
-import { useEffect, useState } from "react";
+//
+// Game look (owner 2026-11-30: "bolder, more game-like"): a dark arena header
+// with your own scorecard (rank, points, gap to the next place up), chunky
+// board tabs, a medal podium for the top 3, and a ranked list whose bars show
+// how close each person is to the leader. Your row stays pinned at the bottom
+// when you're outside the top 50.
+//
+// Partner clubs (E-Cell RBU, FCC VJTI; winterarcConfig PARTNERS) also get
+// their own board: the same boards ranked among that club's members only,
+// plus the club's referral prize. Only that club's members see the switch.
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { PiArrowRightBold, PiClockBold, PiCrownSimpleFill, PiTrophyBold, PiUsersThreeBold } from "react-icons/pi";
-import { WINTERARC as W, dayInfo } from "./winterarcConfig";
-import { getWinterArcEcpReferrals, getWinterArcLeaderboard } from "../../services/api";
+import {
+  PiArrowRightBold, PiArrowUpBold, PiCrownSimpleFill, PiFireFill, PiFlagCheckeredFill,
+  PiSnowflakeFill, PiTrophyFill, PiUsersThreeFill,
+} from "react-icons/pi";
+import { WINTERARC as W, dayInfo, partnerOf } from "./winterarcConfig";
+import { getWinterArcLeaderboard, getWinterArcPartnerReferrals } from "../../services/api";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
+import "./WinterArcLeaderboard.css";
 
 const TABS = [
   ...W.weeks.map((w, i) => ({ week: i + 1, label: w.label, dates: `${w.from}-${w.to} Dec`, closes: w.to })),
   { week: null, label: "Overall", dates: `${W.startDate}-${W.endDate}`, closes: W.totalDays },
 ];
+const MEDALS = ["gold", "silver", "bronze"];
+// Podium columns left to right: 2nd, 1st, 3rd
+const PODIUM_ORDER = [2, 1, 3];
 
 const initials = (name) =>
   (name || "?").split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
 
-function Avatar({ name, size = "md" }) {
-  return <span className={`wa-avatar is-${size}`} aria-hidden="true">{initials(name)}</span>;
+const reducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** A number that counts up to `value` (skipped for reduced motion). */
+function useCountUp(value, ms = 700) {
+  const still = reducedMotion() || !Number.isFinite(value);
+  const [shown, setShown] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    if (still) return undefined;
+    const start = performance.now();
+    const a = from.current;
+    let raf;
+    const tick = (t) => {
+      const k = Math.min(1, (t - start) / ms);
+      setShown(Math.round(a + (value - a) * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else from.current = value;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms, still]);
+  return still ? value : shown;
+}
+
+function Count({ value }) {
+  return <>{useCountUp(value || 0)}</>;
+}
+
+function Avatar({ name, medal, size = "md" }) {
+  return <span className={`wa-lb-avatar is-${size}${medal ? ` is-${medal}` : ""}`} aria-hidden="true">{initials(name)}</span>;
+}
+
+/** Your scorecard in the arena header: rank, points, and what it takes to move up. */
+function MyCard({ board }) {
+  if (!board) return <div className="wa-lb-me is-loading" aria-hidden="true" />;
+  const me = board.me;
+  if (!me) {
+    return (
+      <div className="wa-lb-me is-empty">
+        <span className="wa-lb-me-label">Your place</span>
+        <strong className="wa-lb-me-rank">–</strong>
+        <p className="wa-lb-me-chase">Finish a day's questions to get on this board.</p>
+      </div>
+    );
+  }
+  // The next place up: the lowest-ranked row still above you
+  const above = board.rows.filter((r) => r.rank < me.rank).at(-1);
+  const gap = above ? Math.max(0, above.points - me.points) : 0;
+  let chase;
+  if (me.rank === 1) chase = <><PiCrownSimpleFill aria-hidden="true" /> You're in first place. Hold on to it.</>;
+  else if (above && gap === 0) chase = <><PiArrowUpBold aria-hidden="true" /> Level with #{above.rank} on points. Days on time break the tie.</>;
+  else if (above) chase = <><PiArrowUpBold aria-hidden="true" /> {gap} {gap === 1 ? "point" : "points"} to pass #{above.rank}</>;
+  else chase = <><PiArrowUpBold aria-hidden="true" /> Keep finishing days to climb.</>;
+  return (
+    <div className={`wa-lb-me${me.rank <= 3 ? ` is-${MEDALS[me.rank - 1]}` : ""}`}>
+      <span className="wa-lb-me-label">Your place</span>
+      <strong className="wa-lb-me-rank">#{me.rank}</strong>
+      <dl className="wa-lb-me-stats">
+        <div><dt>Points</dt><dd><Count value={me.points} /></dd></div>
+        <div><dt>On time</dt><dd>{me.on_time_days} {me.on_time_days === 1 ? "day" : "days"}</dd></div>
+      </dl>
+      <p className="wa-lb-me-chase">{chase}</p>
+    </div>
+  );
 }
 
 function Podium({ rows }) {
-  // Visual order 2nd, 1st, 3rd; the list underneath reads in rank order
-  const order = [rows[1], rows[0], rows[2]].filter(Boolean);
   return (
-    <ol className="wa-podium" aria-label="Top three">
-      {order.map((r) => {
-        const place = rows.indexOf(r) + 1;
+    <ol className="wa-lb-podium" aria-label="Top three">
+      {rows.map((r, place) => {
+        const medal = MEDALS[place];
         return (
-          <li key={`${r.rank}-${r.name}`} className={`wa-step is-p${place}${r.me ? " is-me" : ""}`}>
-            {place === 1 && <PiCrownSimpleFill className="wa-step-crown" aria-hidden="true" />}
-            <Avatar name={r.name} size="lg" />
-            <span className="wa-step-name">{r.name}{r.me ? " (you)" : ""}</span>
-            <span className="wa-step-points">{r.points} pts</span>
-            <span className="wa-step-block"><span>#{r.rank}</span></span>
+          <li key={`${r.rank}-${r.name}`} className={`wa-lb-step is-${medal}${r.me ? " is-me" : ""}`} style={{ order: PODIUM_ORDER.indexOf(place + 1) }}>
+            {place === 0 && <PiCrownSimpleFill className="wa-lb-crown" aria-hidden="true" />}
+            <Avatar name={r.name} medal={medal} size="lg" />
+            <span className="wa-lb-step-name">{r.name}{r.me && <em className="wa-lb-you">You</em>}</span>
+            <span className="wa-lb-step-points"><Count value={r.points} /> pts</span>
+            <span className="wa-lb-step-block">
+              <span className="wa-lb-medal" aria-label={`Rank ${r.rank}`}>{r.rank}</span>
+              <small>{r.on_time_days} on time</small>
+            </span>
           </li>
         );
       })}
@@ -45,65 +122,68 @@ function Podium({ rows }) {
   );
 }
 
-function Row({ r }) {
+function Row({ r, top, i = 0 }) {
+  const pct = top > 0 ? Math.max(4, Math.round((r.points / top) * 100)) : 0;
   return (
-    <li className={`wa-rank-row${r.me ? " is-me" : ""}`}>
-      <span className="wa-rank-num">#{r.rank}</span>
+    <li className={`wa-lb-row${r.me ? " is-me" : ""}${r.rank <= 10 ? " is-top10" : ""}`} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+      <span className="wa-lb-rank">{r.rank}</span>
       <Avatar name={r.name} />
-      <span className="wa-rank-name">
-        {r.name}{r.me ? " (you)" : ""}
-        <small>{r.on_time_days} {r.on_time_days === 1 ? "day" : "days"} on time</small>
+      <span className="wa-lb-who">
+        <span className="wa-lb-name">{r.name}{r.me && <em className="wa-lb-you">You</em>}</span>
+        <span className="wa-lb-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
       </span>
-      <span className="wa-rank-points">{r.points}</span>
+      <span className="wa-lb-points">
+        <strong>{r.points}</strong>
+        <small>{r.on_time_days} on time</small>
+      </span>
     </li>
   );
 }
 
-const ecpDate = (iso) =>
+const shortDate = (iso) =>
   iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) : "";
 
-function EcpReferrals() {
-  // The ECP referral prize: the ECP member who brings in the most friends by 10 Dec
+/** A partner club's referral prize, shown as a race: bars to the leader. */
+function PartnerReferrals({ club }) {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let live = true;
-    getWinterArcEcpReferrals().then((d) => live && setData(d)).catch(() => live && setFailed(true));
+    getWinterArcPartnerReferrals(club.key).then((d) => live && setData(d)).catch(() => live && setFailed(true));
     return () => {
       live = false;
     };
-  }, []);
+  }, [club.key]);
   if (failed) return null;
-  if (!data) return <div className="wa-skeleton wa-ecp-skeleton" />;
+  if (!data || data.partner !== club.key) return <div className="wa-lb-skeleton is-short" />;
   const mine = data.me;
+  const lead = Math.max(1, ...data.rows.map((r) => r.friends));
   return (
-    <section className="wa-ecp-ref" aria-labelledby="wa-ecp-ref-title">
-      <div className="wa-ecp-ref-head">
-        <span className="wa-ecp-ref-icon" aria-hidden="true"><PiUsersThreeBold /></span>
+    <section className="wa-lb-race" aria-labelledby="wa-lb-race-title">
+      <div className="wa-lb-race-head">
+        <span className="wa-lb-race-prize">{data.prize}</span>
         <div>
-          <h2 id="wa-ecp-ref-title">{data.prize} ECP referral prize</h2>
+          <p className="wa-lb-kicker"><PiFlagCheckeredFill aria-hidden="true" /> {club.name} referral race</p>
+          <h2 id="wa-lb-race-title">Bring the most friends by {shortDate(data.closes_at)}</h2>
           <p>
-            For the ECP member who brings in the most friends by {ecpDate(data.closes_at)}. A friend counts once they join
-            with your link and finish Days 1, 2 and 3 by {ecpDate(data.closes_at)}. Results on {ecpDate(data.results_on)}.
+            A friend counts once they join with your link and finish Days 1, 2 and 3 by {shortDate(data.closes_at)}.
+            Results on {shortDate(data.results_on)}.
           </p>
         </div>
       </div>
-      <dl className="wa-ecp-ref-me">
-        <div><dt>Your friends who count</dt><dd>{mine ? mine.friends : 0}</dd></div>
+      <dl className="wa-lb-race-me">
+        <div><dt>Friends who count</dt><dd>{mine ? mine.friends : 0}</dd></div>
         <div><dt>Friends who joined</dt><dd>{mine ? mine.joined : 0}</dd></div>
-        <div><dt>Your ECP rank</dt><dd>{mine && mine.friends > 0 ? `#${mine.rank}` : "-"}</dd></div>
+        <div><dt>Your race rank</dt><dd>{mine && mine.friends > 0 ? `#${mine.rank}` : "–"}</dd></div>
       </dl>
       {data.rows.length > 0 && (
-        <ol className="wa-ranks wa-ecp-ref-list" aria-label="Top ECP referrers">
+        <ol className="wa-lb-race-list" aria-label={`Top ${club.name} referrers`}>
           {data.rows.slice(0, 5).map((r) => (
-            <li key={`${r.rank}-${r.name}`} className={`wa-rank-row${r.me ? " is-me" : ""}`}>
-              <span className="wa-rank-num">#{r.rank}</span>
-              <Avatar name={r.name} />
-              <span className="wa-rank-name">
-                {r.name}{r.me ? " (you)" : ""}
-                <small>{r.joined} joined</small>
-              </span>
-              <span className="wa-rank-points">{r.friends}</span>
+            <li key={`${r.rank}-${r.name}`} className={r.me ? "is-me" : ""}>
+              <span className="wa-lb-rank">{r.rank}</span>
+              <span className="wa-lb-race-name">{r.name}{r.me && <em className="wa-lb-you">You</em>}</span>
+              <span className="wa-lb-race-track" aria-hidden="true"><span style={{ width: `${Math.max(6, (r.friends / lead) * 100)}%` }} /></span>
+              <strong>{r.friends}</strong>
             </li>
           ))}
         </ol>
@@ -117,19 +197,19 @@ function EcpReferrals() {
 
 function Board() {
   const [week, setWeek] = useState(1);
-  const [board, setBoard] = useState("all"); // "all" or "ecp" (ECP members only)
-  const [isEcp, setIsEcp] = useState(false);
+  const [board, setBoard] = useState("all"); // "all" or a partner club key
+  const [myClub, setMyClub] = useState(null); // the viewer's partner club, if any
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     document.title = `Leaderboards | ${W.name} | FinEd`;
     let live = true;
-    getWinterArcLeaderboard(week, board === "ecp" ? "ecp" : null)
+    getWinterArcLeaderboard(week, board === "all" ? null : board)
       .then((d) => {
         if (!live) return;
         setData(d);
-        if (d.ecp) setIsEcp(true);
+        if (d.partner) setMyClub(partnerOf(d.partner));
       })
       .catch((e) => live && setError(e));
     return () => {
@@ -137,8 +217,8 @@ function Board() {
     };
   }, [week, board]);
 
-  if (error?.status === 403 && board !== "ecp") return <JoinFirst />;
-  if (error && !(error.status === 403 && board === "ecp")) {
+  if (error?.status === 403 && board === "all") return <JoinFirst />;
+  if (error && !(error.status === 403 && board !== "all")) {
     return <WinterArcMessage icon="error" title="Something went wrong">{error.message}</WinterArcMessage>;
   }
 
@@ -146,90 +226,108 @@ function Board() {
   const closeInfo = dayInfo(tab.closes);
   // the board for the chosen tab
   const shown = data && (data.week ?? null) === week && (data.board || "all") === board ? data : null;
-  const ecp = board === "ecp";
+  const club = board === "all" ? null : partnerOf(board);
+  const top = shown?.rows[0]?.points || 0;
   const podium = shown ? shown.rows.slice(0, 3) : [];
   const rest = shown ? shown.rows.slice(3) : [];
   const meShown = shown?.rows.some((r) => r.me);
+  const players = shown?.rows.length || 0;
 
   return (
-    <div className="wa wa-doc-page wa-app wa-boards">
+    <div className="wa wa-doc-page wa-app wa-lb">
       <div className="wa-wrap wa-narrow">
-        <header className="wa-app-head">
-          <div>
-            <h1>{ecp ? "E-Cell RBU board" : "Leaderboards"}</h1>
-            <p className="wa-app-sub">
-              {ecp
-                ? "The same points as the main board, ranked among E-Cell RBU community members only. Daily ECP toppers are shared in the ECP group."
-                : "Ranked by points, then days finished on time, then who got there first."}
+        <header className="wa-lb-hero">
+          <span className="wa-lb-flakes" aria-hidden="true">
+            {Array.from({ length: 9 }, (_, i) => <PiSnowflakeFill key={i} />)}
+          </span>
+          <div className="wa-lb-hero-text">
+            <p className="wa-lb-kicker"><PiTrophyFill aria-hidden="true" /> {W.name} · {tab.label}</p>
+            <h1>{club ? `${club.name} board` : "Leaderboards"}</h1>
+            <p className="wa-lb-hero-sub">
+              {club
+                ? `Same points as the main board, ranked among ${club.name} members only.`
+                : "Points first, then days finished on time, then who got there first."}
+            </p>
+            <p className={`wa-lb-status${shown?.closed ? " is-closed" : ""}`}>
+              {shown?.closed ? <PiFlagCheckeredFill aria-hidden="true" /> : <span className="wa-lb-live" aria-hidden="true" />}
+              {shown?.closed
+                ? "Board closed. Winners are checked before they're announced."
+                : `Live · closes end of ${closeInfo.weekday} ${closeInfo.label} (IST)`}
             </p>
           </div>
-          <Link className="wa-btn wa-btn-ghost" to="/winterarc/challenge">Back to {W.name}</Link>
+          <MyCard board={shown} />
         </header>
 
-        {isEcp && (
-          <div className="wa-board-switch" role="group" aria-label="Who is on the board">
-            {[["all", "Everyone"], ["ecp", "E-Cell RBU (ECP)"]].map(([k, l]) => (
+        <div className="wa-lb-controls">
+          <div className="wa-lb-tabs" role="tablist" aria-label="Choose a board">
+            {TABS.map((t) => (
               <button
-                key={k}
+                key={t.label}
                 type="button"
-                aria-pressed={board === k}
-                className={board === k ? "is-on" : ""}
-                onClick={() => {
-                  setError(null);
-                  setBoard(k);
-                }}
+                role="tab"
+                aria-selected={week === t.week}
+                className="wa-lb-tab"
+                onClick={() => setWeek(t.week)}
               >
-                {l}
+                <span>{t.label}</span>
+                <small>{t.dates}</small>
               </button>
             ))}
           </div>
-        )}
-
-        {ecp && <EcpReferrals />}
-
-        <div className="wa-tabs" role="tablist" aria-label="Choose a board">
-          {TABS.map((t) => (
-            <button
-              key={t.label}
-              type="button"
-              role="tab"
-              aria-selected={week === t.week}
-              className="wa-tab"
-              onClick={() => setWeek(t.week)}
-            >
-              <span>{t.label}</span>
-              <small>{t.dates}</small>
-            </button>
-          ))}
+          {myClub && (
+            <div className="wa-lb-switch" role="group" aria-label="Who is on the board">
+              {[["all", "Everyone", PiUsersThreeFill], [myClub.key, myClub.name, PiFireFill]].map(([k, l, Icon]) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={board === k}
+                  className={board === k ? "is-on" : ""}
+                  onClick={() => {
+                    setError(null);
+                    setBoard(k);
+                  }}
+                >
+                  <Icon aria-hidden="true" /> {l}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        <p className={`wa-board-status${shown?.closed ? " is-closed" : ""}`}>
-          <PiClockBold aria-hidden="true" />
-          {shown?.closed
-            ? "This board has closed. Winners are checked before they're announced."
-            : `Closes at the end of ${closeInfo.weekday} ${closeInfo.label} (IST).`}
-        </p>
+        {club && <PartnerReferrals key={club.key} club={club} />}
 
         {!shown ? (
-          <div className="wa-skeleton" />
-        ) : shown.rows.length === 0 ? (
-          <div className="wa-board-empty">
-            <span className="wa-icon-tile"><PiTrophyBold aria-hidden="true" /></span>
-            <div>
-              <h2>No points on this board yet</h2>
-              <p>Names appear here as people finish their days.</p>
-              <Link className="wa-btn wa-btn-primary wa-btn-small" to="/winterarc/challenge">
-                Go to today's task <PiArrowRightBold aria-hidden="true" />
-              </Link>
-            </div>
+          <div className="wa-lb-skeleton" />
+        ) : players === 0 ? (
+          <div className="wa-lb-empty">
+            <ol className="wa-lb-podium is-ghost" aria-hidden="true">
+              {MEDALS.map((m, place) => (
+                <li key={m} className={`wa-lb-step is-${m}`} style={{ order: PODIUM_ORDER.indexOf(place + 1) }}>
+                  <span className="wa-lb-step-block"><span className="wa-lb-medal">{place + 1}</span></span>
+                </li>
+              ))}
+            </ol>
+            <h2>The podium is empty</h2>
+            <p>Finish a day's questions and your name goes up here. First points take first place.</p>
+            <Link className="wa-btn wa-btn-primary wa-btn-small" to="/winterarc/challenge">
+              Go to today's task <PiArrowRightBold aria-hidden="true" />
+            </Link>
           </div>
         ) : (
           <>
             <Podium rows={podium} />
-            {rest.length > 0 && <ol className="wa-ranks" aria-label="Everyone else">{rest.map((r) => <Row key={`${r.rank}-${r.name}`} r={r} />)}</ol>}
-            {shown.me && !meShown && (
-              <ol className="wa-ranks wa-ranks-me" aria-label="Your place"><Row r={shown.me} /></ol>
+            {rest.length > 0 && (
+              <ol className="wa-lb-list" aria-label="Everyone else">
+                {rest.map((r, i) => <Row key={`${r.rank}-${r.name}`} r={r} top={top} i={i} />)}
+              </ol>
             )}
+            {shown.me && !meShown && (
+              <ol className="wa-lb-list wa-lb-pinned" aria-label="Your place"><Row r={shown.me} top={top} /></ol>
+            )}
+            <p className="wa-lb-foot">
+              Top {players} shown. Names are first name and last initial.{" "}
+              <Link to="/winterarc/rules">How the boards work</Link>
+            </p>
           </>
         )}
       </div>

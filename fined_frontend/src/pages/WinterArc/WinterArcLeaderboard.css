@@ -1,0 +1,382 @@
+/* WinterArc leaderboards (WinterArcLeaderboard.jsx): the game look.
+   Brand tokens come from .wa (WinterArcLanding.css): deep purple, gold with
+   the ink offset shadow, Jakarta numbers. Bolder than the hub on purpose:
+   a dark arena header, medal colours, chunky tabs, bars to the leader.
+   Headings are written ".wa .x h1/h2" so they beat the landing's ".wa h2". */
+
+.wa-lb {
+  --lb-gold: #FFB600;
+  --lb-gold-2: #FFE08A;
+  --lb-silver: #C9CEDD;
+  --lb-silver-2: #F1F3F9;
+  --lb-bronze: #E0915A;
+  --lb-bronze-2: #FBD9BF;
+  --lb-night: #1B1035;
+  --lb-night-2: #2C1466;
+}
+
+/* ---------- Arena header ---------- */
+.wa-lb-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 24px;
+  align-items: center;
+  padding: 30px 30px 28px;
+  border-radius: 24px;
+  color: #FFFFFF;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(74, 58, 255, 0.55), transparent 60%),
+    radial-gradient(80% 70% at 0% 100%, rgba(65, 0, 188, 0.6), transparent 70%),
+    linear-gradient(160deg, var(--lb-night-2), var(--lb-night));
+  border: 2px solid var(--wa-ink);
+  box-shadow: 6px 6px 0 0 var(--wa-ink);
+  animation: wa-rise 0.6s var(--wa-ease) both;
+}
+.wa-lb-flakes { position: absolute; inset: 0; pointer-events: none; }
+.wa-lb-flakes svg { position: absolute; color: rgba(255, 255, 255, 0.12); animation: wa-lb-drift 9s ease-in-out infinite alternate; }
+.wa-lb-flakes svg:nth-child(1) { top: 10%; left: 4%; font-size: 1.1rem; }
+.wa-lb-flakes svg:nth-child(2) { top: 62%; left: 10%; font-size: 0.8rem; animation-delay: -2s; }
+.wa-lb-flakes svg:nth-child(3) { top: 18%; left: 38%; font-size: 0.7rem; animation-delay: -4s; }
+.wa-lb-flakes svg:nth-child(4) { top: 78%; left: 44%; font-size: 1.3rem; animation-delay: -1s; }
+.wa-lb-flakes svg:nth-child(5) { top: 8%; left: 60%; font-size: 1.6rem; animation-delay: -6s; }
+.wa-lb-flakes svg:nth-child(6) { top: 46%; left: 56%; font-size: 0.7rem; animation-delay: -3s; }
+.wa-lb-flakes svg:nth-child(7) { top: 84%; left: 72%; font-size: 0.9rem; animation-delay: -5s; }
+.wa-lb-flakes svg:nth-child(8) { top: 30%; left: 92%; font-size: 1rem; animation-delay: -7s; }
+.wa-lb-flakes svg:nth-child(9) { top: 66%; left: 28%; font-size: 1.9rem; color: rgba(255, 255, 255, 0.07); }
+@keyframes wa-lb-drift { to { transform: translateY(10px) rotate(40deg); } }
+
+.wa-lb-hero-text { position: relative; min-width: 0; }
+.wa-lb-kicker {
+  margin: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--wa-action);
+  font-weight: 800;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lb-gold);
+}
+.wa .wa-lb-hero h1 {
+  margin: 10px 0 0;
+  color: #FFFFFF;
+  font-size: clamp(2rem, 5.4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+.wa-lb-hero-sub { margin: 10px 0 0 !important; color: rgba(255, 255, 255, 0.78); font-size: 1rem; max-width: 44ch; }
+.wa-lb-status {
+  margin: 16px 0 0 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-family: var(--wa-action);
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: #FFFFFF;
+}
+.wa-lb-status.is-closed { color: var(--lb-gold); border-color: rgba(255, 182, 0, 0.5); }
+.wa-lb-live { width: 9px; height: 9px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); animation: wa-lb-pulse 1.8s ease-out infinite; }
+@keyframes wa-lb-pulse { to { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); } }
+
+/* Your scorecard */
+.wa-lb-me {
+  position: relative;
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  color: var(--wa-ink);
+  border: 2px solid var(--wa-ink);
+  box-shadow: 5px 5px 0 0 var(--lb-gold);
+  transform: rotate(1.5deg);
+}
+.wa-lb-me.is-loading { min-height: 170px; background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.2); box-shadow: none; }
+.wa-lb-me.is-gold { background: linear-gradient(160deg, #FFFFFF 40%, var(--lb-gold-2)); }
+.wa-lb-me.is-silver { background: linear-gradient(160deg, #FFFFFF 40%, var(--lb-silver-2)); }
+.wa-lb-me.is-bronze { background: linear-gradient(160deg, #FFFFFF 40%, var(--lb-bronze-2)); }
+.wa-lb-me-label { font-family: var(--wa-action); font-weight: 800; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wa-purple); }
+.wa-lb-me-rank { display: block; margin-top: 2px; font-family: var(--wa-display); font-weight: 800; font-size: 3.4rem; line-height: 1; letter-spacing: -0.05em; color: var(--wa-ink); }
+.wa-lb-me-stats { margin: 10px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wa-lb-me-stats div { padding: 8px 10px; border-radius: 12px; background: var(--wa-ice); }
+.wa-lb-me-stats dt { font-size: 0.7rem; font-weight: 800; color: var(--wa-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.wa-lb-me-stats dd { margin: 2px 0 0; font-family: var(--wa-display); font-weight: 800; font-size: 1.2rem; }
+.wa-lb-me-chase { margin: 12px 0 0 !important; display: flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 700; color: var(--wa-ink-2); line-height: 1.35; }
+.wa-lb-me-chase svg { flex: none; color: var(--wa-green); }
+
+/* ---------- Tabs and the partner switch ---------- */
+.wa-lb-controls { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.wa-lb-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 6px 8px 2px; scroll-snap-type: x proximity; min-width: 0; }
+.wa-lb-tab {
+  flex: none;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 98px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--wa-ink);
+  background: #FFFFFF;
+  box-shadow: 3px 3px 0 0 var(--wa-ink);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+}
+.wa-lb-tab span { font-family: var(--wa-display); font-weight: 800; font-size: 0.95rem; color: var(--wa-ink); }
+.wa-lb-tab small { font-size: 0.72rem; font-weight: 700; color: var(--wa-muted); }
+.wa-lb-tab:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 0 var(--wa-ink); }
+.wa-lb-tab:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 0 var(--wa-ink); }
+.wa-lb-tab[aria-selected="true"] { background: var(--lb-gold); }
+.wa-lb-tab[aria-selected="true"] small { color: var(--wa-ink-2); }
+.wa-lb-tab:focus-visible, .wa-lb-switch button:focus-visible { outline: 3px solid var(--wa-electric); outline-offset: 2px; }
+
+.wa-lb-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 9999px; background: var(--wa-ink); }
+.wa-lb-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  font-family: var(--wa-display);
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+}
+.wa-lb-switch button.is-on { background: var(--lb-gold); color: var(--wa-ink); }
+
+/* ---------- Podium ---------- */
+.wa-lb-podium {
+  list-style: none;
+  margin: 34px 0 20px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+.wa-lb-step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; animation: wa-lb-up 0.7s var(--wa-ease) both; }
+.wa-lb-step.is-gold { animation-delay: 0.15s; }
+.wa-lb-step.is-bronze { animation-delay: 0.3s; }
+@keyframes wa-lb-up { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+.wa-lb-crown { color: var(--lb-gold); font-size: 2rem; margin-bottom: -6px; filter: drop-shadow(2px 2px 0 var(--wa-ink)); animation: wa-lb-bob 2.4s ease-in-out infinite; }
+@keyframes wa-lb-bob { 50% { transform: translateY(-4px) rotate(-6deg); } }
+.wa-lb-step-name { margin-top: 10px; max-width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--wa-display); font-weight: 800; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wa-lb-step-points { margin: 4px 0 10px; padding: 3px 10px; border-radius: 9999px; background: var(--wa-ink); color: #FFFFFF; font-family: var(--wa-display); font-weight: 800; font-size: 0.88rem; }
+.wa-lb-step-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 14px;
+  border: 2px solid var(--wa-ink);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+}
+.wa-lb-step-block small { font-size: 0.74rem; font-weight: 800; color: rgba(23, 19, 33, 0.65); }
+.wa-lb-step.is-gold .wa-lb-step-block { height: 150px; background: linear-gradient(170deg, var(--lb-gold-2), var(--lb-gold)); box-shadow: 5px 0 0 0 var(--wa-ink); }
+.wa-lb-step.is-silver .wa-lb-step-block { height: 112px; background: linear-gradient(170deg, var(--lb-silver-2), var(--lb-silver)); }
+.wa-lb-step.is-bronze .wa-lb-step-block { height: 88px; background: linear-gradient(170deg, var(--lb-bronze-2), var(--lb-bronze)); }
+.wa-lb-podium:not(.is-ghost) { border-bottom: 3px solid var(--wa-ink); }
+.wa-lb-medal {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid var(--wa-ink);
+  box-shadow: 2px 2px 0 0 var(--wa-ink);
+  font-family: var(--wa-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--wa-ink);
+}
+.wa-lb-step.is-me .wa-lb-step-block { outline: 3px dashed var(--wa-purple); outline-offset: -8px; }
+
+/* Avatars with medal rings */
+.wa-lb-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-family: var(--wa-display);
+  font-weight: 800;
+  color: var(--wa-purple);
+  background: var(--wa-ice);
+  border: 2px solid var(--wa-ink);
+}
+.wa-lb-avatar.is-md { width: 38px; height: 38px; font-size: 0.82rem; }
+.wa-lb-avatar.is-lg { width: 64px; height: 64px; font-size: 1.2rem; box-shadow: 3px 3px 0 0 var(--wa-ink); }
+.wa-lb-avatar.is-gold { background: var(--lb-gold-2); color: var(--wa-ink); box-shadow: 0 0 0 4px var(--lb-gold), 3px 3px 0 4px var(--wa-ink); }
+.wa-lb-avatar.is-silver { background: var(--lb-silver-2); color: var(--wa-ink); box-shadow: 0 0 0 4px var(--lb-silver), 3px 3px 0 4px var(--wa-ink); }
+.wa-lb-avatar.is-bronze { background: var(--lb-bronze-2); color: var(--wa-ink); box-shadow: 0 0 0 4px var(--lb-bronze), 3px 3px 0 4px var(--wa-ink); }
+
+.wa-lb-you {
+  flex: none;
+  font-style: normal;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: var(--wa-purple);
+  color: #FFFFFF;
+  font-family: var(--wa-action);
+  font-weight: 800;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- The ranked list ---------- */
+.wa-lb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wa-lb-row {
+  display: grid;
+  grid-template-columns: 42px 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--wa-border);
+  animation: wa-rise 0.45s var(--wa-ease) both;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.wa-lb-row:hover { transform: translateX(3px); border-color: var(--wa-purple-border); }
+.wa-lb-rank {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--wa-sky);
+  font-family: var(--wa-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--wa-ink-3);
+}
+.wa-lb-row.is-top10 .wa-lb-rank { background: var(--wa-purple-surface); color: var(--wa-purple); border: 1.5px solid var(--wa-purple-border); }
+.wa-lb-who { min-width: 0; display: grid; gap: 6px; }
+.wa-lb-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 800; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wa-lb-bar { height: 7px; border-radius: 9999px; background: var(--wa-ice); overflow: hidden; }
+.wa-lb-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--wa-electric), var(--wa-purple)); transform-origin: left; animation: wa-lb-grow 0.9s var(--wa-ease) both; }
+@keyframes wa-lb-grow { from { transform: scaleX(0); } }
+.wa-lb-points { display: flex; flex-direction: column; align-items: flex-end; }
+.wa-lb-points strong { font-family: var(--wa-display); font-weight: 800; font-size: 1.2rem; line-height: 1.1; }
+.wa-lb-points small { font-size: 0.72rem; font-weight: 700; color: var(--wa-muted); white-space: nowrap; }
+.wa-lb-row.is-me { background: var(--wa-gold-tint); border: 2px solid var(--wa-ink); box-shadow: 4px 4px 0 0 var(--lb-gold); }
+.wa-lb-row.is-me .wa-lb-rank { background: var(--lb-gold); color: var(--wa-ink); border: 0; }
+.wa-lb-row.is-me .wa-lb-bar span { background: linear-gradient(90deg, var(--lb-gold-2), var(--lb-gold)); }
+.wa-lb-pinned { margin-top: 12px; position: sticky; bottom: 12px; z-index: 2; }
+.wa-lb-foot { margin: 16px 0 0 !important; text-align: center; font-size: 0.84rem; color: var(--wa-muted); }
+.wa-lb-foot a { color: var(--wa-purple); font-weight: 700; }
+
+/* ---------- Partner referral race ---------- */
+.wa-lb-race {
+  margin-top: 20px;
+  padding: 22px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  border: 2px solid var(--wa-ink);
+  box-shadow: 5px 5px 0 0 var(--wa-purple);
+  animation: wa-rise 0.5s var(--wa-ease) both;
+}
+.wa-lb-race-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; }
+.wa-lb-race-prize {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--wa-ink);
+  color: var(--lb-gold);
+  font-family: var(--wa-display);
+  font-weight: 800;
+  font-size: 1.9rem;
+  letter-spacing: -0.04em;
+  transform: rotate(-3deg);
+}
+.wa-lb-race .wa-lb-kicker { color: var(--wa-purple); }
+.wa .wa-lb-race h2 { margin: 4px 0 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+.wa-lb-race-head p:last-child { margin: 6px 0 0 !important; font-size: 0.9rem; color: var(--wa-ink-3); line-height: 1.5; }
+.wa-lb-race-me { margin: 16px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wa-lb-race-me div { padding: 10px 12px; border-radius: 14px; background: var(--wa-ice); }
+.wa-lb-race-me dt { font-size: 0.72rem; font-weight: 800; color: var(--wa-muted); }
+.wa-lb-race-me dd { margin: 2px 0 0; font-family: var(--wa-display); font-weight: 800; font-size: 1.35rem; }
+.wa-lb-race-list { list-style: none; margin: 14px 0 16px; padding: 0; display: grid; gap: 8px; }
+.wa-lb-race-list li { display: grid; grid-template-columns: 36px minmax(0, 9rem) minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.wa-lb-race-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 800; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wa-lb-race-track { height: 12px; border-radius: 9999px; background: var(--wa-ice); border: 1.5px solid var(--wa-ink); overflow: hidden; }
+.wa-lb-race-track span { display: block; height: 100%; background: var(--wa-purple); animation: wa-lb-grow 0.9s var(--wa-ease) both; transform-origin: left; }
+.wa-lb-race-list li.is-me .wa-lb-race-track span { background: var(--lb-gold); }
+.wa-lb-race-list li.is-me .wa-lb-rank { background: var(--lb-gold); color: var(--wa-ink); }
+.wa-lb-race-list strong { font-family: var(--wa-display); font-weight: 800; font-size: 1.05rem; min-width: 1.5ch; text-align: right; }
+
+/* ---------- Empty board and loading ---------- */
+.wa-lb-empty {
+  margin-top: 22px;
+  padding: 26px 24px 28px;
+  text-align: center;
+  border-radius: 22px;
+  background: #FFFFFF;
+  border: 2px dashed var(--wa-purple-border);
+}
+.wa-lb-podium.is-ghost { margin: 0 auto 18px; max-width: 320px; opacity: 0.55; }
+.wa-lb-podium.is-ghost .wa-lb-step-block { border-style: dashed; box-shadow: none; }
+.wa-lb-podium.is-ghost .wa-lb-step.is-gold .wa-lb-step-block { height: 110px; }
+.wa-lb-podium.is-ghost .wa-lb-step.is-silver .wa-lb-step-block { height: 80px; }
+.wa-lb-podium.is-ghost .wa-lb-step.is-bronze .wa-lb-step-block { height: 60px; }
+.wa .wa-lb-empty h2 { margin: 0; font-size: 1.35rem; font-weight: 800; }
+.wa-lb-empty p { margin: 6px auto 16px !important; max-width: 40ch; color: var(--wa-ink-3); }
+.wa-lb-skeleton {
+  margin-top: 26px;
+  height: 320px;
+  border-radius: 22px;
+  background: linear-gradient(100deg, #FFFFFF 30%, var(--wa-ice) 50%, #FFFFFF 70%) 0 0 / 300% 100%;
+  border: 1px solid var(--wa-border);
+  animation: wa-shine 1.4s ease-in-out infinite;
+}
+.wa-lb-skeleton.is-short { height: 180px; margin-top: 20px; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 720px) {
+  .wa-lb-hero { grid-template-columns: minmax(0, 1fr); padding: 24px 20px 22px; gap: 18px; box-shadow: 4px 4px 0 0 var(--wa-ink); }
+  .wa-lb-me { transform: none; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .wa-lb-me-label { grid-column: 1 / -1; }
+  .wa-lb-me-rank { font-size: 2.8rem; }
+  .wa-lb-me-stats { margin: 0; }
+  .wa-lb-me-chase { grid-column: 1 / -1; }
+  .wa-lb-me.is-loading { min-height: 120px; }
+  .wa-lb-controls { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+  .wa-lb-tabs { max-width: 100%; }
+  .wa-lb-switch { align-self: flex-start; }
+}
+@media (max-width: 600px) {
+  .wa-lb-podium { gap: 8px; margin-top: 30px; }
+  .wa-lb-step.is-gold .wa-lb-step-block { height: 118px; }
+  .wa-lb-step.is-silver .wa-lb-step-block { height: 88px; }
+  .wa-lb-step.is-bronze .wa-lb-step-block { height: 68px; }
+  .wa-lb-step-block small { display: none; }
+  .wa-lb-avatar.is-lg { width: 50px; height: 50px; font-size: 1rem; }
+  .wa-lb-step-name { font-size: 0.88rem; }
+  .wa-lb-medal { width: 36px; height: 36px; font-size: 1.05rem; }
+  .wa-lb-row { grid-template-columns: 36px 32px minmax(0, 1fr) auto; gap: 10px; padding: 10px; }
+  .wa-lb-rank { width: 32px; height: 32px; font-size: 0.88rem; }
+  .wa-lb-avatar.is-md { width: 32px; height: 32px; font-size: 0.74rem; }
+  .wa-lb-race { padding: 18px 16px; }
+  .wa-lb-race-head { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .wa-lb-race-prize { justify-self: start; font-size: 1.6rem; }
+  .wa-lb-race-me dd { font-size: 1.15rem; }
+  .wa-lb-race-list li { grid-template-columns: 32px minmax(0, 6.5rem) minmax(0, 1fr) auto; gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-lb-hero, .wa-lb-step, .wa-lb-row, .wa-lb-race, .wa-lb-bar span, .wa-lb-race-track span,
+  .wa-lb-flakes svg, .wa-lb-crown, .wa-lb-live, .wa-lb-skeleton { animation: none !important; }
+}
