@@ -6,7 +6,12 @@
 #   People           search the list; one person's points, days, resets,
 #                    friends and history; grant or take back points (with a
 #                    reason), gift a reset, disqualify or reinstate.
-#   Winners          each board's top 10 with what's needed to verify them.
+#   Winners          each board's top 10 with what's needed to verify them;
+#                    ecp=true gives the same board for E-Cell RBU Community
+#                    Program members only (daily ECP toppers, ECP internship).
+#   ECP              check E-Cell's member list against who picked
+#                    "E Cell, RBU" (the list is never stored), and mark or
+#                    unmark someone as an ECP member.
 #
 # Nothing is deleted except a rejection being undone (it carries 0 points).
 # Awards land in the current week, never in one that has closed.
@@ -24,6 +29,7 @@ from app.dependencies import AuthUser, require_admin
 from app.integrations.supabase_client import supabase
 from app.routes import winterarc_days as days_api
 from app.routes.winterarc import canonical_email
+from app.services import winterarc_ecp as E
 from app.services import winterarc_rules as R
 
 router = APIRouter(prefix="/winterarc/admin", tags=["WinterArc"])
@@ -45,7 +51,7 @@ DISPOSABLE = {
     "maildrop.cc", "fakeinbox.com", "throwawaymail.com", "mintemail.com", "emailondeck.com",
 }
 WAITLIST_COLUMNS = ("id, email, email_canonical, name, college, referral_code, referred_by_code, "
-                    "created_at, disqualified_at, disqualified_reason")
+                    "created_at, disqualified_at, disqualified_reason, heard_from")
 
 
 class DecideRequest(BaseModel):
@@ -61,6 +67,15 @@ class GrantRequest(BaseModel):
 
 class ReasonRequest(BaseModel):
     reason: str = Field(min_length=3, max_length=300)
+
+
+class EcpCheckRequest(BaseModel):
+    # E-Cell's member list: one email or full name per entry
+    entries: list[str] = Field(max_length=5000)
+
+
+class EcpMarkRequest(BaseModel):
+    on: bool
 
 
 # --- Lookups -----------------------------------------------------------------
@@ -350,9 +365,11 @@ async def reinstate(person_id: str, user: AuthUser = Depends(require_admin)):
 # --- Winners -----------------------------------------------------------------
 
 @router.get("/winners")
-async def winners(week: Optional[int] = None, day: Optional[int] = None, user: AuthUser = Depends(require_admin)):
+async def winners(week: Optional[int] = None, day: Optional[int] = None, ecp: bool = False,
+                  user: AuthUser = Depends(require_admin)):
     """A board's top 10 with email, college and account, for verifying:
-    a day's board (day=1..30, migration 014), a week's, or the final board."""
+    a day's board (day=1..30, migration 014), a week's, or the final board.
+    ecp=true: that board for ECP members only, ranked among them."""
     if week is not None and week not in [w for w, _, _ in R.WEEKS]:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no such week.")
     if day is not None and not R.valid_day(day):
@@ -364,6 +381,9 @@ async def winners(week: Optional[int] = None, day: Optional[int] = None, user: A
         cols = "email, display_name, points, on_time_days, rank, reached_at"
 
     def top():
+        if ecp:
+            eq = {"day_no": day} if day else {"week_no": week} if week else {}
+            return E.rerank(E.board_rows(supabase, view, cols, E.emails(E.members(supabase)), **eq))[:10]
         q = supabase.from_(view).select(cols)
         if day:
             q = q.eq("day_no", day)
@@ -380,6 +400,7 @@ async def winners(week: Optional[int] = None, day: Optional[int] = None, user: A
     return {
         "week": week,
         "day": day,
+        "ecp": ecp,
         "closed": now >= closes,
         "closes_at": closes.isoformat(),
         "prize": R.DAILY_PRIZE if day else None,
@@ -387,3 +408,71 @@ async def winners(week: Optional[int] = None, day: Optional[int] = None, user: A
                   "name": (by_email.get(r["email"]) or {}).get("name"),
                   "college": (by_email.get(r["email"]) or {}).get("college")} for r in rows],
     }
+
+
+# --- ECP (E-Cell RBU Community Program) -------------------------------------
+
+def _norm_name(name) -> str:
+    return " ".join((name or "").lower().split())
+
+
+def ecp_check(people: list, entries: list) -> dict:
+    """Match E-Cell's member list (emails or full names) against the WinterArc
+    list. Returns the ECP sign-ups (each marked on the list or not), people on
+    the list who picked something else (so they can be marked), and list
+    entries that match nobody. Emails match by inbox; names match exactly,
+    ignoring case and spaces."""
+    emails, names = set(), set()
+    for raw in entries:
+        e = (raw or "").strip()
+        if not e:
+            continue
+        if "@" in e:
+            emails.add(canonical_email(e))
+        else:
+            names.add(_norm_name(e))
+    matched_emails, matched_names = set(), set()
+
+    def on_list(p):
+        c = p.get("email_canonical") or canonical_email(p.get("email") or "")
+        n = _norm_name(p.get("name"))
+        hit = False
+        if c in emails:
+            matched_emails.add(c)
+            hit = True
+        if n and n in names:
+            matched_names.add(n)
+            hit = True
+        return hit
+
+    signed = [p for p in people if p.get("heard_from") == E.ECP]
+    others = [p for p in people if p.get("heard_from") != E.ECP]
+    pick = lambda p: {k: p.get(k) for k in ("id", "name", "email", "college", "heard_from", "disqualified_at")}
+    ecp_rows = [{**pick(p), "on_list": on_list(p)} for p in signed]
+    listed_other = [pick(p) for p in others if on_list(p)]
+    return {
+        "ecp_signups": sorted(ecp_rows, key=lambda r: (r["on_list"], (r["name"] or "").lower())),
+        "listed_other": listed_other,
+        "not_found": sorted(emails - matched_emails) + sorted(names - matched_names),
+        "counts": {"ecp_signups": len(ecp_rows), "on_list": sum(r["on_list"] for r in ecp_rows),
+                   "not_on_list": sum(not r["on_list"] for r in ecp_rows), "listed_other": len(listed_other),
+                   "list_entries": len(emails) + len(names)},
+    }
+
+
+@router.post("/ecp/check")
+async def check_ecp_list(body: EcpCheckRequest, user: AuthUser = Depends(require_admin)):
+    """Check E-Cell's member list. The list is only compared here, never saved."""
+    people = await asyncio.to_thread(_all, WAITLIST, WAITLIST_COLUMNS)
+    return ecp_check(people, body.entries)
+
+
+@router.post("/people/{person_id}/ecp")
+async def mark_ecp(person_id: str, body: EcpMarkRequest, user: AuthUser = Depends(require_admin)):
+    """Mark someone as an ECP member (they're on E-Cell's list but picked
+    something else), or take it back (their answer becomes "other")."""
+    await asyncio.to_thread(_person, person_id)
+    await asyncio.to_thread(lambda: supabase.from_(WAITLIST).update(
+        {"heard_from": E.ECP if body.on else "other"}).eq("id", person_id).execute())
+    days_api.clear_cache()
+    return {"ok": True, "ecp": body.on}

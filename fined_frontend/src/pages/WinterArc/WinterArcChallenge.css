@@ -482,3 +482,21 @@
   display: grid; place-items: center; border: 1px solid var(--wa-border); background: var(--wa-white); color: var(--wa-ink-3); cursor: pointer;
 }
 .wa-welcome-close:focus-visible { outline: 3px solid var(--wa-electric); outline-offset: 2px; }
+
+
+/* ---------- E-Cell RBU (ECP) board ---------- */
+.wa-board-switch { margin-top: 20px; display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--wa-white); border: 1.5px solid var(--wa-border); }
+.wa-board-switch button { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-family: var(--wa-display); font-weight: 800; font-size: 0.9rem; color: var(--wa-ink-3); cursor: pointer; }
+.wa-board-switch button.is-on { background: var(--wa-purple); color: var(--wa-white); }
+.wa-ecp-ref { margin-top: 20px; padding: 18px; border-radius: 20px; background: var(--wa-white); border: 2px solid var(--wa-ink); box-shadow: 5px 6px 0 var(--wa-ink); }
+.wa-ecp-ref-head { display: flex; gap: 14px; align-items: flex-start; }
+.wa-ecp-ref-head h2 { margin: 0; font-family: var(--wa-display); font-weight: 800; font-size: 1.15rem; color: var(--wa-ink); }
+.wa-ecp-ref-head p { margin: 4px 0 0; font-size: 0.9rem; color: var(--wa-ink-3); }
+.wa-ecp-ref-icon { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 1.4rem; color: var(--wa-ink); background: var(--wa-amber); border: 2px solid var(--wa-ink); }
+.wa-ecp-ref-me { margin: 14px 0 0; padding: 12px 0; border-top: 1px dashed var(--wa-border); border-bottom: 1px dashed var(--wa-border); display: grid; grid-template-columns: repeat(3, 1fr); }
+.wa-ecp-ref-me div { text-align: center; }
+.wa-ecp-ref-me div + div { border-left: 1px solid var(--wa-border); }
+.wa-ecp-ref-me dt { font-size: 0.74rem; color: var(--wa-muted); font-weight: 700; }
+.wa-ecp-ref-me dd { margin: 2px 0 0; font-family: var(--wa-display); font-weight: 800; font-size: 1.3rem; color: var(--wa-purple); }
+.wa-ecp-ref-list { margin: 12px 0; }
+.wa-ecp-skeleton { height: 180px; margin-top: 20px; }

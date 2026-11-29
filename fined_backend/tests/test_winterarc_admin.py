@@ -85,7 +85,8 @@ def test_contest_windows():
     ist = lambda s: datetime.fromisoformat(s)
     assert R.contest_at(ist("2026-11-15T12:00:00+05:30")) == "nov"
     assert R.contest_at(ist("2026-11-30T23:59:00+05:30")) == "nov"
-    assert R.contest_at(ist("2026-12-01T00:00:01+05:30")) == "dec"
+    assert R.contest_at(ist("2026-12-10T23:59:00+05:30")) == "nov"
+    assert R.contest_at(ist("2026-12-11T00:00:01+05:30")) == "dec"
     assert R.contest_at(ist("2027-01-05T00:00:00+05:30")) == "dec"
 
 
@@ -94,7 +95,7 @@ def test_day_board_closes_after_full_window():
 
 
 def test_friends_must_finish_three_days():
-    # Decided 2026-11-17: a friend counts after 3 days; nov results on 4 Dec
+    # Decided 2026-11-17: a friend counts after 3 days; nov results on 11 Dec (extended 2026-11-29)
     assert R.REFERRAL_FRIEND_DAYS == 3
     assert R.REFERRAL_AWARD_MIN == 3
-    assert R.contest_results_on("nov") == "2026-12-04"
+    assert R.contest_results_on("nov") == "2026-12-11"

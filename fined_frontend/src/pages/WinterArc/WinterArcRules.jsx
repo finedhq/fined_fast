@@ -126,7 +126,7 @@ export default function WinterArcRules() {
                       <li>The {W.referralAwardName} is given twice, once for each referral contest below.</li>
                       {W.referralContests.map((c) => (
                         <li key={c.key}>
-                          {c.name}: the person whose invite link brings in the most friends{c.opens ? ` from ${c.opens}` : ""} until {c.closes} wins {c.prize}. A friend counts once they finish {c.friendDays}. Results on {c.results}.
+                          {c.name}: the person whose invite link brings in the most friends{c.opens ? ` from ${c.opens}` : ""} until {c.closes}{c.extended ? " (extended from 30 Nov)" : ""} wins {c.prize}. A friend counts once they finish {c.friendDays}. Results on {c.results}.
                         </li>
                       ))}
                       <li>To be eligible, you need at least {W.referralAwardMin} counted friends in that contest. If nobody reaches {W.referralAwardMin}, that contest's award is not given.</li>
@@ -159,7 +159,7 @@ export default function WinterArcRules() {
                   <li>Final leaderboard: {W.finalPrizes.map((p) => `${p.place} place ${p.amount}`).join(", ")}.</li>
                   <li>Daily prizes: {W.dailyPrizeTotal} in total, {W.dailyPrizeEach} to the top scorer of each of the {W.totalDays} days.</li>
                   {W.show.referralContest && (
-                    <li>{W.referralAwardName}: {W.referralContests.map((c) => `${c.prize} to the top referrer until ${c.closes.split(",")[0]}`).join(", and ")}, with at least {W.referralAwardMin} friends (see section 6).</li>
+                    <li>{W.referralAwardName}: {W.referralContests.map((c) => `${c.prize} to the top referrer until ${c.closes.split(",")[0]}${c.extended ? " (extended)" : ""}`).join(", and ")}, with at least {W.referralAwardMin} friends (see section 6).</li>
                   )}
                   {W.show.sponsor && W.sponsor && (
                     <li>

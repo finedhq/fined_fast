@@ -3,11 +3,13 @@
 // Ranked by points, then days finished on time, then who got there first.
 // Top 3 stand on a podium; everyone else is a ranked list; your own row
 // stays pinned at the bottom when you're outside the top 50.
+// E-Cell RBU Community Program (ECP) members also get an ECP board: the same
+// boards, ranked among ECP members only, plus the ECP referral prize.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PiArrowRightBold, PiClockBold, PiCrownSimpleFill, PiTrophyBold } from "react-icons/pi";
+import { PiArrowRightBold, PiClockBold, PiCrownSimpleFill, PiTrophyBold, PiUsersThreeBold } from "react-icons/pi";
 import { WINTERARC as W, dayInfo } from "./winterarcConfig";
-import { getWinterArcLeaderboard } from "../../services/api";
+import { getWinterArcEcpReferrals, getWinterArcLeaderboard } from "../../services/api";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 
 const TABS = [
@@ -57,26 +59,94 @@ function Row({ r }) {
   );
 }
 
+const ecpDate = (iso) =>
+  iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) : "";
+
+function EcpReferrals() {
+  // The ECP referral prize: the ECP member who brings in the most friends by 10 Dec
+  const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    getWinterArcEcpReferrals().then((d) => live && setData(d)).catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (failed) return null;
+  if (!data) return <div className="wa-skeleton wa-ecp-skeleton" />;
+  const mine = data.me;
+  return (
+    <section className="wa-ecp-ref" aria-labelledby="wa-ecp-ref-title">
+      <div className="wa-ecp-ref-head">
+        <span className="wa-ecp-ref-icon" aria-hidden="true"><PiUsersThreeBold /></span>
+        <div>
+          <h2 id="wa-ecp-ref-title">{data.prize} ECP referral prize</h2>
+          <p>
+            For the ECP member who brings in the most friends by {ecpDate(data.closes_at)}. A friend counts once they join
+            with your link and finish Days 1, 2 and 3 by {ecpDate(data.closes_at)}. Results on {ecpDate(data.results_on)}.
+          </p>
+        </div>
+      </div>
+      <dl className="wa-ecp-ref-me">
+        <div><dt>Your friends who count</dt><dd>{mine ? mine.friends : 0}</dd></div>
+        <div><dt>Friends who joined</dt><dd>{mine ? mine.joined : 0}</dd></div>
+        <div><dt>Your ECP rank</dt><dd>{mine && mine.friends > 0 ? `#${mine.rank}` : "-"}</dd></div>
+      </dl>
+      {data.rows.length > 0 && (
+        <ol className="wa-ranks wa-ecp-ref-list" aria-label="Top ECP referrers">
+          {data.rows.slice(0, 5).map((r) => (
+            <li key={`${r.rank}-${r.name}`} className={`wa-rank-row${r.me ? " is-me" : ""}`}>
+              <span className="wa-rank-num">#{r.rank}</span>
+              <Avatar name={r.name} />
+              <span className="wa-rank-name">
+                {r.name}{r.me ? " (you)" : ""}
+                <small>{r.joined} joined</small>
+              </span>
+              <span className="wa-rank-points">{r.friends}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <Link className="wa-btn wa-btn-ghost wa-btn-small" to="/winterarc/challenge">
+        Get your invite link <PiArrowRightBold aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
+
 function Board() {
   const [week, setWeek] = useState(1);
+  const [board, setBoard] = useState("all"); // "all" or "ecp" (ECP members only)
+  const [isEcp, setIsEcp] = useState(false);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     document.title = `Leaderboards | ${W.name} | FinEd`;
     let live = true;
-    getWinterArcLeaderboard(week).then((d) => live && setData(d)).catch((e) => live && setError(e));
+    getWinterArcLeaderboard(week, board === "ecp" ? "ecp" : null)
+      .then((d) => {
+        if (!live) return;
+        setData(d);
+        if (d.ecp) setIsEcp(true);
+      })
+      .catch((e) => live && setError(e));
     return () => {
       live = false;
     };
-  }, [week]);
+  }, [week, board]);
 
-  if (error?.status === 403) return <JoinFirst />;
-  if (error) return <WinterArcMessage icon="error" title="Something went wrong">{error.message}</WinterArcMessage>;
+  if (error?.status === 403 && board !== "ecp") return <JoinFirst />;
+  if (error && !(error.status === 403 && board === "ecp")) {
+    return <WinterArcMessage icon="error" title="Something went wrong">{error.message}</WinterArcMessage>;
+  }
 
   const tab = TABS.find((t) => t.week === week);
   const closeInfo = dayInfo(tab.closes);
-  const shown = data && (data.week ?? null) === week ? data : null; // the board for the chosen tab
+  // the board for the chosen tab
+  const shown = data && (data.week ?? null) === week && (data.board || "all") === board ? data : null;
+  const ecp = board === "ecp";
   const podium = shown ? shown.rows.slice(0, 3) : [];
   const rest = shown ? shown.rows.slice(3) : [];
   const meShown = shown?.rows.some((r) => r.me);
@@ -86,11 +156,36 @@ function Board() {
       <div className="wa-wrap wa-narrow">
         <header className="wa-app-head">
           <div>
-            <h1>Leaderboards</h1>
-            <p className="wa-app-sub">Ranked by points, then days finished on time, then who got there first.</p>
+            <h1>{ecp ? "E-Cell RBU board" : "Leaderboards"}</h1>
+            <p className="wa-app-sub">
+              {ecp
+                ? "The same points as the main board, ranked among E-Cell RBU community members only. Daily ECP toppers are shared in the ECP group."
+                : "Ranked by points, then days finished on time, then who got there first."}
+            </p>
           </div>
           <Link className="wa-btn wa-btn-ghost" to="/winterarc/challenge">Back to {W.name}</Link>
         </header>
+
+        {isEcp && (
+          <div className="wa-board-switch" role="group" aria-label="Who is on the board">
+            {[["all", "Everyone"], ["ecp", "E-Cell RBU (ECP)"]].map(([k, l]) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={board === k}
+                className={board === k ? "is-on" : ""}
+                onClick={() => {
+                  setError(null);
+                  setBoard(k);
+                }}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {ecp && <EcpReferrals />}
 
         <div className="wa-tabs" role="tablist" aria-label="Choose a board">
           {TABS.map((t) => (

@@ -1,0 +1,150 @@
+"""E-Cell RBU Community Program (ECP) perks: who counts as ECP, the ECP-only
+boards (ranked among ECP members), the ECP referral prize, and the admin's
+member-list check. No database: the engine tests' in-memory stand-in."""
+import asyncio
+
+import pytest
+from fastapi import HTTPException
+
+from app.dependencies import AuthUser
+from app.routes import winterarc as wa
+from app.routes import winterarc_days as wd
+from app.routes.winterarc_admin import ecp_check
+from app.services import winterarc_ecp as E
+from test_winterarc_engine import DB
+
+ECP_ME = AuthUser(email="ecp@x.com", sub="e1")
+OTHER = AuthUser(email="other@x.com", sub="o1")
+ADMIN = AuthUser(email="boss@x.com", sub="a1", roles=["Admin"])
+
+
+def run(coro):
+    return asyncio.run(coro)
+
+
+def board_row(email, name, points, rank, reached="2026-12-02T10:00:00+05:30"):
+    return {"email": email, "display_name": name, "points": points, "on_time_days": 1, "rank": rank, "reached_at": reached}
+
+
+@pytest.fixture
+def db(monkeypatch):
+    fake = DB()
+    monkeypatch.setattr(wd, "supabase", fake)
+    wd.clear_cache()
+    fake.tables["winterarc_waitlist"] = [
+        {"id": "w1", "email": "ecp@x.com", "name": "Asha Rao", "referral_code": "AAA111", "heard_from": "ecell_rbu"},
+        {"id": "w2", "email": "ecp2@x.com", "name": "Vikram Shah", "referral_code": "BBB222", "heard_from": "ecell_rbu"},
+        {"id": "w3", "email": "ecp3@x.com", "name": "Neha", "referral_code": "CCC333", "heard_from": "ecell_rbu"},
+        {"id": "w4", "email": "other@x.com", "name": "Om Pal", "referral_code": "DDD444", "heard_from": "instagram"},
+        {"id": "w5", "email": "gone@x.com", "name": "Gone", "referral_code": "EEE555", "heard_from": "ecell_rbu",
+         "disqualified_at": "2026-12-01T00:00:00+05:30"},
+    ]
+    fake.tables["winterarc_board_final"] = [
+        board_row("other@x.com", "Om P.", 120, 1),
+        board_row("ecp2@x.com", "Vikram S.", 100, 2),
+        board_row("ecp@x.com", "Asha R.", 90, 3),
+        board_row("gone@x.com", "Gone", 90, 3),
+        board_row("ecp3@x.com", "Neha", 90, 3, reached="2026-12-02T11:00:00+05:30"),
+    ]
+    fake.tables["winterarc_board_week"] = [
+        {**board_row("ecp@x.com", "Asha R.", 40, 1), "week_no": 1},
+        {**board_row("other@x.com", "Om P.", 30, 2), "week_no": 1},
+        {**board_row("ecp2@x.com", "Vikram S.", 50, 1), "week_no": 2},
+    ]
+    fake.tables["winterarc_referral_contests"] = [
+        {"contest": "nov", "code": "DDD444", "referrer_name": "Om Pal", "referrals": 9, "reached_at": "2026-12-05", "rank": 1, "joined": 9},
+        {"contest": "nov", "code": "BBB222", "referrer_name": "Vikram Shah", "referrals": 4, "reached_at": "2026-12-06", "rank": 2, "joined": 6},
+        {"contest": "nov", "code": "AAA111", "referrer_name": "Asha Rao", "referrals": 2, "reached_at": "2026-12-04", "rank": 3, "joined": 5},
+        {"contest": "dec", "code": "AAA111", "referrer_name": "Asha Rao", "referrals": 7, "reached_at": "2026-12-20", "rank": 1, "joined": 7},
+    ]
+    return fake
+
+
+def test_rerank_keeps_order_and_ties():
+    rows = [{"rank": 7, "reached_at": "b"}, {"rank": 2, "reached_at": "a"}, {"rank": 7, "reached_at": "a"}, {"rank": 9}]
+    out = E.rerank(rows)
+    assert [r["rank"] for r in out] == [1, 2, 2, 4]
+    assert [r["board_rank"] for r in out] == [2, 7, 7, 9]
+
+
+def test_short_name():
+    assert E.short_name("asha rao") == "asha R."
+    assert E.short_name("Neha") == "Neha"
+    assert E.short_name(None) == "WinterArc player"
+
+
+def test_ecp_board_is_ranked_among_ecp_members(db):
+    out = run(wd.leaderboard(None, "ecp", ECP_ME))
+    assert out["board"] == "ecp" and out["ecp"] is True
+    # Om (not ECP) and Gone (disqualified) are left out; the tie at 90 stays a tie
+    assert [(r["name"], r["rank"]) for r in out["rows"]] == [("Vikram S.", 1), ("Asha R.", 2), ("Neha", 2)]
+    assert out["me"]["name"] == "Asha R." and out["me"]["me"] is True
+
+
+def test_ecp_weekly_board(db):
+    out = run(wd.leaderboard(1, "ecp", ECP_ME))
+    assert [(r["name"], r["rank"]) for r in out["rows"]] == [("Asha R.", 1)]
+
+
+def test_ecp_board_only_for_ecp_members(db):
+    with pytest.raises(HTTPException) as e:
+        run(wd.leaderboard(None, "ecp", OTHER))
+    assert e.value.status_code == 403
+    assert run(wd.leaderboard(None, "ecp", ADMIN))["rows"]  # admins can look
+
+
+def test_main_board_says_whether_you_are_ecp(db):
+    assert run(wd.leaderboard(None, None, ECP_ME))["ecp"] is True
+    out = run(wd.leaderboard(None, None, OTHER))
+    assert out["ecp"] is False and out["board"] == "all"
+    assert len(out["rows"]) == 5
+
+
+def test_unknown_board_is_404(db):
+    with pytest.raises(HTTPException) as e:
+        run(wd.leaderboard(None, "college", ECP_ME))
+    assert e.value.status_code == 404
+
+
+def test_ecp_referral_race(db):
+    out = run(wd.ecp_referrals(ECP_ME))
+    # the 'nov' contest (to 10 Dec), ECP referrers only
+    assert [(r["name"], r["friends"], r["rank"]) for r in out["rows"]] == [("Vikram S.", 4, 1), ("Asha R.", 2, 2)]
+    assert out["rows"][0]["leading"] and not out["rows"][1]["leading"]
+    assert out["me"]["rank"] == 2 and out["me"]["me"]
+    assert out["prize"] == "₹500" and out["closes_at"].startswith("2026-12-10T23:59:59")
+    assert out["results_on"] == "2026-12-11"
+
+
+def test_ecp_referral_race_only_for_ecp_members(db):
+    with pytest.raises(HTTPException) as e:
+        run(wd.ecp_referrals(OTHER))
+    assert e.value.status_code == 403
+
+
+def test_referral_rows_need_one_counted_friend(db):
+    db.tables["winterarc_referral_contests"] = [
+        {"contest": "nov", "code": "AAA111", "referrer_name": "Asha Rao", "referrals": 0, "reached_at": None, "rank": 1, "joined": 3},
+    ]
+    rows = E.referral_rows(db, E.members(db))
+    assert rows[0]["eligible"] is False and rows[0]["leading"] is False
+
+
+# --- Sign-up -----------------------------------------------------------------
+
+def test_ecell_rbu_is_a_sign_up_answer():
+    assert "ecell_rbu" in wa.HEARD_FROM
+
+
+def test_admin_list_check():
+    people = [
+        {"id": "1", "email": "a.b@gmail.com", "name": "Asha Rao", "heard_from": "ecell_rbu"},
+        {"id": "2", "email": "x@x.com", "name": "Not Listed", "heard_from": "ecell_rbu"},
+        {"id": "3", "email": "om@x.com", "name": "Om Pal", "heard_from": "college"},
+        {"id": "4", "email": "z@x.com", "name": "Zed", "heard_from": "friend"},
+    ]
+    out = ecp_check(people, ["AB+wa@gmail.com", "  om   PAL ", "nobody@x.com", "", "Ghost Name"])
+    assert {r["id"]: r["on_list"] for r in out["ecp_signups"]} == {"1": True, "2": False}
+    assert [p["id"] for p in out["listed_other"]] == ["3"]
+    assert out["not_found"] == ["nobody@x.com", "ghost name"]
+    assert out["counts"] == {"ecp_signups": 2, "on_list": 1, "not_on_list": 1, "listed_other": 1, "list_entries": 4}

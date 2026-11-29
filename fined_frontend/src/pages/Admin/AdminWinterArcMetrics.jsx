@@ -78,6 +78,8 @@ export default function AdminWinterArcMetrics() {
   const [contest, setContest] = useState(null);
   // Which contest to show: the one running now (null) or a chosen one
   const [contestKey, setContestKey] = useState(null);
+  // ECP only: the ECP referral prize (most friends by 10 Dec, ECP referrers only)
+  const [contestEcp, setContestEcp] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -85,13 +87,13 @@ export default function AdminWinterArcMetrics() {
   }, []);
   useEffect(() => {
     let live = true;
-    getWinterArcReferralContest(contestKey)
+    getWinterArcReferralContest(contestEcp ? "nov" : contestKey, contestEcp)
       .then((c) => live && setContest(c))
-      .catch(() => live && setContest({ rows: [], failed: true, contest: contestKey }));
+      .catch(() => live && setContest({ rows: [], failed: true, contest: contestEcp ? "nov" : contestKey }));
     return () => {
       live = false;
     };
-  }, [contestKey]);
+  }, [contestKey, contestEcp]);
 
   const shell = (body) => (
     <WinterArcAdminShell
@@ -131,21 +133,22 @@ export default function AdminWinterArcMetrics() {
 
       <section className="adm-card">
         <div className="adm-card-head">
-          <h2>Avalanche Award (₹500 each contest)</h2>
+          <h2>{contestEcp ? "ECP referral prize (₹500, ECP members, to 10 Dec)" : "Avalanche Award (₹500 each contest)"}</h2>
           {contest?.rows?.length > 0 && (
             <CsvButton
-              onClick={() => download(`winterarc-referral-contest-${contest.contest}-${stamp}.csv`, ["Rank", "Code", "Referrer", "Joined", "Counted (3 days)", "Eligible (3+)", "Leading", "Reached that count at"], contest.rows.map((r) => [r.rank, r.code, r.referrer_name, r.joined, r.referrals, r.eligible ? "yes" : "no", r.leading ? "yes" : "", r.reached_at]))}
+              onClick={() => download(`winterarc-referral-contest-${contestEcp ? "ecp-" : ""}${contest.contest}-${stamp}.csv`, ["Rank", "Code", "Referrer", "Joined", "Counted (3 days)", `Eligible (${min}+)`, "Leading", "Reached that count at"], contest.rows.map((r) => [r.rank, r.code, r.referrer_name, r.joined, r.referrals, r.eligible ? "yes" : "no", r.leading ? "yes" : "", r.reached_at]))}
             />
           )}
         </div>
         <div className="adm-seg" role="group" aria-label="Contest">
-          {[["nov", "By 30 Nov"], ["dec", "1–30 Dec"]].map(([k, l]) => (
-            <button key={k} type="button" className={contest?.contest === k ? "on" : ""} aria-pressed={contest?.contest === k} onClick={() => setContestKey(k)}>{l}</button>
+          {[["nov", "By 10 Dec"], ["dec", "1–30 Dec"]].map(([k, l]) => (
+            <button key={k} type="button" className={!contestEcp && contest?.contest === k ? "on" : ""} aria-pressed={!contestEcp && contest?.contest === k} onClick={() => { setContestEcp(false); setContestKey(k); }}>{l}</button>
           ))}
+          <button type="button" className={contestEcp ? "on" : ""} aria-pressed={contestEcp} onClick={() => setContestEcp(true)}>ECP only (to 10 Dec)</button>
         </div>
         <p className="adm-note" style={{ margin: "10px 0 12px" }}>
           Counts a friend who joined with the referral link inside the contest's dates and has a FinEd account with the same
-          email by its close, and has then finished 3 full days ({contest?.contest === "dec" ? "any 3 by 30 Dec" : "Days 1-3 by 3 Dec"}; results {contest?.results_on}). "Joined" is everyone who signed up with the link. Only referrers with at least {min} friends can win; the leader among them is
+          email by its close, and has then finished 3 full days ({contest?.contest === "dec" ? "any 3 by 30 Dec" : "Days 1-3 by 10 Dec"}; results {contest?.results_on}). "Joined" is everyone who signed up with the link. Only referrers with at least {min} friends can win; the leader among them is
           highlighted. Ties go to whoever reached the count first. Check the winner by hand before paying.
         </p>
         {!contest ? null : contest.failed ? (

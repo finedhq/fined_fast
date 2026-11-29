@@ -64,3 +64,17 @@
   .wa-race.is-compact .wa-race-text > .wa-race-rule { display: none; }
   .wa-race.is-compact .wa-race-more { display: block; }
 }
+
+/* "Extended from 30 Nov to 10 Dec" tag above the title (nov contest) */
+.wa-race .wa-race-tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  border: 1.5px solid #FFB600;
+  color: #FFB600;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+}

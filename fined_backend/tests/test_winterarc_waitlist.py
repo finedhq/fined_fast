@@ -29,6 +29,10 @@ class FakeQuery:
         self.payload = rows
         return self
 
+    def update(self, change):
+        self.change = change
+        return self
+
     def execute(self):
         class R:
             pass
@@ -37,8 +41,13 @@ class FakeQuery:
             for row in self.payload:
                 if any(x["email"] == row["email"] or x["referral_code"] == row["referral_code"] for x in self.table):
                     raise Exception("duplicate key")
-                self.table.append(dict(row))
+                self.table.append({"id": f"id{len(self.table) + 1}", **row})
             r.data = self.payload
+        elif getattr(self, "change", None) is not None:
+            hits = [x for x in self.table if all(str(x.get(c, "")).lower() == str(v).lower() for c, v in self.filters)]
+            for x in hits:
+                x.update(self.change)
+            r.data = hits
         else:
             r.data = [x for x in self.table if all(str(x.get(c, "")).lower() == str(v).lower() for c, v in self.filters)]
         return r
@@ -139,3 +148,19 @@ def test_newsletter_failure_never_stops_the_join(db):
     # The fake has no upsert, so the subscribe fails; the join still works
     res = join(email="c@x.com", newsletter=True)
     assert res["already_joined"] is False
+
+
+def test_e_cell_rbu_is_kept(db):
+    join(heard_from="ecell_rbu")
+    assert db.rows[0]["heard_from"] == "ecell_rbu"
+
+
+def test_joined_people_can_switch_to_e_cell_rbu(db):
+    # Joined before the option existed: coming back and picking it marks them ECP
+    first = join(email="a@x.com", heard_from="college")
+    again = join(email="A@x.com", heard_from="ecell_rbu")
+    assert again == {"referral_code": first["referral_code"], "already_joined": True}
+    assert db.rows[0]["heard_from"] == "ecell_rbu"
+    # ...but any other answer on a second visit changes nothing
+    join(email="a@x.com", heard_from="instagram")
+    assert db.rows[0]["heard_from"] == "ecell_rbu"
