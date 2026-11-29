@@ -48,6 +48,11 @@ LIST = [
     {"title": "What Is a <Credit> Score?", "slug": "credit-score", "description": "Score basics.", "tag": "Personal Finance"},
     {"title": "IPO 101", "slug": "ipo-101", "description": "How IPOs work.", "tag": "IPO"},
 ]
+RELATED = [
+    {"title": "IPO 101", "slug": "ipo-101", "description": "How IPOs work.", "tag": "IPO",
+     "published_at": "2026-09-01T00:00:00+00:00", "authors": {"name": "Asha Rao", "slug": "asha-rao"}},
+    {"title": "EMI <Math>", "slug": "emi", "tag": None},
+]
 AUTHOR = {"id": "u1", "name": "Asha Rao", "slug": "asha-rao", "bio": "CFA", "description": "Writes about credit.",
           "linkedin_url": "https://linkedin.com/in/asha"}
 COURSES = {
@@ -79,6 +84,8 @@ def client(monkeypatch):
         article_service, "get_all",
         lambda limit=30, offset=0, tag=None: [a for a in LIST if tag is None or a["tag"] == tag],
     )
+    monkeypatch.setattr(article_service, "get_related", lambda slug, limit=3: [dict(a) for a in RELATED])
+    monkeypatch.setattr(article_service, "get_adjacent", lambda slug: {"previous": None, "next": {"slug": "ipo-101", "title": "IPO 101"}})
     monkeypatch.setattr(article_service, "get_author_by_slug", lambda slug: AUTHOR if slug == "asha-rao" else None)
     monkeypatch.setattr(article_service, "get_articles_by_author", lambda author_id, limit=12, offset=0: {"articles": LIST[:1]})
 
@@ -145,6 +152,29 @@ def test_article_text_is_not_hidden(client):
     root = body.split('<div id="root">')[1]
     assert "<noscript" not in root
     assert "display:none" not in root.replace(" ", "") and "hidden" not in root
+
+
+def test_article_links_to_related_reads_and_next(client):
+    page = client.get("/articles/credit-score").text
+    body = page.split("</head>")[1]
+    assert "<h2>Related Reads</h2>" in body
+    assert 'href="https://myfined.com/articles/ipo-101"' in body
+    assert 'href="https://myfined.com/articles/emi">EMI &lt;Math&gt;</a>' in body  # escaped
+    assert "More in Personal Finance →" in body and 'href="https://myfined.com/tags/personal-finance"' in body
+    # only the side that exists: there is a next article and no previous one
+    assert ">Next →</a>" in body and "Previous" not in body
+
+
+def test_article_still_renders_when_related_and_adjacent_fail(client, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("db down")
+
+    monkeypatch.setattr(article_service, "get_related", boom)
+    monkeypatch.setattr(article_service, "get_adjacent", boom)
+    resp = client.get("/articles/credit-score")
+    assert resp.status_code == 200
+    assert "Imagine two friends applying for the same loan." in resp.text
+    assert "Related Reads" not in resp.text
 
 
 def test_unknown_article_is_still_a_404(client):
@@ -250,6 +280,128 @@ def test_without_a_shell_listing_pages_still_answer(client, monkeypatch):
     resp = client.get("/tags/ipo", follow_redirects=False)
     assert resp.status_code == 200 and "IPO 101" in resp.text
     assert client.get("/tags/crypto", follow_redirects=False).status_code == 404
+
+
+# ── home page and course list ──
+
+LISTED = [
+    {"id": "c9", "slug": "money-basics", "title": "Money Basics", "description": "", "modules_count": 3},
+    {"id": "11111111-1111-1111-1111-111111111111", "slug": "basics-of-stock-market", "title": "Basics of Stock Market v2",
+     "description": "Learn how the market works.", "planned_modules": 12, "duration": 15},
+]
+AUTHORS = [
+    {"name": "Anish Pujari", "slug": "anish-pujari", "bio": "Co-founder"},
+    {"name": "Puja Tayal", "slug": "puja-tayal", "bio": "Financial Writer & Equity Analyst", "description": "Tracks markets."},
+]
+
+
+@pytest.fixture
+def listed(monkeypatch):
+    monkeypatch.setattr(course_repo, "get_listed", lambda: [dict(c) for c in LISTED])
+    monkeypatch.setattr(article_service, "get_all_authors", lambda: AUTHORS)
+
+
+def test_home_page_has_its_own_tags_and_text(client, listed):
+    resp = client.get("/home")
+    assert resp.status_code == 200
+    assert_one_set_of_tags(resp.text, "FinEd: Learn Personal Finance &amp; Investing in India", "https://myfined.com/")
+    text = root_text(resp.text)
+    assert "<h1>Learn money skills in 10 minutes a day</h1>" in resp.text
+    assert "Most people never really learned about money." in text
+    assert "Bite-sized lessons" in text and "Personalized Recommendations" in text
+
+
+def test_home_page_links_to_courses_articles_and_experts(client, listed):
+    page = client.get("/home").text
+    # the stock market course, without the admin's "v2"
+    assert '<a href="https://myfined.com/courses/basics-of-stock-market">Basics of Stock Market</a>' in page
+    assert "12 Modules · 15 mins · Free" in page
+    assert 'href="https://myfined.com/articles/ipo-101"' in page
+    assert 'href="https://myfined.com/courses"' in page and 'href="https://myfined.com/articles"' in page
+    # experts leave out the co-founders, and a bio that repeats the title gives way to the description
+    assert 'href="https://myfined.com/authors/puja-tayal"' in page and "Tracks markets." in page
+    assert "anish-pujari" not in page.split("</head>")[1]
+
+
+def test_home_page_without_data_still_has_its_text(client, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("db down")
+
+    monkeypatch.setattr(course_repo, "get_listed", boom)
+    monkeypatch.setattr(article_service, "get_all", boom)
+    monkeypatch.setattr(article_service, "get_all_authors", boom)
+    resp = client.get("/home/")
+    assert resp.status_code == 200
+    assert "Learn money skills in 10 minutes a day" in resp.text
+    assert "The experts behind FinEd" not in resp.text
+
+
+def test_courses_index_lists_every_listed_course(client, listed):
+    resp = client.get("/courses")
+    assert resp.status_code == 200
+    assert_one_set_of_tags(resp.text, "Courses | FinEd", "https://myfined.com/courses")
+    assert "<h1>Master Finance in 15-Minute Lessons</h1>" in resp.text
+    assert "2 interactive courses available" in root_text(resp.text)
+    assert 'href="https://myfined.com/courses/money-basics"' in resp.text
+    assert client.get("/courses/").status_code == 200
+
+
+def test_courses_index_lookup_error_serves_the_plain_shell(client, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("db down")
+
+    monkeypatch.setattr(course_repo, "get_listed", boom)
+    resp = client.get("/courses")
+    assert resp.status_code == 200 and resp.text == SHELL
+
+
+def test_api_root_is_still_the_health_check(client):
+    assert client.get("/").json()["status"] == "FinEd API is running"
+
+
+# ── About and Contact ──
+
+def test_about_page_has_its_own_tags_founders_and_experts(client, listed):
+    resp = client.get("/about")
+    assert resp.status_code == 200
+    assert_one_set_of_tags(resp.text, "About Us | FinEd", "https://myfined.com/about")
+    body = resp.text.split("</head>")[1]
+    assert "<h1>Making financial education simple, practical and accessible.</h1>" in body
+    assert "Meet the founders" in body and 'href="https://myfined.com/authors/shravan-mutha"' in body
+    # experts leave out the founders; the count matches the list
+    assert 'href="https://myfined.com/authors/puja-tayal"' in body
+    assert "<strong>1</strong> finance experts writing for FinEd" in body
+    assert client.get("/about/").status_code == 200
+
+
+def test_about_page_without_authors_still_has_its_text(client, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("db down")
+
+    monkeypatch.setattr(article_service, "get_all_authors", boom)
+    body = client.get("/about").text.split("</head>")[1]
+    assert "Our mission" in body and "Meet the founders" in body
+    assert "The experts behind FinEd" not in body and "finance experts writing" not in body
+
+
+def test_contact_page_has_its_own_tags_and_details(client):
+    resp = client.get("/contact")
+    assert resp.status_code == 200
+    assert_one_set_of_tags(resp.text, "Contact Us | FinEd", "https://myfined.com/contact")
+    body = resp.text.split("</head>")[1]
+    assert "<h1>Get in Touch with FinEd</h1>" in body
+    assert 'href="mailto:support@myfined.com"' in body and 'href="tel:7507972411"' in body
+
+
+def test_sitemap_leaves_out_the_placeholder_help_page(monkeypatch):
+    from app.services import article_service as article_service_module
+
+    monkeypatch.setattr(article_service_module.article_repo, "get_all_for_sitemap", lambda: [])
+    monkeypatch.setattr(article_service_module.article_repo, "get_all_authors", lambda: [])
+    monkeypatch.setattr(article_service_module.course_repo, "get_listed", lambda: [])
+    xml = article_service.build_sitemap_xml()
+    assert "<loc>https://myfined.com/about</loc>" in xml
+    assert "myfined.com/help" not in xml
 
 
 # ── converter details ──
