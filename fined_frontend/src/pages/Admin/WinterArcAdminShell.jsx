@@ -9,6 +9,7 @@ const TABS = [
   ["/admin/winterarc/metrics", "Numbers"],
   ["/admin/winterarc/people", "People and winners"],
   ["/admin/winterarc/referrals", "Referral checks"],
+  ["/admin/winterarc/rewards", "Prizes"],
 ];
 
 export default function WinterArcAdminShell({ title, lede, actions, children }) {

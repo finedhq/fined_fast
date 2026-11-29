@@ -4,13 +4,13 @@ from app.integrations.supabase_client import supabase
 
 class NotificationRepository:
 
-    def send(self, email: str, content: str):
-        """Insert a new notification — equivalent to old notifications.js sendNotification()"""
-        supabase.from_("notifications").insert([{
-            "email": email,
-            "content": content,
-            "seen": False
-        }]).execute()
+    def send(self, email: str, content: str, link: str | None = None):
+        """Insert a new notification. `link` (an in-site path shown as a
+        button) needs migration 018."""
+        row = {"email": email, "content": content, "seen": False}
+        if link:
+            row["link"] = link
+        supabase.from_("notifications").insert([row]).execute()
         
     def get_all(self, email: str) -> list:
         res = supabase.from_("notifications").select("*").eq("email", email)\

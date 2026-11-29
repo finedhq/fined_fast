@@ -29,5 +29,10 @@ export const getWinners = (week, day, partner = null) => {
 export const checkEcpList = (entries, partner) => post("/winterarc/admin/ecp/check", { entries, partner });
 export const markEcp = (id, on, partner) => post(`/winterarc/admin/people/${id}/ecp`, { on, partner });
 
+// Prize messages and claims (routes/winterarc_rewards.py)
+export const sendRewards = (personIds, prize, note) => post("/winterarc/admin/rewards", { person_ids: personIds, prize, note: note || null });
+export const getRewards = () => request("/winterarc/admin/rewards");
+export const rewardStep = (id, step) => post(`/winterarc/admin/rewards/${id}/step`, { step });
+
 export const when = (iso) =>
   iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "";
