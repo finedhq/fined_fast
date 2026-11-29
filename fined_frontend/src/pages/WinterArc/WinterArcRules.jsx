@@ -1,5 +1,4 @@
-// WinterArc rules. Values come from winterarcConfig.js. Points, streak and
-// referral values may still change; the final rules are published on 27 Nov.
+// WinterArc rules. Values come from winterarcConfig.js (final since launch).
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { CROSS_SELL, WINTERARC as W } from "./winterarcConfig";
@@ -72,7 +71,6 @@ export default function WinterArcRules() {
 
             <section id="points">
               <h2>4. Points</h2>
-              <p className="wa-doc-note">The values in this section and in sections 5 and 6 may still change. The final rules will be published on {W.finalRulesDate}.</p>
               <ul>
                 <li>You get up to {W.tryPoints.length} tries at each question. A right answer earns {W.tryPoints[0]} points on the first try, {W.tryPoints[1]} on the second and {W.tryPoints[2]} on the third.</li>
                 <li>A question ends when you answer it right or after your third try. If all {W.tryPoints.length} tries are wrong, it earns 0.</li>
