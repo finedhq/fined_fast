@@ -1,0 +1,21 @@
+/* /winterarc/rewards and the "you've won" banner on the hub */
+.wa-rewards { max-width: 720px; }
+.wa-reward-list { display: grid; gap: 16px; margin-top: 24px; }
+.wa .wa-reward h2 { font-size: 1.3rem; line-height: 1.3; margin: 2px 0 8px; }
+.wa-reward-when { font-size: 0.82rem; font-weight: 700; color: var(--wa-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.wa-reward-note { margin-bottom: 10px; color: var(--wa-ink-3); line-height: 1.5; }
+.wa-reward-state { margin: 6px 0 12px; padding: 12px 14px; border-radius: 12px; line-height: 1.5; font-size: 0.95rem; background: var(--wa-purple-surface); color: var(--wa-ink); }
+.wa-reward-state.is-ok, .wa-reward-state.is-paid { background: var(--wa-green-tint); color: #065F46; }
+.wa-reward-form { display: grid; gap: 14px; margin-top: 14px; }
+.wa-reward-form .wa-btn { justify-self: start; }
+.wa-reward-safety { margin-top: 20px; font-size: 0.85rem; line-height: 1.5; color: var(--wa-ink-3); }
+.wa-reward-safety a { color: var(--wa-purple); font-weight: 700; }
+
+.wa-won {
+  margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 16px 18px; border-radius: 18px; background: var(--wa-white);
+  border: 2px solid var(--wa-ink); box-shadow: 4px 4px 0 0 var(--wa-ink);
+}
+.wa-won p { margin: 0; line-height: 1.45; }
+.wa-won strong { font-family: var(--wa-display); }
+@media (max-width: 520px) { .wa-won .wa-btn { width: 100%; justify-content: center; } }

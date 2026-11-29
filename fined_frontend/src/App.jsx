@@ -52,6 +52,8 @@ const WinterArcRules = lazy(() => import("./pages/WinterArc/WinterArcRules"));
 const WinterArcHub = lazy(() => import("./pages/WinterArc/WinterArcHub"));
 const WinterArcDay = lazy(() => import("./pages/WinterArc/WinterArcDay"));
 const WinterArcLeaderboard = lazy(() => import("./pages/WinterArc/WinterArcLeaderboard"));
+const WinterArcRewards = lazy(() => import("./pages/WinterArc/WinterArcRewards"));
+const AdminWinterArcRewards = lazy(() => import("./pages/Admin/AdminWinterArcRewards"));
 const AdminWinterArc = lazy(() => import("./pages/Admin/AdminWinterArc"));
 const AdminWinterArcMetrics = lazy(() => import("./pages/Admin/AdminWinterArcMetrics"));
 const AdminWinterArcReferrals = lazy(() => import("./pages/Admin/AdminWinterArcReferrals"));
@@ -100,6 +102,7 @@ function App() {
                     <Route path="winterarc/rules" element={<WinterArcRules />} />
                     <Route path="winterarc/challenge" element={<WinterArcHub />} />
                     <Route path="winterarc/leaderboard" element={<WinterArcLeaderboard />} />
+                    <Route path="winterarc/rewards" element={<WinterArcRewards />} />
                     <Route path="rewards" element={<AuthenticationGuard component={RewardsPage} />} />
                     <Route path="profile" element={<AuthenticationGuard component={ProfilePage} />} />
 
@@ -122,6 +125,7 @@ function App() {
                   <Route path="admin/winterarc/metrics" element={<AdminGuard><AdminWinterArcMetrics /></AdminGuard>} />
                   <Route path="admin/winterarc/referrals" element={<AdminGuard><AdminWinterArcReferrals /></AdminGuard>} />
                   <Route path="admin/winterarc/people" element={<AdminGuard><AdminWinterArcPeople /></AdminGuard>} />
+                  <Route path="admin/winterarc/rewards" element={<AdminGuard><AdminWinterArcRewards /></AdminGuard>} />
                   <Route path="dashboard" element={<AuthenticationGuard component={Dashboard} />} />
                   <Route path="courses/:courseSlug" element={<CourseOverview />} />
                   <Route path="certificate/:code" element={<VerifyCertificatePage />} />

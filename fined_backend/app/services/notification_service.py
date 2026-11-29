@@ -4,12 +4,12 @@ from app.repositories.notification_repo import notification_repo
 
 class NotificationService:
 
-    def send(self, email: str, content: str):
+    def send(self, email: str, content: str, link: str | None = None):
         """
-        Create a notification for a user.
+        Create a notification for a user, optionally with an in-site link.
         Called by other services — not directly by routes.
         """
-        notification_repo.send(email, content)
+        notification_repo.send(email, content, link)
 
     def get_all(self, email: str) -> list:
         """Fetch all notifications for a user — newest first"""

@@ -9,4 +9,5 @@ class NotificationOut(BaseModel):
     email: str
     content: str
     seen: bool = False
+    link: Optional[str] = None
     created_at: Optional[str] = None

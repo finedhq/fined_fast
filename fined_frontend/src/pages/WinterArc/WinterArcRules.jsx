@@ -132,7 +132,7 @@ export default function WinterArcRules() {
                       <li>A friend counts in a contest when they join {W.name} with your link, using their FinEd account, inside that contest's dates, and then finish 3 full days of the challenge (every question of the day). You do not need to.</li>
                       <li>If two people have the same number, the one whose friends reached it first wins.</li>
                       <li>Every referral is checked before the prize is paid. Fake, duplicate or self-made sign-ups do not count.</li>
-                      <li>Winners are contacted after the check and paid by UPI. These contests are separate from referral points during the challenge.</li>
+                      <li>Winners are told after the check, by a FinEd notification and email, and leave a phone number so our team can call them. Prizes are paid by UPI. These contests are separate from referral points during the challenge.</li>
                     </ul>
                   </>
                 )}
@@ -167,7 +167,8 @@ export default function WinterArcRules() {
                     </li>
                   )}
                   <li>Leaderboard winners are decided by score only.</li>
-                  <li>Cash prizes are paid by UPI to verified winners, using details they choose to share after winning.</li>
+                  <li>Verified winners are told by a FinEd notification and email, and leave a phone number on their prizes page. Someone from the FinEd team then calls them and takes their payment details on that call. Cash prizes are paid by UPI.</li>
+                  <li>FinEd will never ask for your OTP, UPI PIN, card number or passwords, or ask you to pay anything to receive a prize.</li>
                   <li>FinEd does not deduct tax from prizes. Any tax due on winnings is the winner's own responsibility.</li>
                   <li>Winners are contacted after verification. If a winner does not reply within {W.winnerResponseHours} hours, the prize may pass to the next eligible person.</li>
                 </ul>
@@ -199,7 +200,7 @@ export default function WinterArcRules() {
               <h2>11. Your data</h2>
               <ul>
                 <li>We collect your name, email, college (optional) and how you heard about {W.name}, to run the challenge and contact you about it.</li>
-                <li>UPI details are collected only from winners, only with their consent, and only to pay prizes.</li>
+                <li>Phone numbers and payment details are collected only from winners, only with their consent, and only to pay prizes. Payment details are taken on a call with our team, never on the website.</li>
                 <li>Reports shared with partner colleges are aggregated and never include your email.</li>
                 <li>The <Link to="/privacy-policy">privacy policy</Link> has a WinterArc section covering what we collect, why, and how long we keep it.</li>
               </ul>

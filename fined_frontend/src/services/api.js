@@ -614,3 +614,17 @@ export function getWinterArcLeaderboard(week, board) {
 export function getWinterArcPartnerReferrals(partner) {
   return request(`/winterarc/partners/${encodeURIComponent(partner)}/referrals`);
 }
+
+// WinterArc prizes (routes/winterarc_rewards.py): the signed-in person's
+// prizes, and leaving a phone number so the FinEd team can call about one.
+export function getMyWinterArcRewards() {
+  return request("/winterarc/rewards");
+}
+
+export function claimWinterArcReward(id, phone, consent) {
+  return request(`/winterarc/rewards/${id}/claim`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone, consent }),
+  });
+}

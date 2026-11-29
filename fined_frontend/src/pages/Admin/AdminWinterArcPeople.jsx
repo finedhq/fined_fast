@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PARTNERS, WINTERARC as W, partnerOf } from "../WinterArc/winterarcConfig";
 import {
-  checkEcpList, disqualifyPerson, getPerson, getWinners, giftReset, grantPoints, markEcp, reinstatePerson, searchPeople, when,
+  checkEcpList, disqualifyPerson, getPerson, getWinners, giftReset, grantPoints, markEcp, reinstatePerson, searchPeople, sendRewards, when,
 } from "./winterarcAdminApi";
 
 import WinterArcAdminShell, { Notice } from "./WinterArcAdminShell";
@@ -22,6 +22,23 @@ const KIND = {
   reset_used: "Reset used",
   reset_earned: "Reset earned",
 };
+
+// Ask for the prize text (and an optional note), send it, and describe what happened
+async function tellWinners(ids, suggested) {
+  const prize = window.prompt(
+    "What did they win? They'll see this exactly, in a FinEd notification and an email (e.g. \"Day 4 top scorer: ₹100\").",
+    suggested || "",
+  );
+  if (!prize || prize.trim().length < 3) return null;
+  const note = window.prompt("Optional: a line from the team to add (leave empty to skip).") || "";
+  const n = ids.length;
+  if (!window.confirm(`Tell ${n} ${n === 1 ? "person" : "people"} they've won "${prize.trim()}"?\n\nThey'll be asked to leave a phone number so the team can call them.`)) return null;
+  const res = await sendRewards(ids, prize.trim(), note.trim());
+  const parts = [];
+  if (res.sent.length) parts.push(`Told ${res.sent.length}: ${res.sent.map((x) => x.name).join(", ")}.`);
+  if (res.skipped.length) parts.push(`Skipped ${res.skipped.map((x) => `${x.name || "someone"} (${x.reason})`).join(", ")}`);
+  return { ok: res.sent.length > 0, message: `${parts.join(" ")} Follow up on the Prizes tab.` };
+}
 
 function DayStrip({ done, missed }) {
   const doneSet = new Set(done);
@@ -79,6 +96,14 @@ function Person({ id, onChanged }) {
     if (!reason || reason.trim().length < 3) return;
     run(() => disqualifyPerson(id, reason), "Disqualified.");
   };
+  const tell = async () => {
+    try {
+      const res = await tellWinners([id], "");
+      if (res) setNotice(res);
+    } catch (e) {
+      setNotice({ ok: false, message: e.message });
+    }
+  };
   const reinstate = () => {
     if (!window.confirm("Reinstate this person?")) return;
     run(() => reinstatePerson(id), "Reinstated.");
@@ -133,6 +158,7 @@ function Person({ id, onChanged }) {
       <div className="adm-actions">
         <button type="button" className="adm-btn" onClick={grant}>Grant or take back points</button>
         <button type="button" className="adm-btn" onClick={gift}>Gift a reset</button>
+        {!person.disqualified_at && <button type="button" className="adm-btn" onClick={tell}>Tell them they've won</button>}
         {person.disqualified_at ? (
           <button type="button" className="adm-btn" onClick={reinstate}>Reinstate</button>
         ) : (
@@ -184,6 +210,9 @@ function Winners() {
   const [partner, setPartner] = useState(null); // one partner club's members only, ranked among them
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  // Person ids ticked to tell they've won, for one board (changing board clears them)
+  const [ticked, setTicked] = useState({ board: "", ids: [] });
+  const [told, setTold] = useState(null);
   const daily = week === "day";
   useEffect(() => {
     let live = true;
@@ -196,6 +225,22 @@ function Winners() {
   }, [week, day, daily, partner]);
   const club = partnerOf(partner);
   const shown = data && (data.partner || null) === partner && (daily ? data.day === day : !data.day && (data.week ?? null) === week) ? data : null;
+  const boardName = `${club ? `${club.name} ` : ""}${daily ? `Day ${day} top scorer` : week ? `${W.weeks[week - 1]?.label} leaderboard` : "Overall leaderboard"}`;
+  const board = `${week}:${day}:${partner}`;
+  const picked = ticked.board === board ? ticked.ids : [];
+  const toggle = (pid) => setTicked({ board, ids: picked.includes(pid) ? picked.filter((x) => x !== pid) : [...picked, pid] });
+  const tell = async () => {
+    setTold(null);
+    try {
+      const res = await tellWinners(picked, daily && shown?.prize ? `${boardName}: ₹${shown.prize}` : `${boardName} prize`);
+      if (res) {
+        setTold(res);
+        setTicked({ board, ids: [] });
+      }
+    } catch (e) {
+      setTold({ ok: false, message: e.message });
+    }
+  };
   return (
     <section className="adm-card">
       <div className="adm-card-head">
@@ -239,10 +284,15 @@ function Winners() {
           {shown.rows.length === 0 ? <div className="adm-empty">No points on this board yet.</div> : (
             <div className="adm-table-scroll">
               <table className="adm-table">
-                <thead><tr><th>Rank</th><th>Name</th><th>Email</th><th>College</th><th className="num">Points</th><th>{daily ? "Finished at" : "Days on time"}</th><th></th></tr></thead>
+                <thead><tr><th><span className="sr-only">Pick</span></th><th>Rank</th><th>Name</th><th>Email</th><th>College</th><th className="num">Points</th><th>{daily ? "Finished at" : "Days on time"}</th><th></th></tr></thead>
                 <tbody>
                   {shown.rows.map((r) => (
                     <tr key={r.email}>
+                      <td>
+                        {r.person_id && (
+                          <input type="checkbox" checked={picked.includes(r.person_id)} onChange={() => toggle(r.person_id)} aria-label={`Pick ${r.name || r.display_name}`} />
+                        )}
+                      </td>
                       <td>{r.rank}</td>
                       <td>{r.name || r.display_name}</td>
                       <td>{r.email}</td>
@@ -256,6 +306,15 @@ function Winners() {
               </table>
             </div>
           )}
+          {shown.rows.length > 0 && (
+            <div className="adm-actions">
+              <button type="button" className="adm-btn adm-btn--primary" disabled={!picked.length} onClick={tell}>
+                Tell {picked.length || "the ticked"} {picked.length === 1 ? "person" : "people"} they've won
+              </button>
+              {!shown.closed && <span className="adm-note">This board is still open. Wait until it closes and you've checked the winners.</span>}
+            </div>
+          )}
+          {told && <Notice kind={told.ok ? "ok" : "bad"}>{told.message}</Notice>}
         </>
       )}
     </section>

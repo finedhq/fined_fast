@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import instance from '../../lib/axios'
 import toast from 'react-hot-toast'
 import { useAuth0 as useUser } from '@auth0/auth0-react'
@@ -70,6 +71,11 @@ const Notifications = () => {
 						{notifications.map((note, index) => (
 							<li key={index} className={`p-4 rounded-lg shadow-sm transition ${note.seen ? "bg-gray-200" : "bg-blue-50 border border-blue-300"}`} >
 								<p className="text-sm md:text-base">{note.content}</p>
+								{note.link?.startsWith('/') && (
+									<Link to={note.link} className="inline-block mt-3 px-4 py-2 rounded-md bg-[#4100bc] text-white text-sm font-semibold">
+										{note.link.startsWith('/winterarc/rewards') ? 'Claim your prize' : 'Open'}
+									</Link>
+								)}
 								<small className="block mt-2 text-xs text-gray-500">
 									{new Date(note.created_at).toLocaleString()}
 								</small>
