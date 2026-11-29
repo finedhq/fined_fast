@@ -16,7 +16,7 @@ export default function ContestCard({ compact = false, standing = null }) {
   const left = DAYS_LEFT <= 1 ? "Ends today" : `${DAYS_LEFT} days left`;
   const rule = (
     <>
-      Closes {C.closes}. A friend counts once they join with your link using their FinEd account and
+      {C.extended ? "Now closes" : "Closes"} {C.closes}. A friend counts once they join with your link using their FinEd account and
       finish {C.friendDays}. You need at least {W.referralAwardMin} such friends to win. Results {C.results}.
     </>
   );
@@ -27,6 +27,7 @@ export default function ContestCard({ compact = false, standing = null }) {
         <span className="wa-race-left"><PiFlagCheckeredFill aria-hidden="true" /> {left}</span>
       </div>
       <div className="wa-race-text">
+        {C.extended && <p className="wa-race-tag">{C.extended}</p>}
         <p className="wa-race-title">The {W.referralAwardName}: bring the most friends, win {C.prize}</p>
         <p className="wa-race-rule">{rule}</p>
         {compact && (

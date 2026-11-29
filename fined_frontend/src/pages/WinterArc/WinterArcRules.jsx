@@ -1,5 +1,4 @@
-// WinterArc rules. Values come from winterarcConfig.js. Points, streak and
-// referral values may still change; the final rules are published on 27 Nov.
+// WinterArc rules. Values come from winterarcConfig.js (final since launch).
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { CROSS_SELL, WINTERARC as W } from "./winterarcConfig";
@@ -72,7 +71,6 @@ export default function WinterArcRules() {
 
             <section id="points">
               <h2>4. Points</h2>
-              <p className="wa-doc-note">The values in this section and in sections 5 and 6 may still change. The final rules will be published on {W.finalRulesDate}.</p>
               <ul>
                 <li>You get up to {W.tryPoints.length} tries at each question. A right answer earns {W.tryPoints[0]} points on the first try, {W.tryPoints[1]} on the second and {W.tryPoints[2]} on the third.</li>
                 <li>A question ends when you answer it right or after your third try. If all {W.tryPoints.length} tries are wrong, it earns 0.</li>
@@ -127,7 +125,7 @@ export default function WinterArcRules() {
                       <li>The {W.referralAwardName} is given twice, once for each referral contest below.</li>
                       {W.referralContests.map((c) => (
                         <li key={c.key}>
-                          {c.name}: the person whose invite link brings in the most friends{c.opens ? ` from ${c.opens}` : ""} until {c.closes} wins {c.prize}. A friend counts once they finish {c.friendDays}. Results on {c.results}.
+                          {c.name}: the person whose invite link brings in the most friends{c.opens ? ` from ${c.opens}` : ""} until {c.closes}{c.extended ? " (extended from 30 Nov)" : ""} wins {c.prize}. A friend counts once they finish {c.friendDays}. Results on {c.results}.
                         </li>
                       ))}
                       <li>To be eligible, you need at least {W.referralAwardMin} counted friends in that contest. If nobody reaches {W.referralAwardMin}, that contest's award is not given.</li>
@@ -160,7 +158,7 @@ export default function WinterArcRules() {
                   <li>Final leaderboard: {W.finalPrizes.map((p) => `${p.place} place ${p.amount}`).join(", ")}.</li>
                   <li>Daily prizes: {W.dailyPrizeTotal} in total, {W.dailyPrizeEach} to the top scorer of each of the {W.totalDays} days.</li>
                   {W.show.referralContest && (
-                    <li>{W.referralAwardName}: {W.referralContests.map((c) => `${c.prize} to the top referrer until ${c.closes.split(",")[0]}`).join(", and ")}, with at least {W.referralAwardMin} friends (see section 6).</li>
+                    <li>{W.referralAwardName}: {W.referralContests.map((c) => `${c.prize} to the top referrer until ${c.closes.split(",")[0]}${c.extended ? " (extended)" : ""}`).join(", and ")}, with at least {W.referralAwardMin} friends (see section 6).</li>
                   )}
                   {W.show.sponsor && W.sponsor && (
                     <li>

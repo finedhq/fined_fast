@@ -52,15 +52,17 @@ WEEKS = (
 # Prizes (decided 2026-11-15). The referral award goes to the top referrer of
 # each contest who has brought in at least REFERRAL_AWARD_MIN friends.
 # A friend counts only once THEY have finished REFERRAL_FRIEND_DAYS days of the
-# challenge (2026-11-17; the view in migration 015 applies it): nov = Days 1-3
-# by the end of 3 Dec, results 4 Dec; dec = any 3 days by 30 Dec.
+# challenge (2026-11-17; the view in migration 018 applies it): nov = Days 1-3
+# by the end of 10 Dec, results 11 Dec; dec = any 3 days by 30 Dec.
+# The nov contest was extended from 30 Nov to 10 Dec on 2026-11-29, so it
+# overlaps the dec one (1-30 Dec): a friend who joins 1-10 Dec counts in both.
 DAILY_PRIZE = 100
 REFERRAL_AWARD_MIN = 3   # was 5; lowered 2026-11-17
 REFERRAL_FRIEND_DAYS = 3
-REFERRAL_RESULTS_ON = {"nov": "2026-12-04", "dec": "2026-12-31"}
+REFERRAL_RESULTS_ON = {"nov": "2026-12-11", "dec": "2026-12-31"}
 REFERRAL_CONTESTS = (
     # key, closes (IST)
-    ("nov", "2026-11-30T23:59:59+05:30"),
+    ("nov", "2026-12-10T23:59:59+05:30"),  # was 30 Nov; extended 2026-11-29
     ("dec", "2026-12-30T23:59:59+05:30"),
 )
 

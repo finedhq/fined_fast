@@ -17,13 +17,14 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 # pyrefly: ignore [missing-import]
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from app.config import settings
 from app.dependencies import AuthUser, get_current_user, require_admin
 from app.integrations.supabase_client import supabase
 from app.models.card_data import quiz_is_right
+from app.services import winterarc_ecp as E
 from app.services import winterarc_rules as R
 from app.services.course_visibility import is_admin, is_released
 from app.routes.winterarc import canonical_email
@@ -91,9 +92,9 @@ def _email(user: AuthUser) -> str:
 
 def _member(email: str) -> Optional[dict]:
     """This person's WinterArc list row (any spelling of the same inbox): id,
-    invite code, disqualified. Cached for a minute once found."""
+    invite code, disqualified, how they heard. Cached for a minute once found."""
     def load():
-        cols = "id, referral_code, disqualified_at"
+        cols = "id, referral_code, disqualified_at, heard_from"
         res = supabase.from_(WAITLIST).select(cols).eq("email_canonical", canonical_email(email)).limit(1).execute()
         if not (res and res.data):
             res = supabase.from_(WAITLIST).select(cols).ilike("email", email).limit(1).execute()
@@ -105,6 +106,16 @@ def _joined(email: str) -> bool:
     """On the WinterArc list (any spelling of the same inbox) and not disqualified."""
     row = _member(email)
     return bool(row) and not row.get("disqualified_at")
+
+
+def _is_ecp(email: str) -> bool:
+    """An E-Cell RBU Community Program member (services/winterarc_ecp.py)."""
+    return _joined(email) and (_member(email) or {}).get("heard_from") == E.ECP
+
+
+def _ecp_members() -> list:
+    """Every ECP member's list row. Cached for a minute (same for everyone)."""
+    return _cached(("ecp_members",), lambda: E.members(supabase))
 
 
 def _course(fresh: bool = False) -> Optional[dict]:
@@ -530,10 +541,24 @@ def _get_row(email: str, card_id: str) -> Optional[dict]:
     return res.data[0] if res and res.data else None
 
 
+def _sync_after_answer(email: str, now: datetime):
+    """Write any streak bonus or extra reset a finished question has earned."""
+    try:
+        _sync_rewards(email, _progress(email, now), now)
+    except Exception:
+        pass  # the hub (/me) syncs again on the next visit
+
+
 @router.post("/days/{day}/answer")
-async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depends(get_current_user)):
+async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depends(get_current_user),
+                          background: BackgroundTasks = None):
     """Mark one try at a question. A question finishes on a right answer or
-    on its last try; only then are the answer key and explanation sent."""
+    on its last try; only then are the answer key and explanation sent.
+
+    Kept to two database round trips so the answer shows quickly: this
+    person's points and their row for the question are read side by side,
+    then the try is written. Streak bonuses and extra resets are checked
+    after the reply has gone (the hub checks them again on every visit)."""
     email = _email(user)
     now = _now()
     await asyncio.to_thread(_require_member, user, email)
@@ -546,12 +571,17 @@ async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depend
     if not R.answer_fits(card.get("card_data") or {}, answer):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "That answer doesn't fit this question. Please try again.")
     right = quiz_is_right(card.get("card_data") or {}, answer)
-    repaired = day in _repaired(await asyncio.to_thread(_my_points, email))
+    points_rows, row = await asyncio.gather(
+        asyncio.to_thread(_my_points, email),
+        asyncio.to_thread(_get_row, email, card["card_id"]),
+    )
+    repaired = day in _repaired(points_rows)
 
     # Two taps at once must not both count: each try only lands if nobody
     # else changed the row since it was read; otherwise read again.
-    for _ in range(4):
-        row = await asyncio.to_thread(_get_row, email, card["card_id"])
+    for attempt in range(4):
+        if attempt:
+            row = await asyncio.to_thread(_get_row, email, card["card_id"])
         if row and row.get("finished"):
             raise HTTPException(status.HTTP_409_CONFLICT, "This question is already finished.")
         tries = (row or {}).get("tries", 0) + 1
@@ -593,9 +623,12 @@ async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depend
         if finished:
             out["card_data"] = card.get("card_data")
             out["answer"] = answer
-            # Finishing a day can complete a streak bonus or a full week
-            progress = await asyncio.to_thread(_progress, email, now)
-            await asyncio.to_thread(_sync_rewards, email, progress, now)
+            # Finishing a day can complete a streak bonus or a full week:
+            # checked once the reply has gone, so the answer isn't kept waiting
+            if background is not None:
+                background.add_task(_sync_after_answer, email, now)
+            else:
+                await asyncio.to_thread(_sync_after_answer, email, now)
         return out
     raise HTTPException(status.HTTP_409_CONFLICT, "Please try again.")
 
@@ -633,15 +666,38 @@ BOARD_SIZE = 50
 
 
 @router.get("/leaderboard")
-async def leaderboard(week: Optional[int] = None, user: AuthUser = Depends(get_current_user)):
+async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
+                      user: AuthUser = Depends(get_current_user)):
     """A weekly board (week=1..5) or the final board (no week): the top 50
-    and the viewer's own row. Members only; names are first name + initial."""
+    and the viewer's own row. Members only; names are first name + initial.
+    board=ecp: the same board for E-Cell RBU Community Program members only,
+    ranked among them; only they (and admins) can see it."""
     email = _email(user)
     await asyncio.to_thread(_require_member, user, email)
     if week is not None and week not in [w for w, _, _ in R.WEEKS]:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no such week.")
+    if board not in (None, "", "all", "ecp"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no such board.")
     view = "winterarc_board_week" if week else "winterarc_board_final"
     cols = "email, display_name, points, on_time_days, rank"
+    viewer_ecp = await asyncio.to_thread(_is_ecp, email)
+    strip = lambda r: {"name": r["display_name"], "points": r["points"], "on_time_days": r["on_time_days"],
+                       "rank": r["rank"], "me": r["email"] == email}
+    now = _now()
+    closed = now >= (R.week_closes(week) if week else R.ends_at())
+
+    if board == "ecp":
+        if not (viewer_ecp or is_admin(user)):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "This board is only for E-Cell RBU community members.")
+
+        def ecp_rows():
+            eq = {"week_no": week} if week else {}
+            return E.rerank(E.board_rows(supabase, view, cols + ", reached_at", E.emails(_ecp_members()), **eq))
+
+        rows = await asyncio.to_thread(ecp_rows)
+        me = next((r for r in rows if r["email"] == email), None)
+        return {"week": week, "board": "ecp", "ecp": viewer_ecp, "closed": closed,
+                "rows": [strip(r) for r in rows[:BOARD_SIZE]], "me": strip(me) if me else None}
 
     def top():
         q = supabase.from_(view).select(cols)
@@ -657,14 +713,45 @@ async def leaderboard(week: Optional[int] = None, user: AuthUser = Depends(get_c
         return res[0] if res else None
 
     rows, me = await asyncio.gather(asyncio.to_thread(top), asyncio.to_thread(mine))
-    strip = lambda r: {"name": r["display_name"], "points": r["points"], "on_time_days": r["on_time_days"],
-                       "rank": r["rank"], "me": r["email"] == email}
-    now = _now()
     return {
         "week": week,
-        "closed": now >= (R.week_closes(week) if week else R.ends_at()),
+        "board": "all",
+        "ecp": viewer_ecp,
+        "closed": closed,
         "rows": [strip(r) for r in rows],
         "me": strip(me) if me else None,
+    }
+
+
+@router.get("/ecp/referrals")
+async def ecp_referrals(user: AuthUser = Depends(get_current_user)):
+    """The ECP referral prize: the ECP member who brings in the most friends
+    by 10 Dec wins it. A friend counts once they joined with your link and
+    finished Days 1, 2 and 3 by the end of 10 Dec (the 'nov' contest,
+    migration 018). ECP members (and admins) only; checked by hand before
+    it's paid."""
+    email = _email(user)
+    await asyncio.to_thread(_require_member, user, email)
+    viewer_ecp = await asyncio.to_thread(_is_ecp, email)
+    if not (viewer_ecp or is_admin(user)):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This is only for E-Cell RBU community members.")
+    rows = await asyncio.to_thread(lambda: E.referral_rows(supabase, _ecp_members()))
+    code = (await asyncio.to_thread(_member, email) or {}).get("referral_code")
+    strip = lambda r: {"name": E.short_name(r.get("referrer_name")), "friends": r.get("referrals") or 0,
+                       "joined": r.get("joined") or 0, "rank": r["rank"], "leading": r["leading"],
+                       "me": bool(code) and r["code"] == code}
+    mine = next((r for r in rows if code and r["code"] == code), None)
+    closes = R.contest_closes(E.REFERRAL_CONTEST)
+    return {
+        "prize": E.REFERRAL_PRIZE,
+        "minimum": E.REFERRAL_MIN,
+        "friend_days": R.REFERRAL_FRIEND_DAYS,
+        "closes_at": closes.isoformat(),
+        "results_on": R.contest_results_on(E.REFERRAL_CONTEST),
+        "closed": _now() > closes,
+        "code": code,
+        "rows": [strip(r) for r in rows[:10]],
+        "me": strip(mine) if mine else None,
     }
 
 

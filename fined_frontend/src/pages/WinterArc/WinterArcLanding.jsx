@@ -305,7 +305,7 @@ function PrizesAndRules() {
                 <ul className="wa-prize-more">
                   <li><strong>{W.dailyPrizeTotal}</strong> in daily prizes: a winner every day</li>
                   {W.show.referralContest && W.referralContests.map((c) => (
-                    <li key={c.key}><strong>{c.prize}</strong> {W.referralAwardName}: top referrer by {c.closes.split(",")[0]}</li>
+                    <li key={c.key}><strong>{c.prize}</strong> {W.referralAwardName}: top referrer by {c.closes.split(",")[0]}{c.extended ? " (extended)" : ""}</li>
                   ))}
                   {W.show.sponsor && W.sponsor && (
                     <li><strong>{W.sponsor.vouchers}</strong> {W.sponsor.name} vouchers: {W.sponsor.voucherReward} each</li>
@@ -412,7 +412,7 @@ function Faqs() {
             After you join, you get your own link. When a friend joins with it and finishes Day 3, you earn{" "}
             {W.referralPoints} points (up to {W.referralCap} friends), once a quick check is done.
             {W.show.referralContest &&
-              ` On top of that, the ${W.referralAwardName} gives ${W.referralContestPrize} to whoever brings in the most friends (at least ${W.referralAwardMin}), twice: once for friends who join by 30 Nov, and again for friends who join from 1 to 30 Dec.`}
+              ` On top of that, the ${W.referralAwardName} gives ${W.referralContestPrize} to whoever brings in the most friends (at least ${W.referralAwardMin}), twice: once for friends who join by 10 Dec (extended from 30 Nov), and again for friends who join from 1 to 30 Dec.`}
           </Faq>
         )}
         {W.show.certificate && (

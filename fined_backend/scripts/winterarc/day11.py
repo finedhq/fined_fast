@@ -55,16 +55,16 @@ CARDS = day([
         ("d", "₹200", False),
     ], "₹50,00,000 ÷ 2,50,000 units = ₹20 per unit."),
     check("wa-d11-check2-who-holds", 2, "In a mutual fund, who holds the fund's securities?", [
-        ("a", "The fund manager personally", False),
-        ("b", "The distributor who sold it", False),
+        ("a", "The fund manager, in their own name, on behalf of investors", False),
+        ("b", "The distributor or app that sold you the fund", False),
         ("c", "A custodian, separate from the AMC", True),
-        ("d", "SEBI", False),
+        ("d", "SEBI, which keeps every fund's shares in its own account", False),
     ], "The custodian holds the fund's securities; the AMC manages them but doesn't hold them."),
     check("wa-d11-check3-cost", 3, "Two funds hold the same investments. One charges 0.5% a year and the other 1.5%. Over 20 years, what happens?", [
-        ("a", "Nothing much; 1% is too small to matter", False),
-        ("b", "The cheaper one ends up noticeably higher, because the cost is taken every year", True),
-        ("c", "The pricier one always wins because it has better managers", False),
-        ("d", "They end up exactly the same", False),
+        ("a", "The cheaper one pulls ahead, because the fee is taken every year", True),
+        ("b", "Not much: 1% a year is too small to matter, even over 20 years", False),
+        ("c", "The pricier one wins, since a higher fee pays for better managers", False),
+        ("d", "They end up exactly the same, because they hold the same investments", False),
     ], "A yearly cost compounds against you. With the same holdings, the lower-cost fund keeps more."),
     completion(
         "wa-d11-done", 11, "You know how a fund pools money, prices units and charges costs.", "Fund card",

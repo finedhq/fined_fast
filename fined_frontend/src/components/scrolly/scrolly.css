@@ -2765,7 +2765,29 @@
 
 /* WinterArc: the server marks each try (Checkpoint `challenge`) */
 .nc-root .checkpoint-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-.nc-root .checkpoint-fieldset:disabled { opacity: 0.7; }
+/* While a try is on its way: the tapped option lights up at once, the rest dim */
+.nc-root .checkpoint-fieldset.is-busy .checkpoint-option-btn:not(.is-checking) { opacity: 0.5; }
+.nc-root .checkpoint-option-btn.is-checking {
+  opacity: 1 !important;
+  border-color: var(--purple);
+  background: linear-gradient(90deg, var(--surface) 0%, rgba(65, 0, 188, 0.09) 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+  animation: checkpoint-checking 0.9s linear infinite;
+}
+.nc-root .checkpoint-option-btn.is-checking .option-badge-letter {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+.nc-root .checkpoint-try.is-checking {
+  border-left-color: var(--purple);
+  background: rgba(65, 0, 188, 0.06);
+  color: var(--ink-2, var(--ink));
+}
+@keyframes checkpoint-checking { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .nc-root .checkpoint-option-btn.is-checking { animation: none; background: rgba(65, 0, 188, 0.06); }
+}
 .nc-root .checkpoint-try {
   margin: 14px 0 0;
   padding: 10px 14px;

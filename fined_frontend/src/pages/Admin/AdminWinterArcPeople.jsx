@@ -1,13 +1,16 @@
 // Admin: WinterArc people. Search the list, open one person, and act:
 // grant or take back points (with a reason), gift a reset, disqualify or
-// reinstate. Also the winners of each board for verifying. `?id=` opens a
-// person directly (links from the referral checks).
+// reinstate. Also the winners of each board for verifying (everyone, or
+// E-Cell RBU Community Program members only), and the ECP member-list check.
+// `?id=` opens a person directly (links from the referral checks).
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { WINTERARC as W } from "../WinterArc/winterarcConfig";
 import {
-  disqualifyPerson, getPerson, getWinners, giftReset, grantPoints, reinstatePerson, searchPeople, when,
+  checkEcpList, disqualifyPerson, getPerson, getWinners, giftReset, grantPoints, markEcp, reinstatePerson, searchPeople, when,
 } from "./winterarcAdminApi";
+
+const ECP = "ecell_rbu";
 import WinterArcAdminShell, { Notice } from "./WinterArcAdminShell";
 
 const KIND = {
@@ -80,6 +83,13 @@ function Person({ id, onChanged }) {
     if (!window.confirm("Reinstate this person?")) return;
     run(() => reinstatePerson(id), "Reinstated.");
   };
+  const toggleEcp = (on) => {
+    const ask = on
+      ? "Mark as an E-Cell RBU community (ECP) member? Only do this if they're on E-Cell's member list."
+      : "Take away ECP membership? Their \"how did you hear\" answer becomes \"other\".";
+    if (!window.confirm(ask)) return;
+    run(() => markEcp(id, on), on ? "Marked as ECP." : "No longer ECP.");
+  };
 
   if (!p) return notice ? <Notice kind="bad">{notice.message}</Notice> : <p className="adm-empty">Loading…</p>;
   const person = p.person;
@@ -95,7 +105,10 @@ function Person({ id, onChanged }) {
             {p.has_account ? `FinEd account since ${when(p.account_created_at)}` : "no FinEd account"}
           </div>
         </div>
-        {person.disqualified_at && <span className="adm-pill adm-pill--bad">Disqualified</span>}
+        <div>
+          {person.heard_from === ECP && <span className="adm-pill adm-pill--live" style={{ marginRight: 6 }}>ECP</span>}
+          {person.disqualified_at && <span className="adm-pill adm-pill--bad">Disqualified</span>}
+        </div>
       </div>
 
       {person.disqualified_at && (
@@ -123,6 +136,11 @@ function Person({ id, onChanged }) {
           <button type="button" className="adm-btn" onClick={reinstate}>Reinstate</button>
         ) : (
           <button type="button" className="adm-btn adm-btn--danger" onClick={dq}>Disqualify</button>
+        )}
+        {person.heard_from === ECP ? (
+          <button type="button" className="adm-btn" onClick={() => toggleEcp(false)}>Remove from ECP</button>
+        ) : (
+          <button type="button" className="adm-btn" onClick={() => toggleEcp(true)}>Mark as ECP</button>
         )}
       </div>
 
@@ -162,19 +180,20 @@ function Winners() {
   // board: a week number, null for overall, or "day" for the daily boards
   const [week, setWeek] = useState(1);
   const [day, setDay] = useState(1);
+  const [ecp, setEcp] = useState(false); // ECP members only, ranked among them
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const daily = week === "day";
   useEffect(() => {
     let live = true;
-    getWinners(daily ? null : week, daily ? day : null)
+    getWinners(daily ? null : week, daily ? day : null, ecp)
       .then((d) => { if (live) { setData(d); setError(""); } })
       .catch((e) => live && setError(e.message));
     return () => {
       live = false;
     };
-  }, [week, day, daily]);
-  const shown = data && (daily ? data.day === day : !data.day && (data.week ?? null) === week) ? data : null;
+  }, [week, day, daily, ecp]);
+  const shown = data && !!data.ecp === ecp && (daily ? data.day === day : !data.day && (data.week ?? null) === week) ? data : null;
   return (
     <section className="adm-card">
       <div className="adm-card-head">
@@ -189,6 +208,11 @@ function Winners() {
         <div className="adm-seg" role="group" aria-label="Board">
           {[["day", "Daily"], ...W.weeks.map((w, i) => [i + 1, w.label]), [null, "Overall"]].map(([w, l]) => (
             <button key={l} type="button" className={week === w ? "on" : ""} aria-pressed={week === w} onClick={() => setWeek(w)}>{l}</button>
+          ))}
+        </div>
+        <div className="adm-seg" role="group" aria-label="Who">
+          {[[false, "Everyone"], [true, "ECP only"]].map(([v, l]) => (
+            <button key={l} type="button" className={ecp === v ? "on" : ""} aria-pressed={ecp === v} onClick={() => setEcp(v)}>{l}</button>
           ))}
         </div>
         {daily && (
@@ -206,7 +230,10 @@ function Winners() {
       {error && <Notice kind="bad">{error}</Notice>}
       {shown && (
         <>
-          <p className="adm-note" style={{ marginBottom: 12 }}>Disqualified people are already left out.</p>
+          <p className="adm-note" style={{ marginBottom: 12 }}>
+            Disqualified people are already left out.
+            {ecp && " ECP only: people who picked E Cell, RBU, ranked among themselves. Check them against E-Cell's list before posting the daily ECP toppers or awarding ECP perks."}
+          </p>
           {shown.rows.length === 0 ? <div className="adm-empty">No points on this board yet.</div> : (
             <div className="adm-table-scroll">
               <table className="adm-table">
@@ -226,6 +253,103 @@ function Winners() {
                 </tbody>
               </table>
             </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function EcpCheck() {
+  // E-Cell's member list (names or emails), compared here and never saved
+  const [text, setText] = useState("");
+  const [res, setRes] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const check = async () => {
+    const entries = text.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
+    if (!entries.length) return;
+    setBusy(true);
+    setError("");
+    try {
+      setRes(await checkEcpList(entries));
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const mark = async (personId) => {
+    if (!window.confirm("Mark this person as an ECP member?")) return;
+    try {
+      await markEcp(personId, true);
+      await check();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+  return (
+    <section className="adm-card">
+      <div className="adm-card-head"><h2>E-Cell RBU (ECP) member list check</h2></div>
+      <p className="adm-note" style={{ marginBottom: 12 }}>
+        Paste E-Cell's member list: one email or full name per line. It's only compared here, never saved. Emails match by inbox
+        (dots and +tags in Gmail don't matter); names must match exactly, ignoring case.
+      </p>
+      <textarea className="adm-input" rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder={"asha@example.com\nVikram Shah"} aria-label="E-Cell member list" style={{ width: "100%", fontFamily: "inherit" }} />
+      <div className="adm-actions">
+        <button type="button" className="adm-btn adm-btn--primary" onClick={check} disabled={busy}>{busy ? "Checking…" : "Check the list"}</button>
+      </div>
+      {error && <Notice kind="bad">{error}</Notice>}
+      {res && (
+        <>
+          <div className="adm-stats">
+            <div className="adm-stat"><b>{res.counts.ecp_signups}</b><span>Picked E Cell, RBU</span></div>
+            <div className="adm-stat"><b>{res.counts.on_list}</b><span>Of them on the list</span></div>
+            <div className="adm-stat"><b>{res.counts.not_on_list}</b><span>Not on the list</span></div>
+            <div className="adm-stat"><b>{res.counts.listed_other}</b><span>On the list, picked something else</span></div>
+          </div>
+          {res.listed_other.length > 0 && (
+            <>
+              <h3>On E-Cell's list but didn't pick E Cell, RBU</h3>
+              <div className="adm-table-scroll">
+                <table className="adm-table">
+                  <thead><tr><th>Name</th><th>Email</th><th>Picked</th><th></th></tr></thead>
+                  <tbody>
+                    {res.listed_other.map((r) => (
+                      <tr key={r.id}>
+                        <td><Link to={`/admin/winterarc/people?id=${r.id}`}>{r.name || "(no name)"}</Link></td>
+                        <td>{r.email}</td>
+                        <td>{r.heard_from || "(not answered)"}</td>
+                        <td><button type="button" className="adm-btn" onClick={() => mark(r.id)}>Mark as ECP</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+          <h3>Everyone who picked E Cell, RBU ({res.ecp_signups.length})</h3>
+          {res.ecp_signups.length ? (
+            <div className="adm-table-scroll">
+              <table className="adm-table">
+                <thead><tr><th>Name</th><th>Email</th><th>College</th><th>On E-Cell's list</th></tr></thead>
+                <tbody>
+                  {res.ecp_signups.map((r) => (
+                    <tr key={r.id}>
+                      <td><Link to={`/admin/winterarc/people?id=${r.id}`}>{r.name || "(no name)"}</Link></td>
+                      <td>{r.email}</td>
+                      <td>{r.college || ""}</td>
+                      <td>{r.on_list ? "Yes" : <span className="adm-pill adm-pill--bad">No</span>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : <div className="adm-empty">Nobody has picked E Cell, RBU yet.</div>}
+          {res.not_found.length > 0 && (
+            <p className="adm-note" style={{ marginTop: 12 }}>
+              {res.not_found.length} list {res.not_found.length === 1 ? "entry matches" : "entries match"} nobody on WinterArc yet: {res.not_found.slice(0, 20).join(", ")}{res.not_found.length > 20 ? "…" : ""}
+            </p>
           )}
         </>
       )}
@@ -277,6 +401,7 @@ export default function AdminWinterArcPeople() {
 
       {id && <Person key={id} id={id} />}
       <Winners />
+      <EcpCheck />
     </WinterArcAdminShell>
   );
 }

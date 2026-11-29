@@ -22,7 +22,11 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 HEARD_FROM = {
     "college", "friend", "instagram", "linkedin", "whatsapp",
     "youtube", "search", "fined_site", "other",
+    # E-Cell RBU Community Program (2026-11-29): how ECP members are recognised
+    # for their perks (services/winterarc_ecp.py)
+    "ecell_rbu",
 }
+ECP_HEARD = "ecell_rbu"
 
 
 class WaitlistRequest(BaseModel):
@@ -74,10 +78,11 @@ def new_code() -> str:
 
 def _find_by_email(email: str):
     """This person's row: the same email, or another spelling of the same inbox."""
-    res = supabase.from_(TABLE).select("referral_code").eq("email_canonical", canonical_email(email)).limit(1).execute()
+    cols = "id, referral_code, heard_from"
+    res = supabase.from_(TABLE).select(cols).eq("email_canonical", canonical_email(email)).limit(1).execute()
     if res and res.data:
         return res.data[0]
-    res = supabase.from_(TABLE).select("referral_code").ilike("email", email).limit(1).execute()
+    res = supabase.from_(TABLE).select(cols).ilike("email", email).limit(1).execute()
     return res.data[0] if res and res.data else None
 
 
@@ -107,16 +112,24 @@ async def join_waitlist(body: WaitlistRequest):
     if not body.consent:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Please agree to the WinterArc rules and the privacy policy to join.")
 
-    # Already on the list: keep the first-touch source, just return their code
+    heard = _clean(body.heard_from)
+    if heard and heard not in HEARD_FROM:
+        heard = "other"
+
+    # Already on the list: keep the first-touch source, just return their code.
+    # One exception: someone who joined before the E-Cell RBU option existed
+    # (or picked something else) can come back and pick it, so their ECP perks
+    # apply. E-Cell's member list is checked before any perk is given.
     existing = _find_by_email(email)
     if body.newsletter:
         _subscribe(email)
     if existing:
+        if heard == ECP_HEARD and existing.get("heard_from") != ECP_HEARD and existing.get("id"):
+            try:
+                supabase.from_(TABLE).update({"heard_from": ECP_HEARD}).eq("id", existing["id"]).execute()
+            except Exception as exc:
+                print(f"[winterarc] could not switch to E-Cell RBU: {exc}")
         return {"referral_code": existing["referral_code"], "already_joined": True}
-
-    heard = _clean(body.heard_from)
-    if heard and heard not in HEARD_FROM:
-        heard = "other"
 
     # The referral code box (filled in from a friend's link, or typed): a code
     # that belongs to nobody is refused, so nobody thinks they were referred

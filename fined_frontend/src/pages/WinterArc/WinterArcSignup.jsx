@@ -15,6 +15,8 @@ import { HUB_PATH, JOIN_PATH } from "./useJoinWinterArc";
 const HEARD_OPTIONS = [
   ["", "Choose one"],
   ["college", "My college or a campus event"],
+  // E-Cell RBU Community Program members pick this for their ECP perks
+  ["ecell_rbu", "E Cell, RBU"],
   ["friend", "A friend"],
   ["instagram", "Instagram"],
   ["linkedin", "LinkedIn"],
