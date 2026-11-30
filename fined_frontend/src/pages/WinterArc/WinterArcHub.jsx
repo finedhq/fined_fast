@@ -19,6 +19,7 @@ import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import { Countdown } from "./WinterArcSignup";
 import { ShareCard } from "./CrossSell";
 import PresentedBy from "./PresentedBy";
+import PhonePrompt from "./PhonePrompt";
 import { hideShare, shareHidden, shareMilestone } from "./crossSellUtils";
 
 const SITE = "https://myfined.com";
@@ -361,6 +362,8 @@ function Hub() {
             <Link className="wa-btn wa-btn-primary wa-btn-small" to="/winterarc/rewards">Claim your prize</Link>
           </div>
         )}
+
+        <PhonePrompt strip missing={!!data.phone_missing} />
 
         {welcome && (
           <Welcome

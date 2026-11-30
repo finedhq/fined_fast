@@ -200,7 +200,8 @@ export default function WinterArcRules() {
               <h2>11. Your data</h2>
               <ul>
                 <li>We collect your name, email, college (optional) and how you heard about {W.name}, to run the challenge and contact you about it.</li>
-                <li>Phone numbers and payment details are collected only from winners, only with their consent, and only to pay prizes. Payment details are taken on a call with our team, never on the website.</li>
+                <li>We also ask for your mobile number, to send prizes and to add you to the {W.name} WhatsApp group. Only the FinEd team sees it; it is never shown on leaderboards or shared with partners.</li>
+                <li>Payment details (such as UPI) are collected only from winners, only with their consent, and only to pay prizes. They are taken on a call with our team, never on the website.</li>
                 <li>Reports shared with partner colleges are aggregated and never include your email.</li>
                 <li>The <Link to="/privacy-policy">privacy policy</Link> has a WinterArc section covering what we collect, why, and how long we keep it.</li>
               </ul>

@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from app.config import settings
 from app.dependencies import AuthUser, get_current_user, require_admin
 from app.integrations.supabase_client import supabase
+from app.routes.winterarc import canonical_email
 from app.services.email_service import email_service
 from app.services.notification_service import notification_service
 
@@ -238,10 +239,22 @@ def public_reward(r: dict) -> dict:
     }
 
 
+def _joined_phone(email: str) -> Optional[str]:
+    """The number this person gave when joining or in the hub popup (migration
+    019), so the claim form starts with it. Their own number, shown only to them."""
+    try:
+        res = (supabase.from_("winterarc_waitlist").select("phone")
+               .eq("email_canonical", canonical_email(email)).limit(1).execute())
+        phone = (res.data or [{}])[0].get("phone") if res else None
+    except Exception:
+        return None  # no phone column yet
+    return phone[-10:] if phone else None
+
+
 @router.get("/rewards")
 async def my_rewards(user: AuthUser = Depends(get_current_user)):
-    rows = await asyncio.to_thread(_mine, user.email)
-    return {"rewards": [public_reward(r) for r in rows]}
+    rows, saved = await asyncio.gather(asyncio.to_thread(_mine, user.email), asyncio.to_thread(_joined_phone, user.email))
+    return {"rewards": [public_reward(r) for r in rows], "saved_phone": saved}
 
 
 @router.post("/rewards/{reward_id}/claim")

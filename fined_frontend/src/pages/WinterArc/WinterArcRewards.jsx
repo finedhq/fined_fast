@@ -21,8 +21,9 @@ function Safety() {
   );
 }
 
-function ClaimForm({ reward, onDone }) {
-  const [phone, setPhone] = useState("");
+function ClaimForm({ reward, savedPhone, onDone }) {
+  // starts with the number they gave when joining, if any
+  const [phone, setPhone] = useState(reward.phone ? "" : savedPhone || "");
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -70,7 +71,7 @@ function ClaimForm({ reward, onDone }) {
   );
 }
 
-function Reward({ reward, onChanged }) {
+function Reward({ reward, savedPhone, onChanged }) {
   const [editing, setEditing] = useState(false);
   const done = () => {
     setEditing(false);
@@ -99,10 +100,12 @@ function Reward({ reward, onChanged }) {
         <>
           {!editing && (
             <p className="wa-side-note">
-              Leave your mobile number and someone from the FinEd team will contact you to arrange payment.
+              {savedPhone
+                ? "Check the number we have from when you joined (change it if we should call another one) and someone from the FinEd team will contact you to arrange payment."
+                : "Leave your mobile number and someone from the FinEd team will contact you to arrange payment."}
             </p>
           )}
-          <ClaimForm reward={reward} onDone={done} />
+          <ClaimForm reward={reward} savedPhone={savedPhone} onDone={done} />
         </>
       )}
     </section>
@@ -143,7 +146,7 @@ function Rewards() {
           <Link className="wa-btn wa-btn-ghost" to="/winterarc/challenge">Back to the challenge</Link>
         </header>
         <div className="wa-reward-list">
-          {data.rewards.map((r) => <Reward key={r.id} reward={r} onChanged={load} />)}
+          {data.rewards.map((r) => <Reward key={r.id} reward={r} savedPhone={data.saved_phone} onChanged={load} />)}
         </div>
         <Safety />
       </div>

@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PARTNERS, WINTERARC as W, partnerOf } from "../WinterArc/winterarcConfig";
 import {
-  checkEcpList, disqualifyPerson, getPerson, getWinners, giftReset, grantPoints, markEcp, reinstatePerson, searchPeople, sendRewards, when,
+  checkEcpList, disqualifyPerson, getPerson, getPhoneList, getWinners, giftReset, grantPoints, markEcp, reinstatePerson, searchPeople, sendRewards, when,
 } from "./winterarcAdminApi";
 
 import WinterArcAdminShell, { Notice } from "./WinterArcAdminShell";
@@ -125,6 +125,7 @@ function Person({ id, onChanged }) {
         <div>
           <h2>{person.name || "(no name)"}</h2>
           <div className="waa-person-meta">{person.email}{person.college ? ` · ${person.college}` : ""}</div>
+          <div className="waa-person-meta">Phone: {person.phone || "not added yet"}</div>
           <div className="waa-person-meta">
             Joined {when(person.created_at)} · code <code>{person.referral_code}</code>
             {person.referred_by_code ? <> · referred with <code>{person.referred_by_code}</code></> : null} ·{" "}
@@ -284,7 +285,7 @@ function Winners() {
           {shown.rows.length === 0 ? <div className="adm-empty">No points on this board yet.</div> : (
             <div className="adm-table-scroll">
               <table className="adm-table">
-                <thead><tr><th><span className="sr-only">Pick</span></th><th>Rank</th><th>Name</th><th>Email</th><th>College</th><th className="num">Points</th><th>{daily ? "Finished at" : "Days on time"}</th><th></th></tr></thead>
+                <thead><tr><th><span className="sr-only">Pick</span></th><th>Rank</th><th>Name</th><th>Email</th><th>Phone</th><th>College</th><th className="num">Points</th><th>{daily ? "Finished at" : "Days on time"}</th><th></th></tr></thead>
                 <tbody>
                   {shown.rows.map((r) => (
                     <tr key={r.email}>
@@ -296,6 +297,7 @@ function Winners() {
                       <td>{r.rank}</td>
                       <td>{r.name || r.display_name}</td>
                       <td>{r.email}</td>
+                      <td>{r.phone || <span className="adm-pill adm-pill--bad">Missing</span>}</td>
                       <td>{r.college || ""}</td>
                       <td className="num">{r.points}</td>
                       <td>{daily ? when(r.reached_at) : r.on_time_days}</td>
@@ -315,6 +317,77 @@ function Winners() {
             </div>
           )}
           {told && <Notice kind={told.ok ? "ok" : "bad"}>{told.message}</Notice>}
+        </>
+      )}
+    </section>
+  );
+}
+
+// One CSV cell: quoted, and a leading = + - @ neutralised so a spreadsheet
+// never runs a typed-in name as a formula
+const csvCell = (v) => {
+  let t = String(v ?? "");
+  if (/^[=+\-@]/.test(t)) t = `'${t}`;
+  return `"${t.replace(/"/g, '""')}"`;
+};
+
+function PhoneList() {
+  const [partner, setPartner] = useState(null);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let live = true;
+    getPhoneList(partner)
+      .then((d) => { if (live) { setData(d); setError(""); } })
+      .catch((e) => live && setError(e.message));
+    return () => {
+      live = false;
+    };
+  }, [partner]);
+
+  // the answer for the club picked now (a click on another club waits for its own)
+  const shown = data && (data.partner || null) === partner ? data : null;
+
+  const download = (onlyWithPhone) => {
+    const rows = shown.rows.filter((r) => !onlyWithPhone || r.phone);
+    const head = ["Name", "Phone (+91)", "Email", "College", "Heard from", "Joined", "Phone added"];
+    // "98765 43210": the space keeps Excel from turning it into 9.88E+09
+    const local = (p) => (p ? `${p.slice(3, 8)} ${p.slice(8)}` : "");
+    const lines = [head, ...rows.map((r) => [r.name, local(r.phone), r.email, r.college, r.heard_from, when(r.created_at), when(r.phone_added_at)])];
+    const csv = lines.map((l) => l.map(csvCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `winterarc-phones${partner ? `-${partner}` : ""}${onlyWithPhone ? "" : "-all"}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <section className="adm-card">
+      <div className="adm-card-head">
+        <h2>Phone list (WhatsApp groups)</h2>
+      </div>
+      <div className="waa-winners-bar">
+        <div className="adm-seg" role="group" aria-label="Who">
+          {[[null, "Everyone"], ...PARTNERS.map((c) => [c.key, `${c.name} only`])].map(([v, l]) => (
+            <button key={l} type="button" className={partner === v ? "on" : ""} aria-pressed={partner === v} onClick={() => setPartner(v)}>{l}</button>
+          ))}
+        </div>
+      </div>
+      {error && <Notice kind="bad">{error}</Notice>}
+      {shown && (
+        <>
+          <p className="adm-note" style={{ marginBottom: 12 }}>
+            {shown.counts.with_phone} of {shown.counts.members} members have added a number; {shown.counts.missing} haven't yet
+            (they see a popup on the hub and day pages). Disqualified people are left out.
+          </p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" className="adm-btn adm-btn--primary" disabled={!shown.counts.with_phone} onClick={() => download(true)}>
+              Download numbers (CSV)
+            </button>
+            <button type="button" className="adm-btn" onClick={() => download(false)}>Download everyone, with or without</button>
+          </div>
         </>
       )}
     </section>
@@ -469,6 +542,7 @@ export default function AdminWinterArcPeople() {
 
       {id && <Person key={id} id={id} />}
       <Winners />
+      <PhoneList />
       <EcpCheck />
     </WinterArcAdminShell>
   );
