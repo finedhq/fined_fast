@@ -1,0 +1,83 @@
+/* WinterArc phone number: popup, hub warning strip, and the +91 input.
+   The overlay carries the .wa class so the brand tokens work on day pages too. */
+.wa-phone-input {
+  display: flex; align-items: stretch; min-height: 50px; border-radius: 12px; overflow: hidden;
+  background: var(--wa-white); border: 1.5px solid var(--wa-border); transition: border-color 0.2s, box-shadow 0.2s;
+}
+.wa-phone-input:focus-within { border-color: var(--wa-purple); box-shadow: 0 0 0 3px rgba(65, 0, 188, 0.1); }
+.wa-phone-input.is-invalid { border-color: var(--wa-red); }
+.wa-phone-cc {
+  display: flex; align-items: center; padding: 0 12px; background: var(--wa-ice); color: var(--wa-ink-2);
+  font-family: var(--wa-action); font-weight: 800; font-size: 0.95rem; border-right: 1.5px solid var(--wa-border);
+}
+/* .wa-field input also styles this one on the join form: undo its box */
+.wa-phone-input input,
+.wa-field .wa-phone-input input {
+  flex: 1; min-width: 0; min-height: 0; border: 0; border-radius: 0; box-shadow: none; outline: none; padding: 0 14px;
+  font-family: var(--wa-body); font-size: 16px; color: var(--wa-ink); background: transparent; letter-spacing: 0.02em;
+}
+
+/* Join form: the hint / error under the box */
+.wa-field .wa-phone-input + small { display: block; font-size: 0.82rem; line-height: 1.4; font-weight: 600; }
+.wa-field .wa-phone-input + .wa-field-hint { color: var(--wa-ink-3); }
+.wa-field .wa-phone-input + .wa-field-error { color: var(--wa-red); font-weight: 700; }
+
+.wa.wa-phone-overlay {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px;
+  background: rgba(23, 19, 33, 0.55); min-height: 0;
+  animation: wa-phone-fade 0.2s ease both;
+}
+.wa-phone-card {
+  position: relative; width: 100%; max-width: 400px; padding: 28px 24px 20px; border-radius: 20px;
+  background: var(--wa-white); border: 2px solid var(--wa-ink); box-shadow: 6px 6px 0 0 var(--wa-ink);
+  font-family: var(--wa-body); color: var(--wa-ink);
+  animation: wa-phone-rise 0.3s var(--wa-ease) both;
+}
+.wa-phone-card form { display: grid; gap: 12px; }
+.wa-phone-close {
+  position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; display: grid; place-items: center;
+  border: 0; border-radius: 9999px; background: transparent; color: var(--wa-ink-3); cursor: pointer;
+}
+.wa-phone-close:hover { background: var(--wa-ice); color: var(--wa-ink); }
+.wa-phone-close svg { width: 18px; height: 18px; }
+.wa-phone-icon {
+  width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px;
+  background: var(--wa-gold-tint); color: var(--wa-ink); border: 1.5px solid var(--wa-amber);
+}
+.wa-phone-icon svg { width: 24px; height: 24px; }
+.wa-phone-card h2 { margin: 4px 0 0; font-family: var(--wa-display); font-weight: 800; font-size: 1.4rem; line-height: 1.2; }
+.wa-phone-text { margin: 0; color: var(--wa-ink-2); font-size: 1rem; line-height: 1.5; }
+.wa-phone-why { margin: 0; color: var(--wa-muted); font-size: 0.84rem; line-height: 1.45; }
+.wa-phone-error { margin: -4px 0 0; color: var(--wa-red); font-size: 0.88rem; font-weight: 700; }
+.wa-phone-later {
+  justify-self: center; border: 0; background: none; padding: 6px 10px; cursor: pointer;
+  color: var(--wa-ink-3); font-family: var(--wa-action); font-weight: 700; font-size: 0.9rem;
+}
+.wa-phone-later:hover { color: var(--wa-purple); text-decoration: underline; }
+.wa-phone-done { display: grid; justify-items: center; gap: 10px; padding: 20px 0 12px; text-align: center; }
+.wa-phone-done svg { width: 44px; height: 44px; color: var(--wa-green); }
+.wa-phone-done p { margin: 0; font-family: var(--wa-display); font-weight: 800; font-size: 1.15rem; }
+
+/* Hub: stays until a number is saved */
+.wa-phone-strip {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 20px; padding: 12px 16px;
+  border-radius: 14px; border: 1.5px solid #F5C26B; background: var(--wa-gold-tint); color: var(--wa-ink);
+  font-family: var(--wa-body); font-size: 0.95rem; line-height: 1.4; text-align: left; cursor: pointer;
+}
+.wa-phone-strip > svg { flex: none; width: 22px; height: 22px; color: #B45309; }
+.wa-phone-strip span:first-of-type { flex: 1; }
+.wa-phone-strip-cta {
+  flex: none; padding: 6px 14px; border-radius: 9999px; background: var(--wa-ink); color: var(--wa-white);
+  font-family: var(--wa-action); font-weight: 800; font-size: 0.85rem;
+}
+.wa-phone-strip:hover .wa-phone-strip-cta { background: var(--wa-purple); }
+
+@keyframes wa-phone-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wa-phone-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .wa.wa-phone-overlay, .wa-phone-card { animation: none; }
+}
+@media (max-width: 600px) {
+  .wa-phone-card { padding: 24px 18px 16px; }
+  .wa-phone-strip { font-size: 0.88rem; padding: 10px 12px; gap: 10px; }
+}

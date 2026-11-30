@@ -548,6 +548,15 @@ export function getWinterArcMe() {
   return request("/winterarc/me");
 }
 
+// A member's mobile number, for prizes and the WinterArc WhatsApp groups
+export function saveWinterArcPhone(phone) {
+  return request("/winterarc/phone", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone }),
+  });
+}
+
 export function getWinterArcDay(day) {
   return request(`/winterarc/days/${day}`);
 }

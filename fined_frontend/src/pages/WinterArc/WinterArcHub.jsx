@@ -18,6 +18,7 @@ import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import { Countdown } from "./WinterArcSignup";
 import { ShareCard } from "./CrossSell";
 import PresentedBy from "./PresentedBy";
+import PhonePrompt from "./PhonePrompt";
 import { hideShare, shareHidden, shareMilestone } from "./crossSellUtils";
 
 const SITE = "https://myfined.com";
@@ -345,6 +346,8 @@ function Hub() {
             <PiTrophyBold aria-hidden="true" /> Leaderboards
           </Link>
         </header>
+
+        <PhonePrompt strip missing={!!data.phone_missing} />
 
         {welcome && (
           <Welcome

@@ -11,6 +11,8 @@ import { trackEvent } from "../../utils/analytics";
 import { markJoined } from "./winterarcVisitor";
 import useWinterArcStatus, { refreshWinterArcStatus } from "./useWinterArcStatus";
 import { HUB_PATH, JOIN_PATH } from "./useJoinWinterArc";
+import { PhoneInput } from "./PhonePrompt";
+import { PHONE_ERROR, PHONE_WHY, cleanPhone, markPhoneSaved } from "./winterarcPhone";
 
 const HEARD_OPTIONS = [
   ["", "Choose one"],
@@ -74,6 +76,7 @@ export default function SignupForm() {
     age_confirmed: false,
     consent: false,
     newsletter: false,
+    phone: "",
     ref: linkCode,
   }));
   const [refError, setRefError] = useState("");
@@ -102,6 +105,8 @@ export default function SignupForm() {
   const submit = async (e) => {
     e.preventDefault();
     if (state.status === "sending") return;
+    const phone = cleanPhone(form.phone);
+    if (!phone) return setState((s) => ({ ...s, error: "", phoneError: PHONE_ERROR }));
     if (!form.age_confirmed)
       return setState((s) => ({
         ...s,
@@ -112,15 +117,17 @@ export default function SignupForm() {
         ...s,
         error: "Please agree to the WinterArc rules and the privacy policy to join.",
       }));
-    setState((s) => ({ ...s, status: "sending", error: "" }));
+    setState((s) => ({ ...s, status: "sending", error: "", phoneError: "" }));
     setRefError("");
     try {
       // The box wins over the link: what's in it is what counts
       const res = await joinWinterArcWaitlist({
         ...getAttribution(),
         ...form,
+        phone,
         ref: form.ref || null,
       });
+      markPhoneSaved();
       markJoined(res.referral_code);
       refreshWinterArcStatus();
       if (form.newsletter) trackEvent("newsletter_optin", { form_type: "winterarc_waitlist" });
@@ -139,7 +146,9 @@ export default function SignupForm() {
       });
     } catch (err) {
       const message = err.message || "Something went wrong. Please try again.";
-      if (/referral code/i.test(message)) {
+      if (/mobile number/i.test(message)) {
+        setState((s) => ({ ...s, status: "idle", error: "", phoneError: message }));
+      } else if (/referral code/i.test(message)) {
         setRefError(message);
         setState((s) => ({ ...s, status: "idle", error: "" }));
       } else {
@@ -225,6 +234,22 @@ export default function SignupForm() {
               className={user?.email ? "is-locked" : undefined}
             />
           </label>
+        </div>
+        <div className="wa-field">
+          <label htmlFor="wa-join-phone">Mobile number</label>
+          <PhoneInput
+            id="wa-join-phone"
+            value={form.phone}
+            onChange={(v) => {
+              setForm((f) => ({ ...f, phone: v }));
+              setState((s) => ({ ...s, phoneError: "" }));
+            }}
+            invalid={!!state.phoneError}
+            describedBy="wa-join-phone-help"
+          />
+          <small id="wa-join-phone-help" className={state.phoneError ? "wa-field-error" : "wa-field-hint"} role={state.phoneError ? "alert" : undefined}>
+            {state.phoneError || PHONE_WHY}
+          </small>
         </div>
         <label className="wa-field">
           <span>

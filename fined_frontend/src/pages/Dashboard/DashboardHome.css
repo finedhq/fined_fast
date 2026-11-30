@@ -538,6 +538,25 @@
 
 .dh-wa .dh-setup-actions { position: relative; z-index: 1; }
 
+/* WinterArc member with no phone number yet (prizes, WhatsApp group) */
+.dh-wa-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 2px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #F5C26B;
+  background: #FFF9E8;
+  color: #171321;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.dh-wa-phone svg { flex: none; width: 18px; height: 18px; color: #B45309; }
+.dh-wa-phone:hover { border-color: #4100BC; color: #4100BC; }
+
 .dh-wa-tag {
   display: inline-flex;
   align-items: center;

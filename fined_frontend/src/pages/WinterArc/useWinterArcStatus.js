@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { getWinterArcStatus } from "../../services/api";
 import { hasJoined, markJoined, joinedCode } from "./winterarcVisitor";
+import { onPhoneSaved, phoneSavedHere } from "./winterarcPhone";
 
 let shared = null; // the in-flight or finished request, shared by all callers
 
@@ -27,10 +28,13 @@ export default function useWinterArcStatus() {
       if (!live || !s) return;
       // Remember a join made on another device, so the popup stops here too
       if (s.joined && !hasJoined()) markJoined(joinedCode());
-      setStatus({ ...s, checked: true });
+      setStatus({ ...s, phone_missing: !!s.phone_missing && !phoneSavedHere(), checked: true });
     });
+    // A number saved in the popup clears the warning everywhere at once
+    const off = onPhoneSaved(() => live && setStatus((st) => ({ ...st, phone_missing: false })));
     return () => {
       live = false;
+      off();
     };
   }, [isAuthenticated, isLoading]);
 

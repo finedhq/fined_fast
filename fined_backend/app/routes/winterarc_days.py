@@ -27,7 +27,7 @@ from app.models.card_data import quiz_is_right
 from app.services import winterarc_ecp as E
 from app.services import winterarc_rules as R
 from app.services.course_visibility import is_admin, is_released
-from app.routes.winterarc import canonical_email
+from app.routes.winterarc import PHONE_ERROR, canonical_email, normalize_phone
 
 router = APIRouter(prefix="/winterarc", tags=["WinterArc"])
 
@@ -106,6 +106,22 @@ def _joined(email: str) -> bool:
     """On the WinterArc list (any spelling of the same inbox) and not disqualified."""
     row = _member(email)
     return bool(row) and not row.get("disqualified_at")
+
+
+def _phone_missing(email: str) -> bool:
+    """A member with no phone number yet (the hub and day pages ask for one).
+    False once one is saved (cached), and False if migration 019 hasn't run,
+    so nobody is asked for a number that can't be stored."""
+    def load():
+        row = _member(email)
+        if not row or not row.get("id"):
+            return False
+        try:
+            res = supabase.from_(WAITLIST).select("phone").eq("id", row["id"]).limit(1).execute()
+        except Exception:
+            return False  # no phone column yet
+        return bool(res and res.data) and not res.data[0].get("phone")
+    return _cached(("phone_missing", email), load)
 
 
 def _partner(email: str) -> Optional[str]:
@@ -339,7 +355,8 @@ async def my_status(user: AuthUser = Depends(get_current_user)):
     email = _email(user)
     now = _now()
     joined = await asyncio.to_thread(_joined, email)
-    out = {"joined": joined, "starts_at": R.start().isoformat(), "today": None, "today_done": False}
+    out = {"joined": joined, "starts_at": R.start().isoformat(), "today": None, "today_done": False,
+           "phone_missing": False}
     if not joined:
         return out
 
@@ -355,7 +372,9 @@ async def my_status(user: AuthUser = Depends(get_current_user)):
                .eq("finished", True).execute())
         return today, bool(total) and len(res.data or []) >= total
 
-    out["today"], out["today_done"] = await asyncio.to_thread(today_info)
+    (out["today"], out["today_done"]), out["phone_missing"] = await asyncio.gather(
+        asyncio.to_thread(today_info), asyncio.to_thread(_phone_missing, email)
+    )
     return out
 
 
@@ -407,9 +426,12 @@ async def my_challenge(user: AuthUser = Depends(get_current_user)):
         ({"points": p["points"], "reason": p.get("ref"), "week": p["week_no"]} for p in extra if p.get("kind") == "streak_bonus"),
         key=lambda b: b["reason"] or "",
     )
-    referrals = await asyncio.to_thread(_my_referrals, email, extra)
+    referrals, phone_missing = await asyncio.gather(
+        asyncio.to_thread(_my_referrals, email, extra), asyncio.to_thread(_phone_missing, email)
+    )
     return {
         "joined": True,
+        "phone_missing": phone_missing,
         "referrals": referrals,
         "starts_at": R.start().isoformat(),
         "now": now.isoformat(),
@@ -430,6 +452,37 @@ async def my_challenge(user: AuthUser = Depends(get_current_user)):
             "missed_days": R.repairable_days(states),
         },
     }
+
+
+class PhoneRequest(BaseModel):
+    phone: str = Field(max_length=20)
+
+
+@router.post("/phone")
+async def save_phone(body: PhoneRequest, user: AuthUser = Depends(get_current_user)):
+    """A member adds (or changes) their mobile number: for prizes and the
+    WinterArc WhatsApp groups. Members who joined before the join form asked
+    for it get a popup on the hub and day pages until they add one."""
+    email = _email(user)
+    phone = normalize_phone(body.phone)
+    if not phone:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, PHONE_ERROR)
+    row = await asyncio.to_thread(_member, email)
+    if not row or not row.get("id"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Join WinterArc first.")
+
+    def save():
+        supabase.from_(WAITLIST).update(
+            {"phone": phone, "phone_added_at": _now().isoformat()}
+        ).eq("id", row["id"]).execute()
+    try:
+        await asyncio.to_thread(save)
+    except Exception as exc:
+        print(f"[winterarc] phone not saved: {exc}")
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Couldn't save your number. Please try again.")
+    with _cache_lock:
+        _cache[("phone_missing", email)] = (time.monotonic() + CACHE_SECONDS, False)
+    return {"ok": True, "phone": phone}
 
 
 @router.get("/days/{day}")
