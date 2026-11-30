@@ -51,7 +51,7 @@ DISPOSABLE = {
     "maildrop.cc", "fakeinbox.com", "throwawaymail.com", "mintemail.com", "emailondeck.com",
 }
 WAITLIST_COLUMNS = ("id, email, email_canonical, name, college, referral_code, referred_by_code, "
-                    "created_at, disqualified_at, disqualified_reason, heard_from")
+                    "created_at, disqualified_at, disqualified_reason, heard_from, phone")
 
 
 class DecideRequest(BaseModel):
@@ -418,7 +418,29 @@ async def winners(week: Optional[int] = None, day: Optional[int] = None, ecp: bo
         "prize": R.DAILY_PRIZE if day else None,
         "rows": [{**r, "person_id": (by_email.get(r["email"]) or {}).get("id"),
                   "name": (by_email.get(r["email"]) or {}).get("name"),
-                  "college": (by_email.get(r["email"]) or {}).get("college")} for r in rows],
+                  "college": (by_email.get(r["email"]) or {}).get("college"),
+                  "phone": (by_email.get(r["email"]) or {}).get("phone")} for r in rows],
+    }
+
+
+# --- Phone list (WhatsApp groups) ---------------------------------------------
+
+@router.get("/phones")
+async def phone_list(partner: Optional[str] = None, user: AuthUser = Depends(require_admin)):
+    """Everyone on the WinterArc list (not disqualified) with their mobile
+    number, oldest first, for adding people to the WhatsApp groups.
+    partner=<key>: only people who picked that partner club."""
+    partner = _partner_or_404(partner) if partner else None
+    cols = "name, email, phone, phone_added_at, college, heard_from, created_at, disqualified_at"
+    rows = await asyncio.to_thread(_all, WAITLIST, cols)
+    rows = [r for r in rows if not r.get("disqualified_at") and (not partner or r.get("heard_from") == partner)]
+    rows.sort(key=lambda r: r.get("created_at") or "")
+    with_phone = [r for r in rows if r.get("phone")]
+    return {
+        "partner": partner,
+        "counts": {"members": len(rows), "with_phone": len(with_phone), "missing": len(rows) - len(with_phone)},
+        "rows": [{k: r.get(k) for k in ("name", "email", "phone", "phone_added_at", "college", "heard_from", "created_at")}
+                 for r in rows],
     }
 
 

@@ -9,6 +9,7 @@ import { WINTERARC as W } from "./winterarcConfig";
 import { answerWinterArcQuestion, getWinterArcDay, getWinterArcMe, tickWinterArcAction } from "../../services/api";
 import { FinaleNext, GoDeeper, ShareCard } from "./CrossSell";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
+import PhonePrompt from "./PhonePrompt";
 
 const ScrollyModulePage = lazy(() => import("../../components/scrolly/ScrollyModulePage"));
 
@@ -246,6 +247,7 @@ function Day() {
           challenge={challenge}
         />
       </Suspense>
+      <PhonePrompt delay={2500} />
     </>
   );
 }

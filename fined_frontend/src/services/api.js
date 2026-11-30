@@ -548,6 +548,15 @@ export function getWinterArcMe() {
   return request("/winterarc/me");
 }
 
+// A member's mobile number, for prizes and the WinterArc WhatsApp groups
+export function saveWinterArcPhone(phone) {
+  return request("/winterarc/phone", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone }),
+  });
+}
+
 export function getWinterArcDay(day) {
   return request(`/winterarc/days/${day}`);
 }
@@ -613,4 +622,18 @@ export function getWinterArcLeaderboard(week, board) {
 // A partner club's referral prize (most friends by 10 Dec), its members only
 export function getWinterArcPartnerReferrals(partner) {
   return request(`/winterarc/partners/${encodeURIComponent(partner)}/referrals`);
+}
+
+// WinterArc prizes (routes/winterarc_rewards.py): the signed-in person's
+// prizes, and leaving a phone number so the FinEd team can call about one.
+export function getMyWinterArcRewards() {
+  return request("/winterarc/rewards");
+}
+
+export function claimWinterArcReward(id, phone, consent) {
+  return request(`/winterarc/rewards/${id}/claim`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone, consent }),
+  });
 }

@@ -358,6 +358,11 @@ const Dashboard = () => {
                       ? "Check your streak and the leaderboard in your hub."
                       : `${WA.questionsPerDay} questions, a few minutes. Keep your streak going.`}
                 </p>
+                {winterArc.phone_missing && (
+                  <Link to="/winterarc/challenge" className="dh-wa-phone">
+                    <PiWarningCircleBold aria-hidden="true" /> Add your phone number, or we can't send your prize
+                  </Link>
+                )}
                 <PresentedBy size="sm" className="dh-wa-sponsor" placement="dashboard_hub_card" />
               </div>
               <div className="dh-setup-actions">

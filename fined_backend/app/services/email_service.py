@@ -120,6 +120,24 @@ class EmailService:
             start_tls=True
         )
 
+    async def send_plain(self, to_email: str, subject: str, text: str, html: str):
+        """Send one email with its own subject and body (not the newsletter template)."""
+        message = MIMEMultipart("alternative")
+        message["From"] = f'"FinEd" <{settings.SMTP_USER}>'
+        message["To"] = to_email
+        message["Subject"] = subject
+        message.attach(MIMEText(text, "plain"))
+        message.attach(MIMEText(html, "html"))
+        await aiosmtplib.send(
+            message,
+            hostname="smtp.gmail.com",
+            port=587,
+            username=settings.SMTP_USER,
+            password=settings.SMTP_PASSWORD,
+            use_tls=False,
+            start_tls=True
+        )
+
     async def send_bulk_newsletter(self, emails: list[str], title: str, content: str):
         """Send bulk emails concurrently using a semaphore to manage API load (Latency Win 3)"""
         semaphore = asyncio.Semaphore(5)  # Max 5 concurrent connections to be polite to Gmail

@@ -2,6 +2,7 @@
 # Needs migration 008_winterarc_waitlist.sql.
 import re
 import secrets
+from datetime import datetime, timezone
 from typing import Optional
 
 # pyrefly: ignore [missing-import]
@@ -19,6 +20,9 @@ CONSENT_VERSION = "rules-2026-11-07"
 CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 CODE_LENGTH = 6
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+# An Indian mobile number: 10 digits starting 6-9 (after +91 / 91 / 0)
+MOBILE_RE = re.compile(r"^[6-9]\d{9}$")
+PHONE_ERROR = "Please enter a 10-digit Indian mobile number."
 HEARD_FROM = {
     "college", "friend", "instagram", "linkedin", "whatsapp",
     "youtube", "search", "fined_site", "other",
@@ -36,6 +40,10 @@ class WaitlistRequest(BaseModel):
     heard_from: Optional[str] = Field(default=None, max_length=40)
     age_confirmed: bool = False
     consent: bool = False
+    # Mobile number for prizes and the WinterArc WhatsApp groups (migration
+    # 019). The join form requires it; the API accepts it missing so an older
+    # browser build still joins (the hub then asks for it).
+    phone: Optional[str] = Field(default=None, max_length=20)
     # The optional "email me a daily article" tick box (not ticked by default)
     newsletter: bool = False
     # First-touch source, captured by the browser on the first visit
@@ -53,6 +61,17 @@ class WaitlistRequest(BaseModel):
 def _clean(value: Optional[str]) -> Optional[str]:
     value = (value or "").strip()
     return value or None
+
+
+def normalize_phone(raw: Optional[str]) -> Optional[str]:
+    """'+91 98765-43210', '09876543210', '9876543210' -> '+919876543210'.
+    None for anything that isn't an Indian mobile number."""
+    digits = re.sub(r"\D", "", raw or "")
+    if len(digits) == 12 and digits.startswith("91"):
+        digits = digits[2:]
+    elif len(digits) == 11 and digits.startswith("0"):
+        digits = digits[1:]
+    return "+91" + digits if MOBILE_RE.match(digits) else None
 
 
 def normalize_code(code: Optional[str]) -> Optional[str]:
@@ -112,6 +131,12 @@ async def join_waitlist(body: WaitlistRequest):
     if not body.consent:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Please agree to the WinterArc rules and the privacy policy to join.")
 
+    phone = None
+    if _clean(body.phone):
+        phone = normalize_phone(body.phone)
+        if not phone:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, PHONE_ERROR)
+
     heard = _clean(body.heard_from)
     if heard and heard not in HEARD_FROM:
         heard = "other"
@@ -157,6 +182,9 @@ async def join_waitlist(body: WaitlistRequest):
         "first_referrer": _clean(body.first_referrer),
         "first_seen_at": _clean(body.first_seen_at),
     }
+    if phone:
+        row["phone"] = phone
+        row["phone_added_at"] = datetime.now(timezone.utc).isoformat()
 
     # A clash on the code (or the same email sent twice at once) is retried
     for _ in range(5):

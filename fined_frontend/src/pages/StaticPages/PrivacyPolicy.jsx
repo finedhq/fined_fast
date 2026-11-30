@@ -1,6 +1,6 @@
 import LegalPage, { Section, Bullets, Callout } from './LegalPage';
 
-const LAST_UPDATED = '7 November 2026';
+const LAST_UPDATED = '29 November 2026';
 const CONTACT = 'support@myfined.com';
 
 export default function PrivacyPolicy() {
@@ -175,17 +175,17 @@ export default function PrivacyPolicy() {
         <p className="font-semibold text-[#171321]">What we collect</p>
         <Bullets
           items={[
-            'When you join the waitlist: your name, email address, college (optional), how you heard about WinterArc, and when you agreed to the terms and this policy.',
+            'When you join the waitlist: your name, email address, mobile number, college (optional), how you heard about WinterArc, and when you agreed to the terms and this policy. We use your mobile number to send prizes and to add you to the WinterArc WhatsApp group; only the FinEd team sees it.',
             'How you reached the page: the campaign tags, referral code or link you arrived through. We use this to count each person once and to know which channels work.',
             'During the challenge: your answers, points, streaks, resets, leaderboard positions and referrals.',
-            'If you win: the UPI ID you give us to receive your prize. We ask for it only from winners, only with their consent, and use it only to pay the prize.',
+            'If you win: the phone number you confirm on your prizes page, so our team can call you, and the UPI ID you give us on that call to receive your prize. We ask for the UPI ID only from winners, only with their consent, and use it only to pay the prize.',
           ]}
         />
         <p className="font-semibold text-[#171321] pt-2">Why we use it</p>
         <Bullets
           items={[
             'To run the challenge, score your answers and show leaderboards.',
-            'To send you emails about WinterArc, such as the Day 1 reminder and results.',
+            'To send you emails about WinterArc, such as the Day 1 reminder and results, and to add you to the WinterArc WhatsApp group.',
             'To check referrals and winners, and to stop multiple accounts or other cheating.',
             'To pay prizes and issue completion certificates.',
             'To measure how many people take part and where they came from.',
@@ -195,11 +195,11 @@ export default function PrivacyPolicy() {
         <p>
           Leaderboards show your display name and score. Reports we share with partner colleges or
           other partners only contain combined numbers, such as how many students took part. They
-          never include your email address or UPI ID.
+          never include your email address, phone number or UPI ID.
         </p>
         <p className="font-semibold text-[#171321] pt-2">How long we keep it</p>
         <p>
-          WinterArc data is kept like the rest of your account data (see section 10). UPI IDs are
+          WinterArc data is kept like the rest of your account data (see section 10). Phone numbers and UPI IDs are
           deleted once your prize has been paid, unless the law requires us to keep a record of the
           payment.
         </p>

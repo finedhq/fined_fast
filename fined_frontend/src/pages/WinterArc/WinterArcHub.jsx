@@ -13,11 +13,13 @@ import {
 } from "react-icons/pi";
 import { WINTERARC as W, dayInfo, isBeforeStart, winterarcLink } from "./winterarcConfig";
 import ContestCard from "./ContestCard";
-import { getWinterArcMe, spendWinterArcReset } from "../../services/api";
+import { getMyWinterArcRewards, getWinterArcMe, spendWinterArcReset } from "../../services/api";
+import "./WinterArcRewards.css";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import { Countdown } from "./WinterArcSignup";
 import { ShareCard } from "./CrossSell";
 import PresentedBy from "./PresentedBy";
+import PhonePrompt from "./PhonePrompt";
 import { hideShare, shareHidden, shareMilestone } from "./crossSellUtils";
 
 const SITE = "https://myfined.com";
@@ -296,11 +298,16 @@ function Hub() {
   const [resetMsg, setResetMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const [, setHiddenTick] = useState(0);
+  // Prizes still waiting for a phone number (a banner links to /winterarc/rewards)
+  const [unclaimed, setUnclaimed] = useState([]);
 
   const load = useCallback(() => getWinterArcMe().then(setData).catch((e) => setError(e.message || "Couldn't load WinterArc.")), []);
   useEffect(() => {
     document.title = `${W.name} | FinEd`;
     load();
+    getMyWinterArcRewards()
+      .then((d) => setUnclaimed((d.rewards || []).filter((r) => r.status === "waiting")))
+      .catch(() => {}); // the banner is optional
   }, [load]);
 
   const repair = async (day) => {
@@ -345,6 +352,18 @@ function Hub() {
             <PiTrophyBold aria-hidden="true" /> Leaderboards
           </Link>
         </header>
+
+        {unclaimed.length > 0 && (
+          <div className="wa-won" role="status">
+            <p>
+              <strong>🏆 You've won {unclaimed.length === 1 ? unclaimed[0].prize : `${unclaimed.length} prizes`}!</strong>{" "}
+              Leave your number so our team can contact you.
+            </p>
+            <Link className="wa-btn wa-btn-primary wa-btn-small" to="/winterarc/rewards">Claim your prize</Link>
+          </div>
+        )}
+
+        <PhonePrompt strip missing={!!data.phone_missing} />
 
         {welcome && (
           <Welcome
