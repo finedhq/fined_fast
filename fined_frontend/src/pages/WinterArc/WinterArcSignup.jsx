@@ -19,6 +19,8 @@ const HEARD_OPTIONS = [
   ["college", "My college or a campus event"],
   // Partner clubs: members pick their club for its perks (winterarcConfig PARTNERS)
   ...PARTNERS.map((p) => [p.key, p.label]),
+  // Not a partner club (no board of its own); gets a certificate discount
+  ["fined_community", "FinEd community"],
   ["friend", "A friend"],
   ["instagram", "Instagram"],
   ["linkedin", "LinkedIn"],
@@ -28,6 +30,7 @@ const HEARD_OPTIONS = [
   ["fined_site", "The FinEd website"],
   ["other", "Somewhere else"],
 ];
+const HEARD_ERROR = "Please tell us how you heard about WinterArc.";
 
 const timeLeft = () => Math.max(0, new Date(W.startsAt).getTime() - Date.now());
 
@@ -107,6 +110,7 @@ export default function SignupForm() {
     if (state.status === "sending") return;
     const phone = cleanPhone(form.phone);
     if (!phone) return setState((s) => ({ ...s, error: "", phoneError: PHONE_ERROR }));
+    if (!form.heard_from) return setState((s) => ({ ...s, error: "", heardError: HEARD_ERROR }));
     if (!form.age_confirmed)
       return setState((s) => ({
         ...s,
@@ -117,7 +121,7 @@ export default function SignupForm() {
         ...s,
         error: "Please agree to the WinterArc rules and the privacy policy to join.",
       }));
-    setState((s) => ({ ...s, status: "sending", error: "", phoneError: "" }));
+    setState((s) => ({ ...s, status: "sending", error: "", phoneError: "", heardError: "" }));
     setRefError("");
     try {
       // The box wins over the link: what's in it is what counts
@@ -261,15 +265,29 @@ export default function SignupForm() {
 
       <fieldset className="wa-join-group">
         <legend>Almost there</legend>
-        <label className="wa-field">
+        <label className={`wa-field wa-field-heard${state.heardError ? " has-error" : ""}`}>
           <span>How did you hear about WinterArc?</span>
-          <select value={form.heard_from} onChange={set("heard_from")}>
+          <select
+            required
+            value={form.heard_from}
+            aria-invalid={state.heardError ? "true" : undefined}
+            aria-describedby={state.heardError ? "wa-heard-error" : undefined}
+            onChange={(e) => {
+              setForm((f) => ({ ...f, heard_from: e.target.value }));
+              setState((s) => ({ ...s, heardError: "" }));
+            }}
+          >
             {HEARD_OPTIONS.map(([v, l]) => (
-              <option key={v} value={v}>
+              <option key={v} value={v} disabled={!v}>
                 {l}
               </option>
             ))}
           </select>
+          {state.heardError && (
+            <small id="wa-heard-error" className="wa-field-error" role="alert">
+              {state.heardError}
+            </small>
+          )}
         </label>
         {W.show.referrals && (
           <label className={`wa-field wa-field-code${refError ? " has-error" : ""}`}>
