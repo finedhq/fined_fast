@@ -78,6 +78,9 @@ class UserProfileResponse(BaseModel):
     full_name: Optional[str] = None
     name_saved: bool = False
     username: str
+    leaderboard_name: Optional[str] = None
+    leaderboard_name_chosen: bool = True
+    winterarc_member: bool = False
     career_stage: str
     financial_level: str
     bio: str

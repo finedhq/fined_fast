@@ -1,0 +1,72 @@
+.ur-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  border: 1.5px solid #F5C26B;
+  border-radius: 14px;
+  background: #FFF9E8;
+  color: #171321;
+  font-family: 'Nunito', sans-serif;
+}
+.ur-box--done { font-size: 15px; font-weight: 700; }
+.ur-text { flex: 1 1 260px; min-width: 0; }
+.ur-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.ur-anon { color: #B45309; white-space: nowrap; }
+.ur-sub { margin: 2px 0 0; font-size: 14px; color: #4b4658; }
+
+.ur-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 0 1 auto; }
+.ur-field {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 10px;
+  border: 1.5px solid #d9d4e6;
+  border-radius: 10px;
+  background: #fff;
+}
+.ur-field:focus-within { border-color: #4100BC; }
+.ur-at { color: #8a849a; font-weight: 700; margin-right: 2px; }
+.ur-field input {
+  width: 150px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: #171321;
+}
+.ur-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.ur-save, .ur-later {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ur-save { border: 0; background: #4100BC; color: #fff; }
+.ur-save:disabled { opacity: .6; cursor: default; }
+.ur-later { border: 0; background: transparent; color: #4b4658; padding: 0 8px; }
+.ur-later:hover { color: #4100BC; }
+.ur-error { flex-basis: 100%; margin: 0; font-size: 13px; font-weight: 700; color: #B42318; }
+
+@media (max-width: 600px) {
+  .ur-box { padding: 12px 14px; }
+  .ur-form { width: 100%; }
+  .ur-field { flex: 1 1 auto; min-width: 0; }
+  .ur-field input { width: 100%; min-width: 0; }
+}
