@@ -10,7 +10,7 @@ from app.dependencies import AuthUser, get_current_user, get_optional_current_us
 from app.repositories import user_repo as user_repo_module
 from app.repositories.user_repo import user_repo
 from app.routes import home as home_routes
-from app.routes.home import public_name
+from app.services.public_names import learner_number, public_name
 from app.services.home_service import home_service
 
 ROWS = [
@@ -20,12 +20,17 @@ ROWS = [
      "article_score": 0, "course_score": 50, "consistency_score": 0, "fin_stars": 0, "fin_score": 50, "rank": 2},
     {"email": "x.y@college.edu", "user_sub": "g|3",  # before migration 017: no full_name key at all
      "article_score": 0, "course_score": 10, "consistency_score": 0, "fin_stars": 0, "fin_score": 10, "rank": 3},
+    {"email": "Meera.S+fined@gmail.com", "user_sub": "g|4", "full_name": None, "username": None,
+     "article_score": 0, "course_score": 5, "consistency_score": 0, "fin_stars": 0, "fin_score": 5, "rank": 4},
 ]
+# WinterArc join names, keyed by canonical email (gmail dots/+tag dropped)
+WA_NAMES = {"meeras@gmail.com": "Meera Shah", "x.y@college.edu": ""}
 
 
 @pytest.fixture
 def board(monkeypatch):
     monkeypatch.setattr(home_service, "get_leaderboard", lambda timeframe="all_time": [dict(r) for r in ROWS])
+    monkeypatch.setattr(home_routes, "winterarc_names", lambda: dict(WA_NAMES))
     yield TestClient(app)
     app.dependency_overrides.clear()
 
@@ -41,7 +46,19 @@ def test_public_name_formats():
     assert public_name({"full_name": "  Mohammed  Abdul Rahman "}) == "Mohammed R."
     assert public_name({"full_name": "Riya"}) == "Riya"
     assert public_name({"full_name": "", "username": "arjun_7"}) == "@arjun_7"
-    assert public_name({"email": "someone@gmail.com"}) == "FinEd learner"
+    assert public_name({"email": "someone@gmail.com"}) == f"Learner #{learner_number('someone@gmail.com')}"
+    assert public_name({"email": "a@b.com"}, "Meera Shah") == "Meera S."
+    # WinterArc join name comes before the @username (owner's choice 2026-12-01)
+    assert public_name({"email": "a@b.com", "username": "meera"}, "Meera Shah") == "Meera S."
+    assert public_name({"email": "a@b.com", "username": "meera"}, "") == "@meera"
+    assert public_name({"email": "a@b.com", "full_name": "Meera Iyer", "username": "meera"}, "Meera Shah") == "Meera I."
+
+
+def test_learner_number_is_steady_and_four_digits():
+    n = learner_number("Someone@Gmail.com")
+    assert n == learner_number("someone@gmail.com ")
+    assert 1000 <= n <= 9999
+    assert "someone" not in str(n)
 
 
 def test_leaderboard_sends_no_addresses_or_ids(board):
@@ -53,18 +70,18 @@ def test_leaderboard_sends_no_addresses_or_ids(board):
     for r in ROWS:
         assert r["email"].lower() not in raw.lower()
         assert r["user_sub"] not in raw
-    assert [e["name"] for e in body] == ["Anish P.", "@riya_k", "FinEd learner"]
+    assert [e["name"] for e in body] == ["Anish P.", "@riya_k", f"Learner #{learner_number('x.y@college.edu')}", "Meera S."]
     assert all(e["me"] is False for e in body)
     # older site builds read entry.email; it must be there and be the public name
     assert all(e["email"] == e["name"] for e in body)
-    assert [e["fin_score"] for e in body] == [100, 50, 10]
-    assert [e["rank"] for e in body] == [1, 2, 3]
+    assert [e["fin_score"] for e in body] == [100, 50, 10, 5]
+    assert [e["rank"] for e in body] == [1, 2, 3, 4]
 
 
 def test_leaderboard_marks_only_the_callers_row(board):
     app.dependency_overrides[get_optional_current_user] = as_user("riya@example.com")
     body = board.get("/api/home/leaderboard?timeframe=this_week").json()
-    assert [e["me"] for e in body] == [False, True, False]
+    assert [e["me"] for e in body] == [False, True, False, False]
 
 
 class _Query:

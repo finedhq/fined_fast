@@ -2,6 +2,7 @@
 
 from app.integrations.supabase_client import supabase
 from app.services.course_visibility import course_status, is_released
+from app.services.public_names import own_name, public_name, winterarc_member
 
 # Runs the profile's independent reads side by side (get_profile)
 from concurrent.futures import ThreadPoolExecutor as _ThreadPoolExecutor
@@ -221,6 +222,7 @@ class UserRepository:
         # Check DB columns or fallback store
         store_data = self._PROFILE_STORE.get(email, {})
         username = store_data.get("username") or user.get("username")
+        chosen_username = username  # before the email-based stand-in below
         if not username:
             email_user = email.split("@")[0].replace(".", "_")
             username = email_user[:20]
@@ -247,6 +249,7 @@ class UserRepository:
         # (one round trip instead of four on every page load).
         ongoing_course_id = user.get("ongoing_course_id")
         rank_f = _PROFILE_IO.submit(self.get_rank, email, user)
+        wa_f = _PROFILE_IO.submit(winterarc_member, email)
         logs_f = _PROFILE_IO.submit(
             lambda: supabase.from_("finScoreLogs").select("change, description, created_at").eq("email", email).execute())
         uc_f = _PROFILE_IO.submit(
@@ -389,6 +392,14 @@ class UserRepository:
             except Exception as e:
                 print(f"Error resolving real course details for profile: {e}")
 
+        # The name the public leaderboard shows for this person, and whether
+        # they chose it (no = "Learner #4821"; the site then reminds them to
+        # add a username — except WinterArc members, who aren't reminded).
+        wa_row = wa_f.result()
+        board_user = {"email": email, "full_name": user.get("full_name"), "username": chosen_username}
+        leaderboard_name = public_name(board_user, (wa_row or {}).get("name") or "")
+        leaderboard_name_chosen = bool(own_name(board_user, (wa_row or {}).get("name") or ""))
+
         consistency_grid = [
             0, 0, 0, 0, 0, 0, 0,
             0, 0, 0, 0, 0, 0, 0,
@@ -405,6 +416,9 @@ class UserRepository:
             # whether users.full_name holds a name yet (the site saves it once, for the leaderboard)
             "name_saved": bool(user.get("full_name")),
             "username": username,
+            "leaderboard_name": leaderboard_name,
+            "leaderboard_name_chosen": leaderboard_name_chosen,
+            "winterarc_member": wa_row is not None,
             "career_stage": career_stage,
             "financial_level": financial_level,
             "bio": bio,

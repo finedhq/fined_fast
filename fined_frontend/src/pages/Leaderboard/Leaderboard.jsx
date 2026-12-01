@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { getLeaderboard } from "../../services/api";
 import "./Leaderboard.css";
+import UsernameReminder from "../../components/UsernameReminder/UsernameReminder";
 
 function Leaderboard() {
   const [leaderboard, setLeaderboard] = useState([]);
@@ -33,6 +34,7 @@ function Leaderboard() {
 
       {/* LEADERBOARD CONTAINER */}
       <section className="leaderboard-container">
+        <UsernameReminder />
         {loading ? (
           <div className="loading-spinner">
             <div className="spinner"></div>
@@ -59,7 +61,7 @@ function Leaderboard() {
                 {leaderboard.map((entry, idx) => {
                   const rank = entry.rank || idx + 1;
                   // The server sends a public name only ("Anish P."), never emails
-                  const name = entry.name || "FinEd learner";
+                  const name = entry.name || "Learner";
                   let rankClass = "";
                   let rankBadge = rank;
                   
