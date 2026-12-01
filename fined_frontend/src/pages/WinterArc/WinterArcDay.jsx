@@ -208,7 +208,7 @@ function Day() {
       questions,
       onAnswer,
       points: list.reduce((s, q) => s + (q.points || 0), 0),
-      maxPoints: list.reduce((s, q) => s + (q.finished ? q.points || 0 : q.on_offer || 0), 0),
+      maxPoints: list.reduce((s, q) => s + (q.worth ?? (q.finished ? q.points || 0 : q.on_offer || 0)), 0),
       done: <DayDone day={n} opensAt={bundle?.opens_at} questions={questions} action={action} onAction={onAction} inside={inside} />,
     };
   }, [questions, onAnswer, n, action, onAction, bundle?.opens_at, inside]);

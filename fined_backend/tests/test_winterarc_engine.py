@@ -235,6 +235,9 @@ def test_answer_key_never_sent_before_finishing(db, monkeypatch):
     assert res["on_offer"] == 5
     res = answer(1, "c11", "b")                     # right on try 2
     assert res["finished"] and res["points"] == 5 and res["card_data"]["explanation"] == "Because."
+    assert res["worth"] == 10                       # the day's total counts it out of 10, not 5
+    assert wd._question_state({"finished": True, "points": 10, "tries": 1}, 1, ist(20))["worth"] == 10  # never below earned
+    assert wd._question_state(None, 1, ist(1, 9))["worth"] == 10                                    # not answered yet
     again = run(wd.open_day(1, MEMBER))
     q = next(c for c in again["cards"] if c["card_id"] == "c11")
     assert q["userAnswer"] == "b" and q["card_data"]["options"][1]["is_correct"] is True

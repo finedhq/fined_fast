@@ -9,6 +9,7 @@ import { hasAiLens } from "../../utils/textFormatters";
 import { getUserLevel } from "../../utils/level";
 import { useUserProfile } from "../../context/UserProfileContext";
 import CommunityBanner from "../../components/Community/CommunityBanner";
+import UsernameReminder from "../../components/UsernameReminder/UsernameReminder";
 import WinterArcPopup from "../WinterArc/WinterArcPopup";
 import useWinterArcStatus from "../WinterArc/useWinterArcStatus";
 import PresentedBy from "../WinterArc/PresentedBy";
@@ -336,6 +337,8 @@ const Dashboard = () => {
               {streak > 0 ? `You're on a ${streak} day streak!` : "Start your streak today"}
             </button>
           </header>
+
+          <UsernameReminder />
 
           {winterArc.joined && (
             <section className="dh-panel dh-setup dh-wa" aria-labelledby="dh-wa-title">

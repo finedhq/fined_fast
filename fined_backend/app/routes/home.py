@@ -14,21 +14,11 @@ from app.services.course_visibility import can_view_course, is_listed, is_releas
 from app.repositories.user_repo import user_repo
 from app.dependencies import get_current_user, get_optional_current_user, AuthUser
 from app.services.article_service import article_service
+from app.services.public_names import public_name, winterarc_names
+from app.routes.winterarc import canonical_email
 
 router = APIRouter(prefix="/home", tags=["Home"])
 
-
-def public_name(u: dict) -> str:
-    """How a learner appears on the public leaderboard: "Anish P." from their
-    saved name (users.full_name), else their @handle, else "FinEd learner".
-    Never anything taken from the email address."""
-    parts = (u.get("full_name") or "").split()
-    if parts:
-        first = parts[0][:20]
-        return f"{first} {parts[-1][0].upper()}." if len(parts) > 1 else first
-    if u.get("username"):
-        return f"@{u['username']}"
-    return "FinEd learner"
 
 # --- Request Schemas ---
 
@@ -232,11 +222,12 @@ async def fetch_leaderboard(timeframe: Optional[str] = "all_time", user: Optiona
         # Anyone can call this, so no emails or account ids go out: a public
         # name ("First L.") and a flag on the caller's own row.
         my_email = (user.email or "").lower() if user else ""
+        wa_names = await asyncio.to_thread(winterarc_names)
         leaderboard_formatted = []
         for u in raw_leaderboard:
             fin_score = u.get("fin_score", 0)
             fin_stars = u.get("fin_stars") or fin_score
-            name = public_name(u)
+            name = public_name(u, wa_names.get(canonical_email(u.get("email"))) or "")
             leaderboard_formatted.append({
                 "name": name,
                 # Legacy field, NOT an address: site builds from before 2026-11-27

@@ -26,6 +26,8 @@ PHONE_ERROR = "Please enter a 10-digit Indian mobile number."
 HEARD_FROM = {
     "college", "friend", "instagram", "linkedin", "whatsapp",
     "youtube", "search", "fined_site", "other",
+    # FinEd community (2026-12-01): no board of its own, gets a certificate discount
+    "fined_community",
     # Partner clubs: how their members are recognised for their perks
     # (services/winterarc_ecp.py). E-Cell RBU 2026-11-29, FCC VJTI 2026-11-30.
     "ecell_rbu", "fcc_vjti",

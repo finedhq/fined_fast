@@ -197,3 +197,70 @@ def test_admin_list_check():
     assert [p["id"] for p in out["listed_other"]] == ["3"]
     assert out["not_found"] == ["nobody@x.com", "ghost name"]
     assert out["counts"] == {"ecp_signups": 2, "on_list": 1, "not_on_list": 1, "listed_other": 1, "list_entries": 4}
+
+
+# --- Today's board (owner 2026-12-01) -----------------------------------------
+
+def _day_rows(db):
+    db.tables["winterarc_board_day"] = [
+        {"day_no": 2, "email": "ecp@x.com", "display_name": "Asha R.", "points": 33, "questions": 3,
+         "first_try_right": 3, "rank": 1, "reached_at": "2026-12-02T09:00:00+05:30"},
+        {"day_no": 2, "email": "other@x.com", "display_name": "Om P.", "points": 33, "questions": 3,
+         "first_try_right": 2, "rank": 2, "reached_at": "2026-12-02T08:00:00+05:30"},
+        {"day_no": 1, "email": "fcc@x.com", "display_name": "Ravi I.", "points": 30, "questions": 3,
+         "first_try_right": 3, "rank": 1, "reached_at": "2026-12-01T09:00:00+05:30"},
+    ]
+
+
+def test_today_board_shows_only_todays_day(db, monkeypatch):
+    from test_winterarc_engine import at, ist
+    _day_rows(db)
+    at(monkeypatch, ist(2, 15))
+    out = run(wd.leaderboard(None, None, OTHER, today=True))
+    assert out["today"] is True and out["day"] == 2 and out["week"] is None and out["closed"] is False
+    rows = sorted(out["rows"], key=lambda r: r["rank"])          # the stand-in DB sorts by the last order() only
+    assert [(r["name"], r["rank"], r["first_try_right"]) for r in rows] == [("Asha R.", 1, 3), ("Om P.", 2, 2)]
+    assert out["me"]["name"] == "Om P." and out["me"]["questions"] == 3
+
+
+def test_today_board_for_a_partner_club(db, monkeypatch):
+    from test_winterarc_engine import at, ist
+    _day_rows(db)
+    at(monkeypatch, ist(2, 15))
+    out = run(wd.leaderboard(None, "ecp", ECP_ME, today=True))
+    assert out["day"] == 2 and [(r["name"], r["rank"]) for r in out["rows"]] == [("Asha R.", 1)]
+
+
+def test_today_board_is_empty_outside_the_challenge(db, monkeypatch):
+    from datetime import datetime
+    from test_winterarc_engine import IST, at
+    _day_rows(db)
+    at(monkeypatch, datetime(2026, 11, 28, 12, tzinfo=IST))
+    out = run(wd.leaderboard(None, None, OTHER, today=True))
+    assert out["day"] is None and out["rows"] == [] and out["me"] is None
+
+
+def test_week_and_final_boards_send_tie_break_columns(db):
+    db.tables["winterarc_board_final"][0].update(question_points=90, first_try_right=8)
+    out = run(wd.leaderboard(None, None, OTHER))
+    assert out["rows"][0]["question_points"] == 90 and out["rows"][0]["first_try_right"] == 8
+    assert out["today"] is False and out["day"] is None
+
+
+def test_boards_still_load_before_migration_020(db, monkeypatch):
+    """Backend deployed before 020 ran: the new columns are missing, so the
+    board is read without them instead of failing."""
+    from test_winterarc_engine import Query, at, ist
+    real = Query.select
+
+    def select(self, *cols):
+        if cols and ("question_points" in cols[0] or "first_try_right" in cols[0]):
+            raise Exception("column winterarc_board_final.question_points does not exist")
+        return real(self, *cols)
+    monkeypatch.setattr(Query, "select", select)
+    out = run(wd.leaderboard(None, None, OTHER))
+    assert len(out["rows"]) == 6 and out["rows"][0]["question_points"] is None
+    assert run(wd.leaderboard(None, "ecp", ECP_ME))["rows"]
+    _day_rows(db)
+    at(monkeypatch, ist(2, 15))
+    assert len(run(wd.leaderboard(None, None, OTHER, today=True))["rows"]) == 2

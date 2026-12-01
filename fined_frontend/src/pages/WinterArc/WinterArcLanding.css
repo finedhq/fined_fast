@@ -442,6 +442,8 @@
 .wa-field-code .wa-field-hint { color: var(--wa-ink-3); }
 .wa-field-code .wa-field-error { color: var(--wa-red); font-weight: 700; }
 .wa-field-code.has-error input { border-color: var(--wa-red); background: var(--wa-red-tint); }
+.wa-field-heard .wa-field-error { color: var(--wa-red); font-weight: 700; }
+.wa-field-heard.has-error select { border-color: var(--wa-red); background: var(--wa-red-tint); }
 .wa-thanks-other { margin-top: 14px; border: 0; background: none; padding: 4px; font-family: var(--wa-action); font-weight: 700; font-size: 0.88rem; color: var(--wa-purple); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .wa-link-row { display: flex; gap: 8px; width: 100%; margin-top: 6px; }
 .wa-ref-link { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; text-align: left; overflow-wrap: anywhere; font-size: 0.88rem; color: var(--wa-ink); background: var(--wa-purple-surface); border: 1px solid var(--wa-purple-border); }

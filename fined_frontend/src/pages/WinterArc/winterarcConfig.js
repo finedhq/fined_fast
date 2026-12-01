@@ -193,6 +193,19 @@ export const PARTNERS = [
 ];
 export const partnerOf = (key) => PARTNERS.find((p) => p.key === key) || null;
 
+// How ties are broken (owner 2026-12-01; migration 020 ranks the boards in
+// exactly this order). `day` is a day's board, `board` the weekly and final ones.
+export const TIE_BREAKS = {
+  day: ["more points", "more questions right on the first try", "whoever finished first"],
+  board: [
+    "more points",
+    "more points from questions (not referrals or bonuses)",
+    "more questions right on the first try",
+    "more days finished on time",
+    "whoever reached that score first",
+  ],
+};
+
 // The referral contest running right now, if any (checked when the page loads)
 export const CURRENT_REFERRAL_CONTEST = WINTERARC.show.referralContest
   ? WINTERARC.referralContests.find((c) => Date.now() < Date.parse(c.endsAt)) || null
