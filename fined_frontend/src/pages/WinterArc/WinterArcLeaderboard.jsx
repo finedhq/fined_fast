@@ -1,6 +1,8 @@
-// WinterArc leaderboards (/winterarc/leaderboard): one board per leaderboard
-// week plus the overall board. Members only; names are first name + initial.
-// Ranked by points, then days finished on time, then who got there first.
+// WinterArc leaderboards (/winterarc/leaderboard): today's board, one board
+// per leaderboard week, and the overall board. Members only; names are first
+// name + initial. Tie order: TIE_BREAKS in winterarcConfig (migration 020).
+// A "How points work" panel sits beside the board (folds above it on phones),
+// because most people never read the rules page (owner 2026-12-01).
 //
 // Game look (owner 2026-11-30: "bolder, more game-like"): a dark arena header
 // with your own scorecard (rank, points, gap to the next place up), chunky
@@ -15,17 +17,26 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   PiArrowRightBold, PiArrowUpBold, PiCrownSimpleFill, PiFireFill, PiFlagCheckeredFill,
-  PiSnowflakeFill, PiTrophyFill, PiUsersThreeFill,
+  PiCaretDownBold, PiInfoFill, PiSnowflakeFill, PiTrophyFill, PiUsersThreeFill,
 } from "react-icons/pi";
-import { WINTERARC as W, dayInfo, partnerOf } from "./winterarcConfig";
+import { CROSS_SELL, TIE_BREAKS, WINTERARC as W, dayInfo, isBeforeStart, isChallengeOver, partnerOf } from "./winterarcConfig";
 import { getWinterArcLeaderboard, getWinterArcPartnerReferrals } from "../../services/api";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import "./WinterArcLeaderboard.css";
 
-const TABS = [
+// Today's challenge day (1-30), or null before 1 Dec and after 30 Dec
+const todayNo = () => {
+  if (isBeforeStart() || isChallengeOver()) return null;
+  return Math.floor((Date.now() - Date.parse(W.startsAt)) / 86400000) + 1;
+};
+const TODAY = "today";
+const makeTabs = (day) => [
+  ...(day ? [{ week: TODAY, label: "Today", dates: `Day ${day}`, closes: day }] : []),
   ...W.weeks.map((w, i) => ({ week: i + 1, label: w.label, dates: `${w.from}-${w.to} Dec`, closes: w.to })),
   { week: null, label: "Overall", dates: `${W.startDate}-${W.endDate}`, closes: W.totalDays },
 ];
+// The small line under someone's points: what breaks their ties on this board
+const subLine = (r) => (r.questions != null ? `${r.first_try_right ?? 0} first try` : `${r.on_time_days ?? 0} on time`);
 const MEDALS = ["gold", "silver", "bronze"];
 // Podium columns left to right: 2nd, 1st, 3rd
 const PODIUM_ORDER = [2, 1, 3];
@@ -67,7 +78,7 @@ function Avatar({ name, medal, size = "md" }) {
 }
 
 /** Your scorecard in the arena header: rank, points, and what it takes to move up. */
-function MyCard({ board }) {
+function MyCard({ board, today }) {
   if (!board) return <div className="wa-lb-me is-loading" aria-hidden="true" />;
   const me = board.me;
   if (!me) {
@@ -84,7 +95,9 @@ function MyCard({ board }) {
   const gap = above ? Math.max(0, above.points - me.points) : 0;
   let chase;
   if (me.rank === 1) chase = <><PiCrownSimpleFill aria-hidden="true" /> You're in first place. Hold on to it.</>;
-  else if (above && gap === 0) chase = <><PiArrowUpBold aria-hidden="true" /> Level with #{above.rank} on points. Days on time break the tie.</>;
+  else if (above && gap === 0) {
+    chase = <><PiArrowUpBold aria-hidden="true" /> Level with #{above.rank} on points. {today ? "First-try answers" : "Points from questions"} break the tie.</>;
+  }
   else if (above) chase = <><PiArrowUpBold aria-hidden="true" /> {gap} {gap === 1 ? "point" : "points"} to pass #{above.rank}</>;
   else chase = <><PiArrowUpBold aria-hidden="true" /> Keep finishing days to climb.</>;
   return (
@@ -93,7 +106,11 @@ function MyCard({ board }) {
       <strong className="wa-lb-me-rank">#{me.rank}</strong>
       <dl className="wa-lb-me-stats">
         <div><dt>Points</dt><dd><Count value={me.points} /></dd></div>
-        <div><dt>On time</dt><dd>{me.on_time_days} {me.on_time_days === 1 ? "day" : "days"}</dd></div>
+        {today ? (
+          <div><dt>First try</dt><dd>{me.first_try_right ?? 0} right</dd></div>
+        ) : (
+          <div><dt>On time</dt><dd>{me.on_time_days} {me.on_time_days === 1 ? "day" : "days"}</dd></div>
+        )}
       </dl>
       <p className="wa-lb-me-chase">{chase}</p>
     </div>
@@ -113,7 +130,7 @@ function Podium({ rows }) {
             <span className="wa-lb-step-points"><Count value={r.points} /> pts</span>
             <span className="wa-lb-step-block">
               <span className="wa-lb-medal" aria-label={`Rank ${r.rank}`}>{r.rank}</span>
-              <small>{r.on_time_days} on time</small>
+              <small>{subLine(r)}</small>
             </span>
           </li>
         );
@@ -134,7 +151,7 @@ function Row({ r, top, i = 0 }) {
       </span>
       <span className="wa-lb-points">
         <strong>{r.points}</strong>
-        <small>{r.on_time_days} on time</small>
+        <small>{subLine(r)}</small>
       </span>
     </li>
   );
@@ -195,8 +212,98 @@ function PartnerReferrals({ club }) {
   );
 }
 
+// Wide screens show the points guide beside the board, always open
+const WIDE = "(min-width: 1100px)";
+function useWide() {
+  const [wide, setWide] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.(WIDE).matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.(WIDE);
+    if (!mq) return undefined;
+    const on = () => setWide(mq.matches);
+    mq.addEventListener?.("change", on);
+    return () => mq.removeEventListener?.("change", on);
+  }, []);
+  return wide;
+}
+
+/** "How points work": beside the board on wide screens, a fold-out card on phones. */
+function PointsGuide({ today }) {
+  const [open, setOpen] = useState(false);
+  const wide = useWide();
+  const ties = today ? TIE_BREAKS.day : TIE_BREAKS.board;
+  const [t1, t2, t3] = W.tryPoints;
+  const perDay = W.questionsPerDay;
+  return (
+    <aside className={`wa-lb-guide${open ? " is-open" : ""}`} aria-labelledby="wa-lb-guide-title">
+      <button
+        type="button"
+        className="wa-lb-guide-toggle"
+        aria-expanded={wide || open}
+        tabIndex={wide ? -1 : undefined}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <PiInfoFill aria-hidden="true" />
+        <span id="wa-lb-guide-title">How points work</span>
+        <PiCaretDownBold className="wa-lb-guide-caret" aria-hidden="true" />
+      </button>
+      <div className="wa-lb-guide-body">
+        <ul className="wa-lb-guide-list">
+          <li>
+            <strong>Questions</strong>
+            <span>
+              {perDay} a day. A right answer earns {t1} on the first try, {t2} on the second, {t3} on the third.
+            </span>
+          </li>
+          <li>
+            <strong>Late answers</strong>
+            <span>
+              After {W.lateFullHours} hours a day pays {W.latePercentAfter}%, until that week's Sunday cut-off. Only
+              answers inside the {W.lateFullHours} hours count on a day's board.
+            </span>
+          </li>
+          <li>
+            <strong>+{CROSS_SELL.bonusPoints} reading bonus</strong>
+            <span>
+              Once a day, for reading a FinEd article or finishing a course module. That's how a day can reach{" "}
+              {perDay * t1 + CROSS_SELL.bonusPoints}.
+            </span>
+          </li>
+          {W.show.streakBonuses && !today && (
+            <li>
+              <strong>Streak bonuses</strong>
+              <span>{W.streakBonuses.map((b) => `+${b.points} at ${b.days}`).join(", ")} days in a row.</span>
+            </li>
+          )}
+          {W.show.referrals && !today && (
+            <li>
+              <strong>Referrals</strong>
+              <span>
+                +{W.referralPoints} for each friend who joins with your link and finishes Day 3 (up to {W.referralCap}), once
+                it's checked.
+              </span>
+            </li>
+          )}
+        </ul>
+        <div className="wa-lb-guide-ties">
+          <strong>{today ? "Ties on Today's board" : "Ties"}</strong>
+          <ol>{ties.map((t) => <li key={t}>{t[0].toUpperCase() + t.slice(1)}</li>)}</ol>
+        </div>
+        <Link className="wa-lb-guide-link" to="/winterarc/rules">
+          All the rules <PiArrowRightBold aria-hidden="true" />
+        </Link>
+      </div>
+    </aside>
+  );
+}
+
 function Board() {
-  const [week, setWeek] = useState(1);
+  const [clientDay] = useState(todayNo);
+  // An older backend ignores today=true; then the Today tab is left out
+  const [todayOk, setTodayOk] = useState(true);
+  const [serverDay, setServerDay] = useState(null);
+  const day = todayOk && clientDay ? serverDay || clientDay : null;
+  const TABS = makeTabs(day);
+  const [week, setWeek] = useState(clientDay ? TODAY : 1);
   const [board, setBoard] = useState("all"); // "all" or a partner club key
   const [myClub, setMyClub] = useState(null); // the viewer's partner club, if any
   const [data, setData] = useState(null);
@@ -208,6 +315,12 @@ function Board() {
     getWinterArcLeaderboard(week, board === "all" ? null : board)
       .then((d) => {
         if (!live) return;
+        if (week === TODAY && !d.today) {
+          setTodayOk(false);
+          setWeek(1);
+          return;
+        }
+        if (d.today && d.day) setServerDay(d.day);
         setData(d);
         if (d.partner) setMyClub(partnerOf(d.partner));
       })
@@ -222,10 +335,12 @@ function Board() {
     return <WinterArcMessage icon="error" title="Something went wrong">{error.message}</WinterArcMessage>;
   }
 
-  const tab = TABS.find((t) => t.week === week);
+  const tab = TABS.find((t) => t.week === week) || TABS[TABS.length - 1];
+  const isToday = week === TODAY && !!day;
   const closeInfo = dayInfo(tab.closes);
   // the board for the chosen tab
-  const shown = data && (data.week ?? null) === week && (data.board || "all") === board ? data : null;
+  const shownKey = data ? (data.today ? TODAY : data.week ?? null) : undefined;
+  const shown = data && shownKey === week && (data.board || "all") === board ? data : null;
   const club = board === "all" ? null : partnerOf(board);
   const top = shown?.rows[0]?.points || 0;
   const podium = shown ? shown.rows.slice(0, 3) : [];
@@ -246,16 +361,20 @@ function Board() {
             <p className="wa-lb-hero-sub">
               {club
                 ? `Same points as the main board, ranked among ${club.name} members only.`
-                : "Points first, then days finished on time, then who got there first."}
+                : isToday
+                  ? `Day ${day}'s questions answered on time, plus today's reading bonus.`
+                  : "Points first. Ties go to points from questions, then first-try answers."}
             </p>
             <p className={`wa-lb-status${shown?.closed ? " is-closed" : ""}`}>
               {shown?.closed ? <PiFlagCheckeredFill aria-hidden="true" /> : <span className="wa-lb-live" aria-hidden="true" />}
               {shown?.closed
                 ? "Board closed. Winners are checked before they're announced."
-                : `Live · closes end of ${closeInfo.weekday} ${closeInfo.label} (IST)`}
+                : isToday
+                  ? `Live · Day ${day} · resets at midnight (IST)`
+                  : `Live · closes end of ${closeInfo.weekday} ${closeInfo.label} (IST)`}
             </p>
           </div>
-          <MyCard board={shown} />
+          <MyCard board={shown} today={isToday} />
         </header>
 
         <div className="wa-lb-controls">
@@ -294,6 +413,9 @@ function Board() {
           )}
         </div>
 
+        <div className="wa-lb-layout">
+        <PointsGuide today={isToday} />
+        <div className="wa-lb-main">
         {club && <PartnerReferrals key={club.key} club={club} />}
 
         {!shown ? (
@@ -308,7 +430,11 @@ function Board() {
               ))}
             </ol>
             <h2>The podium is empty</h2>
-            <p>Finish a day's questions and your name goes up here. First points take first place.</p>
+            <p>
+              {isToday
+                ? `Finish Day ${day}'s questions and your name goes up here.`
+                : "Finish a day's questions and your name goes up here. First points take first place."}
+            </p>
             <Link className="wa-btn wa-btn-primary wa-btn-small" to="/winterarc/challenge">
               Go to today's task <PiArrowRightBold aria-hidden="true" />
             </Link>
@@ -330,6 +456,8 @@ function Board() {
             </p>
           </>
         )}
+        </div>
+        </div>
       </div>
     </div>
   );

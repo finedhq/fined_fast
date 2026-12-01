@@ -612,9 +612,11 @@ export function spendWinterArcReset(day) {
 }
 
 // board: a partner club key (ecell_rbu, fcc_vjti) for that club's members only
+// week: 1-5, "today" for today's board, or null for the final board
 export function getWinterArcLeaderboard(week, board) {
   const q = new URLSearchParams();
-  if (week) q.set("week", week);
+  if (week === "today") q.set("today", "true");
+  else if (week) q.set("week", week);
   if (board) q.set("board", board);
   return request(`/winterarc/leaderboard${q.toString() ? `?${q}` : ""}`);
 }
