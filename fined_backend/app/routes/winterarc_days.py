@@ -329,6 +329,12 @@ def _question_state(row: Optional[dict], day: int, now: datetime, repaired: bool
         "right": bool((row or {}).get("is_correct")),
         "points": (row or {}).get("points") or 0,
         "on_offer": 0 if finished else R.points_on_offer(tries, day, now, repaired),
+        # What the question was worth: a right first try, when it was finished
+        # (or now, if it isn't yet). The day's "out of" total adds these up.
+        # Never below what was earned (e.g. a row without finished_at).
+        "worth": max((row or {}).get("points") or 0,
+                     R.points_for(1, True, day, _when((row or {}).get("finished_at")) or now, repaired))
+        if finished else R.points_on_offer(0, day, now, repaired),
         # The last wrong answer (only the last is stored), so it stays greyed out
         "tried": [row["last_answer"]] if row and tries and not finished and row.get("last_answer") else [],
     }
@@ -728,9 +734,10 @@ BOARD_SIZE = 50
 
 @router.get("/leaderboard")
 async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
-                      user: AuthUser = Depends(get_current_user)):
-    """A weekly board (week=1..5) or the final board (no week): the top 50
-    and the viewer's own row. Members only; names are first name + initial.
+                      user: AuthUser = Depends(get_current_user), today: bool = False):
+    """Today's board (today=true), a weekly board (week=1..5) or the final
+    board (neither): the top 50 and the viewer's own row. Members only; names
+    are first name + initial.
     board=<partner> (ecell_rbu, fcc_vjti; 'ecp' = ecell_rbu): the same board
     for that partner club's members only, ranked among them; only they (and
     admins) can see it."""
@@ -741,13 +748,33 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
     partner = E.partner_key(board)
     if board not in (None, "", "all") and not partner:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no such board.")
-    view = "winterarc_board_week" if week else "winterarc_board_final"
-    cols = "email, display_name, points, on_time_days, rank"
-    viewer_partner = await asyncio.to_thread(_partner, email)
-    strip = lambda r: {"name": r["display_name"], "points": r["points"], "on_time_days": r["on_time_days"],
-                       "rank": r["rank"], "me": r["email"] == email}
     now = _now()
-    closed = now >= (R.week_closes(week) if week else R.ends_at())
+    day = R.challenge_day(now) if today else None
+    if today:
+        week = None
+        view, cols = "winterarc_board_day", "email, display_name, points, questions, first_try_right, rank"
+        old_cols = "email, display_name, points, questions, rank"
+        eq = {"day_no": day}
+    else:
+        view = "winterarc_board_week" if week else "winterarc_board_final"
+        cols = "email, display_name, points, on_time_days, question_points, first_try_right, rank"
+        old_cols = "email, display_name, points, on_time_days, rank"
+        eq = {"week_no": week} if week else {}
+
+    def safe(read):
+        # Migration 020 adds the tie-break columns. If this code is live before
+        # 020 has run, read the board without them rather than failing.
+        try:
+            return read(cols)
+        except Exception as exc:
+            print(f"[winterarc] {view} without migration 020 columns: {exc}")
+            return read(old_cols)
+    viewer_partner = await asyncio.to_thread(_partner, email)
+    strip = lambda r: {"name": r["display_name"], "points": r["points"], "on_time_days": r.get("on_time_days"),
+                       "questions": r.get("questions"), "question_points": r.get("question_points"),
+                       "first_try_right": r.get("first_try_right"), "rank": r["rank"], "me": r["email"] == email}
+    closed = False if today else now >= (R.week_closes(week) if week else R.ends_at())
+    head = {"week": week, "today": today, "day": day}
     who = {"ecp": viewer_partner == E.ECP, "partner": viewer_partner,
            "partner_name": E.partner_name(viewer_partner) or None}
 
@@ -757,31 +784,42 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
                                 f"This board is only for {E.partner_name(partner)} community members.")
 
         def partner_rows():
-            eq = {"week_no": week} if week else {}
+            if today and not day:
+                return []
             emails = E.emails(_partner_members(partner))
-            return E.rerank(E.board_rows(supabase, view, cols + ", reached_at", emails, **eq))
+            return E.rerank(safe(lambda c: E.board_rows(supabase, view, c + ", reached_at", emails, **eq)))
 
         rows = await asyncio.to_thread(partner_rows)
         me = next((r for r in rows if r["email"] == email), None)
-        return {"week": week, "board": partner, **who, "closed": closed,
+        return {**head, "board": partner, **who, "closed": closed,
                 "rows": [strip(r) for r in rows[:BOARD_SIZE]], "me": strip(me) if me else None}
 
     def top():
-        q = supabase.from_(view).select(cols)
-        if week:
-            q = q.eq("week_no", week)
-        return q.order("rank").order("reached_at").limit(BOARD_SIZE).execute().data or []
+        if today and not day:
+            return []
+
+        def read(c):
+            q = supabase.from_(view).select(c)
+            for col, val in eq.items():
+                q = q.eq(col, val)
+            return q.order("rank").order("reached_at").limit(BOARD_SIZE).execute().data or []
+        return safe(read)
 
     def mine():
-        q = supabase.from_(view).select(cols).eq("email", email)
-        if week:
-            q = q.eq("week_no", week)
-        res = q.limit(1).execute().data
-        return res[0] if res else None
+        if today and not day:
+            return None
+
+        def read(c):
+            q = supabase.from_(view).select(c).eq("email", email)
+            for col, val in eq.items():
+                q = q.eq(col, val)
+            res = q.limit(1).execute().data
+            return res[0] if res else None
+        return safe(read)
 
     rows, me = await asyncio.gather(asyncio.to_thread(top), asyncio.to_thread(mine))
     return {
-        "week": week,
+        **head,
         "board": "all",
         **who,
         "closed": closed,

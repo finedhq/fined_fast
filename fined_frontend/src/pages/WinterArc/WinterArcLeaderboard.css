@@ -280,6 +280,60 @@
 .wa-lb-foot { margin: 16px 0 0 !important; text-align: center; font-size: 0.84rem; color: var(--wa-muted); }
 .wa-lb-foot a { color: var(--wa-purple); font-weight: 700; }
 
+/* ---------- Board + "How points work" ---------- */
+.wa-lb-layout { margin-top: 20px; }
+.wa-lb-main { min-width: 0; }
+.wa-lb-main > :first-child { margin-top: 0; }
+.wa-lb-guide {
+  margin-bottom: 20px;
+  border-radius: 20px;
+  background: var(--wa-white);
+  border: 2px solid var(--wa-ink);
+  box-shadow: 4px 4px 0 0 var(--lb-gold);
+  overflow: hidden;
+}
+.wa-lb-guide-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  background: var(--wa-gold-tint);
+  border: 0;
+  cursor: pointer;
+  font-family: var(--wa-action);
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--wa-ink);
+  text-align: left;
+}
+.wa-lb-guide-toggle svg:first-child { color: var(--wa-gold); font-size: 1.15rem; flex: none; }
+.wa-lb-guide-toggle span { flex: 1; }
+.wa-lb-guide-caret { transition: transform 0.2s var(--wa-ease); }
+.wa-lb-guide.is-open .wa-lb-guide-caret { transform: rotate(180deg); }
+.wa-lb-guide-toggle:focus-visible { outline: 3px solid var(--wa-purple); outline-offset: -3px; }
+.wa-lb-guide-body { display: none; padding: 4px 18px 18px; }
+.wa-lb-guide.is-open .wa-lb-guide-body { display: block; }
+.wa-lb-guide-list { list-style: none; margin: 0; padding: 0; }
+.wa-lb-guide-list li { padding: 11px 0; border-bottom: 1px solid var(--wa-border); }
+.wa-lb-guide-list strong { display: block; font-family: var(--wa-action); font-size: 0.86rem; color: var(--wa-purple); }
+.wa-lb-guide-list span { display: block; margin-top: 2px; font-size: 0.9rem; line-height: 1.45; color: var(--wa-ink); }
+.wa-lb-guide-ties { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--wa-purple-surface); border: 1.5px solid var(--wa-purple-border); }
+.wa-lb-guide-ties strong { font-family: var(--wa-action); font-size: 0.86rem; color: var(--wa-purple); }
+.wa-lb-guide-ties li { display: list-item; }
+.wa-lb-guide-ties ol { margin: 6px 0 0; padding-left: 20px; list-style: decimal; font-size: 0.86rem; line-height: 1.5; color: var(--wa-ink); }
+.wa-lb-guide-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-family: var(--wa-action); font-weight: 800; font-size: 0.86rem; color: var(--wa-purple); }
+
+/* Wide screens: the guide sits beside the board, always open */
+@media (min-width: 1100px) {
+  .wa-lb .wa-narrow { max-width: 1120px; }
+  .wa-lb-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+  .wa-lb-guide { order: 2; margin-bottom: 0; position: sticky; top: 96px; }
+  .wa-lb-guide-toggle { cursor: default; pointer-events: none; }
+  .wa-lb-guide-caret { display: none; }
+  .wa-lb-guide-body { display: block; }
+}
+
 /* ---------- Partner referral race ---------- */
 .wa-lb-race {
   margin-top: 20px;

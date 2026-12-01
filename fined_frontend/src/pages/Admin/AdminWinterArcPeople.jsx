@@ -227,7 +227,7 @@ function Winners() {
       {daily && (
         <p className="adm-note" style={{ marginBottom: 12 }}>
           Daily prize: ₹{shown?.prize ?? 100} to rank 1. A day's score counts only questions finished inside its {W.lateFullHours}-hour
-          full-points window; ties go to whoever finished first.
+          full-points window (plus that day's reading bonus); ties go to more first-try right answers, then whoever finished first.
         </p>
       )}
       {error && <Notice kind="bad">{error}</Notice>}

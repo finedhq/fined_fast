@@ -1,7 +1,7 @@
 // WinterArc rules. Values come from winterarcConfig.js (final since launch).
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { CROSS_SELL, WINTERARC as W } from "./winterarcConfig";
+import { CROSS_SELL, TIE_BREAKS, WINTERARC as W } from "./winterarcConfig";
 import "./WinterArcLanding.css";
 
 const SECTIONS = [
@@ -144,9 +144,11 @@ export default function WinterArcRules() {
               <ul>
                 <li>Weekly leaderboards: {weeks}.</li>
                 <li>Each weekly board closes on Sunday night.</li>
-                <li>Each day also has its own board: the highest score on that day's task within its {W.lateFullHours}-hour full-points window.</li>
+                <li>Each day also has its own board: the highest score on that day's task within its {W.lateFullHours}-hour full-points window, plus that day's +{CROSS_SELL.bonusPoints} reading bonus.</li>
                 <li>A final leaderboard adds up all {W.totalDays} days and closes at the end of {W.endDate}. All late windows end then too.</li>
-                <li>Ties are broken in this order: higher score; then more days finished within {W.lateFullHours} hours of opening; then whoever reached that score first. If still tied, the prize is split equally.</li>
+                <li>Ties on the weekly and final boards are broken in this order: {TIE_BREAKS.board.join("; then ")}. A day finished on time means every question within {W.lateFullHours} hours of opening.</li>
+                <li>Ties on a day's board: {TIE_BREAKS.day.join("; then ")}.</li>
+                <li>If still tied, the prize is split equally.</li>
               </ul>
             </section>
 
