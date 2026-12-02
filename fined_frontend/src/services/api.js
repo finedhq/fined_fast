@@ -632,6 +632,12 @@ export function getMyWinterArcRewards() {
   return request("/winterarc/rewards");
 }
 
+// Everyone the team has told they've won: leaderboard name and prize only.
+// Open to anyone (shown on the leaderboard and hub).
+export function getWinterArcWinners() {
+  return request("/winterarc/winners");
+}
+
 export function claimWinterArcReward(id, phone, consent) {
   return request(`/winterarc/rewards/${id}/claim`, {
     method: "POST",

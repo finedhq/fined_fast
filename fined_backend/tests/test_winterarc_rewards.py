@@ -126,7 +126,7 @@ def test_send_claim_and_follow_up(db):
     assert [s["person_id"] for s in out["sent"]] == ["p1"]
     assert {s["person_id"]: s["reason"] for s in out["skipped"]} == {"p2": "Disqualified.", "nobody": "Not on the WinterArc list."}
     assert db["_notified"] == [("asha@x.com", "/winterarc/rewards")]
-    assert len(tasks.tasks) == 1  # the email
+    assert len(tasks.tasks) == 0 and out["emailed"] is False  # emails are paused
 
     again = run(W.send_rewards(W.SendRequest(person_ids=["p1"], prize="Day 4  top scorer: Rs 100"), BackgroundTasks(), ADMIN))
     assert again["skipped"][0]["reason"] == "Already told about this prize."
@@ -156,3 +156,49 @@ def test_send_claim_and_follow_up(db):
     assert listed["counts"] == {"paid": 1} and listed["rewards"][0]["name"] == "Asha Rao"
     run(W.reward_step(rid, W.StepRequest(step="forget_phone"), ADMIN))
     assert db["winterarc_rewards"][0]["phone"] is None
+
+
+def test_email_goes_out_when_switched_on(db, monkeypatch):
+    monkeypatch.setattr(W.settings, "WINTERARC_REWARD_EMAILS", True)
+    tasks = BackgroundTasks()
+    out = run(W.send_rewards(W.SendRequest(person_ids=["p1"], prize="Day 1 top scorer"), tasks, ADMIN))
+    assert out["emailed"] is True and len(tasks.tasks) == 1
+
+
+def test_number_on_file_goes_straight_to_the_call_list(db, monkeypatch):
+    db["winterarc_waitlist"][0]["phone"] = "+919876543210"
+    texts = []
+    monkeypatch.setattr(W.notification_service, "send", lambda email, text, link=None: texts.append(text))
+    out = run(W.send_rewards(W.SendRequest(person_ids=["p1"], prize="Day 1 top scorer"), BackgroundTasks(), ADMIN))
+    assert out["sent"][0]["to_call"] is True
+    row = db["winterarc_rewards"][0]
+    assert row["phone"] == "+919876543210" and row["claimed_at"]
+    assert "ending 3210" in texts[0] and "leave your phone" not in texts[0]
+    listed = run(W.list_rewards(ADMIN))
+    assert listed["counts"] == {"to_call": 1}
+    run(W.reward_step(row["id"], W.StepRequest(step="contacted"), ADMIN))
+    assert db["winterarc_rewards"][0]["contacted_at"]
+
+
+def test_older_prize_uses_the_number_on_file(db, monkeypatch):
+    # Told before numbers were used directly: no phone on the prize row
+    db["winterarc_rewards"] = [{"id": "r1", "email": "asha@x.com", "prize": "Day 1 top scorer", "created_at": "x"}]
+    db["winterarc_waitlist"][0]["phone"] = "+919876543210"
+    listed = run(W.list_rewards(ADMIN))
+    assert listed["rewards"][0]["status"] == "to_call" and listed["rewards"][0]["phone"] == "+919876543210"
+    monkeypatch.setattr(W, "_joined_phone", lambda email: "9876543210")
+    run(W.reward_step("r1", W.StepRequest(step="contacted"), ADMIN))
+    r = db["winterarc_rewards"][0]
+    assert r["contacted_at"] and r["phone"] == "+919876543210" and r["claimed_at"]
+    assert run(W.my_rewards(ASHA))["rewards"][0]["status"] == "contacted"
+
+
+def test_public_winners_show_board_names_only(db):
+    db["winterarc_rewards"] = [
+        {"id": "r1", "email": "asha@x.com", "prize": "Day 1 top scorer: Rs 100", "created_at": "2026-12-02", "phone": "+919876543210"},
+        {"id": "r2", "email": "gone@x.com", "prize": "Day 1 top scorer: Rs 100", "created_at": "2026-12-02"},
+    ]
+    db["winterarc_board_final"] = [{"email": "asha@x.com", "display_name": "Asha R."}]
+    out = run(W.public_winners())["winners"]
+    assert out == [{"name": "Asha R.", "prize": "Day 1 top scorer: Rs 100", "at": "2026-12-02"}]
+    assert "asha@x.com" not in str(out) and "9876" not in str(out)

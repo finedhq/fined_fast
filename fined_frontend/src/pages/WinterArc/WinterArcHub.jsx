@@ -20,6 +20,7 @@ import { Countdown } from "./WinterArcSignup";
 import { ShareCard } from "./CrossSell";
 import PresentedBy from "./PresentedBy";
 import PhonePrompt from "./PhonePrompt";
+import { WinnersBanner } from "./WinnersWall";
 import { hideShare, shareHidden, shareMilestone } from "./crossSellUtils";
 
 const SITE = "https://myfined.com";
@@ -298,15 +299,16 @@ function Hub() {
   const [resetMsg, setResetMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const [, setHiddenTick] = useState(0);
-  // Prizes still waiting for a phone number (a banner links to /winterarc/rewards)
-  const [unclaimed, setUnclaimed] = useState([]);
+  // Prizes not yet sorted out: "waiting" still needs a phone number, "to_call"
+  // means the team will call (a banner links to /winterarc/rewards)
+  const [won, setWon] = useState([]);
 
   const load = useCallback(() => getWinterArcMe().then(setData).catch((e) => setError(e.message || "Couldn't load WinterArc.")), []);
   useEffect(() => {
     document.title = `${W.name} | FinEd`;
     load();
     getMyWinterArcRewards()
-      .then((d) => setUnclaimed((d.rewards || []).filter((r) => r.status === "waiting")))
+      .then((d) => setWon((d.rewards || []).filter((r) => r.status === "waiting" || r.status === "to_call")))
       .catch(() => {}); // the banner is optional
   }, [load]);
 
@@ -353,15 +355,25 @@ function Hub() {
           </Link>
         </header>
 
-        {unclaimed.length > 0 && (
-          <div className="wa-won" role="status">
-            <p>
-              <strong>🏆 You've won {unclaimed.length === 1 ? unclaimed[0].prize : `${unclaimed.length} prizes`}!</strong>{" "}
-              Leave your number so our team can contact you.
-            </p>
-            <Link className="wa-btn wa-btn-primary wa-btn-small" to="/winterarc/rewards">Claim your prize</Link>
-          </div>
-        )}
+        {won.length > 0 && (() => {
+          const needsNumber = won.some((r) => r.status === "waiting");
+          const callOn = won.find((r) => r.phone)?.phone; // "ending 3210"
+          return (
+            <div className="wa-won" role="status">
+              <p>
+                <strong>🏆 You've won {won.length === 1 ? won[0].prize : `${won.length} prizes`}!</strong>{" "}
+                {needsNumber
+                  ? "Leave your number so our team can contact you."
+                  : `Our team will call you${callOn ? ` on your number ${callOn}` : ""} to arrange payment.`}
+              </p>
+              <Link className="wa-btn wa-btn-primary wa-btn-small" to="/winterarc/rewards">
+                {needsNumber ? "Claim your prize" : "See your prize"}
+              </Link>
+            </div>
+          );
+        })()}
+
+        <WinnersBanner />
 
         <PhonePrompt strip missing={!!data.phone_missing} />
 

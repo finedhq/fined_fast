@@ -1,0 +1,131 @@
+/* WinterArc winners (WinnersWall.jsx): a card at the foot of the leaderboard,
+   and a compact side card on the hub. Uses the .wa tokens. */
+.wa-ww {
+  --ww-gold: #FFB600;
+  margin-top: 22px;
+  padding: 22px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  border: 2px solid var(--wa-ink);
+  box-shadow: 5px 5px 0 0 var(--ww-gold);
+  scroll-margin-top: 90px;
+}
+.wa-ww .wa-lb-kicker { color: var(--wa-purple); }
+.wa .wa-ww h2 { margin: 4px 0 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+.wa-ww-sub { margin: 4px 0 0 !important; font-size: 0.88rem; color: var(--wa-ink-3); }
+
+.wa-ww-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.wa-ww-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--wa-ice);
+  animation: wa-ww-in 0.45s var(--wa-ease, ease-out) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+.wa-ww-cup {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--wa-ink);
+  color: var(--ww-gold);
+  font-size: 1.15rem;
+}
+.wa-ww-who { display: flex; flex-direction: column; min-width: 0; }
+.wa-ww-name {
+  font-family: var(--wa-display);
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--wa-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wa-ww-prize { font-size: 0.86rem; font-weight: 700; color: var(--wa-ink-2); line-height: 1.35; overflow-wrap: anywhere; }
+.wa-ww-date { font-size: 0.78rem; font-weight: 800; color: var(--wa-muted); white-space: nowrap; }
+
+.wa-ww-more {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--wa-action);
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--wa-purple);
+  text-decoration: none;
+  cursor: pointer;
+}
+.wa-ww-more:hover { text-decoration: underline; }
+.wa-ww-more:focus-visible { outline: 3px solid var(--wa-electric); outline-offset: 2px; border-radius: 4px; }
+
+/* Latest-winner banner: top of the hub and the leaderboard */
+.wa-wb {
+  --ww-gold: #FFB600;
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--wa-ink);
+  color: #FFFFFF;
+  border: 2px solid var(--wa-ink);
+  box-shadow: 4px 4px 0 0 var(--ww-gold);
+  animation: wa-ww-in 0.5s var(--wa-ease, ease-out) both;
+}
+.wa-wb-cup {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--ww-gold);
+  color: var(--wa-ink);
+  font-size: 1.45rem;
+  transform: rotate(-6deg);
+}
+.wa-wb-text { min-width: 0; }
+.wa .wa-wb p { margin: 0; }
+.wa-wb-kicker { font-family: var(--wa-action); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ww-gold); }
+.wa-wb-main { margin-top: 2px !important; font-size: 1rem; line-height: 1.35; }
+.wa-wb-main strong { font-family: var(--wa-display); font-weight: 800; font-size: 1.15rem; }
+.wa-wb-main span { color: rgba(255, 255, 255, 0.88); font-weight: 700; overflow-wrap: anywhere; }
+.wa-wb-more { margin-top: 3px !important; font-size: 0.8rem; color: rgba(255, 255, 255, 0.7); }
+.wa-wb-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 2px solid var(--wa-ink);
+  border-radius: 9999px;
+  background: var(--ww-gold);
+  color: var(--wa-ink);
+  font-family: var(--wa-action);
+  font-weight: 800;
+  font-size: 0.84rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wa-wb-all:hover { filter: brightness(1.06); }
+.wa-wb-all:focus-visible { outline: 3px solid var(--wa-electric); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .wa-wb { grid-template-columns: auto minmax(0, 1fr); padding: 14px; }
+  .wa-wb-all { grid-column: 1 / -1; justify-content: center; }
+}
+
+@keyframes wa-ww-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wa-ww-row, .wa-wb { animation: none; } }
+@media (max-width: 480px) {
+  .wa-ww { padding: 18px 16px; }
+}
