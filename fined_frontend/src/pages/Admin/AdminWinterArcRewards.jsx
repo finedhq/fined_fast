@@ -48,9 +48,9 @@ export default function AdminWinterArcRewards() {
       title="Prizes"
       lede={
         <>
-          Tell winners from <Link to="/admin/winterarc/people">People and winners</Link>. They get a FinEd notification and an
-          email, then leave a phone number. Call them, take their payment details on the call (never on the site), and mark each
-          step here.
+          Tell winners from <Link to="/admin/winterarc/people">People and winners</Link>. They get a FinEd notification (emails
+          are paused). If their phone number is already on file they're ready to call straight away; otherwise they leave one.
+          Call them, take their payment details on the call (never on the site), and mark each step here.
         </>
       }
     >
@@ -101,7 +101,7 @@ export default function AdminWinterArcRewards() {
                       </td>
                       <td>
                         {r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : <span className="waa-sub">{r.paid_at && r.claimed_at ? "Deleted" : "None"}</span>}
-                        {r.claimed_at && <div className="waa-sub">Left {when(r.claimed_at)}</div>}
+                        {r.phone_on_file ? <div className="waa-sub">On file from sign-up</div> : r.claimed_at && <div className="waa-sub">Left {when(r.claimed_at)}</div>}
                       </td>
                       <td>
                         <span className={`adm-pill${kind ? ` adm-pill--${kind}` : ""}`}>{label}</span>

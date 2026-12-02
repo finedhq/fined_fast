@@ -26,16 +26,22 @@ const KIND = {
 // Ask for the prize text (and an optional note), send it, and describe what happened
 async function tellWinners(ids, suggested) {
   const prize = window.prompt(
-    "What did they win? They'll see this exactly, in a FinEd notification and an email (e.g. \"Day 4 top scorer: ₹100\").",
+    "What did they win? They'll see this exactly, in a FinEd notification and on the public Winners list (e.g. \"Day 4 top scorer: ₹100\").",
     suggested || "",
   );
   if (!prize || prize.trim().length < 3) return null;
   const note = window.prompt("Optional: a line from the team to add (leave empty to skip).") || "";
   const n = ids.length;
-  if (!window.confirm(`Tell ${n} ${n === 1 ? "person" : "people"} they've won "${prize.trim()}"?\n\nThey'll be asked to leave a phone number so the team can call them.`)) return null;
+  if (!window.confirm(`Tell ${n} ${n === 1 ? "person" : "people"} they've won "${prize.trim()}"?\n\nAnyone with a phone number on file goes straight to "To call" on the Prizes tab. Anyone without one is asked to leave a number.
+
+Their leaderboard name and the prize will show on the public Winners list.`)) return null;
   const res = await sendRewards(ids, prize.trim(), note.trim());
   const parts = [];
-  if (res.sent.length) parts.push(`Told ${res.sent.length}: ${res.sent.map((x) => x.name).join(", ")}.`);
+  if (res.sent.length) {
+    parts.push(`Told ${res.sent.length} in a FinEd notification${res.emailed ? " and by email" : " (emails are paused)"}: ${res.sent.map((x) => x.name).join(", ")}.`);
+    const call = res.sent.filter((x) => x.to_call).length;
+    if (call) parts.push(`${call === res.sent.length ? "All" : call} ready to call now on the number they gave.`);
+  }
   if (res.skipped.length) parts.push(`Skipped ${res.skipped.map((x) => `${x.name || "someone"} (${x.reason})`).join(", ")}`);
   return { ok: res.sent.length > 0, message: `${parts.join(" ")} Follow up on the Prizes tab.` };
 }

@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     WINTERARC_START: str = "2026-12-01T00:00:00+05:30"
     # The (draft) course whose modules are the 30 days, order_index = day
     WINTERARC_COURSE_SLUG: str = "winterarc"
+    # Email winners when an admin tells them they've won. Off (paused) since
+    # 2026-12-02: they get the in-site notification only. Set to true on
+    # Heroku to send the email again.
+    WINTERARC_REWARD_EMAILS: bool = False
 
 
     model_config = SettingsConfigDict(

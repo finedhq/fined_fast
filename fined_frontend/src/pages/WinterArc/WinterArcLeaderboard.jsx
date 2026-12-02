@@ -22,6 +22,7 @@ import {
 import { CROSS_SELL, TIE_BREAKS, WINTERARC as W, dayInfo, isBeforeStart, isChallengeOver, partnerOf } from "./winterarcConfig";
 import { getWinterArcLeaderboard, getWinterArcPartnerReferrals } from "../../services/api";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
+import WinnersWall, { WinnersBanner } from "./WinnersWall";
 import "./WinterArcLeaderboard.css";
 
 // Today's challenge day (1-30), or null before 1 Dec and after 30 Dec
@@ -377,6 +378,8 @@ function Board() {
           <MyCard board={shown} today={isToday} />
         </header>
 
+        <WinnersBanner onLeaderboard />
+
         <div className="wa-lb-controls">
           <div className="wa-lb-tabs" role="tablist" aria-label="Choose a board">
             {TABS.map((t) => (
@@ -456,6 +459,7 @@ function Board() {
             </p>
           </>
         )}
+        <WinnersWall />
         </div>
         </div>
       </div>

@@ -81,9 +81,20 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def notification_text(prize: str) -> str:
+def notification_text(prize: str, phone: Optional[str] = None) -> str:
+    if phone:  # already on file: the team calls them, nothing to fill in
+        return (f"🏆 You've won a WinterArc prize: {prize}. Someone from the FinEd team will call you on your "
+                f"number {mask_phone(phone)} to arrange payment.")
     return (f"🏆 You've won a WinterArc prize: {prize}. Open your rewards and leave your phone number, "
             "and someone from the FinEd team will contact you to arrange payment.")
+
+
+def on_file(phone: Optional[str]) -> dict:
+    """The row change that puts a prize straight on the call list, using the
+    number the person gave when joining or in the hub popup (they agreed then
+    to be called about prizes). {} when there's no usable number."""
+    phone = normalize_phone(phone)
+    return {"phone": phone, "claimed_at": _now()} if phone else {}
 
 
 def reward_email(name: Optional[str], prize: str, note: Optional[str], link: str) -> tuple[str, str, str]:
@@ -133,13 +144,14 @@ async def _send_email(reward_id: str, to: str, name: Optional[str], prize: str, 
 
 @router.post("/admin/rewards")
 async def send_rewards(body: SendRequest, tasks: BackgroundTasks, user: AuthUser = Depends(require_admin)):
-    """Tell each person they've won `prize`: a notification now, an email in
-    the background. Skips disqualified people and anyone already told about
-    this exact prize."""
+    """Tell each person they've won `prize`: a notification now, and an email
+    in the background while WINTERARC_REWARD_EMAILS is on. Anyone whose phone
+    number is already on file goes straight on the call list. Skips
+    disqualified people and anyone already told about this exact prize."""
     prize = " ".join(body.prize.split())
     note = (body.note or "").strip() or None
     ids = list(dict.fromkeys(body.person_ids))
-    people = await asyncio.to_thread(lambda: supabase.from_(WAITLIST).select("id, email, name, disqualified_at")
+    people = await asyncio.to_thread(lambda: supabase.from_(WAITLIST).select("id, email, name, phone, disqualified_at")
                                      .in_("id", ids).execute().data or [])
     by_id = {p["id"]: p for p in people}
     sent, skipped = [], []
@@ -159,22 +171,24 @@ async def send_rewards(body: SendRequest, tasks: BackgroundTasks, user: AuthUser
             skipped.append({"person_id": pid, "name": label, "reason": "Already told about this prize."})
             continue
         try:
+            known = on_file(p.get("phone"))
             row = await asyncio.to_thread(lambda: supabase.from_(TABLE).insert([{
-                "email": email, "prize": prize, "note": note, "created_by": user.email,
+                "email": email, "prize": prize, "note": note, "created_by": user.email, **known,
             }]).execute().data[0])
         except Exception:
             skipped.append({"person_id": pid, "name": label, "reason": "Already told about this prize."})
             continue
-        await asyncio.to_thread(notification_service.send, email, notification_text(prize), CLAIM_PATH)
-        tasks.add_task(_send_email, row["id"], p["email"], p.get("name"), prize, note)
-        sent.append({"person_id": pid, "name": label})
-    return {"sent": sent, "skipped": skipped}
+        await asyncio.to_thread(notification_service.send, email, notification_text(prize, known.get("phone")), CLAIM_PATH)
+        if settings.WINTERARC_REWARD_EMAILS:
+            tasks.add_task(_send_email, row["id"], p["email"], p.get("name"), prize, note)
+        sent.append({"person_id": pid, "name": label, "to_call": bool(known)})
+    return {"sent": sent, "skipped": skipped, "emailed": settings.WINTERARC_REWARD_EMAILS}
 
 
 def _all_people(page: int = 1000) -> list:
     out, start = [], 0
     while True:
-        batch = supabase.from_(WAITLIST).select("id, email, name, college").range(start, start + page - 1).execute().data or []
+        batch = supabase.from_(WAITLIST).select("id, email, name, college, phone").range(start, start + page - 1).execute().data or []
         out += batch
         if len(batch) < page:
             return out
@@ -191,7 +205,10 @@ async def list_rewards(user: AuthUser = Depends(require_admin)):
     out, counts = [], {}
     for r in rows:
         p = by_email.get(r["email"].lower()) or {}
-        st = reward_status(r)
+        if not r.get("claimed_at") and not r.get("paid_at") and normalize_phone(p.get("phone")):
+            # Told before their number was used directly: call the one on file
+            r = {**r, "phone": normalize_phone(p.get("phone")), "phone_on_file": True}
+        st = reward_status(r) if not r.get("phone_on_file") else ("contacted" if r.get("contacted_at") else "to_call")
         counts[st] = counts.get(st, 0) + 1
         out.append({**r, "status": st, "person_id": p.get("id"), "name": p.get("name"), "college": p.get("college")})
     return {"counts": counts, "rewards": out}
@@ -204,9 +221,10 @@ async def reward_step(reward_id: str, body: StepRequest, user: AuthUser = Depend
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such reward.")
     r = res[0]
     if body.step == "contacted":
-        if not r.get("claimed_at"):
+        known = {} if r.get("claimed_at") else on_file(await asyncio.to_thread(_joined_phone, r["email"]))
+        if not r.get("claimed_at") and not known:
             raise HTTPException(status.HTTP_409_CONFLICT, "They haven't left a phone number yet.")
-        change = {"contacted_at": _now(), "contacted_by": user.email}
+        change = {**known, "contacted_at": _now(), "contacted_by": user.email}
     elif body.step == "paid":
         change = {"paid_at": _now(), "paid_by": user.email}
         if not r.get("contacted_at"):
@@ -254,6 +272,8 @@ def _joined_phone(email: str) -> Optional[str]:
 @router.get("/rewards")
 async def my_rewards(user: AuthUser = Depends(get_current_user)):
     rows, saved = await asyncio.gather(asyncio.to_thread(_mine, user.email), asyncio.to_thread(_joined_phone, user.email))
+    # A prize from before numbers were used directly: the team calls the one on file
+    rows = [{**r, **on_file(saved)} if saved and not r.get("claimed_at") and not r.get("paid_at") else r for r in rows]
     return {"rewards": [public_reward(r) for r in rows], "saved_phone": saved}
 
 
@@ -273,3 +293,33 @@ async def claim_reward(reward_id: str, body: ClaimRequest, user: AuthUser = Depe
         raise HTTPException(status.HTTP_409_CONFLICT, "Our team has already contacted you about this prize. Reply to their message to change your number.")
     await asyncio.to_thread(lambda: supabase.from_(TABLE).update({"phone": phone, "claimed_at": _now()}).eq("id", reward_id).execute())
     return {"ok": True, "phone": mask_phone(phone)}
+
+
+# --- Everyone ----------------------------------------------------------------
+
+PUBLIC_LIMIT = 60
+
+
+def _public_winners() -> list:
+    """Everyone the team has told they've won, newest first: the name they
+    have on the leaderboard and the prize. Never an email or a number. People
+    missing from the final board (disqualified since) are left out."""
+    rows = (supabase.from_(TABLE).select("email, prize, created_at")
+            .order("created_at", desc=True).limit(PUBLIC_LIMIT).execute().data or [])
+    emails = list({r["email"].lower() for r in rows})
+    if not emails:
+        return []
+    board = supabase.from_("winterarc_board_final").select("email, display_name").in_("email", emails).execute().data or []
+    names = {b["email"].lower(): b.get("display_name") for b in board}
+    return [{"name": names[r["email"].lower()] or "WinterArc player", "prize": r["prize"], "at": r["created_at"]}
+            for r in rows if r["email"].lower() in names]
+
+
+@router.get("/winners")
+async def public_winners():
+    """The winners list for the leaderboard and hub. Open to anyone."""
+    try:
+        return {"winners": await asyncio.to_thread(_public_winners)}
+    except Exception as exc:  # before migration 018, or the board can't be read
+        print(f"[winterarc] public winners: {exc}")
+        return {"winners": []}
