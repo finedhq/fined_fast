@@ -21,6 +21,7 @@ import { Countdown } from "./WinterArcSignup";
 import { ShareCard } from "./CrossSell";
 import PresentedBy from "./PresentedBy";
 import PhonePrompt from "./PhonePrompt";
+import WhatsAppGroup from "./WhatsAppGroup";
 import { WinnersBanner } from "./WinnersWall";
 import { hideShare, shareHidden, shareMilestone } from "./crossSellUtils";
 
@@ -415,6 +416,8 @@ function Hub() {
 
         <WinnersBanner />
 
+        <WhatsAppGroup strip placement="hub" />
+
         <PhonePrompt strip missing={!!data.phone_missing} />
 
         {welcome && (
@@ -467,6 +470,7 @@ function Hub() {
               <Resets resets={data.resets} busy={busy} msg={resetMsg} onRepair={repair} />
             </div>
             <Invite r={data.referrals} />
+            <WhatsAppGroup placement="hub_side" />
             <p className="wa-app-rules"><Link to="/winterarc/rules">How points work</Link></p>
           </aside>
         </div>

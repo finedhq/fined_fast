@@ -90,6 +90,15 @@ export const WINTERARC = {
     vouchersHow: "",
   },
 
+  // WhatsApp group for all WinterArc news (owner 2026-12-03). Shown to members
+  // on the hub; empty url hides it everywhere.
+  whatsappGroup: {
+    url: "https://chat.whatsapp.com/CpdcMcyfF7F24mHNYF8qLT",
+    title: "Join the WinterArc WhatsApp group",
+    text: "All WinterArc news goes here: when each day opens, winners, prizes and any changes.",
+    linkText: "WinterArc WhatsApp group",
+  },
+
   // Leaderboard weeks (DECIDED). Days are December dates; Sundays close each week.
   weeks: [
     { label: "Week 1", from: 1, to: 6 },
