@@ -72,6 +72,7 @@
 /* Share card */
 .wax-share { position: relative; background: var(--x-white); border: 1px solid var(--x-border); border-radius: 20px; padding: 20px; }
 .wax-share-img { display: block; width: 100%; max-width: 260px; aspect-ratio: 4 / 5; margin: 12px auto; border-radius: 12px; border: 1px solid var(--x-border); }
+.wax-share-win .wax-share-img { aspect-ratio: 1; max-width: 300px; }
 .wax-share-wait { background: var(--x-ice); }
 .wax-share-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .wax-close {

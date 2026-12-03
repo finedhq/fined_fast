@@ -1,7 +1,8 @@
 // The WinterArc hub (/winterarc/challenge). Two columns on desktop:
 //   main  today's task, then the month as five leaderboard-week strips
 //         (each with its day chips and that week's points)
-//   side  streak ladder, resets as tokens, the invite card
+//   side  your rank (overall + today), streak ladder, resets as tokens,
+//         the invite card; a share card for a streak milestone or a day won
 // Phones stack them: today, streak, resets, month, invite.
 // Missed days can be repaired with a reset from the Resets card.
 import { useCallback, useEffect, useState } from "react";
@@ -13,7 +14,7 @@ import {
 } from "react-icons/pi";
 import { WINTERARC as W, dayInfo, isBeforeStart, winterarcLink } from "./winterarcConfig";
 import ContestCard from "./ContestCard";
-import { getMyWinterArcRewards, getWinterArcMe, spendWinterArcReset } from "../../services/api";
+import { getMyWinterArcRewards, getWinterArcMe, getWinterArcStanding, spendWinterArcReset } from "../../services/api";
 import "./WinterArcRewards.css";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import { Countdown } from "./WinterArcSignup";
@@ -162,6 +163,38 @@ function Month({ days, weekPoints, today }) {
   );
 }
 
+// Your place on the overall board, today's board, and the gap to the next
+// person up (GET /winterarc/standing). Hidden until it loads; optional.
+function RankCard({ s }) {
+  if (!s) return null;
+  const o = s.overall;
+  const t = s.today;
+  let note;
+  if (!o) note = "Finish a question to get on the board.";
+  else if (o.rank === 1) note = "You're top of the overall board. Keep it up.";
+  else if (o.gap_to_next === 0) note = `Level on points with #${o.next_rank}. Tie-breaks decide the order.`;
+  else if (o.gap_to_next != null) note = `${o.gap_to_next} ${o.gap_to_next === 1 ? "point" : "points"} to draw level with #${o.next_rank}.`;
+  return (
+    <section className="wa-side-card wa-rank" aria-labelledby="wa-rank-title">
+      <h3 id="wa-rank-title">Your rank</h3>
+      <div className="wa-rank-row">
+        <p className="wa-rank-num">
+          {o ? <><strong>#{o.rank}</strong>{o.players ? <span> of {o.players}</span> : null}</> : <strong>–</strong>}
+        </p>
+        {t && (
+          <p className={`wa-rank-today${t.rank === 1 ? " is-first" : ""}`}>
+            <span>Today</span> <strong>#{t.rank}</strong>
+          </p>
+        )}
+      </div>
+      {note && <p className="wa-side-note">{note}</p>}
+      <Link className="wa-rank-link" to="/winterarc/leaderboard">
+        See the leaderboard <PiArrowRightBold aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
+
 function Streak({ streak }) {
   const cur = streak.current;
   const next = streak.next_bonus;
@@ -302,8 +335,12 @@ function Hub() {
   // Prizes not yet sorted out: "waiting" still needs a phone number, "to_call"
   // means the team will call (a banner links to /winterarc/rewards)
   const [won, setWon] = useState([]);
+  const [standing, setStanding] = useState(null);
 
-  const load = useCallback(() => getWinterArcMe().then(setData).catch((e) => setError(e.message || "Couldn't load WinterArc.")), []);
+  const load = useCallback(() => {
+    getWinterArcStanding().then(setStanding).catch(() => {}); // the rank card is optional
+    return getWinterArcMe().then(setData).catch((e) => setError(e.message || "Couldn't load WinterArc."));
+  }, []);
   useEffect(() => {
     document.title = `${W.name} | FinEd`;
     load();
@@ -337,7 +374,10 @@ function Hub() {
   // Share card: the latest streak milestone (7/14/21) or the finish, until hidden
   const finished = data.days.find((d) => d.day === W.totalDays)?.status === "done";
   const milestone = shareMilestone(data.streak.best, finished);
-  const showShare = milestone && !shareHidden(milestone);
+  // A day this person topped beats a streak milestone: the newest one not hidden
+  const dayWins = standing?.day_wins || [];
+  const dayWin = dayWins.find((w) => !shareHidden(`day${w.day}`));
+  const showShare = !dayWin && milestone && !shareHidden(milestone);
 
   return (
     <div className="wa wa-doc-page wa-app">
@@ -394,6 +434,20 @@ function Hub() {
             <Month days={data.days} weekPoints={data.week_points} today={data.today} />
           </div>
           <aside className="wa-app-side">
+            {dayWin && (
+              <ShareCard
+                winDay={dayWin.day}
+                fullName={standing.name || user?.name}
+                college={standing.college}
+                points={dayWin.points}
+                name={first}
+                code={data.referrals?.code}
+                onClose={() => {
+                  hideShare(`day${dayWin.day}`);
+                  setHiddenTick((t) => t + 1);
+                }}
+              />
+            )}
             {showShare && (
               <ShareCard
                 milestone={milestone}
@@ -408,6 +462,7 @@ function Hub() {
             )}
             {/* one card on phones, two on wider screens */}
             <div className="wa-stats">
+              <RankCard s={standing} />
               <Streak streak={data.streak} />
               <Resets resets={data.resets} busy={busy} msg={resetMsg} onRepair={repair} />
             </div>

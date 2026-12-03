@@ -621,6 +621,12 @@ export function getWinterArcLeaderboard(week, board) {
   return request(`/winterarc/leaderboard${q.toString() ? `?${q}` : ""}`);
 }
 
+// The signed-in member's own place: overall rank and points to the next
+// person up, today's rank, and the days they topped (hub rank card + share card)
+export function getWinterArcStanding() {
+  return request("/winterarc/standing");
+}
+
 // A partner club's referral prize (most friends by 10 Dec), its members only
 export function getWinterArcPartnerReferrals(partner) {
   return request(`/winterarc/partners/${encodeURIComponent(partner)}/referrals`);

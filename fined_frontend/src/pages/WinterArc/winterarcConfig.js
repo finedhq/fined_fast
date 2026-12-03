@@ -63,6 +63,17 @@ export const WINTERARC = {
   ],
   dailyPrizeTotal: "₹3,000",
   dailyPrizeEach: "₹100", // shown on the rules page only; the landing says "a winner every day"
+  // The daily winner card (winnerCard.js; owner's design 2026-12-03): what
+  // each day's top scorer wins, as printed on the card
+  dailyWinner: {
+    cash: "₹100",
+    cashLabel: "in cash",
+    cashNote: "Straight to the winner",
+    voucher: "₹250",
+    voucherLabel: "Aguafuel voucher",
+    voucherNote: "= 2 bottles free",
+    footer: "A new winner every day · 1 to 30 December",
+  },
 
   // Presenting sponsor (owner 2026-11-27): "WinterArc, presented by Aguafuel".
   // Logos live in public/sponsors/ (black text for light pages, white for dark).
