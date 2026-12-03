@@ -94,7 +94,7 @@ def _member(email: str) -> Optional[dict]:
     """This person's WinterArc list row (any spelling of the same inbox): id,
     invite code, disqualified, how they heard. Cached for a minute once found."""
     def load():
-        cols = "id, referral_code, disqualified_at, heard_from"
+        cols = "id, referral_code, disqualified_at, heard_from, name, college"
         res = supabase.from_(WAITLIST).select(cols).eq("email_canonical", canonical_email(email)).limit(1).execute()
         if not (res and res.data):
             res = supabase.from_(WAITLIST).select(cols).ilike("email", email).limit(1).execute()
@@ -826,6 +826,73 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
         "rows": [strip(r) for r in rows],
         "me": strip(me) if me else None,
     }
+
+
+def standing_summary(me: Optional[dict], above: Optional[dict], players: Optional[int],
+                     today_row: Optional[dict], day: Optional[int], won: list, now: datetime,
+                     member: Optional[dict] = None) -> dict:
+    """The hub's "your rank" card and daily-winner share cards, from board rows.
+    won: this person's rank-1 rows on winterarc_board_day; a day counts only
+    once its board is final (R.day_closes). Newest day first."""
+    overall = None
+    if me:
+        overall = {"rank": me["rank"], "points": me["points"], "players": players,
+                   # points to draw level with the next person up (ties then go
+                   # by the tie-breaks, so "to pass" would overpromise)
+                   "gap_to_next": (above["points"] - me["points"]) if above else None,
+                   "next_rank": above["rank"] if above else None}
+    final = {w["day_no"]: w for w in won if R.valid_day(w.get("day_no")) and now >= R.day_closes(w["day_no"])}
+    return {
+        "overall": overall,
+        "today": {"day": day, "rank": today_row["rank"], "points": today_row["points"]} if today_row and day else None,
+        "day_wins": [{"day": d, "points": final[d]["points"]} for d in sorted(final, reverse=True)],
+        # their own join-form name and college, for the winner card
+        "name": (member or {}).get("name"),
+        "college": (member or {}).get("college"),
+    }
+
+
+@router.get("/standing")
+async def my_standing(user: AuthUser = Depends(get_current_user)):
+    """The viewer's own place: overall rank, points to the next person up,
+    today's rank, and the days they topped (for the share card). Members only."""
+    email = _email(user)
+    await asyncio.to_thread(_require_member, user, email)
+    now = _now()
+    day = R.challenge_day(now)
+
+    def mine():
+        res = supabase.from_("winterarc_board_final").select("points, rank").eq("email", email).limit(1).execute().data
+        return res[0] if res else None
+
+    def players():
+        try:
+            return supabase.from_("winterarc_board_final").select("email", count="exact").limit(1).execute().count
+        except Exception:
+            return None
+
+    def today_row():
+        if not day:
+            return None
+        res = (supabase.from_("winterarc_board_day").select("points, rank")
+               .eq("day_no", day).eq("email", email).limit(1).execute().data)
+        return res[0] if res else None
+
+    def won():
+        return (supabase.from_("winterarc_board_day").select("day_no, points, rank")
+                .eq("email", email).eq("rank", 1).execute().data or [])
+
+    me, count, today, wins = await asyncio.gather(*(asyncio.to_thread(f) for f in (mine, players, today_row, won)))
+
+    def above():
+        if not me or me["rank"] <= 1:
+            return None
+        res = (supabase.from_("winterarc_board_final").select("points, rank")
+               .lt("rank", me["rank"]).order("rank", desc=True).limit(1).execute().data)
+        return res[0] if res else None
+
+    member = await asyncio.to_thread(_member, email)
+    return standing_summary(me, await asyncio.to_thread(above), count, today, day, wins, now, member)
 
 
 @router.get("/ecp/referrals")

@@ -11,6 +11,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { PiArrowRightBold, PiBookOpenTextBold, PiDownloadSimpleBold, PiShareNetworkBold, PiSparkleBold, PiWhatsappLogoBold, PiXBold } from "react-icons/pi";
 import { CROSS_SELL as X, WINTERARC as W, winterarcLink } from "./winterarcConfig";
 import { useContentBonus } from "./crossSellUtils";
+import { drawWinnerCard } from "./winnerCard";
 import { trackCrossSell, trackEvent } from "../../utils/analytics";
 import sceneImg from "../../assets/newnewbg-imgofhomepg.webp";
 import planeImg from "../../assets/newnewplane.webp";
@@ -64,6 +65,19 @@ export function FinaleNext() {
 // --- Share card -----------------------------------------------------------
 
 const headline = (milestone) => (milestone >= W.totalDays ? "I finished WinterArc" : `${milestone}-day streak`);
+
+/** What the streak / finish card says. */
+function cardText({ name, milestone }) {
+  const finished = milestone >= W.totalDays;
+  return {
+    kicker: finished ? "CHALLENGE COMPLETE" : `${milestone}-DAY STREAK`,
+    who: finished ? `${name || "I"} finished` : `${name || "I"} hit`,
+    big: finished ? "all 30 days" : `${milestone} days`,
+    bigPx: finished ? 126 : 150,
+    line: finished ? "of WinterArc" : "in a row",
+    gold: (d) => d <= milestone,
+  };
+}
 
 /** Loads a same-site image for the canvas; resolves null if it fails. */
 const loadImage = (src) =>
@@ -137,7 +151,7 @@ function spaced(g, text, x, y, px) {
  * days done in gold), the points on a gold sticker, and the sponsor strip.
  */
 async function drawCard({ name, milestone, points }) {
-  const finished = milestone >= W.totalDays;
+  const t = cardText({ name, milestone });
   try {
     // The canvas only uses fonts the page has loaded, so ask for these weights first
     await Promise.all(["700 48px", "800 48px"].map((f) => document.fonts?.load(`${f} 'Plus Jakarta Sans'`)));
@@ -221,15 +235,14 @@ async function drawCard({ name, milestone, points }) {
   g.textAlign = "center";
   g.fillStyle = PURPLE;
   g.font = `800 34px ${DISPLAY}`;
-  spaced(g, finished ? "CHALLENGE COMPLETE" : `${milestone}-DAY STREAK`, 540, 300, 5);
+  spaced(g, t.kicker, 540, 300, 5);
 
-  const who = finished ? `${name || "I"} finished` : `${name || "I"} hit`;
+  const { who, big } = t;
   g.fillStyle = INK_3;
   fitFont(g, who, 700, 48, 30, 600);
   g.fillText(who, 540, 376);
 
-  const big = finished ? "all 30 days" : `${milestone} days`;
-  g.font = `800 ${finished ? 126 : 150}px ${DISPLAY}`;
+  g.font = `800 ${t.bigPx}px ${DISPLAY}`;
   // gold underline doodle behind the number, like the landing headline
   const bw = Math.min(g.measureText(big).width, 640);
   g.strokeStyle = AMBER;
@@ -244,7 +257,7 @@ async function drawCard({ name, milestone, points }) {
 
   g.fillStyle = INK_2;
   g.font = `700 50px ${DISPLAY}`;
-  g.fillText(finished ? "of WinterArc" : "in a row", 540, 636);
+  g.fillText(t.line, 540, 636);
 
   // The 30 calendar doors, the days done in gold
   const door = 68;
@@ -256,7 +269,7 @@ async function drawCard({ name, milestone, points }) {
     const i = d - 1;
     const x = gx + (i % perRow) * (door + gap);
     const y = gy + Math.floor(i / perRow) * (door + gap);
-    if (d <= milestone) {
+    if (t.gold(d)) {
       inkBox(g, x, y, door, door, 14, { fill: AMBER, off: 4, border: 3 });
       g.fillStyle = INK;
     } else if (d === W.totalDays) {
@@ -333,24 +346,33 @@ async function drawCard({ name, milestone, points }) {
 }
 
 /**
- * The share card for one milestone. `onClose` hides it (the hub remembers that).
+ * The share card for one streak milestone, the finish, or a daily win
+ * (`winDay` = the day this person topped). A daily win uses the square
+ * winner card (winnerCard.js) with `fullName` and `college`.
+ * `onClose` hides it (the hub remembers that).
  * `code`: the person's invite code, so the shared link counts as a referral.
  */
-export function ShareCard({ milestone, points, name, code, onClose }) {
+export function ShareCard({ milestone, points, name, code, winDay, fullName, college, onClose }) {
   const [url, setUrl] = useState(null);
   const [canShare, setCanShare] = useState(false);
   const blobRef = useRef(null);
+  const id = winDay ? `day${winDay}` : String(milestone);
+  const content = winDay ? "winterarc_day_win" : "winterarc_milestone";
+  const title = winDay ? `I topped Day ${winDay}` : headline(milestone);
   const textFor = (source) => {
-    const link = winterarcLink({ code, source, medium: "streak_share" });
+    const link = winterarcLink({ code, source, medium: winDay ? "day_win_share" : "streak_share" });
+    if (winDay) return `I topped Day ${winDay} of WinterArc with FinEd and won ${W.dailyWinner.cash} plus an Aguafuel voucher. A new winner every day, free to join: ${link}`;
     return milestone >= W.totalDays
       ? `I finished all 30 days of WinterArc with FinEd and scored ${points} points. Learn money one short task a day: ${link}`
       : `${milestone} days in a row on WinterArc with FinEd, ${points} points so far. Learn money one short task a day: ${link}`;
   };
-
   useEffect(() => {
     let live = true;
     let made = null;
-    drawCard({ name, milestone, points }).then((blob) => {
+    const draw = winDay
+      ? drawWinnerCard({ name: fullName || name, college, day: winDay })
+      : drawCard({ name, milestone, points });
+    draw.then((blob) => {
       if (!live || !blob) return;
       blobRef.current = blob;
       made = URL.createObjectURL(blob);
@@ -365,11 +387,12 @@ export function ShareCard({ milestone, points, name, code, onClose }) {
       live = false;
       if (made) URL.revokeObjectURL(made);
     };
-  }, [name, milestone, points]);
+  }, [name, milestone, points, winDay, fullName, college]);
 
-  const file = () => new File([blobRef.current], `winterarc-${milestone}.png`, { type: "image/png" });
+  const track = (method) => trackEvent("share", { method, content_type: content, ...(winDay ? { day: winDay } : { milestone }) });
+  const file = () => new File([blobRef.current], `winterarc-${id}.png`, { type: "image/png" });
   const share = async () => {
-    trackEvent("share", { method: "native", content_type: "winterarc_milestone", milestone });
+    track("native");
     try {
       await navigator.share({ files: [file()], text: textFor("native") });
     } catch {
@@ -378,15 +401,15 @@ export function ShareCard({ milestone, points, name, code, onClose }) {
   };
 
   return (
-    <section className="wax wax-share" aria-labelledby={`wax-share-${milestone}`}>
+    <section className={`wax wax-share${winDay ? " wax-share-win" : ""}`} aria-labelledby={`wax-share-${id}`}>
       {onClose && (
         <button type="button" className="wax-close" onClick={onClose} aria-label="Hide this card">
           <PiXBold aria-hidden="true" />
         </button>
       )}
-      <p className="wax-kicker"><PiSparkleBold aria-hidden="true" /> {headline(milestone)}</p>
-      <h3 id={`wax-share-${milestone}`}>{milestone >= W.totalDays ? "Show off your finish" : "Share your streak"}</h3>
-      {url ? <img className="wax-share-img" src={url} alt={`Share card: ${headline(milestone)}, ${points} points`} /> : <div className="wax-share-img wax-share-wait" />}
+      <p className="wax-kicker"><PiSparkleBold aria-hidden="true" /> {winDay ? `Day ${winDay} top scorer` : headline(milestone)}</p>
+      <h3 id={`wax-share-${id}`}>{winDay ? "You won! Share it" : milestone >= W.totalDays ? "Show off your finish" : "Share your streak"}</h3>
+      {url ? <img className="wax-share-img" src={url} alt={`Share card: ${title}, ${points} points`} /> : <div className="wax-share-img wax-share-wait" />}
       <div className="wax-share-actions">
         {canShare && (
           <button type="button" className="wax-btn" onClick={share}>
@@ -398,17 +421,12 @@ export function ShareCard({ milestone, points, name, code, onClose }) {
           href={`https://wa.me/?text=${encodeURIComponent(textFor("whatsapp"))}`}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => trackEvent("share", { method: "whatsapp", content_type: "winterarc_milestone", milestone })}
+          onClick={() => track("whatsapp")}
         >
           <PiWhatsappLogoBold aria-hidden="true" /> WhatsApp
         </a>
         {url && (
-          <a
-            className="wax-btn wax-btn-ghost"
-            href={url}
-            download={`winterarc-${milestone}.png`}
-            onClick={() => trackEvent("share", { method: "download", content_type: "winterarc_milestone", milestone })}
-          >
+          <a className="wax-btn wax-btn-ghost" href={url} download={`winterarc-${id}.png`} onClick={() => track("download")}>
             <PiDownloadSimpleBold aria-hidden="true" /> Save image
           </a>
         )}

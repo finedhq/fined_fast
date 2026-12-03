@@ -71,3 +71,6 @@
   .waa-search { flex-direction: column; }
   .waa-strip-cells { grid-template-columns: repeat(15, minmax(0, 1fr)); }
 }
+
+/* "Winner card" on the Daily winners table: looks like the Open link */
+.adm-link { padding: 0; border: 0; background: none; font: inherit; color: var(--adm-purple); text-decoration: underline; cursor: pointer; }

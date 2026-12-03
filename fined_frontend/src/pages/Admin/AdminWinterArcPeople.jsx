@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PARTNERS, WINTERARC as W, partnerOf } from "../WinterArc/winterarcConfig";
+import { drawWinnerCard } from "../WinterArc/winnerCard";
 import {
   checkEcpList, disqualifyPerson, getPerson, getPhoneList, getWinners, giftReset, grantPoints, markEcp, reinstatePerson, searchPeople, sendRewards, when,
 } from "./winterarcAdminApi";
@@ -210,6 +211,20 @@ function Person({ id, onChanged }) {
   );
 }
 
+// The daily winner card (the same square image the winner sees on their hub),
+// downloaded as a PNG for FinEd's own posts
+async function downloadWinnerCard(r, day) {
+  const name = r.name || r.display_name;
+  const blob = await drawWinnerCard({ name, college: r.college, day });
+  if (!blob) return;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `winterarc-day-${day}-winner-${String(name || "winner").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
 function Winners() {
   // board: a week number, null for overall, or "day" for the daily boards
   const [week, setWeek] = useState(1);
@@ -307,7 +322,15 @@ function Winners() {
                       <td>{r.college || ""}</td>
                       <td className="num">{r.points}</td>
                       <td>{daily ? when(r.reached_at) : r.on_time_days}</td>
-                      <td>{r.person_id && <Link to={`/admin/winterarc/people?id=${r.person_id}`}>Open</Link>}</td>
+                      <td>
+                        {r.person_id && <Link to={`/admin/winterarc/people?id=${r.person_id}`}>Open</Link>}
+                        {daily && (
+                          <>
+                            {" · "}
+                            <button type="button" className="adm-link" onClick={() => downloadWinnerCard(r, day)}>Winner card</button>
+                          </>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
