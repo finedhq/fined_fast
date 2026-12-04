@@ -434,3 +434,13 @@
   .wa-lb-hero, .wa-lb-step, .wa-lb-row, .wa-lb-race, .wa-lb-bar span, .wa-lb-race-track span,
   .wa-lb-flakes svg, .wa-lb-crown, .wa-lb-live, .wa-lb-skeleton { animation: none !important; }
 }
+
+/* Referrals tab: the Avalanche Award race for everyone (2026-12-03) */
+.wa-lb-race.is-board { margin-bottom: 18px; }
+.wa-lb-race-contests { margin-top: 16px; }
+.wa-lb-race-list li.is-short { opacity: 0.55; }
+.wa-lb-race-list li.is-pinned { margin-top: 6px; padding-top: 10px; border-top: 2px dashed var(--wa-ice); }
+.wa-lb-race-empty, .wa-lb-race-note { margin: 14px 0 16px !important; font-size: 0.88rem; color: var(--wa-ink-3); line-height: 1.5; }
+.wa-lb-race-note { margin-top: -6px !important; }
+.wa .wa-lb-race-overlap { margin: 16px 0 0 !important; font-size: 0.85rem; font-weight: 700; color: var(--wa-purple); }
+.wa-lb-race-overlap + .wa-lb-race-contests { margin-top: 8px; }

@@ -13,6 +13,11 @@
 // Partner clubs (E-Cell RBU, FCC VJTI; winterarcConfig PARTNERS) also get
 // their own board: the same boards ranked among that club's members only,
 // plus the club's referral prize. Only that club's members see the switch.
+//
+// Referrals tab (owner 2026-12-03, replaces "own standing only"): the
+// Avalanche Award race for everyone, one contest at a time (by 10 Dec, or
+// 1-30 Dec), ranked by friends who count. On a club board the tab shows that
+// club's own referral race instead.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -20,7 +25,7 @@ import {
   PiCaretDownBold, PiInfoFill, PiSnowflakeFill, PiTrophyFill, PiUsersThreeFill,
 } from "react-icons/pi";
 import { CROSS_SELL, TIE_BREAKS, WINTERARC as W, dayInfo, isBeforeStart, isChallengeOver, partnerOf } from "./winterarcConfig";
-import { getWinterArcLeaderboard, getWinterArcPartnerReferrals } from "../../services/api";
+import { getWinterArcLeaderboard, getWinterArcPartnerReferrals, getWinterArcReferralBoard } from "../../services/api";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import WinnersWall, { WinnersBanner } from "./WinnersWall";
 import "./WinterArcLeaderboard.css";
@@ -31,11 +36,17 @@ const todayNo = () => {
   return Math.floor((Date.now() - Date.parse(W.startsAt)) / 86400000) + 1;
 };
 const TODAY = "today";
+const REFERRALS = "referrals";
 const makeTabs = (day) => [
   ...(day ? [{ week: TODAY, label: "Today", dates: `Day ${day}`, closes: day }] : []),
   ...W.weeks.map((w, i) => ({ week: i + 1, label: w.label, dates: `${w.from}-${w.to} Dec`, closes: w.to })),
   { week: null, label: "Overall", dates: `${W.startDate}-${W.endDate}`, closes: W.totalDays },
+  ...(W.show.referralContest ? [{ week: REFERRALS, label: "Referrals", dates: W.referralAwardName, closes: W.totalDays }] : []),
 ];
+// The referral contest running now (the last one once both have closed)
+const liveContest = () =>
+  (W.referralContests.find((c) => Date.now() < Date.parse(c.endsAt)) || W.referralContests.at(-1)).key;
+const CONTEST_TABS = { nov: "By 10 Dec", dec: "1-30 Dec" };
 // The small line under someone's points: what breaks their ties on this board
 const subLine = (r) => (r.questions != null ? `${r.first_try_right ?? 0} first try` : `${r.on_time_days ?? 0} on time`);
 const MEDALS = ["gold", "silver", "bronze"];
@@ -213,6 +224,97 @@ function PartnerReferrals({ club }) {
   );
 }
 
+/** Your place in the referral race, in the arena header. */
+function ReferralCard({ data }) {
+  if (!data) return <div className="wa-lb-me is-loading" aria-hidden="true" />;
+  const me = data.me;
+  const friends = me?.friends || 0;
+  const ranked = friends > 0;
+  const above = ranked ? data.rows.filter((r) => r.rank < me.rank).at(-1) : null;
+  const need = Math.max(0, data.minimum - friends);
+  let chase;
+  if (ranked && me.rank === 1) chase = <><PiCrownSimpleFill aria-hidden="true" /> You lead the race. Keep inviting.</>;
+  else if (need > 0) chase = <><PiArrowUpBold aria-hidden="true" /> {need} more {need === 1 ? "friend" : "friends"} to qualify for the prize</>;
+  else if (above) {
+    const gap = above.friends - friends;
+    chase = gap > 0
+      ? <><PiArrowUpBold aria-hidden="true" /> {gap} more {gap === 1 ? "friend" : "friends"} to pass #{above.rank}</>
+      : <><PiArrowUpBold aria-hidden="true" /> Level with #{above.rank}. Whoever got there first is ahead.</>;
+  }
+  return (
+    <div className={`wa-lb-me${ranked && me.rank <= 3 ? ` is-${MEDALS[me.rank - 1]}` : ""}`}>
+      <span className="wa-lb-me-label">Your race place</span>
+      <strong className="wa-lb-me-rank">{ranked ? `#${me.rank}` : "–"}</strong>
+      <dl className="wa-lb-me-stats">
+        <div><dt>Count</dt><dd>{friends} {friends === 1 ? "friend" : "friends"}</dd></div>
+        <div><dt>Joined</dt><dd>{me?.joined || 0}</dd></div>
+      </dl>
+      {chase && <p className="wa-lb-me-chase">{chase}</p>}
+    </div>
+  );
+}
+
+/** The Avalanche Award race for everyone: friends who count, bars to the leader. */
+function ReferralBoard({ data, contest, setContest }) {
+  const c = W.referralContests.find((x) => x.key === contest) || W.referralContests[0];
+  const shown = data && data.contest === contest ? data : null;
+  const lead = shown ? Math.max(1, ...shown.rows.map((r) => r.friends)) : 1;
+  const meShown = shown?.rows.some((r) => r.me);
+  return (
+    <section className="wa-lb-race is-board" aria-labelledby="wa-lb-race-title">
+      <div className="wa-lb-race-head">
+        <span className="wa-lb-race-prize">{c.prize}</span>
+        <div>
+          <p className="wa-lb-kicker"><PiFlagCheckeredFill aria-hidden="true" /> {W.referralAwardName} · {c.name}</p>
+          <h2 id="wa-lb-race-title">Bring the most friends by {shortDate(c.endsAt)}</h2>
+          <p>
+            A friend counts once they join with your link and finish {c.friendDays}. You need at least{" "}
+            {W.referralAwardMin} to win. Results on {c.results}, after we check every friend.
+          </p>
+        </div>
+      </div>
+      <p className="wa-lb-race-overlap">A friend who joins between 1 and 10 Dec counts in both contests.</p>
+      <div className="wa-lb-switch wa-lb-race-contests" role="group" aria-label="Which referral contest">
+        {W.referralContests.map((x) => (
+          <button key={x.key} type="button" aria-pressed={contest === x.key} className={contest === x.key ? "is-on" : ""} onClick={() => setContest(x.key)}>
+            {CONTEST_TABS[x.key] || x.name}
+          </button>
+        ))}
+      </div>
+      {!shown ? (
+        <div className="wa-lb-skeleton is-short" />
+      ) : shown.rows.length === 0 ? (
+        <p className="wa-lb-race-empty">No friend has finished 3 days yet. The first one puts you on top.</p>
+      ) : (
+        <ol className="wa-lb-race-list" aria-label="Top referrers">
+          {shown.rows.map((r) => (
+            <li key={`${r.rank}-${r.name}`} className={`${r.me ? "is-me" : ""}${r.eligible ? "" : " is-short"}`}>
+              <span className="wa-lb-rank">{r.rank}</span>
+              <span className="wa-lb-race-name">{r.name}{r.me && <em className="wa-lb-you">You</em>}</span>
+              <span className="wa-lb-race-track" aria-hidden="true"><span style={{ width: `${Math.max(6, (r.friends / lead) * 100)}%` }} /></span>
+              <strong>{r.friends}</strong>
+            </li>
+          ))}
+          {shown.me && shown.me.friends > 0 && !meShown && (
+            <li className="is-me is-pinned">
+              <span className="wa-lb-rank">{shown.me.rank}</span>
+              <span className="wa-lb-race-name">{shown.me.name}<em className="wa-lb-you">You</em></span>
+              <span className="wa-lb-race-track" aria-hidden="true"><span style={{ width: `${Math.max(6, (shown.me.friends / lead) * 100)}%` }} /></span>
+              <strong>{shown.me.friends}</strong>
+            </li>
+          )}
+        </ol>
+      )}
+      {shown && shown.rows.some((r) => !r.eligible) && (
+        <p className="wa-lb-race-note">Faded names have fewer than {W.referralAwardMin} friends so far. We check every friend before we announce the winner, so these numbers may still change.</p>
+      )}
+      <Link className="wa-btn wa-btn-primary wa-btn-small" to="/winterarc/challenge">
+        Get your invite link <PiArrowRightBold aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
+
 // Wide screens show the points guide beside the board, always open
 const WIDE = "(min-width: 1100px)";
 function useWide() {
@@ -309,9 +411,22 @@ function Board() {
   const [myClub, setMyClub] = useState(null); // the viewer's partner club, if any
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [contest, setContest] = useState(liveContest);
+  const [refData, setRefData] = useState(null);
+  const onReferrals = week === REFERRALS;
+
+  useEffect(() => {
+    if (!onReferrals) return undefined;
+    let live = true;
+    getWinterArcReferralBoard(contest).then((d) => live && setRefData(d)).catch((e) => live && setError(e));
+    return () => {
+      live = false;
+    };
+  }, [onReferrals, contest]);
 
   useEffect(() => {
     document.title = `Leaderboards | ${W.name} | FinEd`;
+    if (week === REFERRALS) return undefined;
     let live = true;
     getWinterArcLeaderboard(week, board === "all" ? null : board)
       .then((d) => {
@@ -337,6 +452,7 @@ function Board() {
   }
 
   const tab = TABS.find((t) => t.week === week) || TABS[TABS.length - 1];
+  const contestInfo = W.referralContests.find((x) => x.key === contest) || W.referralContests[0];
   const isToday = week === TODAY && !!day;
   const closeInfo = dayInfo(tab.closes);
   // the board for the chosen tab
@@ -358,14 +474,26 @@ function Board() {
           </span>
           <div className="wa-lb-hero-text">
             <p className="wa-lb-kicker"><PiTrophyFill aria-hidden="true" /> {W.name} · {tab.label}</p>
-            <h1>{club ? `${club.name} board` : "Leaderboards"}</h1>
+            <h1>{club ? `${club.name} board` : onReferrals ? "Referral race" : "Leaderboards"}</h1>
             <p className="wa-lb-hero-sub">
-              {club
+              {onReferrals
+                ? club
+                  ? `${club.name}'s own referral prize, ranked among its members.`
+                  : `Most friends who join with your link and finish 3 days wins ${contestInfo.prize}.`
+                : club
                 ? `Same points as the main board, ranked among ${club.name} members only.`
                 : isToday
                   ? `Day ${day}'s questions answered on time, plus today's reading bonus.`
                   : "Points first. Ties go to points from questions, then first-try answers."}
             </p>
+            {onReferrals ? (
+              <p className={`wa-lb-status${refData?.closed ? " is-closed" : ""}`}>
+                {refData?.closed ? <PiFlagCheckeredFill aria-hidden="true" /> : <span className="wa-lb-live" aria-hidden="true" />}
+                {refData?.closed
+                  ? `Closed. Results on ${contestInfo.results}.`
+                  : `Live · closes ${contestInfo.closes}`}
+              </p>
+            ) : (
             <p className={`wa-lb-status${shown?.closed ? " is-closed" : ""}`}>
               {shown?.closed ? <PiFlagCheckeredFill aria-hidden="true" /> : <span className="wa-lb-live" aria-hidden="true" />}
               {shown?.closed
@@ -374,8 +502,13 @@ function Board() {
                   ? `Live · Day ${day} · resets at midnight (IST)`
                   : `Live · closes end of ${closeInfo.weekday} ${closeInfo.label} (IST)`}
             </p>
+            )}
           </div>
-          <MyCard board={shown} today={isToday} />
+          {onReferrals ? (
+            !club && <ReferralCard data={refData && refData.contest === contest ? refData : null} />
+          ) : (
+            <MyCard board={shown} today={isToday} />
+          )}
         </header>
 
         <WinnersBanner onLeaderboard />
@@ -419,6 +552,10 @@ function Board() {
         <div className="wa-lb-layout">
         <PointsGuide today={isToday} />
         <div className="wa-lb-main">
+        {onReferrals ? (
+          club ? <PartnerReferrals key={club.key} club={club} /> : <ReferralBoard data={refData} contest={contest} setContest={setContest} />
+        ) : (
+        <>
         {club && <PartnerReferrals key={club.key} club={club} />}
 
         {!shown ? (
@@ -458,6 +595,8 @@ function Board() {
               <Link to="/winterarc/rules">How the boards work</Link>
             </p>
           </>
+        )}
+        </>
         )}
         <WinnersWall />
         </div>
