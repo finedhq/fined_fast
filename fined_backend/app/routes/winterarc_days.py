@@ -895,6 +895,45 @@ async def my_standing(user: AuthUser = Depends(get_current_user)):
     return standing_summary(me, await asyncio.to_thread(above), count, today, day, wins, now, member)
 
 
+@router.get("/referrals/leaderboard")
+async def referral_leaderboard(contest: Optional[str] = None, user: AuthUser = Depends(get_current_user)):
+    """The Avalanche Award race (owner 2026-12-03: show a referral leaderboard):
+    everyone's counted friends in one referral contest ('nov' = by 10 Dec,
+    'dec' = 1-30 Dec; default the one running now), top 50, names as on the
+    other boards. Members only. Standings before the manual checks."""
+    key = contest or R.contest_at(_now())
+    if key not in dict(R.REFERRAL_CONTESTS):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no such contest.")
+    email = _email(user)
+    await asyncio.to_thread(_require_member, user, email)
+
+    def load():
+        return (supabase.from_("winterarc_referral_contests")
+                .select("code, referrer_name, referrals, reached_at, rank, joined").eq("contest", key).execute().data or [])
+
+    try:
+        rows = R.contest_standings(await asyncio.to_thread(load))
+    except Exception:
+        rows = []
+    code = (await asyncio.to_thread(_member, email) or {}).get("referral_code")
+    strip = lambda r: {"name": E.short_name(r.get("referrer_name")), "friends": r.get("referrals") or 0,
+                       "joined": r.get("joined") or 0, "rank": r["rank"], "leading": r["leading"],
+                       "eligible": r["eligible"], "me": bool(code) and r["code"] == code}
+    mine = next((r for r in rows if code and r["code"] == code), None)
+    closes = R.contest_closes(key)
+    return {
+        "contest": key,
+        "minimum": R.REFERRAL_AWARD_MIN,
+        "friend_days": R.REFERRAL_FRIEND_DAYS,
+        "closes_at": closes.isoformat(),
+        "results_on": R.contest_results_on(key),
+        "closed": _now() > closes,
+        "code": code,
+        "rows": [strip(r) for r in rows if (r.get("referrals") or 0) > 0][:50],
+        "me": strip(mine) if mine else None,
+    }
+
+
 @router.get("/ecp/referrals")
 async def ecp_referrals(user: AuthUser = Depends(get_current_user)):
     """The E-Cell RBU referral prize (older clients; same as the partner route)."""

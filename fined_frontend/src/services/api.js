@@ -628,6 +628,12 @@ export function getWinterArcStanding() {
 }
 
 // A partner club's referral prize (most friends by 10 Dec), its members only
+// The Avalanche Award race for everyone: one referral contest ('nov' or
+// 'dec'; empty = the one running now), top 50 by friends who count.
+export function getWinterArcReferralBoard(contest) {
+  return request(`/winterarc/referrals/leaderboard${contest ? `?contest=${encodeURIComponent(contest)}` : ""}`);
+}
+
 export function getWinterArcPartnerReferrals(partner) {
   return request(`/winterarc/partners/${encodeURIComponent(partner)}/referrals`);
 }

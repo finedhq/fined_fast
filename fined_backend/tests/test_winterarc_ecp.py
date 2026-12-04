@@ -264,3 +264,40 @@ def test_boards_still_load_before_migration_020(db, monkeypatch):
     _day_rows(db)
     at(monkeypatch, ist(2, 15))
     assert len(run(wd.leaderboard(None, None, OTHER, today=True))["rows"]) == 2
+
+
+# --- Avalanche Award referral board (everyone) -------------------------------
+
+def test_referral_leaderboard_for_everyone(db):
+    out = run(wd.referral_leaderboard("nov", OTHER))
+    assert [(r["name"], r["friends"], r["rank"]) for r in out["rows"]] == [
+        ("Om P.", 9, 1), ("Vikram S.", 4, 2), ("Asha R.", 2, 3), ("Ravi I.", 1, 4)]
+    # needs 3 counted friends to win
+    assert out["rows"][0]["leading"] and out["rows"][0]["eligible"]
+    assert not out["rows"][2]["eligible"]
+    assert out["me"]["me"] and out["me"]["rank"] == 1
+    assert out["minimum"] == 3 and out["results_on"] == "2026-12-11"
+
+
+def test_referral_leaderboard_dec_and_no_codes_sent(db):
+    out = run(wd.referral_leaderboard("dec", ECP_ME))
+    assert [r["name"] for r in out["rows"]] == ["Asha R."]
+    assert all("code" not in r for r in out["rows"])
+    assert out["closes_at"].startswith("2026-12-30T23:59:59")
+
+
+def test_referral_leaderboard_members_only_and_known_contests(db):
+    with pytest.raises(HTTPException) as e:
+        run(wd.referral_leaderboard("nov", AuthUser(email="stranger@x.com", sub="s1")))
+    assert e.value.status_code == 403
+    with pytest.raises(HTTPException) as e:
+        run(wd.referral_leaderboard("jan", OTHER))
+    assert e.value.status_code == 404
+
+
+def test_referral_leaderboard_hides_zero_friend_rows(db):
+    db.tables["winterarc_referral_contests"] = [
+        {"contest": "nov", "code": "AAA111", "referrer_name": "Asha Rao", "referrals": 0, "reached_at": None, "rank": 1, "joined": 3},
+    ]
+    out = run(wd.referral_leaderboard("nov", ECP_ME))
+    assert out["rows"] == [] and out["me"]["friends"] == 0 and out["me"]["joined"] == 3
