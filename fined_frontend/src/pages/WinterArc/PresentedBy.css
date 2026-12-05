@@ -1,9 +1,11 @@
-/* "presented by [logo]" line. Logo file is 937 x 146. */
+/* "presented by [logo] | [logo]" line. Each logo's height = base x --logo-scale. */
 .wa-presented {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   margin: 0;
+  --logo-h: 20px;
   line-height: 1;
 }
 .wa-presented-label {
@@ -15,13 +17,17 @@
   color: #625D6D;
   white-space: nowrap;
 }
-.wa-presented img { display: block; width: auto; height: 20px; }
+.wa-presented img { display: block; width: auto; height: calc(var(--logo-h) * var(--logo-scale, 1)); }
+.wa-presented-logos { display: inline-flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+.wa-presented-sep { width: 1px; align-self: stretch; min-height: 14px; background: rgba(98, 93, 109, 0.35); }
+.wa-presented.is-dark .wa-presented-logos { display: inline-flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+.wa-presented-sep { background: rgba(255, 255, 255, 0.35); }
 .wa-presented-link { display: block; border-radius: 4px; transition: opacity 0.15s ease; }
 .wa-presented-link:hover { opacity: 0.75; }
 .wa-presented-link:focus-visible { outline: 2px solid #4100BC; outline-offset: 4px; }
-.wa-presented-sm img { height: 15px; }
+.wa-presented-sm { --logo-h: 15px; }
 .wa-presented-sm .wa-presented-label { font-size: 0.66rem; }
-.wa-presented-lg img { height: 26px; }
+.wa-presented-lg { --logo-h: 26px; }
 .wa-presented-lg .wa-presented-label { font-size: 0.78rem; }
 .wa-presented.is-dark .wa-presented-label { color: rgba(255, 255, 255, 0.75); }
 

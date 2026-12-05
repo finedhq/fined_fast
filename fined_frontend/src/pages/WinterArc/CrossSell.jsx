@@ -159,13 +159,17 @@ async function drawCard({ name, milestone, points }) {
   } catch {
     // fonts not ready: the fallbacks are fine
   }
-  const sponsorOn = W.show.sponsor && W.sponsor;
-  const [scene, plane, mark, logo] = await Promise.all([
+  const partners = W.show.sponsor ? W.sponsors || [] : [];
+  const [scene, plane, mark, ...partnerImgs] = await Promise.all([
     loadImage(sceneImg),
     loadImage(planeImg),
     loadImage(markImg),
-    sponsorOn ? loadImage(W.sponsor.logo) : null,
+    ...partners.map((p) => loadImage(p.logo)),
   ]);
+  // each partner logo that loaded, with its height on the card
+  const logos = partners
+    .map((p, i) => ({ img: partnerImgs[i], h: 38 * (p.logoScale || 1) }))
+    .filter((l) => l.img);
 
   const c = document.createElement("canvas");
   c.width = 1080;
@@ -317,19 +321,28 @@ async function drawCard({ name, milestone, points }) {
   g.restore();
 
   // Sponsor strip (kept smaller than the WinterArc wordmark), then the link
-  if (logo) {
-    const logoH = 38;
-    const logoW = (logo.naturalWidth / logo.naturalHeight) * logoH;
+  if (logos.length) {
+    const GAP = 36; // between two logos (a thin line sits in the middle)
+    logos.forEach((l) => { l.w = (l.img.naturalWidth / l.img.naturalHeight) * l.h; });
+    const logosW = logos.reduce((t, l) => t + l.w, 0) + GAP * (logos.length - 1);
     const label = "PRESENTED BY";
     g.font = `800 21px ${DISPLAY}`;
     const labelW = g.measureText(label).width + 3 * label.length;
-    const sw = labelW + 18 + logoW + 72;
+    const sw = labelW + 18 + logosW + 72;
     const sx = 540 - sw / 2;
     inkBox(g, sx, 1080, sw, 76, 38, { off: 5, border: 3.5 });
     g.textAlign = "left";
     g.fillStyle = INK_3;
     spaced(g, label, sx + 36, 1126, 3);
-    g.drawImage(logo, sx + 36 + labelW + 18, 1118 - logoH / 2, logoW, logoH);
+    let lx = sx + 36 + labelW + 18;
+    logos.forEach((l, i) => {
+      if (i > 0) {
+        g.fillStyle = "rgba(98, 93, 109, 0.35)";
+        g.fillRect(lx - GAP / 2 - 1, 1098, 2, 40);
+      }
+      g.drawImage(l.img, lx, 1118 - l.h / 2, l.w, l.h);
+      lx += l.w + GAP;
+    });
     g.textAlign = "center";
   }
   // The link, in a pill sized to the text

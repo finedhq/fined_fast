@@ -307,9 +307,9 @@ function PrizesAndRules() {
                   {W.show.referralContest && W.referralContests.map((c) => (
                     <li key={c.key}><strong>{c.prize}</strong> {W.referralAwardName}: top referrer by {c.closes.split(",")[0]}{c.extended ? " (extended)" : ""}</li>
                   ))}
-                  {W.show.sponsor && W.sponsor && (
-                    <li><strong>{W.sponsor.vouchers}</strong> {W.sponsor.name} vouchers: {W.sponsor.voucherReward} each</li>
-                  )}
+                  {W.show.sponsor && (W.sponsors || []).filter((s) => s.vouchers).map((s) => (
+                    <li key={s.name}><strong>{s.vouchers}</strong> {s.voucherName}{s.voucherReward && `: ${s.voucherReward} each`}</li>
+                  ))}
                 </ul>
                 <PresentedBy size="sm" className="wa-prize-sponsor" placement="landing_prizes" />
                 <Link className="wa-prize-link" to="/winterarc/rules#prizes">Full prize rules</Link>
