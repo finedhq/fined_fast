@@ -54,7 +54,8 @@ export const WINTERARC = {
   certificatePrice: "₹199",
 
   // Prize pool and its split (DECIDED 2026-11-15). The parts add up to the pool.
-  prizePool: "₹25,000",
+  // ₹25,000 + Imagicaa's ₹30,000 of passes (2026-12-05)
+  prizePool: "₹55,000",
   prizeNote: "Final top 3, a winner every day, and two referral contests.",
   finalPrizes: [
     { place: "1st", amount: "₹3,000" },
@@ -75,20 +76,43 @@ export const WINTERARC = {
     footer: "A new winner every day · 1 to 30 December",
   },
 
-  // Presenting sponsor (owner 2026-11-27): "WinterArc, presented by Aguafuel".
-  // Logos live in public/sponsors/ (black text for light pages, white for dark).
-  // `vouchersHow` says who gets the vouchers; it shows on the rules page only
-  // once it is filled in. Turn it all off with show.sponsor.
-  sponsor: {
-    name: "Aguafuel",
-    // The logo links here (new tab, rel="sponsored", UTM-tagged; clicks send GTM sponsor_click)
-    url: "https://www.aguafuel.com/",
-    logo: "/sponsors/aguafuel-logo-black.png",
-    logoOnDark: "/sponsors/aguafuel-logo-white.png",
-    vouchers: 50,
-    voucherReward: "2 free bottles of protein water",
-    vouchersHow: "",
-  },
+  // Presenting partners, shown side by side at the same level in every
+  // "presented by" line, in this order: Imagicaa (prize partner, owner
+  // 2026-12-05, listed first by owner's choice) and Aguafuel (2026-11-27).
+  // A partner with vouchers: null gets no prize line; an empty voucherReward
+  // shows just the count and name.
+  // Logos live in public/sponsors/ (logoOnDark for dark backgrounds).
+  // `logoScale` sizes a logo against the line's base height, so a tall logo
+  // looks as big as a wide one. `vouchersHow` says who gets the prizes; it
+  // shows on the rules page only once it is filled in. Each logo links to `url`
+  // (new tab, rel="sponsored", UTM-tagged; clicks send GTM sponsor_click).
+  // Turn it all off with show.sponsor.
+  sponsors: [
+    {
+      name: "Imagicaa",
+      url: "https://www.imagicaaworld.com/",
+      logo: "/sponsors/imagicaa-logo.png",
+      logoOnDark: "/sponsors/imagicaa-logo.png",
+      logoScale: 1.75,
+      // Owner 2026-12-05: say "20 passes", but no per-pass value on the site
+      // (it's inside prizePool), so no voucherReward.
+      vouchers: 20,
+      voucherName: "Imagicaa passes",
+      voucherReward: "",
+      vouchersHow: "",
+    },
+    {
+      name: "Aguafuel",
+      url: "https://www.aguafuel.com/",
+      logo: "/sponsors/aguafuel-logo-black.png",
+      logoOnDark: "/sponsors/aguafuel-logo-white.png",
+      logoScale: 1,
+      vouchers: 50,
+      voucherName: "Aguafuel vouchers",
+      voucherReward: "2 free bottles of protein water",
+      vouchersHow: "",
+    },
+  ],
 
   // WhatsApp group for all WinterArc news (owner 2026-12-03). Shown to members
   // on the hub; empty url hides it everywhere.

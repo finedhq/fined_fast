@@ -1,5 +1,5 @@
 // The daily winner card (owner's design, 2026-12-03): a 1080 x 1080 square
-// with the FinEd logo, "Presented by Aguafuel", "Congratulations, <name>!",
+// with the FinEd logo, "Presented by" + the partner logos, "Congratulations, <name>!",
 // the college, and the two prizes (cash + Aguafuel voucher) on tilted cards
 // over the home page's hills. Drawn on a canvas so it downloads as a PNG.
 // Used by the winner's own hub card (CrossSell ShareCard) and the admin
@@ -114,12 +114,15 @@ export async function drawWinnerCard({ name, college, day }) {
   } catch {
     // fallbacks are fine
   }
-  const sponsorOn = W.show.sponsor && W.sponsor;
-  const [scene, mark, logo] = await Promise.all([
+  const partners = W.show.sponsor ? W.sponsors || [] : [];
+  const [scene, mark, ...partnerImgs] = await Promise.all([
     loadImage(sceneImg),
     loadImage(markImg),
-    sponsorOn ? loadImage(W.sponsor.logo) : null,
+    ...partners.map((p) => loadImage(p.logo)),
   ]);
+  const logos = partners
+    .map((p, i) => ({ img: partnerImgs[i], h: 30 * (p.logoScale || 1) }))
+    .filter((l) => l.img);
 
   const S = 1080;
   const c = document.createElement("canvas");
@@ -155,17 +158,27 @@ export async function drawWinnerCard({ name, college, day }) {
   }
   g.globalAlpha = 1;
 
-  // Top row: FinEd logo left, "Presented by Aguafuel" right
+  // Top row: FinEd logo left, "Presented by" + partner logos right
   if (mark) g.drawImage(mark, 58, 50, 62, 54);
   g.textAlign = "left";
   g.fillStyle = PURPLE;
   g.font = `800 44px ${JAKARTA}`;
   g.fillText("FinEd", 130, 94);
-  if (logo) {
-    const lh = 30;
-    const lw = (logo.naturalWidth / logo.naturalHeight) * lh;
-    const lx = S - 60 - lw;
-    g.drawImage(logo, lx, 77 - lh / 2, lw, lh);
+  if (logos.length) {
+    const GAP = 28;
+    let lx = S - 60;
+    // right to left, so the first partner ends up nearest the label
+    [...logos].reverse().forEach((l, i) => {
+      const lw = (l.img.naturalWidth / l.img.naturalHeight) * l.h;
+      if (i > 0) {
+        g.fillStyle = "rgba(98, 93, 109, 0.35)";
+        g.fillRect(lx + GAP / 2 - 1, 61, 2, 32);
+      }
+      lx -= lw;
+      g.drawImage(l.img, lx, 77 - l.h / 2, lw, l.h);
+      lx -= GAP;
+    });
+    lx += GAP;
     g.font = `800 15px ${JAKARTA}`;
     g.fillStyle = INK_2;
     const label = "PRESENTED BY";

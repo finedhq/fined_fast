@@ -162,11 +162,15 @@ export default function WinterArcRules() {
                   {W.show.referralContest && (
                     <li>{W.referralAwardName}: {W.referralContests.map((c) => `${c.prize} to the top referrer until ${c.closes.split(",")[0]}${c.extended ? " (extended)" : ""}`).join(", and ")}, with at least {W.referralAwardMin} friends (see section 6).</li>
                   )}
-                  {W.show.sponsor && W.sponsor && (
-                    <li>
-                      {W.name} is presented by {W.sponsor.name}. {W.sponsor.name} vouchers: {W.sponsor.vouchers} vouchers,
-                      each for {W.sponsor.voucherReward}.{W.sponsor.vouchersHow && ` ${W.sponsor.vouchersHow}`}
-                    </li>
+                  {W.show.sponsor && (W.sponsors || []).length > 0 && (
+                    <>
+                      <li>{W.name} is presented by {W.sponsors.map((s) => s.name).join(" and ")}.</li>
+                      {W.sponsors.filter((s) => s.vouchers).map((s) => (
+                        <li key={s.name}>
+                          {s.voucherName}: {s.vouchers}{s.voucherReward && `, each ${s.voucherReward}`}.{s.vouchersHow && ` ${s.vouchersHow}`}
+                        </li>
+                      ))}
+                    </>
                   )}
                   <li>Leaderboard winners are decided by score only.</li>
                   <li>Verified winners are told by a FinEd notification and email, and leave a phone number on their prizes page. Someone from the FinEd team then calls them and takes their payment details on that call. Cash prizes are paid by UPI.</li>
