@@ -32,32 +32,74 @@ const HEARD_OPTIONS = [
 ];
 const HEARD_ERROR = "Please tell us how you heard about WinterArc.";
 
-const timeLeft = () => Math.max(0, new Date(W.startsAt).getTime() - Date.now());
+// Where the challenge stands right now. Days open at midnight IST, one a day
+// from W.startsAt. `today` = the day that's open (null before Day 1 and after
+// Day 30); `next` = the day that unlocks next and `at` = when (null on Day 30).
+const DAY_MS = 86400000;
+function challengeClock(now = Date.now()) {
+  const start = Date.parse(W.startsAt);
+  if (now < start) return { today: null, next: 1, at: start, over: false };
+  const today = Math.floor((now - start) / DAY_MS) + 1;
+  if (today > W.totalDays) return { today: null, next: null, at: null, over: true };
+  if (today === W.totalDays) return { today, next: null, at: null, over: false };
+  return { today, next: today + 1, at: start + today * DAY_MS, over: false };
+}
 
-export function Countdown() {
-  const [ms, setMs] = useState(timeLeft);
+function clockLabel({ today, next, over }) {
+  if (over) return `${W.name} has ended`;
+  if (today == null) return "Day 1 unlocks in";
+  if (next == null) return `Day ${today}, the finale, is open now`;
+  return `Day ${today} is open now · Day ${next} unlocks in`;
+}
+
+// Counts down to the next day's unlock: Day 1 before the start, then each new
+// day during the challenge. Pass labelClass to show the line above it too.
+export function Countdown({ labelClass }) {
+  const [now, setNow] = useState(Date.now);
+  const clock = challengeClock(now);
+  const ms = clock.at == null ? 0 : Math.max(0, clock.at - now);
+  const underADay = ms > 0 && ms < DAY_MS;
   useEffect(() => {
-    const id = setInterval(() => setMs(timeLeft()), 30000);
+    const id = setInterval(() => setNow(Date.now()), underADay ? 1000 : 30000);
     return () => clearInterval(id);
-  }, []);
+  }, [underADay]);
 
-  if (ms === 0) return <p className="wa-count-live">WinterArc is live.</p>;
-  const days = Math.floor(ms / 86400000);
-  const hours = Math.floor((ms % 86400000) / 3600000);
+  const label = labelClass ? <p className={labelClass}>{clockLabel(clock)}</p> : null;
+  if (ms === 0) {
+    return (
+      <>
+        {label}
+        {!clock.over && clock.today != null && clock.next == null && (
+          <p className="wa-count-live">Last day. Make it count.</p>
+        )}
+        {clock.over && <p className="wa-count-live">Thanks for playing.</p>}
+      </>
+    );
+  }
+  const days = Math.floor(ms / DAY_MS);
+  const hours = Math.floor((ms % DAY_MS) / 3600000);
   const mins = Math.floor((ms % 3600000) / 60000);
+  const secs = Math.floor((ms % 60000) / 1000);
+  // Under a day left (every day once it's running): hours, minutes, seconds
+  const cells = underADay
+    ? [[hours, "hours"], [mins, "minutes"], [secs, "seconds"]]
+    : [[days, "days"], [hours, "hours"], [mins, "minutes"]];
   return (
-    <div className="wa-count" aria-label={`${days} days, ${hours} hours and ${mins} minutes until Day 1`}>
-      {[
-        [days, "days"],
-        [hours, "hours"],
-        [mins, "minutes"],
-      ].map(([v, l]) => (
-        <div key={l} className="wa-count-cell">
-          <span className="wa-count-num">{String(v).padStart(2, "0")}</span>
-          <span className="wa-count-label">{l}</span>
-        </div>
-      ))}
-    </div>
+    <>
+      {label}
+      <div
+        className="wa-count"
+        role="timer"
+        aria-label={`${days ? `${days} days, ` : ""}${hours} hours and ${mins} minutes until Day ${clock.next}`}
+      >
+        {cells.map(([v, l]) => (
+          <div key={l} className="wa-count-cell">
+            <span className="wa-count-num">{String(v).padStart(2, "0")}</span>
+            <span className="wa-count-label">{l}</span>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 

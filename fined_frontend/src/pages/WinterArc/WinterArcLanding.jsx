@@ -163,8 +163,7 @@ function Hero() {
             onPointerEnter={() => setTriedSnow(true)}
             onPointerDown={() => setTriedSnow(true)}
           >
-            <p className="wa-hero-card-label">Day 1 unlocks in</p>
-            <Countdown />
+            <Countdown labelClass="wa-hero-card-label" />
             <ul className="wa-hero-facts">
               <li><strong>{W.totalDays}</strong> days</li>
               <li><strong>{W.questionsPerDay}</strong> questions a day</li>

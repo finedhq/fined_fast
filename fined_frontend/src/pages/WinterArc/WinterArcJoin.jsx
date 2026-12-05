@@ -67,8 +67,7 @@ export default function WinterArcJoin() {
             </h1>
             <PresentedBy className="wa-join-sponsor" placement="join" />
             <div className="wa-join-ticket">
-              <p className="wa-join-ticket-label">Day 1 unlocks in</p>
-              <Countdown />
+              <Countdown labelClass="wa-join-ticket-label" />
               <ul className="wa-join-perks">
                 {PERKS.map(([Icon, text]) => (
                   <li key={text}>
