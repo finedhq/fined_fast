@@ -75,3 +75,22 @@
 
 /* "Winner card" on the Daily winners table: looks like the Open link */
 .adm-link { padding: 0; border: 0; background: none; font: inherit; color: var(--adm-purple); text-decoration: underline; cursor: pointer; }
+
+/* Call list */
+.waa-call-search { flex: 1 1 220px; }
+.waa-call-table tbody tr { cursor: pointer; }
+.waa-call-table tbody tr:hover td { background: #faf5ff; }
+.waa-call-table tr.is-dq td { opacity: 0.6; }
+.waa-call-table small { display: block; }
+.waa-call-name { font-weight: 700; text-align: left; }
+.waa-nowrap { white-space: nowrap; }
+.waa-call-nav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.waa-call-nav .adm-btn:last-child { margin-left: auto; }
+.waa-call-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+.waa-call-top > div { min-width: 0; overflow-wrap: anywhere; }
+.waa-call-btn { font-size: 15px; padding: 10px 16px; }
+.waa-calllog .adm-seg { margin-bottom: 10px; }
+.waa-calllog-note { display: block; width: 100%; font-family: inherit; margin-bottom: 10px; }
+.waa-calls { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.waa-calls li { padding: 10px 12px; border: 1px solid var(--adm-border); border-radius: 6px; }
+.waa-calls p { margin: 6px 0 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }

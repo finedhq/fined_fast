@@ -38,5 +38,10 @@ export const sendRewards = (personIds, prize, note) => post("/winterarc/admin/re
 export const getRewards = () => request("/winterarc/admin/rewards");
 export const rewardStep = (id, step) => post(`/winterarc/admin/rewards/${id}/step`, { step });
 
+// Call list: every member, who has dropped off, and the team's call log
+export const getCallList = () => request("/winterarc/admin/call-list");
+export const getCalls = (id) => request(`/winterarc/admin/people/${id}/calls`);
+export const logCall = (id, outcome, note) => post(`/winterarc/admin/people/${id}/calls`, { outcome, note: note || null });
+
 export const when = (iso) =>
   iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "";

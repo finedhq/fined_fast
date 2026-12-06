@@ -1,0 +1,265 @@
+// Admin: WinterArc call list. Every member in one list (no searching), with
+// who has dropped off, so the team can call them one by one: open a person,
+// call, note what they said (and grant points or a reset if needed), then
+// "Save and next". Calls are kept with who logged them; nothing is edited.
+// Filters, search and the open person live in the URL, so Back works.
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { PARTNERS, partnerOf } from "../WinterArc/winterarcConfig";
+import { getCallList, getCalls, logCall, when } from "./winterarcAdminApi";
+import { Person } from "./AdminWinterArcPeople";
+import WinterArcAdminShell, { Loading, Notice } from "./WinterArcAdminShell";
+
+const OUTCOMES = [
+  ["talked", "Talked"],
+  ["no_answer", "No answer"],
+  ["call_back", "Call back later"],
+  ["wrong_number", "Wrong number"],
+  ["not_interested", "Not interested"],
+];
+const OUTCOME = Object.fromEntries(OUTCOMES);
+// No answer / call back: still to call. The rest: done.
+const PILL = { talked: "adm-pill--live", no_answer: "adm-pill--warn", call_back: "adm-pill--warn", wrong_number: "adm-pill--bad", not_interested: "" };
+
+const FILTERS = [
+  ["to_call", "To call", (r) => r.dropped && !r.contacted],
+  ["dropped", "Dropped off", (r) => r.dropped],
+  ["not_contacted", "Not contacted", (r) => !r.disqualified && !r.contacted],
+  ["contacted", "Contacted", (r) => r.contacted],
+  ["all", "Everyone", () => true],
+];
+
+// "+919876543210" -> "98765 43210"
+const showPhone = (p) => (p && p.length === 13 ? `${p.slice(3, 8)} ${p.slice(8)}` : p || "");
+
+function CallLog({ id, ready, onSaved, nextId }) {
+  const [calls, setCalls] = useState(null);
+  const [outcome, setOutcome] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
+
+  const load = useCallback(() => getCalls(id).then((d) => setCalls(d.calls)).catch((e) => setNotice({ ok: false, message: e.message })), [id]);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const save = async (goNext) => {
+    if (!outcome) {
+      setNotice({ ok: false, message: "Pick how the call went first." });
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    try {
+      await logCall(id, outcome, note.trim());
+      setOutcome("");
+      setNote("");
+      if (goNext) {
+        onSaved(true);
+      } else {
+        setNotice({ ok: true, message: "Call saved." });
+        await load();
+        onSaved(false);
+      }
+    } catch (e) {
+      setNotice({ ok: false, message: e.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="adm-card waa-calllog" aria-label="Call log">
+      <div className="adm-card-head"><h2>Log this call</h2></div>
+      {!ready && <Notice kind="warn">Calls can't be saved until migration 022 (winterarc_calls) has been run on this database.</Notice>}
+      <div className="adm-seg" role="group" aria-label="How did the call go?">
+        {OUTCOMES.map(([k, l]) => (
+          <button key={k} type="button" className={outcome === k ? "on" : ""} aria-pressed={outcome === k} onClick={() => setOutcome(k)}>{l}</button>
+        ))}
+      </div>
+      <textarea
+        className="adm-input waa-calllog-note"
+        rows={3}
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        placeholder="What did they say? Why did they stop, what would bring them back, anything you promised…"
+        aria-label="Call notes"
+        maxLength={2000}
+      />
+      <div className="adm-actions">
+        <button type="button" className="adm-btn adm-btn--primary" disabled={busy || !ready} onClick={() => save(Boolean(nextId))}>
+          {nextId ? "Save and next" : "Save"}
+        </button>
+        {nextId && <button type="button" className="adm-btn" disabled={busy || !ready} onClick={() => save(false)}>Save and stay</button>}
+      </div>
+      {notice && <div style={{ marginTop: 10 }}><Notice kind={notice.ok ? "ok" : "bad"}>{notice.message}</Notice></div>}
+
+      <h3>Earlier calls{calls ? ` (${calls.length})` : ""}</h3>
+      {calls === null ? <Loading /> : calls.length === 0 ? <p className="adm-note">Nobody has called them yet.</p> : (
+        <ul className="waa-calls">
+          {calls.map((c) => (
+            <li key={c.id}>
+              <div>
+                <span className={`adm-pill ${PILL[c.outcome] || ""}`}>{OUTCOME[c.outcome] || c.outcome}</span>
+                <span className="waa-sub"> {when(c.created_at)} · {c.created_by}</span>
+              </div>
+              {c.note && <p>{c.note}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export default function AdminWinterArcCalls() {
+  const [params, setParams] = useSearchParams();
+  const id = params.get("id");
+  const filter = params.get("show") || "to_call";
+  const club = params.get("club") || "";
+  const q = params.get("q") || "";
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+
+  const load = useCallback(() => getCallList().then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message)), []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const set = (change) => {
+    const next = new URLSearchParams(params);
+    Object.entries(change).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
+    // opening or closing a person is a step Back can undo; filters just replace
+    setParams(next, { replace: !("id" in change) });
+  };
+
+  const rows = useMemo(() => {
+    if (!data) return [];
+    const test = (FILTERS.find((f) => f[0] === filter) || FILTERS[0])[2];
+    const term = q.trim().toLowerCase();
+    return data.rows.filter((r) => test(r)
+      && (!club || r.heard_from === club)
+      && (!term || [r.name, r.email, r.phone, r.college].some((v) => (v || "").toLowerCase().includes(term))));
+  }, [data, filter, club, q]);
+
+  const counts = useMemo(() => {
+    const out = {};
+    for (const [k, , test] of FILTERS) out[k] = data ? data.rows.filter((r) => test(r) && (!club || r.heard_from === club)).length : 0;
+    return out;
+  }, [data, club]);
+
+  const at = rows.findIndex((r) => r.id === id);
+  const nextId = at >= 0 && at + 1 < rows.length ? rows[at + 1].id : null;
+  const row = data?.rows.find((r) => r.id === id);
+
+  const open = (pid) => {
+    set({ id: pid });
+    window.scrollTo({ top: 0 });
+  };
+
+  const saved = (goNext) => {
+    if (goNext && nextId) open(nextId);
+    load();
+  };
+
+  return (
+    <WinterArcAdminShell
+      title="Call list"
+      lede={`Everyone on WinterArc in one list. "Dropped off" means no day finished in the last ${data?.drop_hours ?? 48} hours (or none at all) with at least one open day missed. Open someone, call them, note what they said, then Save and next.`}
+    >
+      {error && <Notice kind="bad">{error}</Notice>}
+
+      {id ? (
+        <>
+          <div className="waa-call-nav">
+            <button type="button" className="adm-btn" onClick={() => set({ id: "" })}>← Back to the list</button>
+            {at >= 0 && <span className="adm-note">{at + 1} of {rows.length} in “{(FILTERS.find((f) => f[0] === filter) || FILTERS[0])[1]}”</span>}
+            {nextId && <button type="button" className="adm-btn" onClick={() => open(nextId)}>Skip to next →</button>}
+          </div>
+          {row && (
+            <section className="adm-card waa-call-top" aria-label="Call">
+              <div>
+                <h2>{row.name || "(no name)"}</h2>
+                <div className="waa-person-meta">
+                  {row.college || "No college"} · {row.days_done}/{row.days_open} days done ·{" "}
+                  {row.last_done_at ? `last finished a day ${when(row.last_done_at)}` : "never finished a day"}
+                  {row.missed.length ? ` · missed Day ${row.missed.join(", ")}` : ""}
+                </div>
+              </div>
+              {row.phone ? (
+                <a className="adm-btn adm-btn--primary waa-call-btn" href={`tel:${row.phone}`}>Call {showPhone(row.phone)}</a>
+              ) : <span className="adm-pill adm-pill--bad">No phone number</span>}
+            </section>
+          )}
+          <CallLog key={id} id={id} ready={data ? data.calls_ready : true} onSaved={saved} nextId={nextId} />
+          <Person key={`p-${id}`} id={id} onChanged={load} />
+        </>
+      ) : (
+        <section className="adm-card">
+          {data && (
+            <div className="adm-stats" style={{ marginBottom: 14 }}>
+              <div className="adm-stat"><b>{data.counts.members}</b><span>Members</span></div>
+              <div className="adm-stat adm-stat--warn"><b>{data.counts.dropped}</b><span>Dropped off</span></div>
+              <div className="adm-stat"><b>{data.counts.to_call}</b><span>Still to call</span></div>
+              <div className="adm-stat"><b>{data.counts.contacted}</b><span>Contacted</span></div>
+            </div>
+          )}
+          <div className="waa-winners-bar">
+            <div className="adm-seg" role="group" aria-label="Show">
+              {FILTERS.map(([k, l]) => (
+                <button key={k} type="button" className={filter === k ? "on" : ""} aria-pressed={filter === k} onClick={() => set({ show: k === "to_call" ? "" : k })}>
+                  {l}<span className="adm-count">{counts[k]}</span>
+                </button>
+              ))}
+            </div>
+            <select value={club} onChange={(e) => set({ club: e.target.value })} aria-label="Partner club">
+              <option value="">Everyone</option>
+              {PARTNERS.map((c) => <option key={c.key} value={c.key}>{c.name} only</option>)}
+            </select>
+            <input className="adm-input waa-call-search" value={q} onChange={(e) => set({ q: e.target.value })} placeholder="Filter by name, email, phone, college" aria-label="Filter the list" />
+          </div>
+
+          {!data ? <Loading /> : rows.length === 0 ? <div className="adm-empty">Nobody here.</div> : (
+            <div className="adm-table-scroll">
+              <table className="adm-table waa-call-table">
+                <thead>
+                  <tr>
+                    <th>Name</th><th>Phone</th><th>Days done</th><th>Last finished a day</th><th className="num">Missed</th><th className="num">Points</th><th>Called</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => {
+                    const p = partnerOf(r.heard_from);
+                    return (
+                      <tr key={r.id} onClick={() => open(r.id)} className={r.disqualified ? "is-dq" : ""}>
+                        <td>
+                          <button type="button" className="adm-link waa-call-name" onClick={(e) => { e.stopPropagation(); open(r.id); }}>{r.name || "(no name)"}</button>
+                          <small className="waa-sub">{r.college || r.email}{p ? ` · ${p.name}` : ""}</small>
+                          {r.disqualified && <span className="adm-pill adm-pill--bad">Disqualified</span>}
+                        </td>
+                        <td className="waa-nowrap">{r.phone ? showPhone(r.phone) : <span className="adm-pill adm-pill--bad">Missing</span>}</td>
+                        <td>{r.days_done}/{r.days_open}</td>
+                        <td className="waa-nowrap">{r.last_done_at ? when(r.last_done_at) : <span className="waa-sub">{r.last_active_at ? "tried, never finished" : "never started"}</span>}</td>
+                        <td className="num">{r.missed.length}</td>
+                        <td className="num">{r.points}</td>
+                        <td>
+                          {r.call ? (
+                            <>
+                              <span className={`adm-pill ${PILL[r.call.outcome] || ""}`}>{OUTCOME[r.call.outcome] || r.call.outcome}</span>
+                              <small className="waa-sub">{when(r.call.at)}{r.calls > 1 ? ` · ${r.calls} calls` : ""}</small>
+                            </>
+                          ) : <span className="waa-sub">Not yet</span>}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+    </WinterArcAdminShell>
+  );
+}
