@@ -523,3 +523,46 @@ def test_bonus_refused_quietly(content, monkeypatch):
 def test_bonus_kind_is_checked():
     with pytest.raises(Exception):
         wd.BonusRequest(kind="video", ref="x")
+
+
+# --- The day's article (2026-12-06) -------------------------------------------
+# An admin picks one article per day; the day page shows it as a card linking to
+# the article page, where the usual once-a-day +3 is earned.
+
+@pytest.fixture
+def picks(content):
+    content.tables["articles"][0].update(title="Read me", content=" ".join(["word"] * 440), image_url="https://x/i.png",
+                                         description="About it.", author_id="au1")
+    content.tables["authors"] = [{"id": "au1", "name": "Asha Rao", "slug": "asha-rao", "image_url": None}]
+    content.tables["winterarc_day_articles"] = [{"day_no": 2, "article_slug": "read-me"}, {"day_no": 3, "article_slug": "draft-one"}]
+    return content
+
+
+def test_day_article_card(picks, monkeypatch):
+    at(monkeypatch, ist(2, 10))
+    b = run(wd.open_day(2, MEMBER))["bonus"]
+    assert b["article"] == {"slug": "read-me", "title": "Read me", "description": "About it.", "image_url": "https://x/i.png",
+                            "minutes": 2, "author": {"name": "Asha Rao", "slug": "asha-rao", "image_url": None}}
+    assert (b["today"], b["earned"], b["points"]) == (True, False, R.CONTENT_BONUS)
+    bonus("module", "cm1")                                           # today's +3 by another way
+    assert run(wd.open_day(2, MEMBER))["bonus"]["earned"] is True
+    at(monkeypatch, ist(3, 10))
+    assert run(wd.open_day(2, MEMBER))["bonus"]["today"] is False    # a past day still shows its article
+    assert run(wd.open_day(3, MEMBER))["bonus"] is None              # its article is a draft
+    assert run(wd.open_day(1, MEMBER))["bonus"] is None              # none picked
+
+
+def test_admin_picks_the_day_article(picks, monkeypatch):
+    at(monkeypatch, ist(1, 10))
+    assert {"slug": "read-me", "title": "Read me"} in run(wd.admin_articles(ADMIN))["articles"]
+    assert run(wd.set_day_article(5, wd.DayArticleRequest(slug="read-me"), ADMIN))["article"]["slug"] == "read-me"
+    assert run(wd.set_day_article(5, wd.DayArticleRequest(slug="read-me"), ADMIN))["article"]["slug"] == "read-me"
+    rows = [r for r in picks.tables["winterarc_day_articles"] if r["day_no"] == 5]
+    assert [(r["article_slug"], r["updated_by"]) for r in rows] == [("read-me", "boss@x.com")]   # saved once
+    assert status_of(lambda: run(wd.set_day_article(5, wd.DayArticleRequest(slug="draft-one"), ADMIN))) == 400
+    assert status_of(lambda: run(wd.set_day_article(31, wd.DayArticleRequest(slug="read-me"), ADMIN))) == 404
+    assert run(wd.set_day_article(5, wd.DayArticleRequest(slug=None), ADMIN))["article"] is None
+    assert not [r for r in picks.tables["winterarc_day_articles"] if r["day_no"] == 5]
+    cal = run(wd.admin_calendar(ADMIN))
+    assert cal["days"][1]["article"] == {"slug": "read-me", "title": "Read me"}
+    assert "Its bonus article isn't published." in cal["days"][2]["problems"]

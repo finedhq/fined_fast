@@ -2797,3 +2797,27 @@
   color: var(--warn-dark);
   font-size: 0.95rem;
 }
+
+/* WinterArc reading time: the question waits until the timer ends */
+.nc-root .checkpoint-lock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--purple);
+  border-radius: 8px;
+  background: rgba(65, 0, 188, 0.06);
+  color: var(--ink-2, var(--ink));
+  font-size: 0.95rem;
+}
+.nc-root .checkpoint-lock-time {
+  flex: none;
+  min-width: 3.2em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--purple);
+  font-size: 1.1rem;
+}
+.nc-root .checkpoint-fieldset.is-locked { opacity: 0.45; }
+

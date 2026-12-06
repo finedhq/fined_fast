@@ -41,7 +41,7 @@ import { WA3_CH1_THALI, WA3_CH2_GROWTH } from "./winterarcDay03Figures";
 import { WA4_CH1_EMI, WA4_CH2_CARD, WA4_CH3_MAP } from "./winterarcDay04Figures";
 import { WA5_CH1_POOL, WA5_CH2_CLAIM, WA5_CH3_SHIELD } from "./winterarcDay05Figures";
 import { WA6_CH1_DECK, WA6_CH2_FUND, WA6_CH3_GOALS } from "./winterarcDay06Figures";
-import { WA7_CH1_CITY, WA7_CH2_ROUTES, WA7_CH3_DESK } from "./winterarcDay07Figures";
+import { WA7_CH1_CITY, WA7_CH2_ROUTES, WA7_CH3_DESK, WA7V2_CH1_CITY, WA7V2_CH2_ROUTES, WA7V2_CH3_DESK } from "./winterarcDay07Figures";
 import { WA8_CH1_DOORS, WA8_CH2_OWNER, WA8_CH3_TIME } from "./winterarcDay08Figures";
 import { WA9_CH1_CLOUD, WA9_CH2_RISKS, WA9_CH3_BASKETS } from "./winterarcDay09Figures";
 import { WA10_CH1_SLICE, WA10_CH2_IPO, WA10_CH3_INDEX } from "./winterarcDay10Figures";
@@ -373,6 +373,25 @@ export const FIGURES = {
     steps: 6,
     component: lazy(() => import("./ComplaintDesk")),
     config: WA7_CH3_DESK,
+  },
+  // Day 7 v2 (mock): rebuilt on what Days 1–6 taught; the desk is graded
+  city_wa7v2: {
+    label: "Money City v2: sort places onto referees, NPCI, the fake banner — WinterArc Day 7 §1",
+    steps: 5,
+    component: lazy(() => import("./CityMap")),
+    config: WA7V2_CH1_CITY,
+  },
+  routes_wa7v2: {
+    label: "Follow Arjun's day v2: chai, insurance, EMI — WinterArc Day 7 §2",
+    steps: 4,
+    component: lazy(() => import("./RouteDay")),
+    config: WA7V2_CH2_ROUTES,
+  },
+  complaints_wa7v2: {
+    label: "Complaint desk v2: graded tickets, two ladders — WinterArc Day 7 §3",
+    steps: 6,
+    component: lazy(() => import("./ComplaintDesk")),
+    config: WA7V2_CH3_DESK,
   },
   // WinterArc Days 8–15: a game in every chapter (specs of 26 Nov)
   door_sim_wa8: {

@@ -118,3 +118,13 @@ export function routeTicket(ticket, rung1, rung2) {
   const ok = ticket.rung1.includes(rung1) && ticket.rung2.includes(rung2);
   return { ok, bounce: ok ? null : "Try again", line: ok ? ticket.feedback.right : ticket.feedback.wrong?.[rung2] || ticket.feedback.other };
 }
+
+// Day 7 v2: A hint after a wrong try, from what was sent (graded mode)
+export function ticketHint(t, sent) {
+  const fb = t.feedback || {};
+  const { r1, r2 } = sent || {};
+  const regs = t.regulators || [];
+  if (t.unregistered) return regs.includes(r1) || regs.includes(r2) ? fb.unregistered : fb.other;
+  if (regs.includes(r1)) return fb.skipped;
+  return fb.wrong?.[r2] || fb.wrong?.[r1] || fb.other;
+}

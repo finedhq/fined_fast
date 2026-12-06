@@ -155,6 +155,12 @@ class QuizCardData(BaseModel):
     explanation: str
     cta_text: str = "Continue"
     allotted_finstars: int = Field(ge=0, default=0)
+    # WinterArc: seconds after the day is first opened before this question
+    # takes an answer (reading time, checked by the server); 0 = at once
+    unlock_after_s: int = Field(ge=0, le=3600, default=0)
+    # WinterArc: answered inside a figure instead of on its own (the Day 7 v2
+    # complaint desk: the figure config's ticket id; a "sort" card, r1/r2)
+    ticket_id: Optional[str] = Field(default=None, pattern=r"^[a-z0-9_-]{1,32}$")
 
     @model_validator(mode="after")
     def _check_format(self):
@@ -369,7 +375,7 @@ class NextModuleTeaser(BaseModel):
 # WinterArc Days 5–7: the day's collectible "Arc card" on the completion
 # screen, filled from the reader's own games on the page (frontend arc.js).
 class ArcCard(BaseModel):
-    kind: Literal["wa5", "wa6", "wa7", "wa8", "wa9", "wa10", "wa11", "wa12", "wa13", "wa14", "wa15"]
+    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa10", "wa11", "wa12", "wa13", "wa14", "wa15"]
     label: str = Field(max_length=40)
 
 class CompletionCardData(BaseModel):
@@ -434,6 +440,7 @@ FigureKind = Literal[
     "pool_wa5", "claim_wa5", "shield_wa5",  # WinterArc Day 5
     "shock_deck_wa6", "fund_sizer_wa6", "goal_forge_wa6",  # WinterArc Day 6
     "city_wa7", "routes_wa7", "complaints_wa7",  # WinterArc Day 7
+    "city_wa7v2", "routes_wa7v2", "complaints_wa7v2",  # WinterArc Day 7 v2 (mock)
     "door_sim_wa8", "owner_lender_wa8", "time_machine_wa8",  # WinterArc Day 8
     "spread_cloud_wa9", "name_risk_wa9", "baskets_wa9",  # WinterArc Day 9
     "share_slicer_wa10", "ipo_drum_wa10", "index_builder_wa10",  # WinterArc Day 10
@@ -503,6 +510,9 @@ FIGURE_STEP_COUNTS = {
     "city_wa7": 5,
     "routes_wa7": 4,
     "complaints_wa7": 6,
+    "city_wa7v2": 5,
+    "routes_wa7v2": 4,
+    "complaints_wa7v2": 6,
     "trade_map_wa4_credit_record": 4,
     "door_sim_wa8": 5,
     "owner_lender_wa8": 3,

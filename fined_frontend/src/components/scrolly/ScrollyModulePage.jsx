@@ -112,6 +112,16 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
       setRetakeError(err?.response?.data?.detail || err?.message || "Couldn't start the test again. Please try again.");
     }
   };
+  // WinterArc: quiz cards with a ticket_id are answered inside a figure (the
+  // Day 7 complaint desk); the figure gets each one's card and server state.
+  const graded = challenge
+    ? {
+        onAnswer: challenge.onAnswer,
+        tickets: Object.fromEntries(
+          cards.filter((c) => c.card_template === "quiz" && c.card_data?.ticket_id).map((c) => [c.card_data.ticket_id, { card: c, q: challenge.questions[c.card_id] }])
+        ),
+      }
+    : null;
   // A module without chapters (the Module 12 test) shows progress by question.
   const questions = chapters.length ? [] : saved.filter((c) => c.card_template === "quiz").map((c) => ({ slug: c.slug, answered: partDone(c, page) }));
 
@@ -202,6 +212,7 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
             hero={{ answers: page.hero || {}, poll: hero?.card_data?.poll }}
             tools={page.tools}
             pageSteps={page.steps}
+            graded={graded}
           />
         );
       case "model": {
@@ -215,6 +226,8 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
         );
       }
       case "quiz":
+        // a ticket answered inside the complaint desk figure, not on its own
+        if (challenge && card.card_data?.ticket_id) return null;
         if (challenge) {
           return (
             <Checkpoint

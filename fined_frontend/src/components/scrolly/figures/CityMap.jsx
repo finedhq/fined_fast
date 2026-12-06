@@ -9,6 +9,9 @@
 //   1.5 each tower's licence · rulebook · whistle, and a fake "SEBI-approved
 //       5% a month" banner stamped "No such thing".
 // Saved as state.city = {placed, done, amfi}.
+// Config may swap AMFI for another "is it a referee?" name (`odd`: label, the
+// tower it sits beside, its clubhouse line) and hide the players in 1.1
+// (`hideBusAtStart`); the pick is still saved as `amfi`.
 import SortBoard from "./SortBoard";
 import { fill } from "./winterarcDays567Math";
 
@@ -28,6 +31,7 @@ export default function CityMap({ step, state = {}, onState, config: c }) {
   const placed = s.placed || {};
   const save = (patch) => onState((prev) => ({ ...prev, city: { ...(prev.city || {}), ...patch } }));
   const towerLabel = (id) => c.towers.find((t) => t.id === id)?.label || id;
+  const odd = c.odd || { label: "AMFI", near: "sebi", club: "Players' clubhouse", aria: "Where does AMFI go?" };
 
   if (at === 1) {
     return (
@@ -90,11 +94,11 @@ export default function CityMap({ step, state = {}, onState, config: c }) {
         <p className="wf-note">{c.notes[3]}</p>
         <div className="wf-towers wf-towers--small">
           {c.towers.map((t) => (
-            <Tower key={t.id} t={t} pulse={pick && t.id === "sebi"}>
-              {t.id === "sebi" && pick && (
+            <Tower key={t.id} t={t} pulse={pick && t.id === odd.near}>
+              {t.id === odd.near && pick && (
                 <div className="wf-clubhouse">
-                  <strong>Players' clubhouse</strong>
-                  <span>AMFI</span>
+                  <strong>{odd.club}</strong>
+                  <span>{odd.label}</span>
                 </div>
               )}
             </Tower>
@@ -102,8 +106,8 @@ export default function CityMap({ step, state = {}, onState, config: c }) {
         </div>
         {!pick ? (
           <>
-            <div className="wf-token-big">AMFI</div>
-            <div className="wf-seg" role="group" aria-label="Where does AMFI go?">
+            <div className="wf-token-big">{odd.label}</div>
+            <div className="wf-seg" role="group" aria-label={odd.aria}>
               {options.map((o) => (
                 <button key={o.id} type="button" className="wf-seg-btn" onClick={() => save({ amfi: o.id })}>
                   {o.label}
@@ -112,7 +116,7 @@ export default function CityMap({ step, state = {}, onState, config: c }) {
             </div>
           </>
         ) : (
-          <p className="wf-out">{pick === "none" ? c.texts.amfi_right : pick === "sebi" ? c.texts.amfi_close : c.texts.amfi_other}</p>
+          <p className="wf-out">{pick === "none" ? c.texts.amfi_right : pick === odd.near ? c.texts.amfi_close : c.texts.amfi_other}</p>
         )}
         {pick && <p className="wf-foot">{c.texts.amfi_body}</p>}
       </div>
@@ -135,7 +139,7 @@ export default function CityMap({ step, state = {}, onState, config: c }) {
           </Tower>
         ))}
       </div>
-      {at === 0 && (
+      {at === 0 && !c.hideBusAtStart && (
         <div className="wf-bus" aria-label="Players waiting">
           {c.players.map((p) => (
             <span key={p.id} className="wf-bus-token">

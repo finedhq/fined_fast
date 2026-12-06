@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import instance from "../../lib/axios";
-import { getWinterArcCalendar } from "../../services/api";
+import { getWinterArcArticleOptions, getWinterArcCalendar, setWinterArcDayArticle } from "../../services/api";
 import { WINTERARC as W } from "../WinterArc/winterarcConfig";
 import WinterArcAdminShell, { Loading, Notice } from "./WinterArcAdminShell";
 
@@ -13,7 +13,35 @@ const when = (iso) =>
   new Date(iso).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 const shortDate = (iso) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 
-function Day({ d, courseId, onStatus }) {
+// The day's bonus article: reading it on the day page earns +3 that day
+function ArticlePick({ d, articles, onSaved }) {
+  const [busy, setBusy] = useState(false);
+  const change = async (e) => {
+    const slug = e.target.value;
+    setBusy(true);
+    try {
+      await setWinterArcDayArticle(d.day, slug);
+      onSaved();
+    } catch (err) {
+      alert(err.message || "Couldn't save the article.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const current = d.article?.slug || "";
+  const known = !current || articles.some((a) => a.slug === current);
+  return (
+    <select className="adm-input waa-article" value={current} disabled={busy || !articles.length} onChange={change} aria-label={`Bonus article for Day ${d.day}`}>
+      <option value="">No bonus article</option>
+      {!known && <option value={current}>{current} (not published)</option>}
+      {articles.map((a) => (
+        <option key={a.slug} value={a.slug}>{a.title}</option>
+      ))}
+    </select>
+  );
+}
+
+function Day({ d, courseId, onStatus, articles, onSaved }) {
   const status = d.open_now ? ["live", "Open now"] : d.released ? ["ok", "Published"] : ["", "Draft"];
   return (
     <tr className={d.problems.length ? "has-problem" : ""}>
@@ -25,8 +53,14 @@ function Day({ d, courseId, onStatus }) {
         ) : (
           <span className="waa-sub">No module yet</span>
         )}
-        {d.module && <div className="waa-sub">{d.questions} {d.questions === 1 ? "question" : "questions"}</div>}
+        {d.module && (
+          <div className="waa-sub">
+            {d.questions} {d.questions === 1 ? "question" : "questions"}
+            {d.tickets ? `, ${d.tickets} graded ${d.tickets === 1 ? "ticket" : "tickets"}` : ""}
+          </div>
+        )}
       </td>
+      <td><ArticlePick d={d} articles={articles} onSaved={onSaved} /></td>
       <td>{d.module && <span className={`adm-pill${status[0] ? ` adm-pill--${status[0]}` : ""}`}>{status[1]}</span>}</td>
       <td>
         {d.problems.length ? (
@@ -57,6 +91,10 @@ export default function AdminWinterArc() {
   const [cal, setCal] = useState(null);
   const [error, setError] = useState("");
   const [now, setNow] = useState(() => Date.now());
+  const [articles, setArticles] = useState([]);
+  useEffect(() => {
+    getWinterArcArticleOptions().then((r) => setArticles(r.articles || [])).catch(() => {});
+  }, []);
 
   const load = useCallback(() => {
     getWinterArcCalendar().then((c) => { setNow(Date.now()); setCal(c); }).catch((e) => setError(e.message || "Couldn't load the calendar."));
@@ -84,6 +122,7 @@ export default function AdminWinterArc() {
         <>
           Day n is the module with order n in the course <code>{slug || "winterarc"}</code>. Keep that course a draft. Each
           day opens at midnight IST on its date once published, and needs 3 questions with explanations (the finale can have more).
+          Pick a +3 article for a day and members can read it from a side panel on that day's page to earn +3 points, on the day itself.
         </>
       }
       actions={cal?.course && (
@@ -125,7 +164,7 @@ export default function AdminWinterArc() {
             <div className="adm-table-scroll">
               <table className="adm-table waa-cal">
                 <thead>
-                  <tr><th>Day</th><th>Opens (IST)</th><th>Module</th><th>Status</th><th>Checks</th><th></th></tr>
+                  <tr><th>Day</th><th>Opens (IST)</th><th>Module</th><th>+3 article</th><th>Status</th><th>Checks</th><th></th></tr>
                 </thead>
                 <tbody>
                   {W.weeks.map((w, i) => {
@@ -134,9 +173,9 @@ export default function AdminWinterArc() {
                     const pub = inWeek.filter((d) => d.released).length;
                     return [
                       <tr key={w.label} className="waa-week-row">
-                        <td colSpan={6}>{w.label} (Days {w.from}–{w.to}), {pub} of {inWeek.length} published</td>
+                        <td colSpan={7}>{w.label} (Days {w.from}–{w.to}), {pub} of {inWeek.length} published</td>
                       </tr>,
-                      ...inWeek.map((d) => <Day key={d.day} d={d} courseId={cal.course.id} onStatus={setStatus} />),
+                      ...inWeek.map((d) => <Day key={d.day} d={d} courseId={cal.course.id} onStatus={setStatus} articles={articles} onSaved={load} />),
                     ];
                   })}
                 </tbody>

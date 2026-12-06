@@ -22,6 +22,7 @@
 // so the tap never feels ignored while the server marks it).
 import { Suspense, lazy, useState } from "react";
 import SafeText from "./SafeText";
+import { clock, useSecondsLeft } from "./useSecondsLeft";
 import { getCardFinstars } from "../../utils/finstars";
 import { encodeLimit, encodeMulti, encodeOrder, encodeSort, isRightAnswer, quizBook, quizFormat, sortPlacements } from "./quizFormats";
 
@@ -288,6 +289,7 @@ function challengeReward(c) {
   return `Worth ${c.on_offer} points`;
 }
 
+
 const ANSWERS = { choice: ChoiceAnswer, multi: MultiAnswer, order: OrderAnswer, sort: SortAnswer, order_book: BookAnswer };
 
 export default function Checkpoint({ card, picked, onPick, challenge }) {
@@ -296,6 +298,8 @@ export default function Checkpoint({ card, picked, onPick, challenge }) {
   const Answer = ANSWERS[format] || ChoiceAnswer;
   const answered = picked !== undefined && picked !== null;
   const isCorrect = answered && isRightAnswer(d, picked);
+  const waitSecs = useSecondsLeft(answered ? null : challenge?.unlockAt);
+  const locked = waitSecs > 0;
 
   return (
     <section className={`checkpoint-section checkpoint--${format}`} id={`checkpoint-${card.slug}`} data-part={card.slug}>
@@ -306,7 +310,13 @@ export default function Checkpoint({ card, picked, onPick, challenge }) {
         </div>
         <h2 className="checkpoint-question">{d.question}</h2>
         {d.instruction && <p className="checkpoint-instruction">{d.instruction}</p>}
-        <fieldset className={`checkpoint-fieldset${challenge?.busy ? " is-busy" : ""}`} disabled={!!challenge?.busy}>
+        {locked && (
+          <p className="checkpoint-lock" role="status">
+            <span className="checkpoint-lock-time">{clock(waitSecs)}</span>
+            Keep reading. This question opens when the timer ends.
+          </p>
+        )}
+        <fieldset className={`checkpoint-fieldset${challenge?.busy ? " is-busy" : ""}${locked ? " is-locked" : ""}`} disabled={!!challenge?.busy || locked}>
           <Answer d={d} picked={answered ? picked : null} onPick={onPick} tried={challenge?.tried} pending={challenge?.busy ? challenge.pending : null} />
         </fieldset>
         {challenge?.busy && !answered && (

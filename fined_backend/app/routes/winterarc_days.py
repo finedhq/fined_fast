@@ -319,10 +319,90 @@ def _day_module(day: int, user: AuthUser, now: datetime) -> dict:
     return module
 
 
-def _question_state(row: Optional[dict], day: int, now: datetime, repaired: bool = False) -> dict:
+def _opened_at(email: str, day: int, now: datetime, extra: list) -> Optional[datetime]:
+    """When this person first opened this day: the start of its reading clock
+    (R.unlocks_at). Written once, as a 0-point 'day_open' row, the first time
+    they open the day or send an answer. None if it can't be stored (migration
+    021 not run yet): then no question waits."""
+    ref = f"open:{day}"
+    for p in extra:
+        if p.get("kind") == "day_open" and p.get("ref") == ref:
+            return _when(p.get("created_at"))
+    try:
+        supabase.from_(POINTS).insert([{
+            "email": email, "kind": "day_open", "ref": ref, "points": 0, "week_no": R.week_of(day),
+            "day_no": day, "reason": None, "created_by": "winterarc", "created_at": now.isoformat(),
+        }]).execute()
+        return now
+    except Exception:
+        # Two opens at once (the index keeps one row): read the one that landed
+        try:
+            res = supabase.from_(POINTS).select("created_at").eq("email", email) \
+                .eq("kind", "day_open").eq("ref", ref).limit(1).execute()
+            return _when(res.data[0]["created_at"]) if res and res.data else None
+        except Exception:
+            return None
+
+
+# --- The day's article (a suggested read; the +3 is the usual content bonus) --
+
+DAY_ARTICLES = "winterarc_day_articles"
+
+
+def _day_article_slugs() -> dict:
+    """{day: article slug} as an admin picked them. {} before migration 021."""
+    try:
+        res = supabase.from_(DAY_ARTICLES).select("day_no, article_slug").execute()
+        return {int(r["day_no"]): r["article_slug"] for r in (res.data or []) if r.get("article_slug")}
+    except Exception:
+        return {}
+
+
+def _article_card(slug: str) -> Optional[dict]:
+    """A published article as a card: title, picture, author, minutes."""
+    res = supabase.from_("articles").select("slug, title, description, image_url, content, author_id")         .eq("slug", slug).eq("status", "published").limit(1).execute()
+    row = res.data[0] if res and res.data else None
+    if not row:
+        return None
+    author = None
+    if row.get("author_id"):
+        try:
+            a = supabase.from_("authors").select("name, slug, image_url").eq("id", row["author_id"]).limit(1).execute()
+            author = a.data[0] if a and a.data else None
+        except Exception:
+            author = None
+    words = len((row.get("content") or "").split())
+    return {
+        "slug": row["slug"], "title": row.get("title") or row["slug"], "description": row.get("description"),
+        "image_url": row.get("image_url"), "minutes": R.article_minutes(words),
+        "author": {"name": author.get("name"), "slug": author.get("slug"), "image_url": author.get("image_url")} if author else None,
+    }
+
+
+def _bonus_state(email: str, day: int, now: datetime, module: dict, extra: list) -> Optional[dict]:
+    """The article picked for this day (a card; reading it on the article page
+    earns the usual once-a-day +3), or None when the day has none / it isn't
+    published. `earned`: today's +3 is already in, by any article or module."""
+    slug = _day_article_slugs().get(day)
+    card = _article_card(slug) if slug else None
+    if not card:
+        return None
+    today = R.challenge_day(now)
+    return {
+        "article": card,
+        "points": R.CONTENT_BONUS,
+        "today": today == day,
+        "earned": bool(today) and any(p.get("kind") == "content_bonus" and p.get("ref") == f"content:{today}" for p in extra),
+    }
+
+
+def _question_state(row: Optional[dict], day: int, now: datetime, repaired: bool = False,
+                    card_data: Optional[dict] = None, opened_at: Optional[datetime] = None) -> dict:
     tries = (row or {}).get("tries") or 0
     finished = bool((row or {}).get("finished"))
     return {
+        # Seconds before this question takes an answer (reading time); 0 = now
+        "unlocks_in": 0 if finished else R.seconds_until_unlock(card_data or {}, opened_at, now),
         "tries": tries,
         "tries_left": 0 if finished else R.MAX_TRIES - tries,
         "finished": finished,
@@ -505,8 +585,15 @@ async def open_day(day: int, user: AuthUser = Depends(get_current_user)):
     rows = {a["card_id"]: a for a in answers if a.get("module_id") == module["id"]}
     extra = await asyncio.to_thread(_my_points, email)
     repaired = day in _repaired(extra)
-    questions = {c["card_id"]: _question_state(rows.get(c["card_id"]), day, now, repaired) for c in cards if R.is_quiz(c)}
+    # The reading clock starts at the first open of a day that is open
+    # (an admin previewing a day before it opens starts nothing)
+    opened_at = await asyncio.to_thread(_opened_at, email, day, now, extra) if _day_open(module, day, now) else None
+    questions = {
+        c["card_id"]: _question_state(rows.get(c["card_id"]), day, now, repaired, c.get("card_data"), opened_at)
+        for c in cards if R.is_quiz(c)
+    }
     action = _day_action(cards)
+    bonus = await asyncio.to_thread(_bonus_state, email, day, now, module, extra)
     return {
         "day": day,
         "module_id": module["id"],
@@ -521,6 +608,7 @@ async def open_day(day: int, user: AuthUser = Depends(get_current_user)):
             "done": any(p.get("kind") == "action_done" and p.get("ref") == f"action:{day}" for p in extra),
         } if action else None,
         "preview": not _day_open(module, day, now),
+        "bonus": bonus,
     }
 
 
@@ -643,6 +731,14 @@ async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depend
         asyncio.to_thread(_get_row, email, card["card_id"]),
     )
     repaired = day in _repaired(points_rows)
+
+    # Reading time: too early = refused, and no try is used up. Answering
+    # without ever opening the day starts the clock now.
+    opened_at = await asyncio.to_thread(_opened_at, email, day, now, points_rows) \
+        if _day_open(module, day, now) and R.unlock_after_s(card.get("card_data")) else None
+    wait = R.seconds_until_unlock(card.get("card_data") or {}, opened_at, now)
+    if wait and not (row and row.get("finished")):
+        raise HTTPException(425, f"Keep reading: this question opens in {wait} seconds.")
 
     # Two taps at once must not both count: each try only lands if nobody
     # else changed the row since it was read; otherwise read again.
@@ -987,6 +1083,8 @@ async def admin_calendar(user: AuthUser = Depends(require_admin)):
         return {"course": None, "course_slug": settings.WINTERARC_COURSE_SLUG, "days": []}
     modules = await asyncio.to_thread(_modules, course["id"], True)
     now = _now()
+    picks = await asyncio.to_thread(_day_article_slugs)
+    titles = await asyncio.to_thread(_published_titles)
 
     async def one(n: int) -> dict:
         module = modules.get(n)
@@ -998,17 +1096,23 @@ async def admin_calendar(user: AuthUser = Depends(require_admin)):
             "released": False,
             "open_now": False,
             "problems": [],
+            "article": {"slug": picks[n], "title": titles.get(picks[n])} if picks.get(n) else None,
         }
+        if picks.get(n) and picks[n] not in titles:
+            info["problems"].append("Its bonus article isn't published.")
         if not module:
             info["problems"].append("No module for this day yet.")
             return info
         cards = await asyncio.to_thread(_cards, module["id"], True)
-        quizzes = [c for c in cards if R.is_quiz(c)]
+        # complaint-desk tickets (card_data.ticket_id) are graded too, but aren't questions
+        tickets = [c for c in cards if R.is_quiz(c) and (c.get("card_data") or {}).get("ticket_id")]
+        quizzes = [c for c in cards if R.is_quiz(c) and c not in tickets]
         info.update(
             module={"id": module["id"], "title": module.get("title"), "slug": module.get("slug")},
             released=is_released(module),
             open_now=_day_open(module, n, now),
             questions=len(quizzes),
+            tickets=len(tickets),
         )
         if n != R.FINALE_DAY and len(quizzes) != R.QUESTIONS_PER_DAY:
             info["problems"].append(f"Has {len(quizzes)} questions; each day needs {R.QUESTIONS_PER_DAY}.")
@@ -1023,3 +1127,46 @@ async def admin_calendar(user: AuthUser = Depends(require_admin)):
 
     days = await asyncio.gather(*(one(n) for n in range(1, R.TOTAL_DAYS + 1)))
     return {"course": {"id": course["id"], "slug": course["slug"]}, "days": days}
+
+
+# --- Admin: today's article (+3) for each day --------------------------------
+
+def _published_titles() -> dict:
+    res = supabase.from_("articles").select("slug, title").eq("status", "published").execute()
+    return {r["slug"]: r.get("title") or r["slug"] for r in (res.data or []) if r.get("slug")}
+
+
+@router.get("/admin/articles")
+async def admin_articles(user: AuthUser = Depends(require_admin)):
+    """Published articles an admin can pick as a day's bonus article."""
+    titles = await asyncio.to_thread(_published_titles)
+    return {"articles": sorted(({"slug": k, "title": v} for k, v in titles.items()), key=lambda a: a["title"].lower())}
+
+
+class DayArticleRequest(BaseModel):
+    slug: Optional[str] = Field(default=None, pattern=r"^[a-z0-9-]+$", max_length=200)  # None = no article
+
+
+@router.put("/admin/day-articles/{day}")
+async def set_day_article(day: int, body: DayArticleRequest, user: AuthUser = Depends(require_admin)):
+    """Pick (or clear) the article whose reading earns that day's +3."""
+    if not R.valid_day(day):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There's no such day.")
+    title = None
+    if body.slug:
+        title = (await asyncio.to_thread(_published_titles)).get(body.slug)
+        if not title:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "That article isn't published.")
+
+    def save():
+        supabase.from_(DAY_ARTICLES).delete().eq("day_no", day).execute()
+        if body.slug:
+            supabase.from_(DAY_ARTICLES).insert([{
+                "day_no": day, "article_slug": body.slug, "updated_by": _email(user), "updated_at": _now().isoformat(),
+            }]).execute()
+
+    try:
+        await asyncio.to_thread(save)
+    except Exception:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Couldn't save. Has migration 021 been run?")
+    return {"day": day, "article": {"slug": body.slug, "title": title} if body.slug else None}

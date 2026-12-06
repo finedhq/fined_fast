@@ -39,6 +39,42 @@ STREAK_BONUSES = ((7, 10), (14, 20), (21, 30), (30, 40))
 # the daily board adds it to that day's answers (view in migration 016).
 CONTENT_BONUS = 3
 
+# Reading time (Day 7 mock, 2026-12-05): a question card may carry
+# `unlock_after_s`, the seconds that must pass after the person first opened
+# that day before the question takes an answer. The clock starts at their
+# first open (a 0-point 'day_open' row, migration 021). A try sent too early
+# is refused without using up a try. Cards without it take answers at once.
+
+
+# The day's article (2026-12-06): an admin can pick one article per day; the
+# day page shows it as a card linking to the article page, where reading it
+# earns the usual CONTENT_BONUS. Minutes at 220 words a minute.
+ARTICLE_WPM = 220
+
+
+def article_minutes(words: int) -> int:
+    return max(1, round((words or 0) / ARTICLE_WPM))
+
+
+def unlock_after_s(card_data: dict) -> int:
+    try:
+        return max(0, int((card_data or {}).get("unlock_after_s") or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
+def unlocks_at(card_data: dict, opened_at):
+    """When this question starts taking answers (None = it already does)."""
+    wait = unlock_after_s(card_data)
+    if not wait or opened_at is None:
+        return None
+    return opened_at + timedelta(seconds=wait)
+
+
+def seconds_until_unlock(card_data: dict, opened_at, now: datetime) -> int:
+    at = unlocks_at(card_data, opened_at)
+    return max(0, math.ceil((at - now).total_seconds())) if at else 0
+
 # Leaderboard weeks, by day number (inclusive). Sunday closes each week.
 WEEKS = (
     (1, 1, 6),

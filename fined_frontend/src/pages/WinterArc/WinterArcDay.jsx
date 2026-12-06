@@ -10,6 +10,7 @@ import { answerWinterArcQuestion, getWinterArcDay, getWinterArcMe, tickWinterArc
 import { FinaleNext, GoDeeper, ShareCard } from "./CrossSell";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import PhonePrompt from "./PhonePrompt";
+import BonusArticle from "./BonusArticle";
 
 const ScrollyModulePage = lazy(() => import("../../components/scrolly/ScrollyModulePage"));
 
@@ -20,6 +21,16 @@ const tryAgain = (q) =>
   q.on_offer
     ? `Not quite. ${q.tries_left} ${q.tries_left === 1 ? "try" : "tries"} left. A right answer now earns ${q.on_offer} points.`
     : `Not quite. ${q.tries_left} ${q.tries_left === 1 ? "try" : "tries"} left.`;
+
+// Reading time: the server says how many seconds each question still waits
+// (`unlocks_in`); turned into a local clock time so the countdown runs here.
+// The server checks again on every try.
+const withUnlockTimes = (qs) => {
+  const now = Date.now();
+  return Object.fromEntries(
+    Object.entries(qs).map(([id, q]) => [id, q.unlocks_in > 0 ? { ...q, unlockAt: now + q.unlocks_in * 1000 } : q])
+  );
+};
 
 // The day's optional real-life action: an "I did this" tick-box, no points.
 function DayAction({ day, action, onChange }) {
@@ -166,7 +177,7 @@ function Day() {
       .then((data) => {
         if (!live) return;
         setBundle(data);
-        setQuestions(data.questions || {});
+        setQuestions(withUnlockTimes(data.questions || {}));
       })
       .catch((e) => live && setError(e));
     return () => {
@@ -192,6 +203,12 @@ function Day() {
           }));
         }
       } catch (e) {
+        // 425 = sent before the reading time was up (no try used): restart the countdown
+        const wait = e?.status === 425 ? Number(/(\d+) seconds/.exec(e.message || "")?.[1]) : 0;
+        if (wait) {
+          setQuestions((qs) => ({ ...qs, [id]: { ...qs[id], busy: false, pending: null, error: null, unlockAt: Date.now() + wait * 1000 } }));
+          return;
+        }
         setQuestions((qs) => ({ ...qs, [id]: { ...qs[id], busy: false, pending: null, error: e.message || "Couldn't send your answer. Please try again." } }));
       }
     },
@@ -247,6 +264,7 @@ function Day() {
           challenge={challenge}
         />
       </Suspense>
+      {bundle.bonus && <BonusArticle key={bundle.module_id} day={n} bonus={bundle.bonus} />}
       <PhonePrompt delay={2500} />
     </>
   );
