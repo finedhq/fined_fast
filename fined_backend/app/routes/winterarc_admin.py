@@ -12,6 +12,8 @@
 #   ECP              check E-Cell's member list against who picked
 #                    "E Cell, RBU" (the list is never stored), and mark or
 #                    unmark someone as an ECP member.
+#   Call list        every member with their progress, who has dropped off,
+#                    and a log of the team's calls to them (migration 022).
 #
 # Nothing is deleted except a rejection being undone (it carries 0 points).
 # Awards land in the current week, never in one that has closed.
@@ -512,3 +514,185 @@ async def mark_ecp(person_id: str, body: EcpMarkRequest, user: AuthUser = Depend
         {"heard_from": partner if body.on else "other"}).eq("id", person_id).execute())
     days_api.clear_cache()
     return {"ok": True, "ecp": body.on and partner == E.ECP, "partner": partner if body.on else None}
+
+
+# --- Call list ----------------------------------------------------------------
+# Every member in one list for the team's calls to people who have dropped
+# off, with each person's latest call (migration 022, table winterarc_calls).
+# "Dropped off": no day finished in the last DROP_HOURS (or never finished
+# one), at least one open day missed, and at least DROP_HOURS since they
+# joined or the challenge started. Disqualified people are never dropped.
+
+CALLS = "winterarc_calls"
+DROP_HOURS = 48
+CALL_OUTCOMES = ("talked", "no_answer", "call_back", "wrong_number", "not_interested")
+# Outcomes after which nobody needs to call again
+CONTACTED = {"talked", "wrong_number", "not_interested"}
+
+
+class CallRequest(BaseModel):
+    outcome: str = Field(pattern="^(" + "|".join(CALL_OUTCOMES) + ")$")
+    note: Optional[str] = Field(default=None, max_length=2000)
+
+
+def _calls(person_id: Optional[str] = None) -> Optional[list]:
+    """Logged calls, newest first (one person's, or everyone's). None when
+    migration 022 hasn't run yet."""
+    try:
+        if person_id:
+            res = supabase.from_(CALLS).select("id, person_id, outcome, note, created_by, created_at") \
+                .eq("person_id", person_id).order("created_at", desc=True).execute()
+            rows = res.data or []
+        else:
+            rows = _all(CALLS, "id, person_id, outcome, note, created_by, created_at")
+    except Exception:
+        return None
+    return sorted(rows, key=lambda c: c.get("created_at") or "", reverse=True)
+
+
+def _activity():
+    """Everyone's answer rows and other points (lean columns), cached a minute."""
+    def load():
+        answers = _all(ANSWERS, "email, day_no, finished, finished_at, updated_at, points")
+        extra = _all(POINTS, "email, points")
+        return answers, extra
+    return days_api._cached(("call_list_activity",), load)
+
+
+def _open_days(now: datetime) -> dict:
+    """Open day number -> its number of questions."""
+    course = days_api._course()
+    if not course:
+        return {}
+    modules = days_api._modules(course["id"])
+    open_days = {n: m for n, m in modules.items() if days_api._day_open(m, n, now)}
+    totals = days_api._question_counts([m["id"] for m in open_days.values()])
+    return {n: totals.get(m["id"], 0) for n, m in open_days.items() if totals.get(m["id"], 0)}
+
+
+def call_list_rows(people: list, answers: list, extra: list, calls: Optional[list], open_days: dict, now: datetime) -> list:
+    """One row per person: progress, whether they've dropped off, latest call."""
+    drop = timedelta(hours=DROP_HOURS)
+    today = R.challenge_day(now)
+    if today is None:
+        today = R.TOTAL_DAYS + 1 if now >= R.ends_at() else 0
+    started = R.start()
+
+    by_email = {}
+    for a in answers:
+        by_email.setdefault((a.get("email") or "").lower(), []).append(a)
+    points = {}
+    for p in extra:
+        e = (p.get("email") or "").lower()
+        points[e] = points.get(e, 0) + (p.get("points") or 0)
+    latest, count = {}, {}
+    for c in calls or []:  # newest first
+        pid = c.get("person_id")
+        latest.setdefault(pid, c)
+        count[pid] = count.get(pid, 0) + 1
+
+    out = []
+    for person in people:
+        email = (person.get("email") or "").lower()
+        rows = by_email.get(email, [])
+        per_day = {}
+        for a in rows:
+            per_day.setdefault(a.get("day_no"), []).append(a)
+        done, last_done = [], None
+        for n, total in open_days.items():
+            finished = [a for a in per_day.get(n, []) if a.get("finished")]
+            if len(finished) >= total:
+                done.append(n)
+                at = max((_when(a.get("finished_at")) for a in finished if a.get("finished_at")), default=None)
+                if at and (last_done is None or at > last_done):
+                    last_done = at
+        missed = sorted(n for n in open_days if n < today and n not in done)
+        stamps = [_when(a.get("updated_at") or a.get("finished_at")) for a in rows if a.get("updated_at") or a.get("finished_at")]
+        last_active = max(stamps) if stamps else None
+        joined = _when(person.get("created_at")) if person.get("created_at") else None
+        since = max(joined, started) if joined and joined.tzinfo else started
+        dropped = (
+            not person.get("disqualified_at")
+            and bool(missed)
+            and now - since >= drop
+            and (last_done is None or now - last_done >= drop)
+        )
+        call = latest.get(person.get("id"))
+        out.append({
+            "id": person.get("id"),
+            "name": person.get("name"),
+            "email": person.get("email"),
+            "phone": person.get("phone"),
+            "college": person.get("college"),
+            "heard_from": person.get("heard_from"),
+            "joined_at": person.get("created_at"),
+            "disqualified": bool(person.get("disqualified_at")),
+            "days_done": len(done),
+            "days_open": len(open_days),
+            "missed": missed,
+            "last_done_at": last_done.isoformat() if last_done else None,
+            "last_active_at": last_active.isoformat() if last_active else None,
+            "points": sum(a.get("points") or 0 for a in rows) + points.get(email, 0),
+            "dropped": dropped,
+            "call": call and {"outcome": call["outcome"], "note": call.get("note"),
+                              "by": call.get("created_by"), "at": call.get("created_at")},
+            "calls": count.get(person.get("id"), 0),
+            "contacted": bool(call) and call["outcome"] in CONTACTED,
+        })
+
+    # Dropped off first, most recently active first (the easiest to win back),
+    # then everyone else the same way; never active last, newest joiners first
+    def ts(v) -> float:
+        try:
+            return _when(v).timestamp() if v else 0.0
+        except (TypeError, ValueError):
+            return 0.0
+
+    def order(r):
+        last = ts(r["last_done_at"] or r["last_active_at"])
+        return (not r["dropped"], last == 0.0, -last, -ts(r["joined_at"]))
+    return sorted(out, key=order)
+
+
+@router.get("/call-list")
+async def call_list(user: AuthUser = Depends(require_admin)):
+    now = days_api._now()
+    people, activity, calls, open_days = await asyncio.gather(
+        asyncio.to_thread(_all, WAITLIST, WAITLIST_COLUMNS),
+        asyncio.to_thread(_activity),
+        asyncio.to_thread(_calls),
+        asyncio.to_thread(_open_days, now),
+    )
+    answers, extra = activity
+    rows = call_list_rows(people, answers, extra, calls, open_days, now)
+    return {
+        "rows": rows,
+        "calls_ready": calls is not None,
+        "drop_hours": DROP_HOURS,
+        "today": R.challenge_day(now),
+        "counts": {
+            "members": sum(not r["disqualified"] for r in rows),
+            "dropped": sum(r["dropped"] for r in rows),
+            "to_call": sum(r["dropped"] and not r["contacted"] for r in rows),
+            "contacted": sum(r["contacted"] for r in rows),
+        },
+    }
+
+
+@router.get("/people/{person_id}/calls")
+async def person_calls(person_id: str, user: AuthUser = Depends(require_admin)):
+    calls = await asyncio.to_thread(_calls, person_id)
+    return {"calls": calls or [], "calls_ready": calls is not None}
+
+
+@router.post("/people/{person_id}/calls")
+async def log_call(person_id: str, body: CallRequest, user: AuthUser = Depends(require_admin)):
+    await asyncio.to_thread(_person, person_id)
+    row = {"person_id": person_id, "outcome": body.outcome, "note": (body.note or "").strip() or None,
+           "created_by": user.email, "created_at": days_api._now().isoformat()}
+    try:
+        res = await asyncio.to_thread(lambda: supabase.from_(CALLS).insert([row]).execute())
+    except Exception:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                            "Calls can't be saved yet: run migration 022 (winterarc_calls) first.")
+    return {"ok": True, "call": (res.data or [row])[0]}

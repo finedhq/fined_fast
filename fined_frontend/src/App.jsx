@@ -58,6 +58,7 @@ const AdminWinterArc = lazy(() => import("./pages/Admin/AdminWinterArc"));
 const AdminWinterArcMetrics = lazy(() => import("./pages/Admin/AdminWinterArcMetrics"));
 const AdminWinterArcReferrals = lazy(() => import("./pages/Admin/AdminWinterArcReferrals"));
 const AdminWinterArcPeople = lazy(() => import("./pages/Admin/AdminWinterArcPeople"));
+const AdminWinterArcCalls = lazy(() => import("./pages/Admin/AdminWinterArcCalls"));
 import { UserProfileProvider } from "./context/UserProfileContext";
 import EditProfileModal from "./components/EditProfileModal";
 
@@ -125,6 +126,7 @@ function App() {
                   <Route path="admin/winterarc/metrics" element={<AdminGuard><AdminWinterArcMetrics /></AdminGuard>} />
                   <Route path="admin/winterarc/referrals" element={<AdminGuard><AdminWinterArcReferrals /></AdminGuard>} />
                   <Route path="admin/winterarc/people" element={<AdminGuard><AdminWinterArcPeople /></AdminGuard>} />
+                  <Route path="admin/winterarc/calls" element={<AdminGuard><AdminWinterArcCalls /></AdminGuard>} />
                   <Route path="admin/winterarc/rewards" element={<AdminGuard><AdminWinterArcRewards /></AdminGuard>} />
                   <Route path="dashboard" element={<AuthenticationGuard component={Dashboard} />} />
                   <Route path="courses/:courseSlug" element={<CourseOverview />} />

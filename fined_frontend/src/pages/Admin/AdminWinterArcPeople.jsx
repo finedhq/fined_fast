@@ -64,7 +64,7 @@ function DayStrip({ done, missed }) {
   );
 }
 
-function Person({ id, onChanged }) {
+export function Person({ id, onChanged }) {
   const [p, setP] = useState(null);
   const [notice, setNotice] = useState(null);
 
