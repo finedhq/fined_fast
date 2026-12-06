@@ -206,3 +206,191 @@ export const WA7_CH3_DESK = {
     unrouted: "Some tickets are still open above.",
   },
 };
+
+// ---------------------------------------------------------------------------
+// Day 7 v2 (mock, 6 Dec): the same three figures, rebuilt around what Days 1–6
+// taught (banks and UPI, loans, insurance). Mutual funds and SEBI's complaint
+// route are left for Day 8 on. Plain words; NPCI is the "is it a referee?"
+// building. The ticket desk is graded by the server: each ticket is a hidden
+// quiz card (card_data.ticket_id), so the right routes live there, not here.
+
+const TOWERS_V2 = [
+  { id: "rbi", label: "RBI", remit: "banks, loans, payments like UPI" },
+  { id: "sebi", label: "SEBI", remit: "shares and mutual funds (from Day 8)" },
+  { id: "irdai", label: "IRDAI", remit: "insurance" },
+  { id: "pfrda", label: "PFRDA", remit: "pensions, like NPS" },
+];
+
+// Chapter 1 · "Who makes the rules" (CityMap.jsx).
+export const WA7V2_CH1_CITY = {
+  towers: TOWERS_V2,
+  hideBusAtStart: true,
+  players: [
+    { id: "bank", label: "Arjun's bank", tower: "rbi", why: "Banks follow the RBI's rules." },
+    { id: "nbfc", label: "Loan app (an NBFC)", tower: "rbi", why: "An NBFC lends money but isn't a bank. The RBI still makes its rules." },
+    { id: "goldloan", label: "Gold loan company", tower: "rbi", why: "Gold loan companies are NBFCs too, so the RBI watches them." },
+    { id: "insurer", label: "Health insurer", tower: "irdai", why: "Every insurer follows IRDAI's rules." },
+    { id: "bike", label: "Bike insurance company", tower: "irdai", why: "Bike, car, health or life: all insurance is IRDAI's." },
+    { id: "nps", label: "NPS pension account", tower: "pfrda", why: "NPS is a pension, so PFRDA watches it." },
+    { id: "trading", label: "Share trading app", tower: "sebi", why: "Anything to do with shares is SEBI's. More on that from Day 8." },
+  ],
+  odd: { label: "NPCI", near: "rbi", club: "Runs UPI · watched by the RBI", aria: "Where does NPCI go?" },
+  notes: [
+    "Four referees. Each one looks after one kind of money.",
+    "Who watches whom? Tap a place, then its referee.",
+    "The real map.",
+    "One more name. Where does NPCI go?",
+    "What a referee does, and doesn't.",
+  ],
+  texts: {
+    after_done: "Done. Scroll on to see the real map.",
+    score: "You got {n} of {of} right.",
+    not_sorted: "You didn't sort them in 1.2. Here's the real map.",
+    amfi_right: "Right. NPCI runs UPI, but it isn't a referee.",
+    amfi_close: "Close. NPCI sits right next to the RBI, but it isn't a referee. The RBI is.",
+    amfi_other: "Not quite. NPCI runs UPI, and the RBI watches it.",
+    amfi_body: "NPCI was set up by the RBI and the banks to run payment systems like UPI and RuPay. It runs UPI day to day, but the RBI is the referee. So a UPI problem goes to your bank or UPI app first, then up the RBI's ladder.",
+    fake_banner: "RBI-approved! 5% a month guaranteed",
+  },
+};
+
+// Chapter 2 · "Follow Arjun's day" (RouteDay.jsx).
+export const WA7V2_CH2_ROUTES = {
+  routes: [
+    {
+      id: "chai",
+      time: "9:00",
+      label: "₹60 chai, by UPI",
+      tower: "rbi",
+      towerLabel: "RBI",
+      stops: ["Arjun's UPI app", "NPCI's network", "Arjun's bank", "Chai stall's bank"],
+      button: "Pay ₹60",
+      after: "Banks and UPI: all of this is the RBI's area.",
+    },
+    {
+      id: "policy",
+      time: "13:00",
+      label: "₹9,800 health insurance, by UPI",
+      tower: "irdai",
+      towerLabel: "IRDAI",
+      stops: ["Arjun's UPI app", "Arjun's bank", "Health insurer"],
+      button: "Pay ₹9,800",
+      after: "He paid by UPI, but what he bought is insurance. So the referee is IRDAI, not the RBI.",
+    },
+    {
+      id: "emi",
+      time: "18:00",
+      label: "₹2,500 loan EMI, taken automatically",
+      tower: "rbi",
+      towerLabel: "RBI",
+      stops: ["Arjun's bank", "Auto-debit", "Loan app (an NBFC)"],
+      after: "A loan from an NBFC. The RBI's area again.",
+    },
+  ],
+  notes: ["9:00 on an ordinary Monday.", "13:00.", "18:00.", "All three, side by side."],
+  texts: { counter: "One bank account, two referees. What he paid for decides who watches it, not how he paid." },
+};
+
+// Chapter 3 · "Where to complain" (ComplaintDesk.jsx, graded mode).
+const REGULATORS_V2 = ["rbi_omb", "ins_omb"];
+export const WA7V2_CH3_DESK = {
+  graded: true,
+  chips: [
+    { id: "company", label: "The company itself" },
+    { id: "rbi_omb", label: "RBI Ombudsman" },
+    { id: "ins_omb", label: "Insurance Ombudsman" },
+    { id: "c1930", label: "Cybercrime helpline 1930" },
+    { id: "police", label: "Police station" },
+  ],
+  tickets: [
+    {
+      id: "t1",
+      label: "Ticket 1",
+      short: "₹500 charge he never asked for",
+      text: "Arjun's bank took ₹500 for SMS alerts he never signed up for.",
+      regulators: REGULATORS_V2,
+      feedback: {
+        skipped: "The ombudsman only takes your complaint after you've given the bank a chance. Start with the bank.",
+        other: "Not quite. This is a bank, so think about whose rules banks follow.",
+        wrong: { ins_omb: "That one is for insurance. Banks are the RBI's.", c1930: "1930 is for fraud. This is a real bank making a mistake." },
+      },
+    },
+    {
+      id: "t2",
+      label: "Ticket 2",
+      short: "₹1,200 UPI payment failed",
+      text: "₹1,200 left Arjun's account for a UPI payment that failed. It hasn't come back.",
+      regulators: REGULATORS_V2,
+      feedback: {
+        skipped: "Not yet. His bank or UPI app gets the first chance to fix it.",
+        other: "Not quite. UPI payments are the RBI's area.",
+        wrong: { ins_omb: "That one is for insurance. UPI is the RBI's.", c1930: "1930 is for fraud. A failed payment is a bank or app problem." },
+      },
+    },
+    {
+      id: "t3",
+      label: "Ticket 3",
+      short: "Hospital claim turned down",
+      text: "His insurer turned down a hospital bill, saying a waiting period applied. He's had the policy for 4 years.",
+      regulators: REGULATORS_V2,
+      feedback: {
+        skipped: "Not yet. The insurer gets the first chance to fix it.",
+        other: "Not quite. Insurance has its own ladder.",
+        wrong: { rbi_omb: "The RBI Ombudsman is for banks, loans and payments. This is insurance." },
+      },
+    },
+    {
+      id: "t4",
+      label: "Ticket 4",
+      short: "Loan app added a hidden fee",
+      text: "The loan app added a ₹1,500 fee that wasn't in Arjun's loan papers.",
+      regulators: REGULATORS_V2,
+      feedback: {
+        skipped: "Not yet. The loan app gets the first chance to fix it.",
+        other: "Not quite. Remember who watches loan apps (NBFCs) from Chapter 1.",
+        wrong: { ins_omb: "That one is for insurance. Loan apps are the RBI's.", c1930: "The app is registered and the fee is a dispute, not a fraud." },
+      },
+    },
+    {
+      id: "t5",
+      label: "Ticket 5",
+      short: "₹5,000 to an 'RBI-approved' WhatsApp scheme",
+      text: "A WhatsApp group promised 5% a month, 'RBI-approved'. Arjun's friend sent ₹5,000. Now the group has vanished.",
+      unregistered: true,
+      regulators: REGULATORS_V2,
+      feedback: {
+        unregistered: "This group was never registered with any referee, so no ombudsman can help.",
+        other: "When the other side was never registered, report the fraud first, and fast.",
+      },
+    },
+  ],
+  ladders: [
+    {
+      id: "rbi",
+      tower: "rbi",
+      label: "Banks, loan apps, UPI",
+      rungs: [{ step: "The company first" }, { step: "No reply, or an answer you don't accept", clock: "30 days" }, { step: "RBI Ombudsman, free" }],
+    },
+    {
+      id: "ins",
+      tower: "irdai",
+      label: "Insurance",
+      rungs: [{ step: "The insurer first" }, { step: "No reply, or an answer you don't accept", clock: "30 days" }, { step: "Insurance Ombudsman, free" }],
+    },
+  ],
+  kit: ["cms.rbi.org.in", "bimabharosa.irdai.gov.in", "1930"],
+  notes: [
+    "Ticket 1. Fill both steps, then Send.",
+    "Two more tickets.",
+    "Two ladders. Tap one to open it.",
+    "Ticket 4.",
+    "Ticket 5.",
+    "Your desk.",
+  ],
+  texts: {
+    clocks: "Both ladders give the company 30 days. Shares and mutual funds have their own ladder, which comes after Day 8.",
+    desk_score: "{n} of {of} right first time.",
+    rule: "Rule to keep: the company first, almost always.",
+    unrouted: "Some tickets are still open above.",
+  },
+};

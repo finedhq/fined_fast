@@ -5,7 +5,7 @@
 // winterarcDays567.test.js). Nothing here is scored or saved.
 import { WA5_CH2_CLAIM, WA5_CH3_SHIELD } from "./figures/winterarcDay05Figures";
 import { WA6_CH1_DECK, WA6_CH2_FUND, WA6_CH3_GOALS } from "./figures/winterarcDay06Figures";
-import { WA7_CH1_CITY, WA7_CH3_DESK } from "./figures/winterarcDay07Figures";
+import { WA7_CH1_CITY, WA7_CH3_DESK, WA7V2_CH1_CITY, WA7V2_CH3_DESK } from "./figures/winterarcDay07Figures";
 import { claimRun, goalPlan, heroMonth, inr, monthLabel, monthsToBuild, shockYear } from "./figures/winterarcDays567Math";
 import { WA8_CH1_DOORS } from "./figures/winterarcDay08Figures";
 import { WA9_CH2_RISKS, WA9_CH3_BASKETS } from "./figures/winterarcDay09Figures";
@@ -21,6 +21,7 @@ export const ARC_CHAPTERS = {
   wa5: { pool: "wa-d05-ch1-pool", claim: "wa-d05-ch2-claim-machine", shield: "wa-d05-ch3-shield-loadout" },
   wa6: { deck: "wa-d06-ch1-shock-deck", fund: "wa-d06-ch2-size-yours", goals: "wa-d06-ch3-goal-forge" },
   wa7: { city: "wa-d07-ch1-money-city", desk: "wa-d07-ch3-complaint-router" },
+  wa7v2: { city: "wa-d07-ch1-money-city", desk: "wa-d07-ch3-complaint-router" },
   wa8: { doors: "wa-d08-ch1-three-doors", time: "wa-d08-ch3-time-machine" },
   wa9: { risks: "wa-d09-ch2-name-risk", baskets: "wa-d09-ch3-baskets" },
   wa10: { ipo: "wa-d10-ch2-ipo", index: "wa-d10-ch3-index" },
@@ -81,6 +82,18 @@ const STATS = {
       { label: "Players placed", value: placed == null ? "Not sorted" : `${placed} of ${WA7_CH1_CITY.players.length}` },
       { label: "AMFI", value: city.amfi ? (city.amfi === "none" ? "Spotted" : "Fooled") : "Not tried" },
       { label: "Tickets right first time", value: `${first} of ${WA7_CH3_DESK.tickets.length}` },
+    ];
+  },
+  wa7v2(steps) {
+    const ch = ARC_CHAPTERS.wa7v2;
+    const city = steps[ch.city]?.city || {};
+    const desk = steps[ch.desk]?.desk || {};
+    const placed = city.done ? WA7V2_CH1_CITY.players.filter((p) => city.placed?.[p.id] === p.tower).length : null;
+    const first = WA7V2_CH3_DESK.tickets.filter((t) => desk[t.id]?.first).length;
+    return [
+      { label: "Places sorted", value: placed == null ? "Not sorted" : `${placed} of ${WA7V2_CH1_CITY.players.length}` },
+      { label: "NPCI", value: city.amfi ? (city.amfi === "none" ? "Spotted" : "Fooled") : "Not tried" },
+      { label: "Tickets right first time", value: `${first} of ${WA7V2_CH3_DESK.tickets.length}` },
     ];
   },
   wa8(steps) {

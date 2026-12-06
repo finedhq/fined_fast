@@ -591,6 +591,19 @@ export function getWinterArcCalendar() {
   return request("/winterarc/admin/calendar");
 }
 
+// Admin: published articles, and the bonus article picked for each day
+export function getWinterArcArticleOptions() {
+  return request("/winterarc/admin/articles");
+}
+
+export function setWinterArcDayArticle(day, slug) {
+  return request(`/winterarc/admin/day-articles/${day}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slug: slug || null }),
+  });
+}
+
 export function getWinterArcMetrics() {
   return request("/winterarc/admin/metrics");
 }

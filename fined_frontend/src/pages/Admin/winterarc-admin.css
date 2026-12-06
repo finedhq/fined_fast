@@ -8,6 +8,7 @@
 .waa-problems { margin: 0; padding-left: 16px; color: var(--adm-amber); font-size: 13px; }
 .waa-ok { color: var(--adm-green); font-size: 13px; }
 .waa-sub { font-size: 13px; color: var(--adm-muted); }
+.waa-article { min-width: 200px; max-width: 260px; font-size: 13px; }
 
 @media (max-width: 760px) {
   .waa-cal { min-width: 0; }
