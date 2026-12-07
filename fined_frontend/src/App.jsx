@@ -17,6 +17,7 @@ const AuthorPage = lazy(() => import("./pages/Articles/AuthorPage"));
 const Courses = lazy(() => import("./pages/CoursesPage/Courses"));
 const ContactPage = lazy(() => import("./pages/ContactPage/ContactPage"));
 const FeedbackPage = lazy(() => import("./pages/FeedbackPage/FeedbackPage"));
+const AdminLayout = lazy(() => import("./pages/Admin/AdminLayout"));
 const AdminDashboard = lazy(() => import("./pages/Admin/AdminDashboard"));
 const AdminArticleList = lazy(() => import("./pages/Admin/AdminArticleList"));
 const AdminArticleForm = lazy(() => import("./pages/Admin/AdminArticleForm"));
@@ -114,30 +115,33 @@ function App() {
                   <Route path="authors/:slug" element={<AuthorPage />} />
                   <Route path="authors/:slug/:articleSlug" element={<AuthorPage />} />
 
-                  <Route path="admin/cards/add" element={<AdminGuard><AddCardForm /></AdminGuard>} />
-                  <Route path="admin/courses/add" element={<AdminGuard><AddCourseForm /></AdminGuard>} />
-                  <Route path="admin/courses" element={<AdminGuard><AdminCourseList /></AdminGuard>} />
-                  <Route path="admin/courses/:courseId/modules" element={<AdminGuard><AdminModuleList /></AdminGuard>} />
-                  <Route path="admin/courses/:courseId/modules/add" element={<AdminGuard><AddModuleForm /></AdminGuard>} />
-                  <Route path="admin/courses/:courseId/modules/:moduleId/cards" element={<AdminGuard><AdminModuleCards /></AdminGuard>} />
-                  <Route path="admin/courses/:courseId/modules/:moduleId/cards/:cardId/edit" element={<AdminGuard><EditCardForm /></AdminGuard>} />
-                  <Route path="admin/sources" element={<AdminGuard><AdminSources /></AdminGuard>} />
-                  <Route path="admin/winterarc" element={<AdminGuard><AdminWinterArc /></AdminGuard>} />
-                  <Route path="admin/winterarc/metrics" element={<AdminGuard><AdminWinterArcMetrics /></AdminGuard>} />
-                  <Route path="admin/winterarc/referrals" element={<AdminGuard><AdminWinterArcReferrals /></AdminGuard>} />
-                  <Route path="admin/winterarc/people" element={<AdminGuard><AdminWinterArcPeople /></AdminGuard>} />
-                  <Route path="admin/winterarc/calls" element={<AdminGuard><AdminWinterArcCalls /></AdminGuard>} />
-                  <Route path="admin/winterarc/rewards" element={<AdminGuard><AdminWinterArcRewards /></AdminGuard>} />
+                  {/* Admin: one layout (sidebar) around every admin page; AdminGuard once */}
+                  <Route path="admin" element={<AdminGuard><AdminLayout /></AdminGuard>}>
+                    <Route path="cards/add" element={<AddCardForm />} />
+                    <Route path="courses/add" element={<AddCourseForm />} />
+                    <Route path="courses" element={<AdminCourseList />} />
+                    <Route path="courses/:courseId/modules" element={<AdminModuleList />} />
+                    <Route path="courses/:courseId/modules/add" element={<AddModuleForm />} />
+                    <Route path="courses/:courseId/modules/:moduleId/cards" element={<AdminModuleCards />} />
+                    <Route path="courses/:courseId/modules/:moduleId/cards/:cardId/edit" element={<EditCardForm />} />
+                    <Route path="sources" element={<AdminSources />} />
+                    <Route path="winterarc" element={<AdminWinterArc />} />
+                    <Route path="winterarc/metrics" element={<AdminWinterArcMetrics />} />
+                    <Route path="winterarc/referrals" element={<AdminWinterArcReferrals />} />
+                    <Route path="winterarc/people" element={<AdminWinterArcPeople />} />
+                    <Route path="winterarc/calls" element={<AdminWinterArcCalls />} />
+                    <Route path="winterarc/rewards" element={<AdminWinterArcRewards />} />
+                    <Route path="certificate-preview" element={<CertificatePreviewPage />} />
+                    <Route index element={<AdminDashboard />} />
+                    <Route path="articles" element={<AdminArticleList />} />
+                    <Route path="articles/add" element={<AdminArticleForm />} />
+                    <Route path="newsletters" element={<AdminNewsletter />} />
+                  </Route>
                   <Route path="dashboard" element={<AuthenticationGuard component={Dashboard} />} />
                   <Route path="courses/:courseSlug" element={<CourseOverview />} />
                   <Route path="certificate/:code" element={<VerifyCertificatePage />} />
-                  <Route path="admin/certificate-preview" element={<AdminGuard><CertificatePreviewPage /></AdminGuard>} />
                   <Route path="notifications" element={<AuthenticationGuard component={NotificationsPage} />} />
                   <Route path="leaderboard" element={<AuthenticationGuard component={Leaderboard} />} />
-                  <Route path="admin" element={<AdminGuard><AdminDashboard /></AdminGuard>} />
-                  <Route path="admin/articles" element={<AdminGuard><AdminArticleList /></AdminGuard>} />
-                  <Route path="admin/articles/add" element={<AdminGuard><AdminArticleForm /></AdminGuard>} />
-                  <Route path="admin/newsletters" element={<AdminGuard><AdminNewsletter /></AdminGuard>} />
 
                   {/* Catch-all route renders a branded 404 page for unknown/hidden paths */}
                   <Route path="*" element={<NotFoundPage />} />

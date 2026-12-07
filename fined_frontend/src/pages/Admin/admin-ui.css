@@ -197,14 +197,171 @@
   min-width: 0;
 }
 
-/* Admin home */
-.adm-wa-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.adm-wa-line p { margin: 4px 0 0; font-size: 14px; color: var(--adm-ink-2); }
-.adm-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-.adm-links { list-style: none; margin: 0; padding: 0; }
-.adm-links li { padding: 8px 0; border-top: 1px solid var(--adm-border); }
-.adm-links li:first-child { border-top: 0; padding-top: 0; }
-.adm-links a { font-weight: 700; text-decoration: none; }
-.adm-links a:hover { text-decoration: underline; }
-.adm-links span { display: block; font-size: 13px; color: var(--adm-muted); }
-.adm-links .soon { font-weight: 700; color: var(--adm-muted); }
+
+/* ---------------------------------------------------------------------------
+   Admin layout (AdminLayout.jsx): sidebar + page. Not under .adm so the
+   older admin pages inside it keep their own look. The site navbar is fixed
+   and 76px tall (MainLayout pads by that much). */
+.adm-shell {
+  --adm-purple: #4100bc;
+  --adm-border: #e5e7eb;
+  --adm-muted: #6b7280;
+  --adm-ink: #1f2937;
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  min-height: calc(100vh - 76px);
+  background: #fff;
+}
+.adm-shell-main { min-width: 0; }
+.adm-shell-loading { padding: 28px 24px; color: var(--adm-muted); font-family: 'Nunito', sans-serif; }
+
+.adm-side {
+  position: sticky;
+  top: 76px;
+  align-self: start;
+  height: calc(100vh - 76px);
+  overflow-y: auto;
+  border-right: 1px solid var(--adm-border);
+  background: #fafafa;
+  padding: 20px 12px 24px;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.adm-side-top { padding: 0 8px 14px; }
+.adm-side-brand {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--adm-ink);
+  text-decoration: none;
+}
+.adm-side-toggle { display: none; }
+/* the site's global nav styles make <nav> a flex row; the sidebar is a column */
+.adm-side .adm-side-nav { display: block; position: static; width: auto; height: auto; padding: 0; background: none; box-shadow: none; }
+.adm-side-group { display: grid; gap: 1px; padding: 8px 0; border-top: 1px solid var(--adm-border); }
+.adm-side-group:first-child { border-top: 0; padding-top: 0; }
+.adm-side-title {
+  margin: 4px 8px 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+.adm-side-link {
+  display: block;
+  padding: 7px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #374151;
+  text-decoration: none;
+}
+.adm-side-link:hover { background: #f1f1f4; color: var(--adm-ink); }
+.adm-side-link.active { background: #ede9fe; color: var(--adm-purple); }
+.adm-side-foot .adm-side-link { font-weight: 600; color: var(--adm-muted); }
+
+/* Pages inside the layout no longer need their own full-height backgrounds */
+.adm-shell-main .adm { min-height: 0; }
+.adm-shell-main .adm-wrap { width: min(1100px, 100%); margin: 0; padding: 24px 28px 64px; }
+
+@media (max-width: 900px) {
+  .adm-shell { grid-template-columns: minmax(0, 1fr); }
+  .adm-side {
+    position: sticky;
+    top: 76px;
+    z-index: 20;
+    height: auto;
+    max-height: calc(100vh - 76px);
+    border-right: 0;
+    border-bottom: 1px solid var(--adm-border);
+    padding: 10px 12px;
+  }
+  .adm-side-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0; }
+  .adm-side-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--adm-ink);
+  }
+  .adm-side .adm-side-nav { display: none; padding-top: 10px; }
+  .adm-side .adm-side-nav.is-open { display: block; }
+  .adm-shell-main .adm-wrap { padding: 18px 14px 56px; }
+}
+
+/* Bar chart (AdminBars.jsx) */
+.adm-bars { margin: 0; display: grid; gap: 6px; }
+.adm-bars-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #374151; }
+.adm-bars-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.adm-bars-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #c4b5fd; }
+.adm-bars-key--inner { background: #4100bc; }
+.adm-bars-plot { position: relative; border-top: 1px dashed #e5e7eb; border-bottom: 1px solid #d1d5db; }
+.adm-bars-max { position: absolute; top: -9px; left: 0; padding-right: 6px; background: #fff; font-size: 11.5px; color: #9ca3af; line-height: 1; }
+.adm-bars-row { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; padding-left: 26px; }
+.adm-bars-col { flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; outline: none; cursor: default; }
+.adm-bars-col:focus-visible { box-shadow: inset 0 0 0 2px #a78bfa; border-radius: 4px; }
+.adm-bars-bar { position: relative; width: min(100%, 22px); min-height: 0; background: #4100bc; border-radius: 4px 4px 0 0; display: flex; align-items: flex-end; overflow: hidden; }
+.adm-bars-inner { width: 100%; background: #4100bc; }
+.adm-bars-plot:has(.adm-bars-inner) .adm-bars-bar { background: #c4b5fd; }
+.adm-bars-col.is-hover .adm-bars-bar { filter: brightness(0.9); }
+.adm-bars-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  display: grid;
+  gap: 1px;
+  padding: 6px 9px;
+  background: #1f2937;
+  color: #fff;
+  border-radius: 6px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+.adm-bars-tip b { font-weight: 800; }
+.adm-bars-axis { display: flex; gap: 2px; padding-left: 26px; font-size: 11.5px; color: #6b7280; }
+.adm-bars-axis span { flex: 1 1 0; text-align: center; white-space: nowrap; overflow: visible; }
+.adm-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Admin home (Today) */
+.adm-today-date { margin: 4px 0 0; font-size: 14px; color: var(--adm-muted); }
+.adm-todo { list-style: none; margin: 0; padding: 0; }
+.adm-todo li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 0; border-top: 1px solid var(--adm-border); font-size: 14.5px; }
+.adm-todo li:first-child { border-top: 0; padding-top: 0; }
+.adm-todo li:last-child { padding-bottom: 0; }
+.adm-todo b { font-weight: 800; }
+.adm-todo .is-urgent b { color: var(--adm-red); }
+.adm-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; align-items: start; }
+.adm-feed { list-style: none; margin: 0; padding: 0; }
+.adm-feed li { padding: 10px 0; border-top: 1px solid var(--adm-border); font-size: 14px; line-height: 1.45; }
+.adm-feed li:first-child { border-top: 0; padding-top: 0; }
+.adm-feed .meta { display: block; font-size: 12.5px; color: var(--adm-muted); margin-bottom: 2px; }
+.adm-feed p { margin: 0; overflow-wrap: anywhere; }
+.adm-section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.adm-section-title a { font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.adm-section-title a:hover { text-decoration: underline; }
+
+/* Lists (courses, articles, modules) */
+.adm-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.adm-toolbar .adm-input { flex: 1 1 240px; max-width: 360px; }
+.adm-sub { margin-top: 2px; font-size: 12.5px; color: var(--adm-muted); overflow-wrap: anywhere; }
+.adm-linkbtn { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--adm-purple); text-align: left; cursor: pointer; }
+.adm-linkbtn:hover { text-decoration: underline; }
+.adm-card > .adm-table th:first-child,
+.adm-card > .adm-table td:first-child { padding-left: 14px; }
+.adm-table-scroll.adm-card .adm-table tr:last-child td { border-bottom: 0; }
+
+/* Forms (newsletter) */
+.adm-form { display: grid; gap: 14px; }
+.adm-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; color: var(--adm-ink-2); }
+.adm-form textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; line-height: 1.5; resize: vertical; }
+.adm-confirm { display: grid; gap: 10px; }
+.adm-confirm p { margin: 0; }
+.adm-mail-preview { width: 100%; height: 420px; border: 1px solid var(--adm-border); border-radius: 6px; background: #fff; }

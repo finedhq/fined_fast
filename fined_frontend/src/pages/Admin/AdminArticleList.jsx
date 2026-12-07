@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import ArticleReader from "../../components/ArticleReader";
 import { deleteArticle, fetchAdminArticles, fetchArticleIndexExport } from "../../services/api";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import "./admin-ui.css";
+
+const FILTERS = [["all", "All"], ["published", "Published"], ["scheduled", "Scheduled"], ["draft", "Drafts"]];
 
 function AdminArticleList() {
-  const navigate = useNavigate();
   const [articles, setArticles] = useState([]);
   const [selectedArticle, setSelectedArticle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState("");
   const [activeFilter, setActiveFilter] = useState("all"); // 'all', 'published', 'scheduled', 'draft'
+  const [query, setQuery] = useState("");
 
   const load = async (filter = activeFilter) => {
     setLoading(true);
@@ -44,7 +47,7 @@ function AdminArticleList() {
   const formatScheduledDate = (isoStr) => {
     if (!isoStr) return "";
     const d = new Date(isoStr);
-    return d.toLocaleString("en-US", {
+    return d.toLocaleString("en-IN", {
       month: "short",
       day: "numeric",
       hour: "numeric",
@@ -76,127 +79,86 @@ function AdminArticleList() {
     }
   };
 
+  const needle = query.trim().toLowerCase();
+  const shown = filteredArticles.filter(
+    (a) => !needle || (a.title || "").toLowerCase().includes(needle) || (a.tag || "").toLowerCase().includes(needle),
+  );
+
   return (
-    <main className="admin-list-page">
-      <div className="admin-list-head">
-        <div>
-          <h1>Articles Management</h1>
-          <p style={{ margin: "4px 0 0 0", color: "#64748b", fontSize: "14px" }}>
-            View, schedule, and manage published and drafted educational articles.
-          </p>
+    <main className="adm">
+      <div className="adm-wrap">
+        <header className="adm-head">
+          <div>
+            <h1>Articles</h1>
+            <p className="adm-lede">Published, scheduled and draft articles. Click a title to read it as learners will.</p>
+          </div>
+          <div className="adm-actions">
+            <button type="button" className="adm-btn" onClick={handleDownloadIndex}>Download article index (for AI)</button>
+            <Link className="adm-btn adm-btn--primary" to="/admin/articles/add">Add an article</Link>
+          </div>
+        </header>
+
+        <div className="adm-toolbar">
+          <input className="adm-input" type="search" placeholder="Search by title or tag" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search articles" />
+          <div className="adm-seg" role="group" aria-label="Status">
+            {FILTERS.map(([id, label]) => (
+              <button key={id} type="button" className={activeFilter === id ? "on" : ""} aria-pressed={activeFilter === id} onClick={() => setActiveFilter(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
-          <button onClick={handleDownloadIndex} className="admin-secondary-btn" style={{ background: "#4A3AFF", color: "#fff", border: "none" }}>
-            📥 Download AI Article Index
-          </button>
-          <button className="primary-btn" style={{ padding: "8px 18px", fontSize: "15px" }} onClick={() => navigate("/admin/articles/add")}>
-            ➕ Add New Article
-          </button>
-          <button className="admin-secondary-btn" onClick={() => navigate("/admin")}>
-            Back to Dashboard
-          </button>
-        </div>
+
+        {status && <div className={`adm-alert ${/fail|couldn|error/i.test(status) ? "adm-alert--bad" : "adm-alert--ok"}`}>{status}</div>}
+
+        {loading ? (
+          <p className="adm-empty">Loading…</p>
+        ) : shown.length === 0 ? (
+          <p className="adm-empty">{needle ? "No articles match." : "No articles here."}</p>
+        ) : (
+          <div className="adm-table-scroll adm-card" style={{ padding: 0 }}>
+            <table className="adm-table">
+              <thead>
+                <tr>
+                  <th>Article</th>
+                  <th>Tag</th>
+                  <th>Status</th>
+                  <th className="num">Rating</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((article) => {
+                  const st = article.status || "published";
+                  return (
+                    <tr key={article.id}>
+                      <td>
+                        <button type="button" className="adm-linkbtn" onClick={() => setSelectedArticle(article)}>{article.title}</button>
+                        {article.slug && <div className="adm-sub">/articles/{article.slug}</div>}
+                      </td>
+                      <td>{article.tag || ""}</td>
+                      <td>
+                        {st === "published" && <span className="adm-pill adm-pill--live">Published</span>}
+                        {st === "scheduled" && <span className="adm-pill adm-pill--warn" title={article.scheduled_at || ""}>Scheduled {formatScheduledDate(article.scheduled_at)}</span>}
+                        {st === "draft" && <span className="adm-pill">Draft</span>}
+                        {!["published", "scheduled", "draft"].includes(st) && <span className="adm-pill">{st}</span>}
+                      </td>
+                      <td className="num">{article.rating ? `★ ${article.rating}` : ""}</td>
+                      <td>
+                        <div className="adm-actions" style={{ justifyContent: "flex-end" }}>
+                          <button type="button" className="adm-btn adm-btn--sm" onClick={() => setSelectedArticle(article)}>Read</button>
+                          {st === "published" && article.slug && <a className="adm-btn adm-btn--sm" href={`/articles/${article.slug}`} target="_blank" rel="noreferrer">Open</a>}
+                          <button type="button" className="adm-btn adm-btn--sm adm-btn--danger" onClick={(e) => handleDelete(e, article.id)}>Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
-
-      {/* Filter Tabs */}
-      <div className="admin-article-filter-bar">
-        <div style={{ display: "flex", gap: "8px" }}>
-          {[
-            { id: "all", label: "All Articles" },
-            { id: "published", label: "🟢 Published" },
-            { id: "scheduled", label: "⏰ Scheduled" },
-            { id: "draft", label: "📝 Drafts" },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              className={`admin-filter-tab-btn ${activeFilter === tab.id ? "active" : ""}`}
-              onClick={() => setActiveFilter(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-        <span style={{ fontSize: "13px", color: "#64748b", fontWeight: "600" }}>
-          Showing {filteredArticles.length} {activeFilter === "all" ? "" : activeFilter} articles
-        </span>
-      </div>
-
-      {status && <p className="form-status">{status}</p>}
-      {loading && <p className="status">Loading articles...</p>}
-      {!loading && filteredArticles.length === 0 && (
-        <div style={{ background: "#ffffff", padding: "40px", borderRadius: "12px", border: "1px solid #e2e8f0", textAlign: "center", margin: "20px 0" }}>
-          <p style={{ margin: 0, color: "#64748b", fontSize: "16px" }}>No articles found in this category.</p>
-        </div>
-      )}
-
-      <section className="admin-article-stack">
-        {filteredArticles.map((article) => {
-          const artStatus = article.status || "published";
-          return (
-            <div
-              key={article.id}
-              className="admin-article-card"
-              onClick={() => setSelectedArticle(article)}
-              style={{ cursor: "pointer" }}
-            >
-              <div style={{ padding: "16px 20px 0 20px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                  <span style={{ fontSize: "11px", fontWeight: "700", textTransform: "uppercase", color: "#0ea5e9", letterSpacing: "0.5px" }}>
-                    {article.tag || "Finance"}
-                  </span>
-                  
-                  {/* Status Badge */}
-                  {artStatus === "published" && (
-                    <span style={{ fontSize: "11px", background: "#dcfce7", color: "#15803d", padding: "2px 8px", borderRadius: "12px", fontWeight: "700" }}>
-                      ● Published
-                    </span>
-                  )}
-                  {artStatus === "scheduled" && (
-                    <span style={{ fontSize: "11px", background: "#fef3c7", color: "#b45309", padding: "2px 8px", borderRadius: "12px", fontWeight: "700" }} title={`Scheduled for ${article.scheduled_at}`}>
-                      ⏰ {formatScheduledDate(article.scheduled_at) || "Scheduled"}
-                    </span>
-                  )}
-                  {artStatus === "draft" && (
-                    <span style={{ fontSize: "11px", background: "#f1f5f9", color: "#475569", padding: "2px 8px", borderRadius: "12px", fontWeight: "700" }}>
-                      📝 Draft
-                    </span>
-                  )}
-                </div>
-
-                <h2 style={{ fontSize: "18px", lineHeight: "1.3", margin: "0 0 6px 0", color: "#0f172a" }}>
-                  {article.title}
-                </h2>
-                <span style={{ fontSize: "12px", color: "#64748b" }}>
-                  Rating: ★ {article.rating || 0}
-                </span>
-              </div>
-
-              {article.image_url && (
-                <div style={{ margin: "10px 0", maxHeight: "180px", overflow: "hidden" }}>
-                  <img src={article.image_url} alt={article.title} style={{ width: "100%", height: "180px", objectFit: "cover" }} />
-                </div>
-              )}
-
-              <div style={{ padding: "0 20px 20px 20px", flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                <p style={{ fontSize: "13px", color: "#475569", lineClamp: 3, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", margin: "0 0 16px 0" }}>
-                  {article.description || article.content}
-                </p>
-
-                <div className="admin-card-actions" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #f1f5f9", paddingTop: "12px" }}>
-                  <span style={{ fontSize: "13px", color: "#4338ca", fontWeight: "600" }}>Preview Article →</span>
-                  <button
-                    type="button"
-                    onClick={(event) => handleDelete(event, article.id)}
-                    style={{ background: "#fee2e2", border: "1px solid #fca5a5", color: "#dc2626", borderRadius: "6px", padding: "4px 10px", fontSize: "12px", fontWeight: "600", cursor: "pointer" }}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </section>
 
       {selectedArticle && (
         <ArticleReader article={selectedArticle} onClose={() => setSelectedArticle(null)} />

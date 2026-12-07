@@ -3,6 +3,7 @@
 // or exported. Each table downloads as CSV for reports.
 import { useEffect, useState } from "react";
 import { getWinterArcMetrics, getWinterArcReferralContest } from "../../services/api";
+import AdminBars from "./AdminBars";
 import WinterArcAdminShell, { Loading, Notice } from "./WinterArcAdminShell";
 import { PARTNERS, partnerOf } from "../WinterArc/winterarcConfig";
 
@@ -117,6 +118,12 @@ export default function AdminWinterArcMetrics() {
   const t = data.totals;
   const stamp = new Date().toISOString().slice(0, 10);
   const min = contest?.minimum ?? 3;
+  const signupRows = (data.breakdowns.signup_day?.rows || [])
+    .filter((r) => r.group)
+    .map((r) => {
+      const d = new Date(`${r.group}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+      return { key: r.group, label: d, short: d.split(" ")[0], value: r.signed_up };
+    });
 
   return shell(
     <>
@@ -128,6 +135,28 @@ export default function AdminWinterArcMetrics() {
           </div>
         ))}
       </div>
+
+      <section className="adm-card">
+        <div className="adm-cols">
+          <div>
+            <h2 style={{ marginBottom: 10 }}>Players by day</h2>
+            {data.days.length === 0 ? <div className="adm-empty">Fills in from Day 1.</div> : (
+              <AdminBars
+                rows={data.days.map((d) => ({ key: d.day_no, label: `Day ${d.day_no}`, short: String(d.day_no), value: d.started, inner: d.done }))}
+                label="started"
+                innerLabel="finished"
+                caption="How many people started each day, and how many of them finished it. Falling bars = people dropping off."
+              />
+            )}
+          </div>
+          <div>
+            <h2 style={{ marginBottom: 10 }}>Sign-ups per day</h2>
+            {signupRows.length === 0 ? <div className="adm-empty">No sign-ups yet.</div> : (
+              <AdminBars rows={signupRows} label="joined" every={Math.ceil(signupRows.length / 8)} caption="Every day that had sign-ups (IST). Exact numbers are in the sign-up day table below." />
+            )}
+          </div>
+        </div>
+      </section>
 
       {Object.entries(data.breakdowns).map(([key, b]) => (
         <Table key={key} title={b.label} firstCol={b.label} rows={b.rows} file={`winterarc-${key}-${stamp}.csv`} />

@@ -1,4 +1,8 @@
-"""Day 15 · Choosing Mutual Funds (Tue 15 Dec). Spec: Days 15 to 21 doc, Day 15 tab."""
+"""Day 15 · Choosing Mutual Funds (Tue 15 Dec). Spec: Days 15 to 21 doc, Day 15 tab.
+
+OLD TEXT, NOT USED: replaced on 7 Dec by the JSON file
+tests/course_safety/fixtures/winterarc_day15_v2_cards.json (see build.py).
+"""
 from cards import chapter, check, completion, day, g, hero, step
 
 CARDS = day([

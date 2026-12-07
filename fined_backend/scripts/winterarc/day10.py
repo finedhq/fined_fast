@@ -1,4 +1,8 @@
-"""Day 10 · Stock Market Basics (Thu 10 Dec). Spec: Days 8 to 14 doc, Day 10 tab."""
+"""Day 10 · Stock Market Basics (Thu 10 Dec). Spec: Days 8 to 14 doc, Day 10 tab.
+
+OLD TEXT, NOT USED: replaced on 7 Dec by the JSON file
+tests/course_safety/fixtures/winterarc_day10_v2_cards.json (see build.py).
+"""
 from cards import chapter, check, completion, day, g, hero, step
 
 CARDS = day([
