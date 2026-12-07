@@ -121,7 +121,42 @@ export function linkText(text, { stepTerms = [], used = new Set(), marks = true 
   });
 
   // 3. auto-link module glossary words in the remaining plain text
-  return tokens.flatMap((t) => (t.kind === "text" ? autoLink(t.text, used, terms, t.bold) : [t]));
+  // 4. a lone * marks a made-up number or name (see noteTokens)
+  return tokens
+    .flatMap((t) => (t.kind === "text" ? autoLink(t.text, used, terms, t.bold) : [t]))
+    .flatMap((t) => (t.kind === "text" ? splitNotes(t.text, t.bold) : [t]));
+}
+
+// A lone `*` right after a number or word ("3%*", "Dosa Hut*") marks it as
+// made up. It shows as a small asterisk that explains itself on hover or tap,
+// and the step/question adds a "* Made up for this example." line below, so
+// the text never has to keep saying "made up". `**bold**` is untouched.
+export const NOTE_TERM = "Made up";
+export const NOTE_DEF = "Made up for this example, to show the idea. Not real data.";
+export const NOTE_FOOT = "* Made up for this example.";
+const NOTE_SRC = "(?<=[^\\s*])\\*(?!\\*)";
+
+export function hasNote(...texts) {
+  return texts.some((t) => typeof t === "string" && new RegExp(NOTE_SRC).test(t));
+}
+
+function splitNotes(text, bold) {
+  const out = [];
+  let cur = 0;
+  let m;
+  const re = new RegExp(NOTE_SRC, "g");
+  while ((m = re.exec(text))) {
+    if (m.index > cur) out.push({ kind: "text", text: text.slice(cur, m.index), bold });
+    out.push({ kind: "note", text: "*", bold });
+    cur = m.index + 1;
+  }
+  if (cur < text.length) out.push({ kind: "text", text: text.slice(cur), bold });
+  return out.length ? out : [{ kind: "text", text, bold }];
+}
+
+/** Only the made-up asterisks, no glossary links: for titles, stats, questions. */
+export function noteTokens(text) {
+  return splitNotes(String(text ?? ""), false);
 }
 
 /**

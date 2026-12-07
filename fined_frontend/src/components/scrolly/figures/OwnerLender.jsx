@@ -96,7 +96,7 @@ export default function OwnerLender({ step, state = {}, onState, config: c }) {
       <p className="wf-out" aria-live="polite">
         {sales === c.split.good ? c.texts.split_good : fill(c.texts.split_bad, { owners: r2(p.owners), drop: `${Math.round((1 - p.owners / good.owners) * 100)}%` })}
       </p>
-      <p className="wf-foot">{c.texts.readout} All numbers made up.</p>
+      <p className="wf-foot">{c.texts.readout} * Made-up company and numbers.</p>
     </div>
   );
 }

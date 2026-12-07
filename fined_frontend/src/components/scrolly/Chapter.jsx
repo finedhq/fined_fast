@@ -5,8 +5,8 @@
 // On phones (`reels`) the same markup is laid out by scrolly-reels.css, with
 // the figure sized for each step by useReelsFit.
 import { Suspense, useMemo, useRef } from "react";
-import { Term, Tokens } from "./SafeText";
-import { annotationText, linkText, stepBody } from "./text";
+import { NoteText, Term, Tokens } from "./SafeText";
+import { annotationText, hasNote, linkText, NOTE_FOOT, stepBody } from "./text";
 import { FIGURES } from "./figures/registry";
 import useReelsFit from "./useReelsFit";
 
@@ -18,6 +18,11 @@ function TapGuess({ interaction, picked, onPick }) {
   const chosen = interaction.options.find((o) => o.id === picked);
   return (
     <div className="tap-guess">
+      {interaction.prompt && (
+        <p className="tap-guess-prompt">
+          <NoteText text={interaction.prompt} />
+        </p>
+      )}
       <div className="tap-guess-grid">
         {interaction.options.map((o) => (
           <button
@@ -56,7 +61,11 @@ function Step({ step, index, chapterNum, chapterSlug, active, figureNote, guess,
           </p>
         ))}
       </div>
-      {step.stat && <div className="stat-chip">{step.stat}</div>}
+      {step.stat && (
+        <div className="stat-chip">
+          <NoteText text={step.stat} />
+        </div>
+      )}
       {keyWords.length > 0 && (
         <div className="key-words">
           <span className="key-words-label">Key word</span>
@@ -81,6 +90,7 @@ function Step({ step, index, chapterNum, chapterSlug, active, figureNote, guess,
       {step.interaction?.kind === "tap_guess" && (
         <TapGuess interaction={step.interaction} picked={guess} onPick={(id) => onGuess(step.step_id, id)} />
       )}
+      {hasNote(step.body, step.stat, step.annotation?.text, step.interaction?.prompt) && <p className="step-footnote">{NOTE_FOOT}</p>}
     </div>
   );
 }
@@ -130,7 +140,9 @@ export default function Chapter({ card, chapterNum, chapterCount, activeStep, di
 
         <figure className="scrolly-figure">
           <div className="chart-header">
-            <div className="chart-title-tag">{d.figure?.title}</div>
+            <div className="chart-title-tag">
+              <NoteText text={d.figure?.title} />
+            </div>
             <ol className="figure-steps" aria-label="Steps in this chapter">
               {steps.map((s, i) => (
                 <li

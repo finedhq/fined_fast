@@ -3,7 +3,28 @@
 // Glossary words become the prototype's `.jargon` spans; GlossaryTooltip.jsx
 // shows their definitions.
 import { Fragment } from "react";
-import { linkText } from "./text";
+import { linkText, noteTokens, NOTE_DEF, NOTE_TERM } from "./text";
+
+// The made-up marker: a small asterisk that shows its note like a glossary word.
+export function NoteMark({ inButton = false }) {
+  return (
+    <sup
+      className="jargon made-up-mark"
+      tabIndex={inButton ? undefined : 0}
+      role={inButton ? undefined : "button"}
+      aria-label="Made up for this example: show note"
+      data-term={NOTE_TERM}
+      data-def={NOTE_DEF}
+    >
+      *
+    </sup>
+  );
+}
+
+/** Plain text where a lone * after a number or name becomes the made-up marker. */
+export function NoteText({ text, inButton = false }) {
+  return <Tokens tokens={noteTokens(text)} inButton={inButton} />;
+}
 
 // `inButton`: the word sits inside a button (e.g. a Leak Lab choice), so it
 // isn't a separate tab stop / button — as in the prototype.
@@ -31,7 +52,10 @@ export function Tokens({ tokens, inButton = false }) {
     if (last && last.bold === !!t.bold) last.items.push(t);
     else groups.push({ bold: !!t.bold, items: [t] });
   });
-  const draw = (items) => items.map((t, i) => (t.kind === "term" ? <Term key={i} token={t} inButton={inButton} /> : t.text));
+  const draw = (items) =>
+    items.map((t, i) =>
+      t.kind === "term" ? <Term key={i} token={t} inButton={inButton} /> : t.kind === "note" ? <NoteMark key={i} inButton={inButton} /> : t.text
+    );
   return groups.map((g, i) => (g.bold ? <strong key={i}>{draw(g.items)}</strong> : <Fragment key={i}>{draw(g.items)}</Fragment>));
 }
 
