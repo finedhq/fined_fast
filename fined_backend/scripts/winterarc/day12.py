@@ -1,4 +1,8 @@
-"""Day 12 · SIPs and Index Funds (Sat 12 Dec). Spec: Days 8 to 14 doc, Day 12 tab."""
+"""Day 12 · SIPs and Index Funds (Sat 12 Dec). Spec: Days 8 to 14 doc, Day 12 tab.
+
+OLD TEXT, NOT USED: replaced on 7 Dec by the JSON file
+tests/course_safety/fixtures/winterarc_day12_v2_cards.json (see build.py).
+"""
 from cards import chapter, check, completion, day, g, hero, step
 
 CARDS = day([
