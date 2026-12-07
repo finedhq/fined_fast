@@ -8,7 +8,10 @@ import "./admin-ui.css";
 const ADMIN_NAV = [
   {
     title: null,
-    links: [{ to: "/admin", label: "Today", end: true }],
+    links: [
+      { to: "/admin", label: "Today", end: true },
+      { to: "/admin/inbox", label: "Inbox" },
+    ],
   },
   {
     title: "Content",
