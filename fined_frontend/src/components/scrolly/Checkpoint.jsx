@@ -21,7 +21,8 @@
 // `pending` = the try on its way to the server: that option lights up at once
 // so the tap never feels ignored while the server marks it).
 import { Suspense, lazy, useState } from "react";
-import SafeText from "./SafeText";
+import SafeText, { NoteText } from "./SafeText";
+import { hasNote, NOTE_FOOT } from "./text";
 import { clock, useSecondsLeft } from "./useSecondsLeft";
 import { getCardFinstars } from "../../utils/finstars";
 import { encodeLimit, encodeMulti, encodeOrder, encodeSort, isRightAnswer, quizBook, quizFormat, sortPlacements } from "./quizFormats";
@@ -308,7 +309,10 @@ export default function Checkpoint({ card, picked, onPick, challenge }) {
           <span>{d.badge_label || "Quick check"}</span>
           <span className="checkpoint-reward">{challenge ? challengeReward(challenge) : `+${getCardFinstars(d, "quiz")} FinStars`}</span>
         </div>
-        <h2 className="checkpoint-question">{d.question}</h2>
+        <h2 className="checkpoint-question">
+          <NoteText text={d.question} />
+        </h2>
+        {hasNote(d.question) && <p className="step-footnote checkpoint-footnote">{NOTE_FOOT}</p>}
         {d.instruction && <p className="checkpoint-instruction">{d.instruction}</p>}
         {locked && (
           <p className="checkpoint-lock" role="status">

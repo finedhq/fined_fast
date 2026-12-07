@@ -912,6 +912,29 @@
   background: var(--purple-subtle);
 }
 
+/* The made-up marker ("3%*"): a small asterisk that shows its note on hover/tap. */
+.nc-root .jargon.made-up-mark {
+  text-decoration: none;
+  color: var(--purple);
+  font-weight: 800;
+  font-size: 0.75em;
+  padding: 0 1px;
+  margin-left: 1px;
+}
+
+.nc-root .step-footnote {
+  margin: 12px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.nc-root .tap-guess-prompt {
+  margin: 0 0 10px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
 .nc-root .nc-tooltip {
   --arrow-x: 50%;
   position: fixed;

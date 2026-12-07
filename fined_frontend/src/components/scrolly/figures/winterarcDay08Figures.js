@@ -1,5 +1,5 @@
 // WinterArc Day 8 "Introduction to Investing": the three chapter figures.
-// Every return, rate and company is made up and says so on screen; the one
+// Every return, rate and company is made up and marked * on screen; the one
 // real number is SEBI's FY26 study (87.7% of individual equity-derivatives
 // traders made a net loss, shown as 88 of 100 dots). Checked by script
 // (winterarcDays815.test.js): ₹13,439 → ₹7,504 today; hold ₹23,824 (₹13,303)
@@ -24,10 +24,10 @@ export const WA8_CH1_DOORS = {
   headlines: ["MARKETS CRASH 18%", "\"Get out now\" trends on social media", "Your friend sold everything", "Experts: \"worst year in a while\""],
   notes: [
     "Arjun's ₹10,000, ten years. Pick a door: all three will play.",
-    "Door 1 pays a made-up 3% a year. Prices rise a made-up 6%. Guess first.",
-    "Door 2 follows a made-up path: some great years, some bad ones.",
+    "Door 1 pays 3%* a year. Prices rise 6%* a year. Guess first.",
+    "Door 2 follows one possible path*: some great years, some bad ones.",
     "Year 5. The lane is red. Hold, or get out?",
-    "Door 3: one form of trading, what happened to real people.",
+    "Door 3: trading. Real results for one kind of it (SEBI).",
   ],
   texts: {
     pick: "Tap a door. Its lane gets a \"your door\" ribbon.",
@@ -37,10 +37,10 @@ export const WA8_CH1_DOORS = {
     paused: "Down 18% this year: {before} fell to {after}.",
     hold: "You sat through the drop and kept the recovery.",
     sell: "Selling felt safe. It also locked in the drop and missed the +35% year.",
-    both: "Real markets don't announce the next year. This path is made up; the pattern of drops and recoveries is the point.",
+    both: "Real markets don't announce the next year. The point is the pattern of drops and recoveries, not these exact numbers.",
     clock: "Markets don't wait. Neither does the feeling. Decide.",
     clock_done: "No timer in real life, but it can feel like one. Take your call.",
-    grid: "About 88 in 100 individual futures-and-options traders made a net loss in 2025–26 (SEBI study).",
+    grid: "About 88 in 100 individual futures-and-options traders made a net loss in 2025–26 (SEBI study). Trading is a skill with real costs and risks.",
     grid_foot: "This is about one kind of trading. Day 25 covers how trades work.",
   },
 };
@@ -64,7 +64,7 @@ export const WA8_CH2_OWNER = {
   notes: [
     "Where does the return come from? Sort the six.",
     "Each one pays you differently.",
-    "Chai Point Co. (fictional): ₹100 of sales. Slide to a bad year.",
+    "Chai Corner*: ₹100 of sales. Slide to a bad year.",
   ],
   texts: {
     sorted: "{n} of 6 sorted.",
@@ -84,13 +84,13 @@ export const WA8_CH3_TIME = {
   ages: [20, 35],
   defaultAge: 25,
   notes: [
-    "Both invest ₹2,000 a month at a made-up steady 10% a year. Guess first.",
+    "Both invest ₹2,000 a month at a steady 10%* a year. Guess first.",
     "Both lanes grow to 60.",
     "Your start: slide the age someone starts ₹2,000 a month.",
   ],
   texts: {
     reveal: "{early} put in {earlyIn}; at 60 it's about {earlyAt}. {late} put in {lateIn}; about {lateAt}.",
     wait: "Cost of waiting one more year: about {cost}.",
-    foot: "Made-up steady 10% a year. Real returns are uneven, as door 2 showed, and aren't guaranteed. This is maths, not a forecast or advice.",
+    foot: "* A steady 10% a year is made up for this example. Real returns go up and down, as door 2 showed, and aren't promised. This is maths, not a forecast or advice.",
   },
 };
