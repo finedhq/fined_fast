@@ -165,16 +165,30 @@ def test_days_open_at_midnight_ist(db):
     assert R.is_open(2, ist(2))
 
 
-def test_late_window_and_week_cutoff(db):
+def test_any_opened_day_pays_full_until_the_end(db):
+    # Owner 2026-12-07: late joiners (and anyone who missed a day) get full
+    # points for a closed day, until the end of Day 30.
+    assert R.points_for(1, True, 2, ist(1, 23, 59)) == 0    # not open yet
     assert R.points_for(1, True, 1, ist(1, 1)) == 10
-    assert R.points_for(1, True, 1, ist(2, 11, 59)) == 10   # 35h59m
-    assert R.points_for(1, True, 1, ist(2, 12)) == 5        # 36h: half
-    assert R.points_for(2, True, 1, ist(2, 12)) == 2        # half of 5, rounded down
-    assert R.points_for(1, True, 1, ist(6, 23, 59)) == 5    # still week 1
-    assert R.points_for(1, True, 1, ist(7)) == 0            # week 1 closed
-    # Sunday's day only gets the hours left before the cut-off
-    assert R.points_for(1, True, 6, ist(6, 23)) == 10
-    assert R.points_for(1, True, 6, ist(7, 0, 1)) == 0
+    assert R.points_for(1, True, 1, ist(2, 12)) == 10       # past 36h
+    assert R.points_for(2, True, 1, ist(2, 12)) == 5
+    assert R.points_for(1, True, 1, ist(7)) == 10           # week 1 closed
+    assert R.points_for(3, True, 1, ist(30, 23, 59)) == 2
+    assert R.points_for(1, True, 1, ist(30) + timedelta(days=1)) == 0   # challenge over
+
+
+def test_on_time_keeps_the_days_own_window(db):
+    # A day's board counts only on-time answers, so it never changes later
+    assert R.on_time(1, ist(2, 11, 59)) and not R.on_time(1, ist(2, 12))   # 36h
+    assert R.on_time(6, ist(6, 23)) and not R.on_time(6, ist(7, 0, 1))    # Sunday's day: until the cut-off
+    assert R.on_time(30, ist(30, 23, 59))
+    assert not R.on_time(2, ist(1, 23))
+
+
+def test_points_after_a_week_closes_count_in_the_week_earned(db):
+    assert R.answer_week(1, ist(6, 23)) == 1
+    assert R.answer_week(1, ist(7, 1)) == 2
+    assert R.answer_week(2, ist(20)) == 3
 
 
 def test_finale_has_no_late_window(db):
@@ -307,16 +321,16 @@ def test_hub_scores_by_week(db, monkeypatch):
     answer(1, "c11", "b")
     answer(1, "c12", "b")
     at(monkeypatch, ist(3, 9))
-    answer(1, "c13", "b")                           # 48h late: half
+    answer(1, "c13", "b")                           # 48h late: still full
     answer(3, "c31", "b")
     db.tables["winterarc_points"] = [{"email": "member@x.com", "kind": "admin_grant", "points": 7, "week_no": 2, "created_at": ist(3).isoformat()}]
     hub = run(wd.my_challenge(MEMBER))
     assert hub["today"] == 3
-    assert hub["days"][0]["status"] == "done" and hub["days"][0]["points"] == 25
+    assert hub["days"][0]["status"] == "done" and hub["days"][0]["points"] == 30
     assert hub["days"][1]["status"] == "not_started"
     assert hub["days"][2]["status"] == "started"
     assert hub["days"][3]["open"] is False and hub["days"][3]["title"] is None
-    assert hub["week_points"][1] == 35 and hub["week_points"][2] == 7 and hub["total_points"] == 42
+    assert hub["week_points"][1] == 40 and hub["week_points"][2] == 7 and hub["total_points"] == 47
 
 
 def test_admin_calendar_flags_problems(db, monkeypatch):
@@ -376,9 +390,9 @@ def test_full_week_earns_a_reset_once_the_week_closes(db):
     assert R.weeks_fully_done(days, ist(7, 1)) == []
 
 
-def test_repaired_day_pays_half_until_the_end(db):
-    assert R.points_for(1, True, 2, ist(20), repaired=True) == 5
-    assert R.points_for(1, True, 2, ist(20), repaired=False) == 0
+def test_repaired_day_pays_the_same_as_any_other(db):
+    assert R.points_for(1, True, 2, ist(20), repaired=True) == 10
+    assert R.points_for(1, True, 2, ist(20), repaired=False) == 10
     assert R.answer_week(2, ist(20), repaired=True) == 3
     assert R.points_for(1, True, 2, ist(30) + timedelta(days=1), repaired=True) == 0
 
@@ -406,9 +420,9 @@ def test_reset_route_and_bonus_written_once(db, monkeypatch):
     res = run(wd.use_reset(wd.ResetRequest(day=4), MEMBER))
     assert res["resets_left"] == 1
     assert status_of(lambda: run(wd.use_reset(wd.ResetRequest(day=4), MEMBER))) == 409
-    # Day 4 now pays half; days 5-7 on time make a 7-day streak (1-7)
+    # Day 4 still pays full; days 5-7 on time make a 7-day streak (1-7)
     q = run(wd.open_day(4, MEMBER))["questions"]["c41"]
-    assert q["on_offer"] == 5
+    assert q["on_offer"] == 10
     for n in (5, 6, 7):
         at(monkeypatch, ist(n, 9))
         for k in (1, 2, 3):

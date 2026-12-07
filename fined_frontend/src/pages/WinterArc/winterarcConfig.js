@@ -27,10 +27,11 @@ export const WINTERARC = {
   // Points for a right answer on try 1, 2 and 3. Matches TRY_POINTS in
   // winterarc_rules.py; change both together.
   tryPoints: [10, 5, 2],
+  // A day's own window: answers inside it count on that day's board (the
+  // daily prize). Every opened day pays full points until the end of endDate
+  // (owner 2026-12-07, fair to late joiners). Matches winterarc_rules.py.
   lateFullHours: 36,
-  latePercentAfter: 50,
   streakGrace: "12:00 noon IST the next day",
-  lateResetPercent: 50,
   resetsExpire: "the end of 30 Dec",
   winnerResponseHours: 48,
   finalRulesDate: "27 Nov 2026",

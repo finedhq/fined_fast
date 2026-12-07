@@ -402,7 +402,8 @@ function Faqs() {
         </Faq>
         <Faq q="How long does a day take?">A few minutes: one short read and {W.questionsPerDay} questions.</Faq>
         <Faq q="What if I miss a day?">
-          You can still do it later and earn points, within the late window in the full rules.
+          You can still do it later for full points, until the end of {W.endDate}. That goes for joining late too.
+          Only a day's own prize needs you to finish it on time.
           {W.show.resets && ` Your ${W.startingResets} resets can repair a broken streak.`}
         </Faq>
         <Faq q="Do I need to know about finance already?">No. It starts from the basics and builds up over the month.</Faq>

@@ -65,7 +65,7 @@ export default function WinterArcRules() {
                 <li>The challenge runs for {W.totalDays} days, {W.startDate} to {W.endDate} 2026. All times are India Standard Time (IST).</li>
                 <li>Each day has one task: a short read, {W.questionsPerDay} questions with an explanation after each answer, and one optional action.</li>
                 <li>The optional action is a tick-box and earns no points.</li>
-                <li>Day {W.totalDays} is the finale quiz, open all day. It has no late window.</li>
+                <li>Day {W.totalDays} is the finale quiz, open all day.</li>
               </ul>
             </section>
 
@@ -74,8 +74,9 @@ export default function WinterArcRules() {
               <ul>
                 <li>You get up to {W.tryPoints.length} tries at each question. A right answer earns {W.tryPoints[0]} points on the first try, {W.tryPoints[1]} on the second and {W.tryPoints[2]} on the third.</li>
                 <li>A question ends when you answer it right or after your third try. If all {W.tryPoints.length} tries are wrong, it earns 0.</li>
-                <li>Late and reset points are half of these, rounded down: {W.tryPoints.map((p) => Math.floor(p / 2)).join(", ").replace(/, (\d+)$/, " and $1")}.</li>
-                <li>A task done within {W.lateFullHours} hours of its start earns full points. After that it earns {W.latePercentAfter}% until that week's Sunday cut-off, and nothing after.</li>
+                <li>Every day's task earns full points from the moment it opens until the end of {W.endDate}, even if you join late or miss the day. This keeps it fair for everyone, whenever they join.</li>
+                <li>A day's own board (its daily prize) counts only answers within {W.lateFullHours} hours of the day opening (for Sunday's day, until the cut-off that night). Days done later earn full points but never change a day's board.</li>
+                <li>Points for a day done after its leaderboard week has closed count in the week you earn them, never in a week that has already closed.</li>
                 <li>The finale quiz is worth {W.finalePoints} points.</li>
                 <li>{W.name} points are kept separately and added to your FinStars only after results are verified.</li>
                 <li>There is no daily or weekly cap on points.</li>
@@ -99,7 +100,7 @@ export default function WinterArcRules() {
                   {W.show.resets && (
                     <>
                       <li>Everyone starts with {W.startingResets} resets. You choose when to use one. A reset repairs one missed day, so your streak counts that day again.</li>
-                      <li>After a reset, that day's task can be done for {W.lateResetPercent}% of its points until {W.resetsExpire}, even after its week has closed. Those points count in the week you earn them, never in a week that has already closed.</li>
+                      <li>A reset only repairs your streak. It does not change points: a missed day's task can be done for full points until {W.resetsExpire} with or without one.</li>
                       <li>You earn one extra reset for every leaderboard week (except the final stretch) in which you finish every task before that week closes, including tasks done late.</li>
                       <li>Unused resets expire at {W.resetsExpire}.</li>
                     </>
@@ -145,7 +146,7 @@ export default function WinterArcRules() {
                 <li>Weekly leaderboards: {weeks}.</li>
                 <li>Each weekly board closes on Sunday night.</li>
                 <li>Each day also has its own board: the highest score on that day's task within its {W.lateFullHours}-hour full-points window, plus that day's +{CROSS_SELL.bonusPoints} reading bonus.</li>
-                <li>A final leaderboard adds up all {W.totalDays} days and closes at the end of {W.endDate}. All late windows end then too.</li>
+                <li>A final leaderboard adds up all {W.totalDays} days and closes at the end of {W.endDate}. Every day's task closes then too.</li>
                 <li>Ties on the weekly and final boards are broken in this order: {TIE_BREAKS.board.join("; then ")}. A day finished on time means every question within {W.lateFullHours} hours of opening.</li>
                 <li>Ties on a day's board: {TIE_BREAKS.day.join("; then ")}.</li>
                 <li>If still tied, the prize is split equally.</li>
