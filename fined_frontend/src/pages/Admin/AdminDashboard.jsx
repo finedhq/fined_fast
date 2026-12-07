@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getAdminOverview, getWinterArcCalendar, getWinterArcMetrics } from "../../services/api";
 import { getCallList, getReferrals, getRewards, when } from "./winterarcAdminApi";
+import { getInbox } from "./adminInboxApi";
 import { WINTERARC as W } from "../WinterArc/winterarcConfig";
 import AdminBars from "./AdminBars";
 import "./admin-ui.css";
@@ -41,7 +42,7 @@ function Failed({ what }) {
   return <p className="adm-empty">Couldn't load {what}.</p>;
 }
 
-function Todo({ cal, calls, refs, rewards, dayNow }) {
+function Todo({ cal, calls, refs, rewards, inbox, dayNow }) {
   const items = [];
   const days = cal.data?.days || [];
   const today = days.find((d) => d.day === dayNow);
@@ -73,8 +74,13 @@ function Todo({ cal, calls, refs, rewards, dayNow }) {
     items.push({ text: <><b>{prizeCalls}</b> {prizeCalls === 1 ? "winner is" : "winners are"} waiting for a call about their prize.</>, to: "/admin/winterarc/rewards", go: "Prizes" });
   }
 
-  const loading = [cal, calls, refs, rewards].some((s) => !s.data && !s.error);
-  const failed = [["the calendar", cal], ["the call list", calls], ["referrals", refs], ["prizes", rewards]].filter(([, s]) => s.error);
+  const fresh = inbox.data?.counts?.new;
+  if (fresh) {
+    items.push({ text: <><b>{fresh}</b> new {fresh === 1 ? "message or feedback form is" : "messages and feedback forms are"} waiting in the inbox.</>, to: "/admin/inbox", go: "Inbox" });
+  }
+
+  const loading = [cal, calls, refs, rewards, inbox].some((s) => !s.data && !s.error);
+  const failed = [["the calendar", cal], ["the call list", calls], ["referrals", refs], ["prizes", rewards], ["the inbox", inbox]].filter(([, s]) => s.error);
 
   return (
     <section className="adm-card">
@@ -231,7 +237,10 @@ function Inbox({ overview }) {
   const comments = (fb?.latest || []).filter((f) => f.text);
   return (
     <section className="adm-card">
-      <h2 className="adm-section-title">What people are saying</h2>
+      <div className="adm-card-head">
+        <h2 className="adm-section-title">What people are saying</h2>
+        <Link className="adm-btn adm-btn--sm" to="/admin/inbox">Open the inbox</Link>
+      </div>
       {overview.error ? <Failed what="feedback" /> : !o ? <p className="adm-empty">Loading…</p> : (
         <>
           {fb && (
@@ -278,6 +287,7 @@ function AdminDashboard() {
   const calls = useLoad(getCallList);
   const refs = useLoad(getReferrals);
   const rewards = useLoad(getRewards);
+  const inbox = useLoad(getInbox);
 
   const [now] = useState(() => Date.now());
   const dayNow = Math.floor((now - Date.parse(W.startsAt)) / 86400000) + 1;
@@ -301,7 +311,7 @@ function AdminDashboard() {
           </div>
         </header>
 
-        <Todo cal={cal} calls={calls} refs={refs} rewards={rewards} dayNow={dayNow} />
+        <Todo cal={cal} calls={calls} refs={refs} rewards={rewards} inbox={inbox} dayNow={dayNow} />
         <WinterArcToday metrics={metrics} calls={calls} dayNow={dayNow} todayIso={todayIso} />
         <SiteNumbers overview={overview} />
         <div className="adm-cols">
