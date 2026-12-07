@@ -360,8 +360,8 @@ function PointsGuide({ today }) {
           <li>
             <strong>Late answers</strong>
             <span>
-              After {W.lateFullHours} hours a day pays {W.latePercentAfter}%, until that week's Sunday cut-off. Only
-              answers inside the {W.lateFullHours} hours count on a day's board.
+              Every day pays full points until the end of {W.endDate}, even if you join late. Only answers inside
+              the first {W.lateFullHours} hours count on a day's board.
             </span>
           </li>
           <li>

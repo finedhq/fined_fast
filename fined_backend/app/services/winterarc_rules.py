@@ -5,10 +5,13 @@
 #   - Day n opens at midnight IST on n Dec (WINTERARC_START + n-1 days).
 #   - Each question: up to 3 tries, worth 10, then 5, then 2 points. It is
 #     finished on a right answer or after the third try.
-#   - Full points within 36 hours of the day opening; 50% (rounded down) after
-#     that until the day's leaderboard week closes (Sunday midnight IST);
-#     nothing after. Day 30 (the finale) has no late window: full points until
-#     the end of Day 30.
+#   - Full points for any day that has opened, until the end of Day 30
+#     (owner 2026-12-07: fair to late joiners and anyone who missed a day).
+#     Until then a day paid full points for 36 hours, 50% until its week
+#     closed, then nothing. Those 36 hours (shorter if the week closes first;
+#     the whole of Day 30 for the finale) still decide "on time", which is
+#     all a day's board counts. Points earned after a day's week has closed
+#     count in the week they are earned, so closed weekly boards never change.
 #   - Streaks: a day counts if it is finished (every question) by noon IST the
 #     next day, or if a reset was spent on it. A day that never opened (not
 #     published) neither counts nor breaks a streak. Each time a streak
@@ -16,8 +19,7 @@
 #     earns the 7-day bonus again.
 #   - Resets: 2 to start, +1 for finishing every task in a leaderboard week
 #     (weeks 1-4, any time before that week closes). A reset repairs one missed
-#     day's streak; that day's task can then be done for 50% until the end of
-#     30 Dec, the points counting in the week they are earned.
+#     day's streak (since 2026-12-07 it no longer changes the day's points).
 import math
 from datetime import datetime, timedelta
 
@@ -29,8 +31,6 @@ QUESTIONS_PER_DAY = 3
 TRY_POINTS = (10, 5, 2)
 MAX_TRIES = len(TRY_POINTS)
 LATE_FULL_HOURS = 36
-LATE_PERCENT = 50
-RESET_PERCENT = 50
 STARTING_RESETS = 2
 STREAK_GRACE_HOURS = 36            # noon IST the day after a day opens
 STREAK_BONUSES = ((7, 10), (14, 20), (21, 30), (30, 40))
@@ -179,19 +179,20 @@ def week_at(now: datetime) -> int:
 
 
 def late_factor(day: int, now: datetime, repaired: bool = False) -> float:
-    """Share of a question's points still on offer at `now` (1, 0.5 or 0).
-    A day repaired with a reset keeps RESET_PERCENT until the challenge ends."""
-    if now < opens_at(day):
-        return 0.0
-    if repaired and now >= opens_at(day) + timedelta(hours=LATE_FULL_HOURS):
-        return RESET_PERCENT / 100 if now < ends_at() else 0.0
-    if now >= week_closes_at(day):
-        return 0.0
+    """Share of a question's points on offer at `now`: full from the day's
+    opening to the end of Day 30, nothing outside that (1 or 0). `repaired`
+    no longer changes anything; it is kept so callers need not change."""
+    return 1.0 if opens_at(day) <= now < ends_at() else 0.0
+
+
+def in_full_window(day: int, now: datetime) -> bool:
+    """Inside the day's own window: 36 hours from opening, cut short by its
+    week closing; the whole of Day 30 for the finale."""
+    if now < opens_at(day) or now >= week_closes_at(day):
+        return False
     if day == FINALE_DAY:
-        return 1.0 if now < opens_at(day) + timedelta(days=1) else 0.0
-    if now < opens_at(day) + timedelta(hours=LATE_FULL_HOURS):
-        return 1.0
-    return LATE_PERCENT / 100
+        return now < opens_at(day) + timedelta(days=1)
+    return now < opens_at(day) + timedelta(hours=LATE_FULL_HOURS)
 
 
 def points_for(try_no: int, right: bool, day: int, now: datetime, repaired: bool = False) -> int:
@@ -207,15 +208,17 @@ def points_on_offer(tries_used: int, day: int, now: datetime, repaired: bool = F
 
 
 def on_time(day: int, now: datetime) -> bool:
-    """Finished inside the full-points window (a leaderboard tie-break)."""
-    return late_factor(day, now) == 1.0
+    """Finished inside the day's own window: a day's board counts only these,
+    and on-time days are a tie-break. Playing a day later earns full points
+    but is never on time, so past daily boards never change."""
+    return in_full_window(day, now)
 
 
 def answer_week(day: int, now: datetime, repaired: bool = False) -> int:
     """The week a finished question's points count in: the day's own week,
-    except points earned on a repaired day after its week closed, which count
-    in the week they are earned."""
-    if repaired and now >= week_closes_at(day):
+    except points earned after that week closed, which count in the week they
+    are earned (a closed weekly board never changes)."""
+    if now >= week_closes_at(day):
         return week_at(now)
     return week_of(day)
 

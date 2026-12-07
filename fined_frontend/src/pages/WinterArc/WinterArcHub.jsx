@@ -60,9 +60,9 @@ function Today({ day, now }) {
   if (day.status === "done") timing = `Done. You earned ${day.points} points.`;
   else if (now < fullUntil) {
     const sameDay = at(fullUntil, { day: "numeric" }) === at(now, { day: "numeric" });
-    timing = `Full points until ${timeOf(fullUntil)} ${sameDay ? "today" : "tomorrow"}.`;
+    timing = `Counts for today's prize until ${timeOf(fullUntil)} ${sameDay ? "today" : "tomorrow"}.`;
   }
-  else timing = `Half points until this week's board closes on Sunday night.`;
+  else timing = `Still open for full points until the end of ${W.endDate}.`;
 
   return (
     <section className="wa-today" aria-labelledby="wa-today-title">
@@ -351,12 +351,12 @@ function Hub() {
   }, [load]);
 
   const repair = async (day) => {
-    if (!window.confirm(`Use a reset on Day ${day}?\n\nYour streak counts that day again. You can still do Day ${day}'s task for half points until the end of ${W.endDate}.`)) return;
+    if (!window.confirm(`Use a reset on Day ${day}?\n\nYour streak counts that day again. You can still do Day ${day}'s task for full points until the end of ${W.endDate}.`)) return;
     setBusy(true);
     setResetMsg(null);
     try {
       await spendWinterArcReset(day);
-      setResetMsg({ ok: true, text: `Day ${day} repaired. Its task is still open for half points.` });
+      setResetMsg({ ok: true, text: `Day ${day} repaired. Its task is still open for full points.` });
       await load();
     } catch (e) {
       setResetMsg({ ok: false, text: e.message || "Couldn't use the reset. Please try again." });
