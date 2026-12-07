@@ -18,7 +18,12 @@ spec = importlib.util.spec_from_file_location("card_data", HERE.parents[1] / "ap
 card_data = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(card_data)
 
-DAYS = ["day08", "day09", "day10", "day11", "day12", "day13", "day14", "day15"]
+# Day 8 is no longer built here: since 7 Dec its source is the JSON file
+# tests/course_safety/fixtures/winterarc_day08_v2_cards.json (the platform's
+# format, like Modules 1-12 and Days 1-7), turned into SQL by
+# launch/make_winterarc_day08_v2_sql.py. day08.py is the old text, kept only
+# for reference; leaving it out stops a re-run from putting the old Day 8 back.
+DAYS = ["day09", "day10", "day11", "day12", "day13", "day14", "day15"]
 
 
 def main(out_dir: pathlib.Path) -> int:
