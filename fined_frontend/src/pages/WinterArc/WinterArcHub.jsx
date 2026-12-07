@@ -22,6 +22,7 @@ import { ShareCard } from "./CrossSell";
 import PresentedBy from "./PresentedBy";
 import PhonePrompt from "./PhonePrompt";
 import WhatsAppGroup from "./WhatsAppGroup";
+import { trackEvent } from "../../utils/analytics";
 import { WinnersBanner } from "./WinnersWall";
 import { hideShare, shareHidden, shareMilestone } from "./crossSellUtils";
 
@@ -319,6 +320,20 @@ function Welcome({ kind, onClose }) {
             ? `Day 1 opens on ${W.startDate}. This is your hub: each day's task, your streak and your invite link live here.`
             : "This is your hub: each day's task, your streak and your invite link live here."}
         </p>
+        {W.whatsappGroup?.url && (
+          <div className="wa-welcome-group">
+            <p>Next step: join the WinterArc WhatsApp group. Day openings, winners and any changes are posted there.</p>
+            <a
+              className="wa-btn wa-btn-whatsapp wa-btn-small"
+              href={W.whatsappGroup.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent("winterarc_whatsapp_group", { placement: "after_join" })}
+            >
+              <PiWhatsappLogoBold aria-hidden="true" /> Join the WhatsApp group
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -416,7 +431,8 @@ function Hub() {
 
         <WinnersBanner />
 
-        <WhatsAppGroup strip placement="hub" />
+        {/* right after joining, the invite sits in the "You're in" note instead */}
+        {!welcome && <WhatsAppGroup strip placement="hub" />}
 
         <PhonePrompt strip missing={!!data.phone_missing} />
 

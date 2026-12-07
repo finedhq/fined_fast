@@ -23,3 +23,13 @@
   .wa-group-actions { width: 100%; }
   .wa-group .wa-btn-whatsapp { flex: 1; justify-content: center; }
 }
+/* the invite inside the one-time "You're in" note, right after the join form */
+.wa-welcome-group {
+  margin-top: 12px; padding-top: 12px; border-top: 2px dashed rgba(0, 0, 0, 0.15);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+}
+.wa-welcome .wa-welcome-group p { margin: 0 !important; flex: 1 1 240px; color: var(--wa-ink); font-weight: 600; }
+.wa-welcome-group .wa-btn-whatsapp { width: auto; margin-top: 0; }
+@media (max-width: 520px) {
+  .wa-welcome-group .wa-btn-whatsapp { flex: 1; justify-content: center; }
+}
