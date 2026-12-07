@@ -604,6 +604,11 @@ export function setWinterArcDayArticle(day, slug) {
   });
 }
 
+// Admin home: site-wide numbers (routes/admin_overview.py, read only)
+export function getAdminOverview() {
+  return request("/admin/overview");
+}
+
 export function getWinterArcMetrics() {
   return request("/winterarc/admin/metrics");
 }

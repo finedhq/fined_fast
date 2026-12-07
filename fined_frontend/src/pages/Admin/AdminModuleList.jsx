@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import instance from '../../lib/axios';
-import { useAuth0 } from '@auth0/auth0-react';
+import './admin-ui.css';
 
 const AdminModuleList = () => {
   const { courseId } = useParams();
@@ -9,9 +9,8 @@ const AdminModuleList = () => {
   const [loading, setLoading] = useState(true);
   // The course's own status: module release only matters once the course is live.
   const [courseStatus, setCourseStatus] = useState(null);
-  const navigate = useNavigate();
-
-  const { isLoading, isAuthenticated } = useAuth0();
+  const [courseTitle, setCourseTitle] = useState('');
+  const [courseSlug, setCourseSlug] = useState('');
 
   useEffect(() => {
     const fetchModules = async () => {
@@ -30,6 +29,8 @@ const AdminModuleList = () => {
         const res = await instance.get('/courses/admin/all');
         const course = (res.data || []).find((c) => c.id === courseId);
         setCourseStatus(course?.status || 'published');
+        setCourseTitle(course?.title || '');
+        setCourseSlug(course?.slug || '');
       } catch (err) {
         console.error('❌ Error fetching course status:', err);
       }
@@ -58,7 +59,7 @@ const AdminModuleList = () => {
   };
 
   const handleDeleteModule = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this module?")) return;
+    if (!window.confirm("Delete this module? This can't be undone.")) return;
     try {
       await instance.delete(`/modules/${id}`);
       setModules(prev => prev.filter(module => module.id !== id));
@@ -68,97 +69,80 @@ const AdminModuleList = () => {
     }
   };
 
-  if (isLoading) return <p>Loading...</p>;
-  if (!isAuthenticated) return <p>Please log in.</p>;
+  // WinterArc is a draft course whose days members still see once each day's module is published
+  const winterarc = courseSlug === 'winterarc';
+  const live = courseStatus === 'published' || winterarc;
+  const sorted = [...modules].sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
 
   return (
-    <main className="min-h-screen px-4 sm:px-6 py-10 bg-linear-to-br from-white to-blue-50">
-      <div className="max-w-5xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
+    <main className="adm">
+      <div className="adm-wrap">
+        <header className="adm-head">
           <div>
-            <h1 className="text-3xl font-bold text-indigo-700 mb-1">Modules</h1>
-            <p className="text-gray-500">Course ID: <span className="font-semibold text-gray-700">{courseId}</span></p>
+            <Link className="adm-back" to="/admin/courses">← Courses</Link>
+            <h1>{courseTitle || 'Modules'}</h1>
+            <p className="adm-lede">
+              {winterarc
+                ? <>WinterArc members see a day once its module is released and the day has opened. The <Link to="/admin/winterarc">WinterArc calendar</Link> shows each day's checks.</>
+                : live
+                ? 'This course is live. A module stays hidden from learners until you release it.'
+                : "This course is not live yet, so learners can't see any of its modules."}
+            </p>
           </div>
-          <div className="flex gap-3">
-            <Link
-              to="/admin/courses"
-              className="text-sm px-4 py-2 bg-gray-100 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-200 transition"
-            >
-              ← Back to Courses
-            </Link>
-            <button
-              onClick={() => navigate(`/admin/courses/${courseId}/modules/add`)}
-              className="bg-indigo-600 text-white px-5 py-2 rounded-md hover:bg-indigo-700 transition cursor-pointer"
-            >
-              + Add Module
-            </button>
+          <div className="adm-actions">
+            <Link className="adm-btn adm-btn--primary" to={`/admin/courses/${courseId}/modules/add`}>Add a module</Link>
           </div>
-        </div>
+        </header>
 
         {loading ? (
-          <div className="flex justify-center mt-20">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-          </div>
-        ) : modules.length === 0 ? (
-          <div className="text-center mt-20">
-            <p className="text-lg text-gray-500">No modules found for this course.</p>
-            <button
-              onClick={() => navigate(`/admin/courses/${courseId}/modules/add`)}
-              className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 transition cursor-pointer"
-            >
-              Create Your First Module
-            </button>
+          <p className="adm-empty">Loading…</p>
+        ) : sorted.length === 0 ? (
+          <div className="adm-card">
+            <p className="adm-empty" style={{ marginBottom: 12 }}>This course has no modules yet.</p>
+            <Link className="adm-btn adm-btn--primary" to={`/admin/courses/${courseId}/modules/add`}>Add the first module</Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {modules.map((mod) => (
-              <div
-                key={mod.id}
-                className="bg-white shadow-md border border-gray-200 rounded-lg p-5 hover:shadow-lg transition flex flex-col"
-              >
-                <div className='flex justify-between items-start gap-2 mb-2'>
-                  <h3 className="text-lg font-semibold text-gray-800">
-                    {mod.title}
-                  </h3>
-                  <button 
-                    onClick={() => handleDeleteModule(mod.id)}
-                    className="text-red-500 text-xs hover:text-red-700 font-semibold cursor-pointer shrink-0 mt-1"
-                  >
-                    Delete
-                  </button>
-                </div>
-                {courseStatus === 'published' && (
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    {(mod.status || 'published') === 'published' ? (
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-800">Released</span>
-                    ) : (
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Hidden — not released</span>
-                    )}
-                    {(mod.status || 'published') === 'published' ? (
-                      <button onClick={() => handleSetStatus(mod, 'draft')} className="text-xs text-gray-500 hover:text-gray-800 underline cursor-pointer">
-                        Hide
-                      </button>
-                    ) : (
-                      <button onClick={() => handleSetStatus(mod, 'published')} className="text-xs font-semibold px-3 py-1 rounded-md bg-green-600 text-white hover:bg-green-700 cursor-pointer">
-                        Release to learners
-                      </button>
-                    )}
-                  </div>
-                )}
-                <p className="text-gray-600 text-sm mb-4 flex-grow">
-                  {mod.description || <span className="italic text-gray-400">No description provided.</span>}
-                </p>
-                <div className="flex justify-between items-center mt-3">
-                  <span className="text-xs font-bold text-gray-400">Order: {mod.order_index}</span>
-                  <button
-                    onClick={() => navigate(`/admin/courses/${courseId}/modules/${mod.id}/cards`)}
-                    className="text-indigo-600 hover:underline text-sm font-medium cursor-pointer"
-                  >
-                    Cards →
-                  </button>
-                </div>
-              </div>
-            ))}
+          <div className="adm-table-scroll adm-card" style={{ padding: 0 }}>
+            <table className="adm-table">
+              <thead>
+                <tr>
+                  <th className="num">#</th>
+                  <th>Module</th>
+                  {live && <th>Learners see it?</th>}
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {sorted.map((mod) => {
+                  const released = (mod.status || 'published') === 'published';
+                  return (
+                    <tr key={mod.id}>
+                      <td className="num">{mod.order_index}</td>
+                      <td>
+                        <Link to={`/admin/courses/${courseId}/modules/${mod.id}/cards`} style={{ fontWeight: 700 }}>{mod.title}</Link>
+                        {mod.description && <div className="adm-sub">{mod.description}</div>}
+                      </td>
+                      {live && (
+                        <td>
+                          {released
+                            ? <span className="adm-pill adm-pill--live">Released</span>
+                            : <span className="adm-pill adm-pill--warn">Hidden</span>}
+                        </td>
+                      )}
+                      <td>
+                        <div className="adm-actions" style={{ justifyContent: 'flex-end' }}>
+                          <Link className="adm-btn adm-btn--sm" to={`/admin/courses/${courseId}/modules/${mod.id}/cards`}>Cards</Link>
+                          {live && (released
+                            ? <button type="button" className="adm-btn adm-btn--sm" onClick={() => handleSetStatus(mod, 'draft')}>Hide</button>
+                            : <button type="button" className="adm-btn adm-btn--sm adm-btn--primary" onClick={() => handleSetStatus(mod, 'published')}>Release</button>)}
+                          <button type="button" className="adm-btn adm-btn--sm adm-btn--danger" onClick={() => handleDeleteModule(mod.id)}>Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
