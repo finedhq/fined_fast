@@ -375,7 +375,7 @@ class NextModuleTeaser(BaseModel):
 # WinterArc Days 5–7: the day's collectible "Arc card" on the completion
 # screen, filled from the reader's own games on the page (frontend arc.js).
 class ArcCard(BaseModel):
-    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa10", "wa11", "wa12", "wa13", "wa14", "wa15"]
+    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa9v2", "wa10", "wa10v2", "wa11", "wa11v2", "wa12", "wa13", "wa14", "wa15"]
     label: str = Field(max_length=40)
 
 class CompletionCardData(BaseModel):
@@ -443,8 +443,11 @@ FigureKind = Literal[
     "city_wa7v2", "routes_wa7v2", "complaints_wa7v2",  # WinterArc Day 7 v2 (mock)
     "door_sim_wa8", "owner_lender_wa8", "time_machine_wa8",  # WinterArc Day 8
     "spread_cloud_wa9", "name_risk_wa9", "baskets_wa9",  # WinterArc Day 9
+    "replay_wa9v2", "scenes_wa9v2", "newsroom_wa9v2",  # WinterArc Day 9 v2
+    "kulhad_wa10v2", "ipoday_wa10v2", "scoreboard_wa10v2",  # WinterArc Day 10 v2
     "share_slicer_wa10", "ipo_drum_wa10", "index_builder_wa10",  # WinterArc Day 10
     "unit_shop_wa11", "fund_vault_wa11", "fund_menu_wa11",  # WinterArc Day 11
+    "pool_wa11v2", "house_wa11v2", "shelf_wa11v2",  # WinterArc Day 11 v2
     "sip_sim_wa12", "manager_pick_wa12", "index_fund_wa12",  # WinterArc Day 12
     "bond_card_wa13", "bond_seesaw_wa13", "three_lenders_wa13",  # WinterArc Day 13
     "gold_counter_wa14", "lock_timeline_wa14", "card_battle_wa14",  # WinterArc Day 14
@@ -518,6 +521,12 @@ FIGURE_STEP_COUNTS = {
     "owner_lender_wa8": 3,
     "time_machine_wa8": 3,
     "spread_cloud_wa9": 4,
+    "replay_wa9v2": 4,
+    "scenes_wa9v2": 3,
+    "newsroom_wa9v2": 4,
+    "kulhad_wa10v2": 4,
+    "ipoday_wa10v2": 4,
+    "scoreboard_wa10v2": 4,
     "name_risk_wa9": 3,
     "baskets_wa9": 4,
     "share_slicer_wa10": 4,
@@ -526,6 +535,9 @@ FIGURE_STEP_COUNTS = {
     "unit_shop_wa11": 4,
     "fund_vault_wa11": 3,
     "fund_menu_wa11": 3,
+    "pool_wa11v2": 4,
+    "house_wa11v2": 3,
+    "shelf_wa11v2": 3,
     "sip_sim_wa12": 4,
     "manager_pick_wa12": 4,
     "index_fund_wa12": 3,

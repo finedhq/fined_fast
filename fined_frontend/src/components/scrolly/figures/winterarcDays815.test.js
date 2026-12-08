@@ -190,3 +190,100 @@ describe("Day 15 · choosing funds", () => {
     expect(((y[4] / 1000) ** 0.2 - 1) * 100).toBeCloseTo(12.0, 0);
   });
 });
+
+describe("Day 9 v2 · replay, fee jar, four baskets", async () => {
+  const { WA9V2_CH1_REPLAY: R, WA9V2_CH3_NEWS: N } = await import("./winterarcDay09v2Figures");
+  const { basketSummary } = await import("./winterarcDays815Math");
+  const sh = pathValues(R.start, R.shares);
+  it("shares fund ₹10,000 → ₹21,104 with 3 loss years; FD ₹18,771", () => {
+    expect(r0(sh[9])).toBe(21104);
+    expect(R.shares.filter((r) => r < 0).length).toBe(3);
+    expect(r0(R.start * (1 + R.fdRate / 100) ** 10)).toBe(18771);
+  });
+  it("years 5 and 6: ₹13,831 → ₹10,788 → ₹15,103, +9.2%", () => {
+    expect([r0(sh[3]), r0(sh[4]), r0(sh[5])]).toEqual([13831, 10788, 15103]);
+    expect(Math.round((sh[5] / sh[3] - 1) * 1000) / 10).toBe(9.2);
+    expect(R.shares[R.reelYear - 1]).toBe(40);
+  });
+  it("fee jar: year 5 → ₹31,200 (₹8,800 short), FD ₹42,600, half-half ₹36,900", () => {
+    expect(r0(R.feeJar * 0.78)).toBe(31200);
+    expect(r0(R.feeJar * 1.065)).toBe(42600);
+    expect(r0(20000 * 0.78 + 20000 * 1.065)).toBe(36900);
+    expect(R.shares.filter((r) => R.feeJar * (1 + r / 100) < R.feeJar).length).toBe(3);
+  });
+  it("four baskets on ₹60,000: ₹24,000 / ₹46,600 / ₹60,780 / ₹69,720", () => {
+    const v = (id) => r0(N.amount * (1 + basketSummary(N.presets.find((p) => p.id === id).ids, N.companies).r / 100));
+    expect([v("reel"), Math.round(v("ev") / 100) * 100, v("all"), v("five")]).toEqual([24000, 46600, 60780, 69720]);
+  });
+});
+
+describe("Day 10 v2 · Kulhad slices, the IPO, the FinEd Five", async () => {
+  const { WA10V2_CH1_KULHAD: K, WA10V2_CH2_IPO: I, WA10V2_CH3_INDEX: X } = await import("./winterarcDay10v2Figures");
+  const { weights } = await import("./winterarcDays815Math");
+  it("₹50 crore ÷ 10 lakh / 1 crore / 5 crore = ₹500 / ₹50 / ₹10", () => {
+    expect(K.options.map((o) => K.value / o.shares)).toEqual([500, 50, 10]);
+    expect(K.value / K.options[K.pick].shares).toBe(K.raise.price);
+  });
+  it("25 lakh new shares at ₹50: ₹12.5 crore, founder 80%, Kulhad ₹62.5 crore vs Tapri ₹40 crore", () => {
+    const r = raise(K.raise);
+    expect(r.raised).toBe(12.5e7);
+    expect(r.stake).toBe(0.8);
+    expect(r.value).toBe(62.5e7);
+    expect(K.rival.price * K.rival.shares).toBe(40e7);
+  });
+  it("a lot is 300 × ₹50 = ₹15,000; 3,00,000 ÷ 20,000 = 15×; the draw stops on someone else", () => {
+    expect(I.lot * I.price).toBe(15000);
+    expect(I.applicants / I.lots).toBe(15);
+    expect(I.days[I.days.length - 1]).toBe(15);
+    expect((2 * I.seats + I.winnerSeat) % I.seats).toBe(I.winnerSeat);
+    expect(I.winnerSeat).not.toBe(I.arjunSeat);
+    expect(I.listing[0]).toBe(I.price);
+  });
+  it("FinEd Five: 1,000 → 996; 1,050 reachable; Big Bank 40% free float, 57% full", () => {
+    const caps = Object.fromEntries(X.companies.map((k) => [k.id, k.cap]));
+    expect(indexLevel(caps, {}, X.divisor).level).toBe(1000);
+    expect(indexLevel(caps, X.guessMoves, X.divisor).level).toBe(996);
+    expect(indexLevel(caps, { bank: 10, steel: 5, kisan: 5 }, X.divisor).level).toBe(1050);
+    expect(Math.round(weights(caps).bank)).toBe(40);
+    const full = Object.fromEntries(X.companies.map((k) => [k.id, k.full || k.cap]));
+    expect(Math.round(weights(full).bank)).toBe(57);
+  });
+  it("Question 2 ranks ₹200 > ₹150 > ₹100 crore; Question 8 index falls 4%", () => {
+    expect([40 * 5e7, 500 * 30e5, 2000 * 5e5]).toEqual([200e7, 150e7, 100e7]);
+    expect((800 * 0.9 + 200 * 1.2) / 1000 - 1).toBeCloseTo(-0.04);
+  });
+});
+
+describe("Day 11 v2 · the Pool Fund, the fund house, the shelf", async () => {
+  const { WA11V2_CH1_POOL: P, WA11V2_CH2_HOUSE: H, WA11V2_CH3_SHELF: S } = await import("./winterarcDay11v2Figures");
+  const { afterCost, nav, unitsFor } = await import("./winterarcDays815Math");
+  const r0 = Math.round;
+  it("100 × ₹10,000 at ₹10 = 1,00,000 units; +8% → NAV ₹10.80", () => {
+    const units = (P.people * P.each) / P.nav0;
+    expect(units).toBe(100000);
+    expect(nav(P.people * P.each * (1 + P.rise / 100), units)).toBeCloseTo(10.8);
+  });
+  it("₹5,000 buys 462.96 units and the NAV stays ₹10.80", () => {
+    const u = unitsFor(P.join, 10.8);
+    expect(u).toBe(462.96);
+    expect(nav(1080000 + P.join, 100000 + P.join / 10.8)).toBeCloseTo(10.8);
+  });
+  it("₹10,000 at NAV ₹10 or ₹100 both end at ₹11,000", () => {
+    const ends = P.compare.funds.map((f) => (P.compare.amount / f.nav) * f.nav * (1 + P.compare.rise / 100));
+    expect(ends.map(r0)).toEqual([11000, 11000]);
+  });
+  it("₹1 lakh, 20 years, 10% less 0.5 / 1 / 1.5 / 2%", () => {
+    expect(H.costs.map((c) => r0(afterCost(H.start, H.gross, c, H.years)))).toEqual([614161, 560441, 511205, 466096]);
+  });
+  it("direct 0.5% vs regular 1.3%: ₹6,14,161 vs ₹5,30,385", () => {
+    expect([S.plans.direct, S.plans.regular].map((c) => r0(afterCost(S.start, S.gross, c, S.years)))).toEqual([614161, 530385]);
+  });
+  it("typical mixes add to 100%, riskometer has six levels", () => {
+    S.types.forEach((t) => expect(t.mix.cash + t.mix.bonds + t.mix.shares).toBe(100));
+    expect(S.levels).toHaveLength(6);
+  });
+  it("Question 1: ₹10,000 at NAV ₹25 = 400 units; Question 6: gap about ₹10,000", () => {
+    expect(unitsFor(10000, 25)).toBe(400);
+    expect(r0((afterCost(10000, 10, 0.5, 20) - afterCost(10000, 10, 1.5, 20)) / 1000)).toBe(10);
+  });
+});
