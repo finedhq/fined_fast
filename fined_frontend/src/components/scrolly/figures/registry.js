@@ -44,7 +44,10 @@ import { WA6_CH1_DECK, WA6_CH2_FUND, WA6_CH3_GOALS } from "./winterarcDay06Figur
 import { WA7_CH1_CITY, WA7_CH2_ROUTES, WA7_CH3_DESK, WA7V2_CH1_CITY, WA7V2_CH2_ROUTES, WA7V2_CH3_DESK } from "./winterarcDay07Figures";
 import { WA8_CH1_DOORS, WA8_CH2_OWNER, WA8_CH3_TIME } from "./winterarcDay08Figures";
 import { WA9_CH1_CLOUD, WA9_CH2_RISKS, WA9_CH3_BASKETS } from "./winterarcDay09Figures";
+import { WA9V2_CH1_REPLAY, WA9V2_CH2_SCENES, WA9V2_CH3_NEWS } from "./winterarcDay09v2Figures";
 import { WA10_CH1_SLICE, WA10_CH2_IPO, WA10_CH3_INDEX } from "./winterarcDay10Figures";
+import { WA10V2_CH1_KULHAD, WA10V2_CH2_IPO, WA10V2_CH3_INDEX } from "./winterarcDay10v2Figures";
+import { WA11V2_CH1_POOL, WA11V2_CH2_HOUSE, WA11V2_CH3_SHELF } from "./winterarcDay11v2Figures";
 import { WA11_CH1_FUND, WA11_CH2_VAULT, WA11_CH3_MENU } from "./winterarcDay11Figures";
 import { WA12_CH1_SIP, WA12_CH2_MANAGERS, WA12_CH3_INDEX_FUND } from "./winterarcDay12Figures";
 import { WA13_CH1_BOND, WA13_CH2_SEESAW, WA13_CH3_LENDERS } from "./winterarcDay13Figures";
@@ -430,6 +433,24 @@ export const FIGURES = {
     component: lazy(() => import("./Baskets")),
     config: WA9_CH3_BASKETS,
   },
+  replay_wa9v2: {
+    label: "Replay 10 years: an FD and a shares fund race, the reel's 40% year, the fee jar — WinterArc Day 9 v2 §1",
+    steps: 4,
+    component: lazy(() => import("./Replay")),
+    config: WA9V2_CH1_REPLAY,
+  },
+  scenes_wa9v2: {
+    label: "Six ways money goes wrong: flip cards, shields, the riskometer — WinterArc Day 9 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./RiskScenes")),
+    config: WA9V2_CH2_SCENES,
+  },
+  newsroom_wa9v2: {
+    label: "The reel's tip or a basket: run the year, four baskets, one cause — WinterArc Day 9 v2 §3",
+    steps: 4,
+    component: lazy(() => import("./Newsroom")),
+    config: WA9V2_CH3_NEWS,
+  },
   share_slicer_wa10: {
     label: "Slice the company: shares, raising money, market cap — WinterArc Day 10 §1",
     steps: 4,
@@ -447,6 +468,42 @@ export const FIGURES = {
     steps: 4,
     component: lazy(() => import("./IndexBuilder")),
     config: WA10_CH3_INDEX,
+  },
+  kulhad_wa10v2: {
+    label: "What is a share: slice Kulhad, sell new shares, ₹50 vs ₹400, the route to demat — WinterArc Day 10 v2 §1",
+    steps: 4,
+    component: lazy(() => import("./KulhadSlicer")),
+    config: WA10V2_CH1_KULHAD,
+  },
+  ipoday_wa10v2: {
+    label: "IPO day: whose pocket, three days of bids, the draw, listing day — WinterArc Day 10 v2 §2",
+    steps: 4,
+    component: lazy(() => import("./IpoDay")),
+    config: WA10V2_CH2_IPO,
+  },
+  scoreboard_wa10v2: {
+    label: "What the market means: the FinEd Five bubbles, guess, move it to 1,050, free float — WinterArc Day 10 v2 §3",
+    steps: 4,
+    component: lazy(() => import("./Scoreboard")),
+    config: WA10V2_CH3_INDEX,
+  },
+  pool_wa11v2: {
+    label: "How a fund works: pool the money, NAV, Arjun joins, ₹10 vs ₹100 NAV — WinterArc Day 11 v2 §1",
+    steps: 4,
+    component: lazy(() => import("./FundPool")),
+    config: WA11V2_CH1_POOL,
+  },
+  house_wa11v2: {
+    label: "Who holds the money: five roles, the vault, the leaky tank — WinterArc Day 11 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./FundHouse")),
+    config: WA11V2_CH2_HOUSE,
+  },
+  shelf_wa11v2: {
+    label: "Which kind of fund: the shelf, the riskometer, direct vs regular — WinterArc Day 11 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./FundShelf")),
+    config: WA11V2_CH3_SHELF,
   },
   unit_shop_wa11: {
     label: "Run a fund: pool, NAV, a late joiner, ₹10 vs ₹100 NAV — WinterArc Day 11 §1",

@@ -9,13 +9,16 @@ import { WA7_CH1_CITY, WA7_CH3_DESK, WA7V2_CH1_CITY, WA7V2_CH3_DESK } from "./fi
 import { claimRun, goalPlan, heroMonth, inr, monthLabel, monthsToBuild, shockYear } from "./figures/winterarcDays567Math";
 import { WA8_CH1_DOORS } from "./figures/winterarcDay08Figures";
 import { WA9_CH2_RISKS, WA9_CH3_BASKETS } from "./figures/winterarcDay09Figures";
+import { WA9V2_CH1_REPLAY, WA9V2_CH3_NEWS } from "./figures/winterarcDay09v2Figures";
 import { WA10_CH2_IPO } from "./figures/winterarcDay10Figures";
+import { WA10V2_CH3_INDEX } from "./figures/winterarcDay10v2Figures";
 import { WA11_CH2_VAULT } from "./figures/winterarcDay11Figures";
+import { WA11V2_CH3_SHELF } from "./figures/winterarcDay11v2Figures";
 import { WA12_CH2_MANAGERS } from "./figures/winterarcDay12Figures";
 import { WA13_CH3_LENDERS } from "./figures/winterarcDay13Figures";
 import { WA14_CH1_GOLD, WA14_CH2_LOCKS, WA14_CH3_BATTLE } from "./figures/winterarcDay14Figures";
 import { WA15_CH1_TABLE, WA15_CH2_PLANS } from "./figures/winterarcDay15Figures";
-import { basketSummary, inrBig, monthlyPot, pct, real, savingsValues } from "./figures/winterarcDays815Math";
+import { basketSummary, indexLevel, inrBig, monthlyPot, pct, real, savingsValues } from "./figures/winterarcDays815Math";
 
 export const ARC_CHAPTERS = {
   wa5: { pool: "wa-d05-ch1-pool", claim: "wa-d05-ch2-claim-machine", shield: "wa-d05-ch3-shield-loadout" },
@@ -24,8 +27,11 @@ export const ARC_CHAPTERS = {
   wa7v2: { city: "wa-d07-ch1-money-city", desk: "wa-d07-ch3-complaint-router" },
   wa8: { doors: "wa-d08-ch1-three-doors", time: "wa-d08-ch3-time-machine" },
   wa9: { risks: "wa-d09-ch2-name-risk", baskets: "wa-d09-ch3-baskets" },
+  wa9v2: { replay: "wa-d09-ch1-replay", news: "wa-d09-ch3-newsroom" },
   wa10: { ipo: "wa-d10-ch2-ipo", index: "wa-d10-ch3-index" },
+  wa10v2: { share: "wa-d10-ch1-share", ipo: "wa-d10-ch2-ipo-day", index: "wa-d10-ch3-market" },
   wa11: { fund: "wa-d11-ch1-run-fund", vault: "wa-d11-ch2-who-holds" },
+  wa11v2: { pool: "wa-d11-ch1-pool", house: "wa-d11-ch2-who-holds", shelf: "wa-d11-ch3-menu" },
   wa12: { sip: "wa-d12-ch1-sip", mgr: "wa-d12-ch2-pick-star" },
   wa13: { seesaw: "wa-d13-ch2-seesaw", lenders: "wa-d13-ch3-rate-rise" },
   wa14: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", battle: "wa-d14-ch3-card-battle" },
@@ -121,6 +127,18 @@ const STATS = {
       { label: "Risks matched", value: r.done ? `${matched} of 6` : "Not matched" },
     ];
   },
+  wa9v2(steps) {
+    const ch = ARC_CHAPTERS.wa9v2;
+    const rp = steps[ch.replay] || {};
+    const n = steps[ch.news]?.news || {};
+    const sum = basketSummary(n.picked || [], WA9V2_CH3_NEWS.companies);
+    const yr = rp.replay?.year;
+    const r = yr ? WA9V2_CH1_REPLAY.shares[yr - 1] : null;
+    return [
+      { label: "Fee year", value: yr ? `Year ${yr}: ${inr(WA9V2_CH1_REPLAY.feeJar * (1 + r / 100))} in shares` : "Not picked" },
+      { label: "Basket", value: sum.n ? `${sum.n} companies, ${inr(WA9V2_CH3_NEWS.amount * (1 + sum.r / 100))}` : "Not built" },
+    ];
+  },
   wa10(steps) {
     const ch = ARC_CHAPTERS.wa10;
     const ipo = steps[ch.ipo]?.ipo || {};
@@ -129,6 +147,19 @@ const STATS = {
       { label: "Your stake after raising money", value: "83.3%" },
       { label: "IPO", value: ipo.applied ? `Applied for ${ipo.lots || 1} lot${(ipo.lots || 1) > 1 ? "s" : ""}, 1 ticket of ${WA10_CH2_IPO.balls}` : "Didn't apply" },
       { label: "Index guess", value: g ? (g === "down" ? "Right" : "Wrong") : "No guess" },
+    ];
+  },
+  wa10v2(steps) {
+    const ch = ARC_CHAPTERS.wa10v2;
+    const g = guessed(steps, ch.share, "s1-3");
+    const ipo = steps[ch.ipo]?.ipo || {};
+    const moves = steps[ch.index]?.score?.moves || {};
+    const caps = Object.fromEntries(WA10V2_CH3_INDEX.companies.map((k) => [k.id, k.cap]));
+    const lvl = indexLevel(caps, moves, WA10V2_CH3_INDEX.divisor).level;
+    return [
+      { label: "₹50 vs ₹400", value: g ? (g === "kulhad" ? "Right" : "Fooled by the price") : "No guess" },
+      { label: "IPO draw", value: ipo.drawn ? "Ran it: 1 lot, 1 in 15" : "Not run" },
+      { label: "Your index", value: Object.keys(moves).length ? (Math.abs(lvl - WA10V2_CH3_INDEX.target) < 1e-6 ? "Hit 1,050" : `${Math.round(lvl * 10) / 10}`) : "Not moved" },
     ];
   },
   wa11(steps) {
@@ -140,6 +171,17 @@ const STATS = {
       { label: "NAV myth", value: g ? (g === "same" ? "Busted" : "Fooled") : "No guess" },
       { label: "Cost picked", value: `${(v.cost ?? 1).toFixed(1)}%` },
       { label: "Roles placed", value: v.done ? `${roles} of 5` : "Not sorted" },
+    ];
+  },
+  wa11v2(steps) {
+    const ch = ARC_CHAPTERS.wa11v2;
+    const g = guessed(steps, ch.pool, "s1-4");
+    const house = steps[ch.house]?.house || {};
+    const open = steps[ch.shelf]?.shelf?.open || [];
+    return [
+      { label: "NAV myth", value: g ? (g === "same" ? "Busted" : "Fooled") : "No guess" },
+      { label: "Cost picked", value: house.cost !== undefined ? `${house.cost}% a year` : "Not picked" },
+      { label: "Jars opened", value: `${open.length} of ${WA11V2_CH3_SHELF.types.length}` },
     ];
   },
   wa12(steps) {
