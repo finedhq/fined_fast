@@ -1,14 +1,66 @@
-fastapi>=0.115.0
-starlette>=1.7.0
-uvicorn[standard]>=0.30.0
-pydantic>=2.7.0
-pydantic-settings>=2.3.0
-supabase>=2.5.0
-python-jose[cryptography]>=3.5.0
-httpx>=0.27.0
-python-multipart>=0.0.9
-redis>=5.0.0
-aiosmtplib>=5.1.3
-slowapi>=0.1.9
-uuid>=1.30
-sentry-sdk[fastapi]>=2.0.0
+# Exact versions the live API has run on since 21 Nov 2026 (Heroku, Python 3.14).
+# Everything is pinned, including what our packages pull in, so a fresh
+# install on Heroku can't quietly pick up a new major version. On 9 Dec 2026
+# a fresh install pulled sentry-sdk 3, which crashed the API on startup.
+# To upgrade: change a version here, test locally, then deploy.
+
+# What the app uses directly
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn[standard]==0.54.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+supabase==2.34.1
+python-jose[cryptography]==3.5.0
+httpx==0.28.1
+python-multipart==0.0.34
+redis==8.1.0
+aiosmtplib==5.1.3
+slowapi==0.1.10
+uuid==1.30
+sentry-sdk[fastapi]==2.75.0
+
+# Pulled in by the packages above
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+cffi==2.1.1
+click==8.5.1
+cryptography==50.0.2
+deprecated==3.0.1
+deprecation==2.1.0
+ecdsa==0.19.2
+h11==0.16.0
+h2==4.4.1
+hpack==4.2.0
+httpcore==1.0.9
+httptools==0.9.0
+hyperframe==6.1.0
+idna==3.20
+limits==5.8.0
+multidict==7.2.1
+opentelemetry-api==1.45.2
+packaging==26.3
+postgrest==2.34.1
+propcache==0.5.4
+pyasn1==0.6.5
+pycparser==3.12
+pydantic-core==2.50.5
+pyjwt==2.15.1
+python-dotenv==1.2.4
+pyyaml==6.0.4
+realtime==2.34.1
+rsa==4.9.1
+six==1.17.0
+storage3==2.34.1
+supabase-auth==2.34.1
+supabase-functions==2.34.1
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+urllib3==2.8.0
+uvloop==0.23.0; sys_platform != "win32"
+watchfiles==1.3.0
+websockets==15.0.1
+wrapt==2.5.2
+yarl==1.25.1
