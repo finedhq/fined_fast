@@ -22,6 +22,12 @@ const SECTIONS = [
 export default function WinterArcRules() {
   useEffect(() => {
     document.title = `${W.name} rules | FinEd`;
+    // Links like /winterarc/rules#rush: jump to that section once the page is
+    // drawn (ScrollToTop sends every new page to the top first)
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return undefined;
+    const frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const weeks = W.weeks.map((w) => `${w.label} (${w.from}-${w.to} Dec)`).join(", ");
