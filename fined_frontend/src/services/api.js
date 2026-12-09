@@ -679,3 +679,22 @@ export function claimWinterArcReward(id, phone, consent) {
     body: JSON.stringify({ phone, consent }),
   });
 }
+
+// Referral Rush (routes/winterarc_rush.py, 9-12 Dec): my Rush points, friends
+// and vouchers, and redeeming one (it then shows on /winterarc/rewards).
+export function getWinterArcRush() {
+  return request("/winterarc/rush");
+}
+
+export function redeemWinterArcVoucher(voucher) {
+  return request("/winterarc/rush/redeem", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ voucher }),
+  });
+}
+
+// Admin: stock left and every redemption
+export function getWinterArcRushAdmin() {
+  return request("/winterarc/admin/rush");
+}

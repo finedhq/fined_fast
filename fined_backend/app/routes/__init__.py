@@ -23,6 +23,7 @@ from app.routes.winterarc_days import router as winterarc_days_router
 from app.routes.winterarc_metrics import router as winterarc_metrics_router
 from app.routes.winterarc_admin import router as winterarc_admin_router
 from app.routes.winterarc_rewards import router as winterarc_rewards_router
+from app.routes.winterarc_rush import router as winterarc_rush_router
 
 api_router = APIRouter()
 
@@ -47,6 +48,7 @@ api_router.include_router(winterarc_days_router)
 api_router.include_router(winterarc_metrics_router)
 api_router.include_router(winterarc_admin_router)
 api_router.include_router(winterarc_rewards_router)
+api_router.include_router(winterarc_rush_router)
 
 
 

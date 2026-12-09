@@ -119,6 +119,16 @@ export default function WinterArcRules() {
                   <li>Referral points show as pending until checked. They count in the week the check passes, never in a closed week.</li>
                   <li>You cannot refer yourself, and each person can only be referred once.</li>
                 </ul>
+                <h3 id="rush">Referral Rush (9 to 12 Dec)</h3>
+                <ul>
+                  <li>The Referral Rush runs from 9 Dec, 9:00 AM to 12 Dec, 11:59 PM (IST).</li>
+                  <li>A friend counts when they join {W.name} with your link during the Rush and finish any one full day (every question of the day) by 12 Dec, 11:59 PM, and then pass a manual check. The check can happen after 12 Dec.</li>
+                  <li>Each counted friend earns you 10 Rush points. Rush points are separate: they do not count on any leaderboard, and these friends do not earn leaderboard referral points or count for the {W.referralAwardName}.</li>
+                  <li>Spend Rush points on vouchers: Aguafuel, a voucher for 2 bottles worth ₹250, for 200 points; Imagicaa, 2 passes worth ₹3,000 each, for 400 points.</li>
+                  <li>Redeeming a voucher takes its points off your Rush points. Each person can redeem each voucher once.</li>
+                  <li>Vouchers are limited. You can keep redeeming after 12 Dec until they run out, and a voucher shows as all claimed once it has.</li>
+                  <li>After you redeem, our team contacts you on your phone number to send the voucher. Fake, duplicate or self-made sign-ups do not count.</li>
+                </ul>
                 {W.show.referralContest && (
                   <>
                     <h3>The {W.referralAwardName}</h3>
@@ -130,7 +140,7 @@ export default function WinterArcRules() {
                         </li>
                       ))}
                       <li>To be eligible, you need at least {W.referralAwardMin} counted friends in that contest. If nobody reaches {W.referralAwardMin}, that contest's award is not given.</li>
-                      <li>A friend counts in a contest when they join {W.name} with your link, using their FinEd account, inside that contest's dates, and then finish 3 full days of the challenge (every question of the day). You do not need to.</li>
+                      <li>A friend counts in a contest when they join {W.name} with your link, using their FinEd account, inside that contest's dates, and then finish any one full day of the challenge (every question of the day). Friends who join during the Referral Rush (9 Dec, 9 AM to 12 Dec) do not count in these contests. You do not need to.</li>
                       <li>If two people have the same number, the one whose friends reached it first wins.</li>
                       <li>Every referral is checked before the prize is paid. Fake, duplicate or self-made sign-ups do not count.</li>
                       <li>Winners are told after the check, by a FinEd notification and email, and leave a phone number so our team can call them. Prizes are paid by UPI. These contests are separate from referral points during the challenge.</li>

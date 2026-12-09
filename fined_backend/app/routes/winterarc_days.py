@@ -26,6 +26,7 @@ from app.integrations.supabase_client import supabase
 from app.models.card_data import quiz_is_right
 from app.services import winterarc_ecp as E
 from app.services import winterarc_rules as R
+from app.services import winterarc_rush as RUSH
 from app.services.course_visibility import is_admin, is_released
 from app.routes.winterarc import PHONE_ERROR, canonical_email, normalize_phone
 
@@ -198,15 +199,20 @@ def _my_referrals(email: str, extra: list) -> dict:
     code = (_member(email) or {}).get("referral_code")
 
     def friends_joined():
+        # Referral Rush friends (migration 025) are counted on the Rush card only
         if not code:
-            return 0
-        return len(supabase.from_(WAITLIST).select("id").eq("referred_by_code", code).execute().data or [])
+            return []
+        rows = (supabase.from_(WAITLIST).select("email, email_canonical, created_at")
+                .eq("referred_by_code", code).execute().data or [])
+        return [r for r in rows if not RUSH.joined_in_window(r.get("created_at"))]
 
     joined_f = _io.submit(friends_joined)
     contest_f = _io.submit(_my_contest, code)
-    joined = joined_f.result()
+    friends = joined_f.result()
+    refs = {f"referral:{r.get('email_canonical') or canonical_email(r.get('email'))}" for r in friends}
+    joined = len(friends)
     counted = sum(1 for p in extra if p.get("kind") == "referral")
-    rejected = sum(1 for p in extra if p.get("kind") == "referral_rejected")
+    rejected = sum(1 for p in extra if p.get("kind") == "referral_rejected" and p.get("ref") in refs)
     return {"code": code, "joined": joined, "counted": counted, "pending": max(0, joined - counted - rejected),
             "points_each": 10, "contest": contest_f.result()}
 
