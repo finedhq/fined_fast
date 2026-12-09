@@ -17,6 +17,7 @@ const ADMIN_NAV = [
     title: "Content",
     links: [
       { to: "/admin/courses", label: "Courses" },
+      { to: "/admin/funnel", label: "Course funnel" },
       { to: "/admin/articles", label: "Articles" },
       { to: "/admin/newsletters", label: "Newsletter" },
       { to: "/admin/sources", label: "Content sources" },

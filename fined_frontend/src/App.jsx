@@ -23,6 +23,7 @@ const AdminArticleList = lazy(() => import("./pages/Admin/AdminArticleList"));
 const AdminArticleForm = lazy(() => import("./pages/Admin/AdminArticleForm"));
 const AdminNewsletter = lazy(() => import("./pages/Admin/AdminNewsletter"));
 const AdminInbox = lazy(() => import("./pages/Admin/AdminInbox"));
+const AdminCourseFunnel = lazy(() => import("./pages/Admin/AdminCourseFunnel"));
 const CardViewer = lazy(() => import("./pages/CoursesPage/CardViewer/CardViewer"));
 const ModulePagePreview = lazy(() => import("./pages/Admin/ModulePagePreview"));
 const TryModule = lazy(() => import("./pages/TryModule/TryModule"));
@@ -138,6 +139,8 @@ function App() {
                     <Route path="articles/add" element={<AdminArticleForm />} />
                     <Route path="newsletters" element={<AdminNewsletter />} />
                     <Route path="inbox" element={<AdminInbox />} />
+                    <Route path="funnel" element={<AdminCourseFunnel />} />
+                    <Route path="funnel/:courseId" element={<AdminCourseFunnel />} />
                   </Route>
                   <Route path="dashboard" element={<AuthenticationGuard component={Dashboard} />} />
                   <Route path="courses/:courseSlug" element={<CourseOverview />} />

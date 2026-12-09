@@ -35,11 +35,13 @@ def test_courses_learning_now_and_certificates():
         {"id": "c2", "title": "Draft one", "slug": "d", "status": "draft"},
         {"id": "wa", "title": "WinterArc", "slug": "winterarc", "status": "draft"},
     ]
-    users = [{"ongoing_course_id": "c1"}, {"ongoing_course_id": "c1"}, {"ongoing_course_id": "c2"}]
+    users = [{"ongoing_course_id": "c1", "last_active_date": "2026-12-01"}, {"ongoing_course_id": "c1", "last_active_date": "2026-11-01"},
+             {"ongoing_course_id": "c2"}]
     certs = [{"course_id": "c1", "issued_at": "2026-12-05T10:00:00+05:30"}, {"course_id": "c1", "issued_at": "2026-10-01T10:00:00+05:30"}]
     out = run(users=users, courses=courses, certificates=certs)
     assert [c["id"] for c in out["courses"]] == ["c1", "c2"]  # WinterArc has its own section
     assert out["courses"][0]["learning_now"] == 2 and out["courses"][0]["certificates"] == 2
+    assert out["courses"][0]["learning_active"] == 1  # the other one last came on 1 Nov: stalled
     assert out["certificates"] == {"total": 2, "last_7d": 1}
 
 

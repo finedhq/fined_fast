@@ -1,0 +1,43 @@
+/* Course funnel page (AdminCourseFunnel.jsx). Uses the admin-ui.css colours. */
+.fun-pick select { min-width: 240px; }
+
+.fun-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fun-steps li {
+  display: grid;
+  grid-template-columns: minmax(160px, 260px) 1fr 64px minmax(150px, 210px);
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.fun-steps li.is-worst { background: var(--adm-red-bg); }
+.fun-steps li.is-signups { color: var(--adm-muted); }
+.fun-label { font-weight: 600; color: var(--adm-ink); }
+.fun-count { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.fun-pct { font-size: 13px; color: var(--adm-muted); }
+.fun-steps li.is-worst .fun-pct b { color: var(--adm-red); }
+
+.fun-track { display: block; height: 14px; background: var(--adm-bg); border: 1px solid var(--adm-border); border-radius: 999px; overflow: hidden; }
+.fun-track--sm { height: 8px; width: 120px; flex: none; }
+.fun-bar { display: block; height: 100%; background: var(--adm-purple); border-radius: 999px; }
+.fun-steps li.is-worst .fun-bar { background: var(--adm-red); }
+
+.fun-inline { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.fun-tpl { margin-left: 8px; font-size: 12px; color: var(--adm-muted); }
+.fun-cards tr.is-worst td { background: var(--adm-red-bg); }
+.fun-open > td { background: var(--adm-bg); padding: 12px; }
+.fun-open .adm-table { background: #fff; }
+
+.fun-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.fun-list li { display: flex; gap: 12px; align-items: baseline; font-size: 14px; }
+.fun-list b { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.fun-list b.is-bad { color: var(--adm-red); }
+.fun-list small { color: var(--adm-muted); }
+
+@media (max-width: 760px) {
+  .fun-steps li { grid-template-columns: 1fr 56px; gap: 4px 10px; }
+  .fun-track { grid-column: 1 / -1; grid-row: 2; }
+  .fun-pct { grid-column: 1 / -1; }
+  .fun-pick select { min-width: 0; width: 100%; }
+}

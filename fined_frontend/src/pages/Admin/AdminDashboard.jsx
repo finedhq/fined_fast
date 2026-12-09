@@ -200,7 +200,7 @@ function Courses({ overview }) {
         <div className="adm-table-scroll">
           <table className="adm-table" style={{ minWidth: 0 }}>
             <thead>
-              <tr><th>Course</th><th className="num">Learning now</th><th className="num">Certificates</th></tr>
+              <tr><th>Course</th><th className="num">Active</th><th className="num">Stalled</th><th className="num">Certificates</th><th /></tr>
             </thead>
             <tbody>
               {rows.map((c) => (
@@ -209,13 +209,15 @@ function Courses({ overview }) {
                     <Link to={`/admin/courses/${c.id}/modules`}>{c.title}</Link>
                     {c.status !== "published" && <span className="adm-pill" style={{ marginLeft: 8 }}>{c.status === "draft" ? "Draft" : "Archived"}</span>}
                   </td>
-                  <td className="num">{fmt(c.learning_now)}</td>
+                  <td className="num">{fmt(c.learning_active)}</td>
+                  <td className="num">{fmt(c.learning_now - (c.learning_active || 0))}</td>
                   <td className="num">{fmt(c.certificates)}</td>
+                  <td><Link to={`/admin/funnel/${c.id}`}>Funnel</Link></td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="adm-note" style={{ marginTop: 8 }}>Learning now = it's the course on their dashboard. Certificates = finished it.</p>
+          <p className="adm-note" style={{ marginTop: 8 }}>Counts people whose dashboard shows this course. Active = opened FinEd in the last 14 days; stalled = longer ago. Certificates = finished it.</p>
         </div>
       )}
     </section>
