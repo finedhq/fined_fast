@@ -7,6 +7,7 @@ from app.routes.courses import router as courses_router
 from app.routes.admin import router as admin_router
 from app.routes.admin_overview import router as admin_overview_router
 from app.routes.admin_inbox import router as admin_inbox_router
+from app.routes.admin_funnel import router as admin_funnel_router
 from app.routes.contact import router as contact_router
 from app.routes.modules import router as modules_router
 from app.routes.cards import router as cards_router
@@ -33,6 +34,7 @@ api_router.include_router(authors_router)
 api_router.include_router(admin_inbox_router)
 api_router.include_router(admin_router)
 api_router.include_router(admin_overview_router)
+api_router.include_router(admin_funnel_router)
 api_router.include_router(contact_router)
 api_router.include_router(auth_router)
 api_router.include_router(modules_router)

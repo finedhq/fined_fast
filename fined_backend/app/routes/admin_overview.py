@@ -19,6 +19,7 @@ router = APIRouter(prefix="/admin", tags=["Admin"])
 PAGE = 1000
 IST = timezone(timedelta(hours=5, minutes=30))
 SIGNUP_DAYS = 14   # users.created_at was back-filled for older accounts on 12 Nov (migration 011), so keep the chart short
+STALLED_DAYS = 14  # "learning now" but hasn't opened the site for this long = stalled
 LATEST = 5         # newest feedback comments and contact messages shown
 
 
@@ -102,10 +103,14 @@ def summarize(users, certificates, courses, articles, feedback, latest_feedback,
     course_rows = None
     if courses is not None:
         learning = Counter(u.get("ongoing_course_id") for u in (users or []) if u.get("ongoing_course_id"))
+        # of those, opened the site in the last STALLED_DAYS days (the rest have stalled)
+        learning_active = Counter(u.get("ongoing_course_id") for u in (users or [])
+                                  if u.get("ongoing_course_id") and within(_ist_day(u.get("last_active_date")), STALLED_DAYS))
         finished = Counter(c.get("course_id") for c in (certificates or []))
         course_rows = sorted(
             ({"id": c["id"], "title": c.get("title") or "(untitled)", "status": c.get("status") or "published",
-              "learning_now": learning.get(c["id"], 0), "certificates": finished.get(c["id"], 0)}
+              "learning_now": learning.get(c["id"], 0),
+              "learning_active": learning_active.get(c["id"], 0), "certificates": finished.get(c["id"], 0)}
              for c in courses if c.get("slug") != "winterarc"),
             key=lambda r: ({"published": 0, "draft": 1}.get(r["status"], 2), -r["learning_now"], r["title"].lower()),
         )

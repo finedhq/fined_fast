@@ -609,6 +609,10 @@ export function getAdminOverview() {
   return request("/admin/overview");
 }
 
+export function getAdminCourseFunnel(courseId) {
+  return request(`/admin/funnel/${encodeURIComponent(courseId)}`);
+}
+
 export function getWinterArcMetrics() {
   return request("/winterarc/admin/metrics");
 }
