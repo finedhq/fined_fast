@@ -146,12 +146,12 @@ def test_unknown_board_is_404(db):
 
 def test_ecp_referral_race(db):
     out = run(wd.ecp_referrals(ECP_ME))
-    # the 'nov' contest (to 10 Dec), ECP referrers only
+    # the 'nov' contest (to 12 Dec), ECP referrers only
     assert [(r["name"], r["friends"], r["rank"]) for r in out["rows"]] == [("Vikram S.", 4, 1), ("Asha R.", 2, 2)]
     assert out["rows"][0]["leading"] and not out["rows"][1]["leading"]
     assert out["me"]["rank"] == 2 and out["me"]["me"]
-    assert out["prize"] == "₹500" and out["closes_at"].startswith("2026-12-10T23:59:59")
-    assert out["results_on"] == "2026-12-11"
+    assert out["prize"] == "₹500" and out["closes_at"].startswith("2026-12-12T23:59:59")
+    assert out["results_on"] == "2026-12-13"
 
 
 def test_ecp_referral_race_only_for_ecp_members(db):
@@ -276,7 +276,7 @@ def test_referral_leaderboard_for_everyone(db):
     assert out["rows"][0]["leading"] and out["rows"][0]["eligible"]
     assert not out["rows"][2]["eligible"]
     assert out["me"]["me"] and out["me"]["rank"] == 1
-    assert out["minimum"] == 3 and out["results_on"] == "2026-12-11"
+    assert out["minimum"] == 3 and out["results_on"] == "2026-12-13"
 
 
 def test_referral_leaderboard_dec_and_no_codes_sent(db):

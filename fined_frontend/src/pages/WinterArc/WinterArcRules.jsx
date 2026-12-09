@@ -114,8 +114,8 @@ export default function WinterArcRules() {
                 <h2>6. Referrals</h2>
                 <ul>
                   <li>Everyone gets a personal invite link.</li>
-                  <li>A referral counts once your friend finishes Day 3 and passes a manual check.</li>
-                  <li>You earn {W.referralPoints} points per counted referral, up to {W.referralCap} referrals.</li>
+                  <li>A referral counts once your friend finishes any one day and passes a manual check.</li>
+                  <li>You earn {W.referralPoints} points per counted referral, with no limit.</li>
                   <li>Referral points show as pending until checked. They count in the week the check passes, never in a closed week.</li>
                   <li>You cannot refer yourself, and each person can only be referred once.</li>
                 </ul>

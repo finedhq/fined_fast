@@ -1,6 +1,6 @@
 """WinterArc admin tools: one person per inbox, referral statuses and flags."""
 from app.routes.winterarc import canonical_email
-from app.routes.winterarc_admin import REFERRAL_CAP, build_referrals
+from app.routes.winterarc_admin import build_referrals
 
 
 def test_canonical_email():
@@ -20,7 +20,7 @@ def test_statuses():
     rows = [row(0), row(1, referred_by_code="C0"), row(2, referred_by_code="C0"), row(3, referred_by_code="C0")]
     decisions = [{"email": "p0@x.com", "kind": "referral", "ref": "referral:p2@x.com", "reason": "ok"},
                  {"email": "p0@x.com", "kind": "referral_rejected", "ref": "referral:p3@x.com", "reason": "fake"}]
-    out = {r["friend_id"]: r for r in build_referrals(rows, decisions, day3_done={"p1@x.com"})}
+    out = {r["friend_id"]: r for r in build_referrals(rows, decisions, day_done={"p1@x.com"})}
     assert out["id1"]["status"] == "ready"
     assert out["id2"]["status"] == "approved"
     assert out["id3"]["status"] == "rejected" and out["id3"]["decided_reason"] == "fake"
@@ -48,13 +48,14 @@ def test_flags():
     assert out["id5"] == ["The referral code belongs to nobody on the list."]
 
 
-def test_burst_and_cap_flags():
+def test_burst_flag_and_no_cap():
     owner = row(0)
     friends = [row(i, referred_by_code="C0", created_at=f"2026-11-10T10:{i:02d}:00+05:30") for i in range(1, 7)]
-    approved = [{"email": "p0@x.com", "kind": "referral", "ref": f"referral:q{i}@x.com", "reason": ""} for i in range(REFERRAL_CAP)]
+    approved = [{"email": "p0@x.com", "kind": "referral", "ref": f"referral:q{i}@x.com", "reason": ""} for i in range(50)]
     out = build_referrals([owner, *friends], approved, set())
     assert all(any("within an hour" in f for f in r["flags"]) for r in out)
-    assert all(any("cap" in f for f in r["flags"]) for r in out)
+    # No cap since 2026-12-09: many approved referrals raise no flag
+    assert not any("cap" in f for r in out for f in r["flags"])
 
 
 # --- Prizes (2026-11-15): referral award minimum, contest windows, daily boards ---
@@ -85,8 +86,8 @@ def test_contest_windows():
     ist = lambda s: datetime.fromisoformat(s)
     assert R.contest_at(ist("2026-11-15T12:00:00+05:30")) == "nov"
     assert R.contest_at(ist("2026-11-30T23:59:00+05:30")) == "nov"
-    assert R.contest_at(ist("2026-12-10T23:59:00+05:30")) == "nov"
-    assert R.contest_at(ist("2026-12-11T00:00:01+05:30")) == "dec"
+    assert R.contest_at(ist("2026-12-12T23:59:00+05:30")) == "nov"
+    assert R.contest_at(ist("2026-12-13T00:00:01+05:30")) == "dec"
     assert R.contest_at(ist("2027-01-05T00:00:00+05:30")) == "dec"
 
 
@@ -94,8 +95,8 @@ def test_day_board_closes_after_full_window():
     assert R.day_closes(3) - R.opens_at(3) == (R.opens_at(2) - R.opens_at(1)) * 1.5
 
 
-def test_friends_must_finish_three_days():
-    # Decided 2026-11-17: a friend counts after 3 days; nov results on 11 Dec (extended 2026-11-29)
-    assert R.REFERRAL_FRIEND_DAYS == 3
+def test_friends_must_finish_one_day():
+    # Decided 2026-12-09: a friend counts after any one day (was 3); nov results on 13 Dec
+    assert R.REFERRAL_FRIEND_DAYS == 1
     assert R.REFERRAL_AWARD_MIN == 3
-    assert R.contest_results_on("nov") == "2026-12-11"
+    assert R.contest_results_on("nov") == "2026-12-13"

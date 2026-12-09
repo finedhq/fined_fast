@@ -208,12 +208,12 @@ def _my_referrals(email: str, extra: list) -> dict:
     counted = sum(1 for p in extra if p.get("kind") == "referral")
     rejected = sum(1 for p in extra if p.get("kind") == "referral_rejected")
     return {"code": code, "joined": joined, "counted": counted, "pending": max(0, joined - counted - rejected),
-            "points_each": 10, "cap": 20, "contest": contest_f.result()}
+            "points_each": 10, "contest": contest_f.result()}
 
 
 def _my_contest(code: Optional[str]) -> dict:
     """My standing in the referral contest running now (migration 014):
-    friends who count so far (finished 3 days, migration 015), friends who
+    friends who count so far (finished any one day, migration 024), friends who
     joined, and my rank, before the manual checks."""
     key = R.contest_at(_now())
     empty = {"key": key, "friends": 0, "joined": 0, "rank": None, "minimum": R.REFERRAL_AWARD_MIN,
@@ -994,7 +994,7 @@ async def my_standing(user: AuthUser = Depends(get_current_user)):
 @router.get("/referrals/leaderboard")
 async def referral_leaderboard(contest: Optional[str] = None, user: AuthUser = Depends(get_current_user)):
     """The Avalanche Award race (owner 2026-12-03: show a referral leaderboard):
-    everyone's counted friends in one referral contest ('nov' = by 10 Dec,
+    everyone's counted friends in one referral contest ('nov' = by 12 Dec,
     'dec' = 1-30 Dec; default the one running now), top 50, names as on the
     other boards. Members only. Standings before the manual checks."""
     key = contest or R.contest_at(_now())
@@ -1039,8 +1039,8 @@ async def ecp_referrals(user: AuthUser = Depends(get_current_user)):
 @router.get("/partners/{partner}/referrals")
 async def partner_referrals(partner: str, user: AuthUser = Depends(get_current_user)):
     """A partner club's referral prize: the member who brings in the most
-    friends by 10 Dec wins it. A friend counts once they joined with your link
-    and finished Days 1, 2 and 3 by the end of 10 Dec (the 'nov' contest,
+    friends by 12 Dec wins it. A friend counts once they joined with your link
+    and finished any one day by the end of 12 Dec (the 'nov' contest,
     migration 018). That club's members (and admins) only; checked by hand
     before it's paid."""
     key = E.partner_key(partner)

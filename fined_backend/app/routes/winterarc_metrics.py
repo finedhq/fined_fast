@@ -105,11 +105,11 @@ async def winterarc_metrics(user: AuthUser = Depends(require_admin)):
 @router.get("/referral-contest")
 async def referral_contest(contest: Optional[str] = None, ecp: bool = False, partner: Optional[str] = None,
                            user: AuthUser = Depends(require_admin)):
-    """A top-referrer contest (migration 014): 'nov' (by 10 Dec, extended from 30 Nov) or 'dec'
+    """A top-referrer contest (migration 014): 'nov' (by 12 Dec, extended from 30 Nov) or 'dec'
     (1-30 Dec); the one running now if not given. A friend counts when they
     joined with the link inside the contest's dates and have a FinEd account
     (same email) by its close, and has finished 3 days of the challenge
-    (migration 018: Days 1-3 by 10 Dec for 'nov', any 3 by 30 Dec for 'dec'). Ranked by count, then who got there first; only
+    (migration 024: any one day by 12 Dec for 'nov', any one day by 30 Dec for 'dec'). Ranked by count, then who got there first; only
     referrers with at least 5 friends can win. Checked by hand before payment."""
     key = contest or R.contest_at(datetime.now(timezone.utc))
     if key not in dict(R.REFERRAL_CONTESTS):

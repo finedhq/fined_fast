@@ -1,5 +1,5 @@
 // Admin: WinterArc referral checks. A referral can be approved (+10 to the
-// referrer, at most 20) once the friend has finished Day 3. Flags are reasons
+// referrer, no cap) once the friend has finished any one day. Flags are reasons
 // to look closely; none of them blocks anything. Rejections need a reason
 // and can be undone; approved points are taken back with a -10 grant on the
 // referrer (People page).
@@ -10,13 +10,13 @@ import WinterArcAdminShell, { Loading, Notice } from "./WinterArcAdminShell";
 
 const FILTERS = [
   ["ready", "Ready to check"],
-  ["waiting", "Waiting for Day 3"],
+  ["waiting", "Waiting for a finished day"],
   ["approved", "Approved"],
   ["rejected", "Rejected"],
   ["flagged", "Flagged"],
   ["all", "All"],
 ];
-const LABEL = { ready: "Ready to check", waiting: "Waiting for Day 3", approved: "Approved", rejected: "Rejected" };
+const LABEL = { ready: "Ready to check", waiting: "Waiting for a finished day", approved: "Approved", rejected: "Rejected" };
 const PILL = { ready: "ok", approved: "live", rejected: "bad" };
 
 export default function AdminWinterArcReferrals() {
@@ -60,7 +60,7 @@ export default function AdminWinterArcReferrals() {
   return (
     <WinterArcAdminShell
       title="Referral checks"
-      lede={`A referral earns the referrer +${data?.points ?? 10} points (up to ${data?.cap ?? 20}) once the friend finishes Day 3 and you approve it. Flags are reasons to look closely; they don't block anything. The ₹500 Avalanche Award is on the Numbers page.`}
+      lede={`A referral earns the referrer +${data?.points ?? 10} points (no limit) once the friend finishes any one day and you approve it. Flags are reasons to look closely; they don't block anything. The ₹500 Avalanche Award is on the Numbers page.`}
     >
       {notice && <Notice kind={notice.ok ? "ok" : "bad"}>{notice.message}</Notice>}
 

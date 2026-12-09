@@ -238,7 +238,7 @@ function Scoring() {
     { Icon: PiTargetBold, tone: "gold", title: `${W.pointsPerQuestion} points per right answer`, body: "Full points on your first try. Each retry earns a little less.", show: true },
     { Icon: PiArrowCounterClockwiseBold, tone: "blue", title: `${W.startingResets} streak resets`, body: "Missed a day? Use a reset to repair your streak.", show: W.show.resets },
     { Icon: PiTrophyBold, tone: "purple", title: "Day 30 finale", body: `A final quiz worth ${W.finalePoints} points.`, show: true },
-    { Icon: PiUsersThreeBold, tone: "green", title: `+${W.referralPoints} per friend`, body: `When a friend you invite finishes Day 3. Up to ${W.referralCap}.`, show: W.show.referrals },
+    { Icon: PiUsersThreeBold, tone: "green", title: `+${W.referralPoints} per friend`, body: `When a friend you invite finishes any one day. No limit.`, show: W.show.referrals },
   ].filter((f) => f.show);
 
   return (
@@ -409,10 +409,10 @@ function Faqs() {
         <Faq q="Do I need to know about finance already?">No. It starts from the basics and builds up over the month.</Faq>
         {W.show.referrals && (
           <Faq q="How do referrals work?">
-            After you join, you get your own link. When a friend joins with it and finishes Day 3, you earn{" "}
-            {W.referralPoints} points (up to {W.referralCap} friends), once a quick check is done.
+            After you join, you get your own link. When a friend joins with it and finishes any one day, you earn{" "}
+            {W.referralPoints} points, with no limit on friends, once a quick check is done.
             {W.show.referralContest &&
-              ` On top of that, the ${W.referralAwardName} gives ${W.referralContestPrize} to whoever brings in the most friends (at least ${W.referralAwardMin}), twice: once for friends who join by 10 Dec (extended from 30 Nov), and again for friends who join from 1 to 30 Dec.`}
+              ` On top of that, the ${W.referralAwardName} gives ${W.referralContestPrize} to whoever brings in the most friends (at least ${W.referralAwardMin}), twice: once for friends who join by 12 Dec (extended from 30 Nov), and again for friends who join from 1 to 30 Dec.`}
           </Faq>
         )}
         {W.show.certificate && (
