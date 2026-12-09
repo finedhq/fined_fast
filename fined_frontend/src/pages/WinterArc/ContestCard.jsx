@@ -40,7 +40,7 @@ export default function ContestCard({ compact = false, standing = null }) {
         {standing && (
           <p className="wa-race-standing">
             {standing.joined
-              ? `You: ${standing.joined} ${standing.joined === 1 ? "friend" : "friends"} joined, ${standing.friends} finished 3 days${standing.friends && standing.rank ? `, #${standing.rank} right now` : ""}.`
+              ? `You: ${standing.joined} ${standing.joined === 1 ? "friend" : "friends"} joined, ${standing.friends} finished a day${standing.friends && standing.rank ? `, #${standing.rank} right now` : ""}.`
               : "You haven't brought anyone in yet. Your link is below."}
           </p>
         )}

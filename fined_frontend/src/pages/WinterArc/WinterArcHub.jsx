@@ -278,7 +278,7 @@ function Invite({ r }) {
       <h3 id="wa-invite-title">Invite friends</h3>
       <ContestCard compact standing={r.contest} />
       <p className="wa-side-note wa-invite-note">
-        In the challenge, each friend who finishes Day 3 earns you +{r.points_each} points (up to {r.cap} friends).
+        In the challenge, each friend who finishes any one day earns you +{r.points_each} points, with no limit.
       </p>
       <div className="wa-invite-link">
         <code>{link}</code>

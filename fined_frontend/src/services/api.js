@@ -617,7 +617,7 @@ export function getWinterArcMetrics() {
   return request("/winterarc/admin/metrics");
 }
 
-// partner: a partner club key for that club's referral prize (to 10 Dec)
+// partner: a partner club key for that club's referral prize (to 12 Dec)
 export function getWinterArcReferralContest(contest, partner = null) {
   const q = new URLSearchParams();
   if (contest) q.set("contest", contest);
@@ -649,7 +649,7 @@ export function getWinterArcStanding() {
   return request("/winterarc/standing");
 }
 
-// A partner club's referral prize (most friends by 10 Dec), its members only
+// A partner club's referral prize (most friends by 12 Dec), its members only
 // The Avalanche Award race for everyone: one referral contest ('nov' or
 // 'dec'; empty = the one running now), top 50 by friends who count.
 export function getWinterArcReferralBoard(contest) {

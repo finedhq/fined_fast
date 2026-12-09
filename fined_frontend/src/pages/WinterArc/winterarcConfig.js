@@ -37,13 +37,12 @@ export const WINTERARC = {
   finalRulesDate: "27 Nov 2026",
   residency: "India",
   referralPoints: 10,
-  referralCap: 20,
   // Referral contests (DECIDED: Nov one 2026-11-11, Dec one 2026-11-15). Each
   // counts friends brought in during its own window; the top referrer wins.
-  // Nov one extended from 30 Nov to 10 Dec on 2026-11-29 (overlaps Dec 1-10).
+  // Nov one extended from 30 Nov to 12 Dec on 2026-11-29, then to 12 Dec on 2026-12-09 (overlaps Dec 1-12).
   referralContests: [
-    { key: "nov", name: "Pre-launch referral contest", prize: "₹500", closes: "10 Dec 2026, 11:59 pm IST", endsAt: "2026-12-10T23:59:59+05:30", friendDays: "Days 1, 2 and 3 by 10 Dec", results: "11 Dec 2026", extended: "Extended from 30 Nov to 10 Dec" },
-    { key: "dec", name: "December referral contest", prize: "₹500", opens: "1 Dec 2026", closes: "30 Dec 2026, 11:59 pm IST", endsAt: "2026-12-30T23:59:59+05:30", friendDays: "any 3 days by 30 Dec", results: "31 Dec 2026" },
+    { key: "nov", name: "Pre-launch referral contest", prize: "₹500", closes: "12 Dec 2026, 11:59 pm IST", endsAt: "2026-12-12T23:59:59+05:30", friendDays: "any one day by 12 Dec", results: "13 Dec 2026", extended: "Extended to 12 Dec" },
+    { key: "dec", name: "December referral contest", prize: "₹500", opens: "1 Dec 2026", closes: "30 Dec 2026, 11:59 pm IST", endsAt: "2026-12-30T23:59:59+05:30", friendDays: "any one day by 30 Dec", results: "31 Dec 2026" },
   ],
   referralContestPrize: "₹500",
   // The referral prize's name, and the fewest friends needed to win it

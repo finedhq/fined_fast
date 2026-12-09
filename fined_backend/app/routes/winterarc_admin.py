@@ -42,8 +42,7 @@ ANSWERS = "winterarc_answers"
 PAGE = 1000
 
 REFERRAL_POINTS = 10
-REFERRAL_CAP = 20
-REFERRAL_DAY = 3
+# No cap on referrals, and a friend counts after finishing any one day (2026-12-09)
 BURST_COUNT = 5
 BURST_WINDOW = timedelta(hours=1)
 # Common throwaway-inbox domains (not complete; the manual check is the backstop)
@@ -112,24 +111,24 @@ def _canon(row: dict) -> str:
     return row.get("email_canonical") or canonical_email(row.get("email"))
 
 
-def _day_done_emails(day: int, emails: list) -> set:
-    """Which of these people have finished every question of `day`."""
+def _day_done_emails(emails: list) -> set:
+    """Which of these people have finished every question of at least one day."""
     course = days_api._course()
-    module = days_api._modules(course["id"]).get(day) if course else None
-    if not module or not emails:
+    modules = days_api._modules(course["id"]) if course else {}
+    if not modules or not emails:
         return set()
-    total = days_api._question_counts([module["id"]]).get(module["id"], 0)
-    if not total:
-        return set()
+    totals = days_api._question_counts([m["id"] for m in modules.values()])
     done = {}
     for i in range(0, len(emails), 200):
-        res = supabase.from_(ANSWERS).select("email").eq("module_id", module["id"]).eq("finished", True).in_("email", emails[i:i + 200]).execute()
+        res = (supabase.from_(ANSWERS).select("email, module_id").in_("module_id", list(totals))
+               .eq("finished", True).in_("email", emails[i:i + 200]).execute())
         for r in res.data or []:
-            done[r["email"]] = done.get(r["email"], 0) + 1
-    return {e for e, n in done.items() if n >= total}
+            key = (r["email"], r["module_id"])
+            done[key] = done.get(key, 0) + 1
+    return {e for (e, m), n in done.items() if n >= totals.get(m, 0) > 0}
 
 
-def referral_flags(friend: dict, owner: Optional[dict], same_code: list, inbox_count: dict, owner_approved: int) -> list:
+def referral_flags(friend: dict, owner: Optional[dict], same_code: list, inbox_count: dict) -> list:
     """Reasons to look closely at a referral (none of them blocks it)."""
     flags = []
     if not owner:
@@ -149,8 +148,6 @@ def referral_flags(friend: dict, owner: Optional[dict], same_code: list, inbox_c
         near = sum(1 for f in same_code if (t := _when(f.get("created_at"))) and abs(t - at) <= BURST_WINDOW)
         if near >= BURST_COUNT:
             flags.append(f"{near} sign-ups on this code within an hour of each other.")
-    if owner_approved >= REFERRAL_CAP:
-        flags.append(f"The referrer already has {REFERRAL_CAP} approved referrals (the cap).")
     if owner.get("disqualified_at"):
         flags.append("The referrer is disqualified.")
     if friend.get("disqualified_at"):
@@ -158,7 +155,7 @@ def referral_flags(friend: dict, owner: Optional[dict], same_code: list, inbox_c
     return flags
 
 
-def build_referrals(rows: list, decisions: list, day3_done: set) -> list:
+def build_referrals(rows: list, decisions: list, day_done: set) -> list:
     """Every referral on the list with its status and flags, newest first."""
     by_code = {r["referral_code"]: r for r in rows if r.get("referral_code")}
     inbox_count = {}
@@ -168,12 +165,7 @@ def build_referrals(rows: list, decisions: list, day3_done: set) -> list:
     for r in rows:
         if r.get("referred_by_code"):
             friends_of.setdefault(r["referred_by_code"], []).append(r)
-    decided = {}
-    approved = {}
-    for d in decisions:
-        decided[d["ref"]] = d
-        if d["kind"] == "referral":
-            approved[d["email"].lower()] = approved.get(d["email"].lower(), 0) + 1
+    decided = {d["ref"]: d for d in decisions}
 
     out = []
     for code, friends in friends_of.items():
@@ -184,7 +176,7 @@ def build_referrals(rows: list, decisions: list, day3_done: set) -> list:
             if d:
                 state = "approved" if d["kind"] == "referral" else "rejected"
             else:
-                state = "ready" if f["email"].lower() in day3_done else "waiting"
+                state = "ready" if f["email"].lower() in day_done else "waiting"
             out.append({
                 "friend_id": f["id"],
                 "friend_name": f.get("name"),
@@ -197,7 +189,7 @@ def build_referrals(rows: list, decisions: list, day3_done: set) -> list:
                 "referrer_email": owner["email"] if owner else None,
                 "status": state,
                 "decided_reason": d.get("reason") if d else None,
-                "flags": referral_flags(f, owner, friends, inbox_count, approved.get((owner or {}).get("email", "").lower(), 0)),
+                "flags": referral_flags(f, owner, friends, inbox_count),
             })
     out.sort(key=lambda r: r["joined_at"] or "", reverse=True)
     return out
@@ -229,12 +221,12 @@ async def list_referrals(user: AuthUser = Depends(require_admin)):
                           + _all(POINTS, "email, kind, ref, reason, created_at", kind="referral_rejected")),
     )
     friend_emails = [r["email"].lower() for r in rows if r.get("referred_by_code")]
-    day3 = await asyncio.to_thread(_day_done_emails, REFERRAL_DAY, friend_emails)
-    referrals = build_referrals(rows, decisions, day3)
+    day_done = await asyncio.to_thread(_day_done_emails, friend_emails)
+    referrals = build_referrals(rows, decisions, day_done)
     counts = {}
     for r in referrals:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
-    return {"counts": counts, "referrals": referrals, "points": REFERRAL_POINTS, "cap": REFERRAL_CAP}
+    return {"counts": counts, "referrals": referrals, "points": REFERRAL_POINTS}
 
 
 @router.post("/referrals/decide")
@@ -271,12 +263,9 @@ async def decide_referral(body: DecideRequest, user: AuthUser = Depends(require_
         raise HTTPException(status.HTTP_409_CONFLICT, "The referrer is disqualified.")
     if friend.get("disqualified_at"):
         raise HTTPException(status.HTTP_409_CONFLICT, "This friend is disqualified.")
-    done = await asyncio.to_thread(_day_done_emails, REFERRAL_DAY, [friend["email"].lower()])
+    done = await asyncio.to_thread(_day_done_emails, [friend["email"].lower()])
     if not done:
-        raise HTTPException(status.HTTP_409_CONFLICT, f"The friend hasn't finished Day {REFERRAL_DAY} yet.")
-    approved = await asyncio.to_thread(lambda: supabase.from_(POINTS).select("id").eq("email", owner["email"].lower()).eq("kind", "referral").execute().data or [])
-    if len(approved) >= REFERRAL_CAP:
-        raise HTTPException(status.HTTP_409_CONFLICT, f"The referrer already has {REFERRAL_CAP} approved referrals.")
+        raise HTTPException(status.HTTP_409_CONFLICT, "The friend hasn't finished a day yet.")
     reason = (body.reason or "").strip() or f"Referred {friend.get('name') or 'a friend'}"
     try:
         await asyncio.to_thread(_write_points, owner["email"], "referral", REFERRAL_POINTS, reason, user, ref)

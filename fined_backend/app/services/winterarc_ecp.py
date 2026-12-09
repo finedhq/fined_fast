@@ -10,7 +10,7 @@
 # No new tables or views. The ECP boards are the normal boards (day, week,
 # final), cut down to ECP members and ranked among themselves with the same
 # order and ties. The ECP referral prize is the 'nov' referral contest (friend
-# joins with the link by 10 Dec and finishes Days 1-3 by the end of 10 Dec,
+# joins with the link by 12 Dec and finishes any one day by the end of 12 Dec,
 # migration 018), cut down to ECP referrers.
 #
 # Partner clubs (2026-11-30): FCC, VJTI gets exactly the same perks as E-Cell
@@ -26,7 +26,7 @@ PARTNERS = {
     "fcc_vjti": {"label": "FCC, VJTI", "name": "FCC VJTI"},
 }
 ALIASES = {"ecp": "ecell_rbu"}  # older links and clients say board=ecp
-REFERRAL_CONTEST = "nov"      # closes 10 Dec 2026, 11:59 pm IST
+REFERRAL_CONTEST = "nov"      # closes 12 Dec 2026, 11:59 pm IST
 REFERRAL_PRIZE = "₹500"
 REFERRAL_MIN = 1              # the proposal names no minimum: most friends wins
 WAITLIST = "winterarc_waitlist"

@@ -15,7 +15,7 @@
 // plus the club's referral prize. Only that club's members see the switch.
 //
 // Referrals tab (owner 2026-12-03, replaces "own standing only"): the
-// Avalanche Award race for everyone, one contest at a time (by 10 Dec, or
+// Avalanche Award race for everyone, one contest at a time (by 12 Dec, or
 // 1-30 Dec), ranked by friends who count. On a club board the tab shows that
 // club's own referral race instead.
 import { useEffect, useRef, useState } from "react";
@@ -46,7 +46,7 @@ const makeTabs = (day) => [
 // The referral contest running now (the last one once both have closed)
 const liveContest = () =>
   (W.referralContests.find((c) => Date.now() < Date.parse(c.endsAt)) || W.referralContests.at(-1)).key;
-const CONTEST_TABS = { nov: "By 10 Dec", dec: "1-30 Dec" };
+const CONTEST_TABS = { nov: "By 12 Dec", dec: "1-30 Dec" };
 // The small line under someone's points: what breaks their ties on this board
 const subLine = (r) => (r.questions != null ? `${r.first_try_right ?? 0} first try` : `${r.on_time_days ?? 0} on time`);
 const MEDALS = ["gold", "silver", "bronze"];
@@ -195,7 +195,7 @@ function PartnerReferrals({ club }) {
           <p className="wa-lb-kicker"><PiFlagCheckeredFill aria-hidden="true" /> {club.name} referral race</p>
           <h2 id="wa-lb-race-title">Bring the most friends by {shortDate(data.closes_at)}</h2>
           <p>
-            A friend counts once they join with your link and finish Days 1, 2 and 3 by {shortDate(data.closes_at)}.
+            A friend counts once they join with your link and finish any one day by {shortDate(data.closes_at)}.
             Results on {shortDate(data.results_on)}.
           </p>
         </div>
@@ -273,7 +273,7 @@ function ReferralBoard({ data, contest, setContest }) {
           </p>
         </div>
       </div>
-      <p className="wa-lb-race-overlap">A friend who joins between 1 and 10 Dec counts in both contests.</p>
+      <p className="wa-lb-race-overlap">A friend who joins between 1 and 12 Dec counts in both contests.</p>
       <div className="wa-lb-switch wa-lb-race-contests" role="group" aria-label="Which referral contest">
         {W.referralContests.map((x) => (
           <button key={x.key} type="button" aria-pressed={contest === x.key} className={contest === x.key ? "is-on" : ""} onClick={() => setContest(x.key)}>
@@ -284,7 +284,7 @@ function ReferralBoard({ data, contest, setContest }) {
       {!shown ? (
         <div className="wa-lb-skeleton is-short" />
       ) : shown.rows.length === 0 ? (
-        <p className="wa-lb-race-empty">No friend has finished 3 days yet. The first one puts you on top.</p>
+        <p className="wa-lb-race-empty">No friend has finished a day yet. The first one puts you on top.</p>
       ) : (
         <ol className="wa-lb-race-list" aria-label="Top referrers">
           {shown.rows.map((r) => (
@@ -381,7 +381,7 @@ function PointsGuide({ today }) {
             <li>
               <strong>Referrals</strong>
               <span>
-                +{W.referralPoints} for each friend who joins with your link and finishes Day 3 (up to {W.referralCap}), once
+                +{W.referralPoints} for each friend who joins with your link and finishes any one day (no limit), once
                 it's checked.
               </span>
             </li>
@@ -479,7 +479,7 @@ function Board() {
               {onReferrals
                 ? club
                   ? `${club.name}'s own referral prize, ranked among its members.`
-                  : `Most friends who join with your link and finish 3 days wins ${contestInfo.prize}.`
+                  : `Most friends who join with your link and finish any one day wins ${contestInfo.prize}.`
                 : club
                 ? `Same points as the main board, ranked among ${club.name} members only.`
                 : isToday

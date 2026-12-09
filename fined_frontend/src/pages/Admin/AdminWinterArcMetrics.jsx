@@ -80,7 +80,7 @@ export default function AdminWinterArcMetrics() {
   const [contest, setContest] = useState(null);
   // Which contest to show: the one running now (null) or a chosen one
   const [contestKey, setContestKey] = useState(null);
-  // A partner club's referral prize (most friends by 10 Dec, that club's referrers only)
+  // A partner club's referral prize (most friends by 12 Dec, that club's referrers only)
   const [contestPartner, setContestPartner] = useState(null);
   const [error, setError] = useState("");
 
@@ -164,24 +164,24 @@ export default function AdminWinterArcMetrics() {
 
       <section className="adm-card">
         <div className="adm-card-head">
-          <h2>{club ? `${club.name} referral prize (₹500, ${club.name} members, to 10 Dec)` : "Avalanche Award (₹500 each contest)"}</h2>
+          <h2>{club ? `${club.name} referral prize (₹500, ${club.name} members, to 12 Dec)` : "Avalanche Award (₹500 each contest)"}</h2>
           {contest?.rows?.length > 0 && (
             <CsvButton
-              onClick={() => download(`winterarc-referral-contest-${club ? `${club.key}-` : ""}${contest.contest}-${stamp}.csv`, ["Rank", "Code", "Referrer", "Joined", "Counted (3 days)", `Eligible (${min}+)`, "Leading", "Reached that count at"], contest.rows.map((r) => [r.rank, r.code, r.referrer_name, r.joined, r.referrals, r.eligible ? "yes" : "no", r.leading ? "yes" : "", r.reached_at]))}
+              onClick={() => download(`winterarc-referral-contest-${club ? `${club.key}-` : ""}${contest.contest}-${stamp}.csv`, ["Rank", "Code", "Referrer", "Joined", "Counted (1 day)", `Eligible (${min}+)`, "Leading", "Reached that count at"], contest.rows.map((r) => [r.rank, r.code, r.referrer_name, r.joined, r.referrals, r.eligible ? "yes" : "no", r.leading ? "yes" : "", r.reached_at]))}
             />
           )}
         </div>
         <div className="adm-seg" role="group" aria-label="Contest">
-          {[["nov", "By 10 Dec"], ["dec", "1–30 Dec"]].map(([k, l]) => (
+          {[["nov", "By 12 Dec"], ["dec", "1–30 Dec"]].map(([k, l]) => (
             <button key={k} type="button" className={!club && contest?.contest === k ? "on" : ""} aria-pressed={!club && contest?.contest === k} onClick={() => { setContestPartner(null); setContestKey(k); }}>{l}</button>
           ))}
           {PARTNERS.map((p) => (
-            <button key={p.key} type="button" className={contestPartner === p.key ? "on" : ""} aria-pressed={contestPartner === p.key} onClick={() => setContestPartner(p.key)}>{p.name} only (to 10 Dec)</button>
+            <button key={p.key} type="button" className={contestPartner === p.key ? "on" : ""} aria-pressed={contestPartner === p.key} onClick={() => setContestPartner(p.key)}>{p.name} only (to 12 Dec)</button>
           ))}
         </div>
         <p className="adm-note" style={{ margin: "10px 0 12px" }}>
           Counts a friend who joined with the referral link inside the contest's dates and has a FinEd account with the same
-          email by its close, and has then finished 3 full days ({contest?.contest === "dec" ? "any 3 by 30 Dec" : "Days 1-3 by 10 Dec"}; results {contest?.results_on}). "Joined" is everyone who signed up with the link. Only referrers with at least {min} friends can win; the leader among them is
+          email by its close, and has then finished any one full day ({contest?.contest === "dec" ? "by 30 Dec" : "by 12 Dec"}; results {contest?.results_on}). "Joined" is everyone who signed up with the link. Only referrers with at least {min} friends can win; the leader among them is
           highlighted. Ties go to whoever reached the count first. Check the winner by hand before paying.
         </p>
         {!contest ? null : contest.failed ? (
@@ -191,7 +191,7 @@ export default function AdminWinterArcMetrics() {
         ) : (
           <div className="adm-table-scroll">
             <table className="adm-table">
-              <thead><tr><th>Rank</th><th>Code</th><th>Referrer</th><th className="num">Joined</th><th className="num">Counted (3 days)</th><th>Eligible</th></tr></thead>
+              <thead><tr><th>Rank</th><th>Code</th><th>Referrer</th><th className="num">Joined</th><th className="num">Counted (1 day)</th><th>Eligible</th></tr></thead>
               <tbody>
                 {contest.rows.map((r) => (
                   <tr key={r.code} className={r.leading ? "is-lead" : ""}>
