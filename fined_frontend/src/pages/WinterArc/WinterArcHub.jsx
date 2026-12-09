@@ -14,6 +14,7 @@ import {
 } from "react-icons/pi";
 import { WINTERARC as W, dayInfo, isBeforeStart, winterarcLink } from "./winterarcConfig";
 import ContestCard from "./ContestCard";
+import ReferralRush, { RUSH_NAME, RUSH_POINTS } from "./ReferralRush";
 import { getMyWinterArcRewards, getWinterArcMe, getWinterArcStanding, spendWinterArcReset } from "../../services/api";
 import "./WinterArcRewards.css";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
@@ -260,9 +261,11 @@ function Resets({ resets, busy, msg, onRepair }) {
 
 function Invite({ r }) {
   const [copied, setCopied] = useState(false);
+  const [t] = useState(Date.now);
   if (!r?.code || !W.show.referrals) return null;
   // Shown on screen without tags so it stays readable; copied and shared with them
   const link = `${SITE}/winterarc?ref=${r.code}`;
+  const rushOn = t >= Date.parse("2026-12-09T09:00:00+05:30") && t <= Date.parse("2026-12-12T23:59:59+05:30");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(winterarcLink({ code: r.code, source: "link", medium: "invite" }));
@@ -279,6 +282,7 @@ function Invite({ r }) {
       <ContestCard compact standing={r.contest} />
       <p className="wa-side-note wa-invite-note">
         In the challenge, each friend who finishes any one day earns you +{r.points_each} points, with no limit.
+        {rushOn && <> Friends who join from 9 Dec, 9 AM to 12 Dec earn you {RUSH_POINTS} in the {RUSH_NAME} instead.</>}
       </p>
       <div className="wa-invite-link">
         <code>{link}</code>
@@ -420,7 +424,7 @@ function Hub() {
                 <strong>🏆 You've won {won.length === 1 ? won[0].prize : `${won.length} prizes`}!</strong>{" "}
                 {needsNumber
                   ? "Leave your number so our team can contact you."
-                  : `Our team will call you${callOn ? ` on your number ${callOn}` : ""} to arrange payment.`}
+                  : `Our team will call you${callOn ? ` on your number ${callOn}` : ""} about it.`}
               </p>
               <Link className="wa-btn wa-btn-primary wa-btn-small" to="/winterarc/rewards">
                 {needsNumber ? "Claim your prize" : "See your prize"}
@@ -450,6 +454,7 @@ function Hub() {
         <div className="wa-app-grid">
           <div className="wa-app-main">
             {today ? <Today day={today} now={now} /> : <BeforeStart opensAt={data.days[0].opens_at} />}
+            <ReferralRush />
             <Month days={data.days} weekPoints={data.week_points} today={data.today} />
           </div>
           <aside className="wa-app-side">

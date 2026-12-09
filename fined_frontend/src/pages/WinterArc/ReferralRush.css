@@ -1,0 +1,143 @@
+/* Referral Rush card on the WinterArc hub. Uses the .wa tokens (WinterArcLanding.css).
+   Kept compact: title and points share a row, art panels are short, the
+   cost sits in the bar label, and the share buttons share a row with the note. */
+.wa-rush {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 20px 16px;
+  border-radius: 20px;
+  border: 1.5px solid var(--wa-purple-border);
+  background:
+    radial-gradient(120% 80% at 100% 0, rgba(255, 182, 0, 0.16), transparent 60%),
+    var(--wa-white);
+  box-shadow: var(--wa-shadow);
+  animation: wa-rise 0.6s var(--wa-ease) both;
+}
+
+/* ---------- Header: title left, points right ---------- */
+.wa-rush-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px 20px; }
+.wa .wa-rush-kicker {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0 0 6px;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--wa-purple); color: var(--wa-white);
+  font-family: var(--wa-action); font-size: 0.74rem; font-weight: 800;
+}
+.wa .wa-rush h2 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.55rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+.wa .wa-rush-lede { margin: 4px 0 0; color: var(--wa-ink-2); font-size: 0.9rem; line-height: 1.4; }
+.wa-rush-lede strong { color: var(--wa-purple); white-space: nowrap; }
+.wa-rush-score { text-align: right; }
+.wa .wa-rush-points { margin: 0; display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; }
+.wa-rush-points strong { font-family: var(--wa-display); font-size: 2.2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: var(--wa-purple); }
+.wa-rush-points span { font-weight: 700; font-size: 0.9rem; color: var(--wa-ink-3); }
+.wa .wa-rush-friends { margin: 4px 0 0; font-size: 0.78rem; font-weight: 700; color: var(--wa-ink-3); white-space: nowrap; }
+
+/* ---------- Vouchers ---------- */
+.wa-rush-vouchers { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wa-rush-voucher {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 0 12px 10px; border-radius: 14px; overflow: hidden;
+  border: 1.5px solid var(--wa-border); background: var(--wa-bg);
+}
+.wa-rush-voucher.is-ready { border-color: var(--wa-amber); background: var(--wa-gold-tint); }
+.wa-rush-voucher.is-redeemed { border-color: var(--wa-green); background: var(--wa-green-tint); }
+
+.wa-rush-bar {
+  position: relative; height: 12px; border-radius: 999px; overflow: hidden;
+  background: var(--wa-ice); border: 1.5px solid var(--wa-ice-2);
+}
+.wa-rush-fill {
+  position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px;
+  background: linear-gradient(90deg, var(--wa-electric), var(--wa-purple));
+  transition: width 1.1s var(--wa-ease);
+}
+.wa-rush-fill::after { /* a light sweep across the filled part */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%) 0 0 / 250% 100%;
+  animation: wa-rush-sweep 2.4s ease-in-out infinite;
+}
+.is-ready .wa-rush-fill { background: linear-gradient(90deg, var(--wa-amber), var(--wa-gold)); }
+.is-redeemed .wa-rush-fill { background: var(--wa-green); }
+.is-redeemed .wa-rush-fill::after, .is-sold_out .wa-rush-fill::after { animation: none; }
+@keyframes wa-rush-sweep { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+
+.wa-rush-voucher-foot { min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.wa .wa-rush-bar-label { margin: 0; font-family: var(--wa-action); font-weight: 700; font-size: 0.82rem; color: var(--wa-ink-3); white-space: nowrap; }
+.wa-rush-bar-label strong { color: var(--wa-ink); font-weight: 800; }
+.wa .wa-rush-left, .wa .wa-rush-gone, .wa .wa-rush-done { margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--wa-ink-3); }
+.wa .wa-rush-done { color: var(--wa-green); display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.wa-rush-done a { color: var(--wa-green); }
+.wa-rush-voucher .wa-btn-small { padding: 7px 14px; font-size: 0.85rem; }
+.wa-rush-confirm { display: grid; gap: 6px; width: 100%; }
+.wa .wa-rush-confirm p { margin: 0; font-size: 0.82rem; font-weight: 700; color: var(--wa-ink-2); }
+.wa-rush-confirm div { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.wa .wa-rush-msg { margin: 10px 0 0; font-size: 0.88rem; font-weight: 700; color: var(--wa-green); }
+.wa .wa-rush-msg.is-error { color: var(--wa-red); }
+
+/* ---------- Bottom: share buttons + the short note ---------- */
+.wa-rush-bottom { display: flex; align-items: center; gap: 8px 14px; margin-top: 12px; flex-wrap: wrap; }
+.wa-rush-share { display: flex; gap: 8px; flex-shrink: 0; }
+.wa-rush-share .wa-btn-small { padding: 7px 14px; font-size: 0.85rem; }
+.wa .wa-rush-fine { flex: 1 1 260px; margin: 0; font-size: 0.74rem; line-height: 1.45; color: var(--wa-ink-3); }
+.wa-rush-fine a { color: var(--wa-purple); font-weight: 700; }
+
+/* ---------- Voucher art: the brands' own images ---------- */
+.rush-art-wrap { position: relative; margin: 0 -12px; overflow: hidden; }
+.rush-art { position: relative; height: 136px; }
+.wa .rush-art-line { position: relative; margin: 0; display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 11px; border-radius: 999px; font-family: var(--wa-display); white-space: nowrap; }
+.rush-art-line strong { font-size: 0.95rem; font-weight: 800; letter-spacing: -0.01em; }
+.rush-art-line span { font-family: var(--wa-action); font-size: 0.76rem; font-weight: 800; }
+
+/* Aguafuel: black like its own creative; bottles left, logo and offer right */
+.rush-art-aguafuel {
+  display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 12px;
+  background: radial-gradient(80% 90% at 35% 50%, #2A2A2E 0%, #0E0E10 75%);
+}
+.rush-bottles { display: flex; gap: 6px; height: 108px; flex-shrink: 0; }
+.rush-bottles img { height: 100%; width: auto; border-radius: 10px; border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.7); }
+.rush-art-side { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
+.rush-art-aguafuel .rush-art-logo { display: block; height: 15px; width: auto; }
+.wa .rush-art-aguafuel .rush-art-line { flex-direction: column; gap: 0; padding: 5px 11px; border-radius: 12px; background: var(--wa-white); color: var(--wa-ink); }
+.rush-art-aguafuel .rush-art-line span { color: #D7263D; }
+
+/* Imagicaa: the park image (it has the logo); the offer over the sky */
+.rush-art-imagicaa { background: #10306F; }
+.rush-art-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; }
+.wa .rush-art-imagicaa .rush-art-line { position: absolute; top: 8px; left: 8px; background: var(--wa-amber); color: var(--wa-ink); box-shadow: 2px 2px 0 0 var(--wa-ink); }
+
+/* Motion: the bottles bob, the park image drifts slowly */
+.rush-bottles img:first-child { animation: rush-bob-l 3.6s ease-in-out infinite; }
+.rush-bottles img:last-child { animation: rush-bob-r 3.6s ease-in-out -1.8s infinite; }
+.rush-art-photo { animation: rush-drift 14s ease-in-out infinite alternate; }
+@keyframes rush-bob-l { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(-4px); } }
+@keyframes rush-bob-r { 0%, 100% { transform: rotate(4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-4px); } }
+@keyframes rush-drift { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* Ready: a gold edge; redeemed / all claimed: a stamp across the art */
+.is-ready .rush-art-wrap::after { content: ""; position: absolute; inset: 0; border-bottom: 3px solid var(--wa-amber); pointer-events: none; }
+.is-sold_out .rush-art { filter: grayscale(1) brightness(0.8); }
+.rush-art-stamp {
+  position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-10deg);
+  padding: 5px 14px; border: 3px solid var(--wa-ink); border-radius: 8px;
+  background: rgba(255, 255, 255, 0.95); color: var(--wa-ink);
+  font: 800 0.95rem var(--wa-display); letter-spacing: 0.05em; text-transform: uppercase;
+  animation: wa-pop 0.4s var(--wa-ease) both;
+}
+.rush-art-stamp.is-done { border-color: var(--wa-green); color: var(--wa-green); }
+
+@media (max-width: 900px) {
+  .wa-rush { order: 1; }
+}
+@media (max-width: 600px) {
+  .wa-rush { padding: 16px 14px 14px; }
+  .wa-rush-top { grid-template-columns: minmax(0, 1fr); }
+  .wa-rush-score { text-align: left; }
+  .wa .wa-rush-points { justify-content: flex-start; }
+  .wa-rush-vouchers { grid-template-columns: 1fr; gap: 10px; }
+  .wa-rush-share { width: 100%; }
+  .wa-rush-share .wa-btn { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa-rush-fill { transition: none; }
+  .wa-rush-fill::after, .rush-bottles img, .rush-art-photo { animation: none; }
+}

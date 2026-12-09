@@ -1,8 +1,11 @@
 # WinterArc admin tools (needs migrations 008-012). Admins only.
 #
 #   Referral checks  every referral, its status and fraud flags; approve
-#                    (+10 to the referrer, at most 20) or reject. A referral
-#                    can be approved once the friend has finished Day 3.
+#                    (+10 to the referrer) or reject. A referral can be
+#                    approved once the friend has finished any one day.
+#                    Referral Rush friends (joined 9-12 Dec, migration 025)
+#                    must finish a day by the end of 12 Dec, and approving
+#                    one gives +10 Rush points instead (0 leaderboard points).
 #   People           search the list; one person's points, days, resets,
 #                    friends and history; grant or take back points (with a
 #                    reason), gift a reset, disqualify or reinstate.
@@ -33,6 +36,7 @@ from app.routes import winterarc_days as days_api
 from app.routes.winterarc import canonical_email
 from app.services import winterarc_ecp as E
 from app.services import winterarc_rules as R
+from app.services import winterarc_rush as RUSH
 
 router = APIRouter(prefix="/winterarc/admin", tags=["WinterArc"])
 
@@ -111,8 +115,9 @@ def _canon(row: dict) -> str:
     return row.get("email_canonical") or canonical_email(row.get("email"))
 
 
-def _day_done_emails(emails: list) -> set:
-    """Which of these people have finished every question of at least one day."""
+def _day_done_emails(emails: list, by: Optional[datetime] = None) -> set:
+    """Which of these people have finished every question of at least one day
+    (all of them by `by`, when given)."""
     course = days_api._course()
     modules = days_api._modules(course["id"]) if course else {}
     if not modules or not emails:
@@ -120,8 +125,11 @@ def _day_done_emails(emails: list) -> set:
     totals = days_api._question_counts([m["id"] for m in modules.values()])
     done = {}
     for i in range(0, len(emails), 200):
-        res = (supabase.from_(ANSWERS).select("email, module_id").in_("module_id", list(totals))
-               .eq("finished", True).in_("email", emails[i:i + 200]).execute())
+        q = (supabase.from_(ANSWERS).select("email, module_id").in_("module_id", list(totals))
+             .eq("finished", True).in_("email", emails[i:i + 200]))
+        if by is not None:
+            q = q.lte("finished_at", by.isoformat())
+        res = q.execute()
         for r in res.data or []:
             key = (r["email"], r["module_id"])
             done[key] = done.get(key, 0) + 1
@@ -155,8 +163,10 @@ def referral_flags(friend: dict, owner: Optional[dict], same_code: list, inbox_c
     return flags
 
 
-def build_referrals(rows: list, decisions: list, day_done: set) -> list:
-    """Every referral on the list with its status and flags, newest first."""
+def build_referrals(rows: list, decisions: list, day_done: set, rush_done: Optional[set] = None) -> list:
+    """Every referral on the list with its status and flags, newest first.
+    Referral Rush friends (rush=True) need a day done by the end of the Rush
+    (`rush_done`); one who missed it is 'late' and counts nowhere."""
     by_code = {r["referral_code"]: r for r in rows if r.get("referral_code")}
     inbox_count = {}
     for r in rows:
@@ -173,8 +183,14 @@ def build_referrals(rows: list, decisions: list, day_done: set) -> list:
         for f in friends:
             ref = f"referral:{_canon(f)}"
             d = decided.get(ref)
+            rush = RUSH.joined_in_window(f.get("created_at"))
             if d:
-                state = "approved" if d["kind"] == "referral" else "rejected"
+                state = "rejected" if d["kind"] == "referral_rejected" else "approved"
+            elif rush:
+                if f["email"].lower() in (rush_done or set()):
+                    state = "ready"
+                else:
+                    state = "late" if days_api._now() > RUSH.CLOSES else "waiting"
             else:
                 state = "ready" if f["email"].lower() in day_done else "waiting"
             out.append({
@@ -188,6 +204,7 @@ def build_referrals(rows: list, decisions: list, day_done: set) -> list:
                 "referrer_name": owner.get("name") if owner else None,
                 "referrer_email": owner["email"] if owner else None,
                 "status": state,
+                "rush": rush,
                 "decided_reason": d.get("reason") if d else None,
                 "flags": referral_flags(f, owner, friends, inbox_count),
             })
@@ -218,15 +235,22 @@ async def list_referrals(user: AuthUser = Depends(require_admin)):
     rows, decisions = await asyncio.gather(
         asyncio.to_thread(_all, WAITLIST, WAITLIST_COLUMNS),
         asyncio.to_thread(lambda: _all(POINTS, "email, kind, ref, reason, created_at", kind="referral")
+                          + _all(POINTS, "email, kind, ref, reason, created_at", kind=RUSH.KIND)
                           + _all(POINTS, "email, kind, ref, reason, created_at", kind="referral_rejected")),
     )
-    friend_emails = [r["email"].lower() for r in rows if r.get("referred_by_code")]
-    day_done = await asyncio.to_thread(_day_done_emails, friend_emails)
-    referrals = build_referrals(rows, decisions, day_done)
+    friends = [r for r in rows if r.get("referred_by_code")]
+    rush_emails = [r["email"].lower() for r in friends if RUSH.joined_in_window(r.get("created_at"))]
+    other_emails = [r["email"].lower() for r in friends if not RUSH.joined_in_window(r.get("created_at"))]
+    day_done, rush_done = await asyncio.gather(
+        asyncio.to_thread(_day_done_emails, other_emails),
+        asyncio.to_thread(_day_done_emails, rush_emails, RUSH.CLOSES),
+    )
+    referrals = build_referrals(rows, decisions, day_done, rush_done)
     counts = {}
     for r in referrals:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
-    return {"counts": counts, "referrals": referrals, "points": REFERRAL_POINTS}
+    return {"counts": counts, "referrals": referrals, "points": REFERRAL_POINTS,
+            "rush": {"opens": RUSH.OPENS.isoformat(), "closes": RUSH.CLOSES.isoformat(), "points": RUSH.POINTS_EACH}}
 
 
 @router.post("/referrals/decide")
@@ -241,7 +265,7 @@ async def decide_referral(body: DecideRequest, user: AuthUser = Depends(require_
         raise HTTPException(status.HTTP_409_CONFLICT, "The referral code belongs to nobody on the list.")
     ref = f"referral:{_canon(friend)}"
     existing = await asyncio.to_thread(lambda: supabase.from_(POINTS).select("id, kind").eq("ref", ref)
-                                       .in_("kind", ["referral", "referral_rejected"]).execute().data or [])
+                                       .in_("kind", ["referral", RUSH.KIND, "referral_rejected"]).execute().data or [])
 
     if body.decision == "undo":
         rejected = [e for e in existing if e["kind"] == "referral_rejected"]
@@ -263,15 +287,20 @@ async def decide_referral(body: DecideRequest, user: AuthUser = Depends(require_
         raise HTTPException(status.HTTP_409_CONFLICT, "The referrer is disqualified.")
     if friend.get("disqualified_at"):
         raise HTTPException(status.HTTP_409_CONFLICT, "This friend is disqualified.")
-    done = await asyncio.to_thread(_day_done_emails, [friend["email"].lower()])
+    rush = RUSH.joined_in_window(friend.get("created_at"))
+    done = await asyncio.to_thread(_day_done_emails, [friend["email"].lower()], RUSH.CLOSES if rush else None)
     if not done:
-        raise HTTPException(status.HTTP_409_CONFLICT, "The friend hasn't finished a day yet.")
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            "This Referral Rush friend didn't finish a day by the end of 12 Dec." if rush and days_api._now() > RUSH.CLOSES
+                            else "The friend hasn't finished a day yet.")
     reason = (body.reason or "").strip() or f"Referred {friend.get('name') or 'a friend'}"
+    # Referral Rush: +10 Rush points, kept apart from the leaderboard (0 points here)
+    kind, points = (RUSH.KIND, 0) if rush else ("referral", REFERRAL_POINTS)
     try:
-        await asyncio.to_thread(_write_points, owner["email"], "referral", REFERRAL_POINTS, reason, user, ref)
+        await asyncio.to_thread(_write_points, owner["email"], kind, points, reason, user, ref)
     except Exception:
         raise HTTPException(status.HTTP_409_CONFLICT, "This referral has already been decided.")
-    return {"ok": True, "status": "approved"}
+    return {"ok": True, "status": "approved", "rush": rush}
 
 
 # --- People -----------------------------------------------------------------

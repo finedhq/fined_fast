@@ -575,6 +575,7 @@
 .wa-doc-toc ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-family: var(--wa-action); font-weight: 700; font-size: 0.9rem; }
 .wa-doc-toc a { color: var(--wa-purple); text-decoration: none; }
 .wa-doc-toc a:hover { text-decoration: underline; }
+.wa-doc-body h3[id] { scroll-margin-top: 100px; }
 .wa-doc-body section { scroll-margin-top: 100px; padding-bottom: 28px; margin-bottom: 28px; border-bottom: 1px solid var(--wa-border); }
 .wa-doc-body section:last-child { border-bottom: 0; }
 .wa-doc-body h2 { font-size: 1.35rem; margin-bottom: 12px; }
@@ -609,6 +610,7 @@
     display: inline-block; padding: 8px 14px; border-radius: 9999px; white-space: nowrap;
     background: var(--wa-white); border: 1px solid var(--wa-purple-border); font-size: 0.85rem;
   }
+  .wa-doc-body h3[id] { scroll-margin-top: 150px; }
   .wa-doc-body section { scroll-margin-top: 150px; padding-bottom: 22px; margin-bottom: 22px; }
   .wa-doc-body h2 { font-size: 1.2rem; }
   .wa-doc-body ul { padding-left: 18px; }
