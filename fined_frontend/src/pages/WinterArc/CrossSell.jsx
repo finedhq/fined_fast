@@ -452,17 +452,33 @@ export function ShareCard({ milestone, points, name, code, winDay, fullName, col
 
 const clock = (ms) => new Date(ms).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
-/** A toast when content points are paid, or when the hourly limit holds them
- *  back. bonus: what useContentBonus returns. */
+const mmss = (ms) => {
+  const t = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+};
+
+/** A toast when an unpaid item opens (how long to stay), when its points are
+ *  paid, or when the hourly limit holds them back. bonus: what
+ *  useContentBonus returns. */
 export function BonusToast({ bonus }) {
   const [closed, setClosed] = useState(null); // which message was closed
-  const key = bonus?.awarded ? `paid-${bonus.awarded}` : bonus?.limit ? `limit-${bonus.limit.retryAt}` : null;
+  const info = bonus?.info;
+  // On opening an unpaid item: how long to stay, so nobody leaves too early
+  const hint = !!info?.per_item && !info.earned && (info.ready_in ?? info.min_seconds ?? 0) > 5;
+  const key = bonus?.awarded ? `paid-${bonus.awarded}` : bonus?.limit ? `limit-${bonus.limit.retryAt}` : hint ? "hint" : null;
   useEffect(() => {
     if (!key) return undefined;
     const id = setTimeout(() => setClosed(key), 8000);
     return () => clearTimeout(id);
   }, [key]);
   if (!key || closed === key) return null;
+  if (key === "hint") {
+    return (
+      <div className="wax wax-toast" role="status">
+        <PiSparkleBold aria-hidden="true" /> Earn +{info.points} {W.name} points: stay at least {mmss((info.ready_in ?? info.min_seconds) * 1000)} and read to the end.
+      </div>
+    );
+  }
   if (bonus.awarded) {
     return (
       <div className="wax wax-toast" role="status">
@@ -478,16 +494,27 @@ export function BonusToast({ bonus }) {
   );
 }
 
-/** One line on an article / module page: what it pays, or that it's paid. */
+/** One line on an article / module page: what it pays, a countdown to when it
+ *  can be collected (so nobody leaves too early), or that it's paid. */
 export function BonusLine({ bonus, what = "this" }) {
   const info = bonus?.info;
+  const readyAt = bonus?.readyAt;
+  const [now, setNow] = useState(() => Date.now());
+  const counting = !!info?.per_item && !info.earned && !bonus.awarded && readyAt && readyAt > now;
+  useEffect(() => {
+    if (!counting) return undefined;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [counting]);
   if (!info?.per_item) return null;
+  let text;
+  if (info.earned || bonus.awarded) text = `✓ +${info.points} ${W.name} points collected for ${what}.`;
+  else if (bonus.limit) text = `Hourly limit reached. Your +${info.points} for ${what} is collected after ${clock(bonus.limit.retryAt)} if you keep this page open, or come back and reach the end again then.`;
+  else if (counting) text = `Keep reading: your +${info.points} ${W.name} points unlock in ${mmss(readyAt - now)}. Stay on this page and reach the end to collect them.`;
+  else text = `Reach the end of ${what} to collect +${info.points} ${W.name} points.`;
   return (
-    <p className="wax-bonus-line">
-      <PiSparkleBold aria-hidden="true" />{" "}
-      {info.earned || bonus.awarded
-        ? `+${info.points} ${W.name} points collected for ${what}.`
-        : `Read ${what} to the end for +${info.points} ${W.name} points.`}
+    <p className={`wax-bonus-line${counting ? " is-counting" : ""}${info.earned || bonus.awarded ? " is-done" : ""}`} role="status">
+      <PiSparkleBold aria-hidden="true" /> <span>{text}</span>
     </p>
   );
 }

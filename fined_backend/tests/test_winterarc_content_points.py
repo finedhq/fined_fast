@@ -57,7 +57,7 @@ def test_rules_numbers():
 def test_article_pays_once_after_its_minimum_time(lib, monkeypatch):
     at(monkeypatch, ist(11, 10))
     o = open_item("article", "art-1")
-    assert o == {"open": True, "per_item": True, "points": 3, "earned": False, "min_seconds": 180}
+    assert o == {"open": True, "per_item": True, "points": 3, "earned": False, "min_seconds": 180, "ready_in": 180}
     at(monkeypatch, ist(11, 10, 2))
     r = claim("article", "art-1")
     assert r["awarded"] is False and r["reason"] == "too_early" and r["wait"] == 60
@@ -71,8 +71,10 @@ def test_article_pays_once_after_its_minimum_time(lib, monkeypatch):
 def test_reopening_does_not_restart_the_clock(lib, monkeypatch):
     at(monkeypatch, ist(11, 10))
     open_item("article", "art-1")
+    at(monkeypatch, ist(11, 10, 1))
+    assert open_item("article", "art-1")["ready_in"] == 120   # counted from the first opening
     at(monkeypatch, ist(11, 12))
-    open_item("article", "art-1")                 # the first opening stands
+    assert open_item("article", "art-1")["ready_in"] == 0     # the first opening stands
     assert claim("article", "art-1")["awarded"] is True
 
 

@@ -768,12 +768,16 @@ async def content_open(body: BonusRequest, user: AuthUser = Depends(get_current_
                                            "opened_at": now.isoformat()}]).execute()
         except Exception:
             pass  # opened before: the first opening stands
-        return _content_rows(email)
-    rows = await asyncio.to_thread(record)
+        return _content_rows(email), _item_opened_at(email, body.kind, body.ref)
+    rows, opened = await asyncio.to_thread(record)
+    need = R.content_min_seconds(body.kind, words)
+    # Seconds still to wait, from the first opening (0 = can be collected now),
+    # so the page can show a countdown that survives leaving and coming back
+    ready_in = max(0, math.ceil(need - (now - (opened or now)).total_seconds()))
     return {
         "open": True, "per_item": True, "points": R.content_points(body.kind),
         "earned": _item_paid(rows, f"{body.kind}:{body.ref}"),
-        "min_seconds": R.content_min_seconds(body.kind, words),
+        "min_seconds": need, "ready_in": ready_in,
     }
 
 
