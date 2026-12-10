@@ -2,7 +2,7 @@
 //   GoDeeper      after a day is finished, on the days listed in CROSS_SELL.goDeeper
 //   FinaleNext    Day 30 finish: "you definitely have a finance spark" + courses
 //   ShareCard     a shareable image at 7/14/21-day streaks and at the finish
-//   ArticleReadBonus / BonusToast  the +3 daily bonus for an article / module
+//   ArticleReadBonus / BonusToast / BonusLine  WinterArc points for an article / module
 //   (hooks and helpers live in crossSellUtils.js)
 // Every link click is tagged for GTM through trackCrossSell.
 import { useEffect, useRef, useState } from "react";
@@ -35,7 +35,9 @@ export function GoDeeper({ day }) {
       <TrackedLink to={link.href} source={`winterarc_day_${day}`} className="wax-row wax-row-strong">
         <PiBookOpenTextBold aria-hidden="true" /> <span>{link.title}</span> <PiArrowRightBold aria-hidden="true" className="wax-row-go" />
       </TrackedLink>
-      <p className="wax-note">Read an article or finish a course module any day for +{X.bonusPoints} bonus points (once a day).</p>
+      <p className="wax-note">
+        Read an article or finish a course module any day for +{X.bonusPoints} bonus points (once a day). On {X.contentPoints.date} only: +{X.contentPoints.article} for every article and +{X.contentPoints.module} for every module.
+      </p>
     </div>
   );
 }
@@ -448,25 +450,52 @@ export function ShareCard({ milestone, points, name, code, winDay, fullName, col
   );
 }
 
-export function BonusToast({ show }) {
-  const [closed, setClosed] = useState(false);
+const clock = (ms) => new Date(ms).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+
+/** A toast when content points are paid, or when the hourly limit holds them
+ *  back. bonus: what useContentBonus returns. */
+export function BonusToast({ bonus }) {
+  const [closed, setClosed] = useState(null); // which message was closed
+  const key = bonus?.awarded ? `paid-${bonus.awarded}` : bonus?.limit ? `limit-${bonus.limit.retryAt}` : null;
   useEffect(() => {
-    if (!show) return undefined;
-    const id = setTimeout(() => setClosed(true), 6000);
+    if (!key) return undefined;
+    const id = setTimeout(() => setClosed(key), 8000);
     return () => clearTimeout(id);
-  }, [show]);
-  if (!show || closed) return null;
+  }, [key]);
+  if (!key || closed === key) return null;
+  if (bonus.awarded) {
+    return (
+      <div className="wax wax-toast" role="status">
+        <PiSparkleBold aria-hidden="true" /> +{bonus.awarded} {W.name} points{bonus.info?.per_item ? "" : " for today"}.{" "}
+        <Link to="/winterarc/challenge" onClick={() => trackCrossSell("winterarc_bonus_toast", "/winterarc/challenge")}>See your hub</Link>
+      </div>
+    );
+  }
   return (
     <div className="wax wax-toast" role="status">
-      <PiSparkleBold aria-hidden="true" /> +{X.bonusPoints} {W.name} bonus points for today.{" "}
-      <Link to="/winterarc/challenge" onClick={() => trackCrossSell("winterarc_bonus_toast", "/winterarc/challenge")}>See your hub</Link>
+      <PiSparkleBold aria-hidden="true" /> Hourly limit reached ({bonus.limit.cap || X.contentPoints.hourlyCap} points an hour). Keep this page open or come back after {clock(bonus.limit.retryAt)} to collect these points.
     </div>
+  );
+}
+
+/** One line on an article / module page: what it pays, or that it's paid. */
+export function BonusLine({ bonus, what = "this" }) {
+  const info = bonus?.info;
+  if (!info?.per_item) return null;
+  return (
+    <p className="wax-bonus-line">
+      <PiSparkleBold aria-hidden="true" />{" "}
+      {info.earned || bonus.awarded
+        ? `+${info.points} ${W.name} points collected for ${what}.`
+        : `Read ${what} to the end for +${info.points} ${W.name} points.`}
+    </p>
   );
 }
 
 /**
  * Put at the end of an article: once it scrolls into view (and the reader has
- * been on the page at least 30 seconds), today's WinterArc bonus is claimed.
+ * been on the page at least 30 seconds), its WinterArc points are collected.
+ * The server also checks the article's own minimum reading time.
  * Give it key={slug} so a new article starts fresh.
  */
 export function ArticleReadBonus({ slug }) {
@@ -490,11 +519,12 @@ export function ArticleReadBonus({ slug }) {
       clearTimeout(timer);
     };
   }, [seen, isAuthenticated, openedAt, slug]);
-  const awarded = useContentBonus("article", slug, seen, isAuthenticated);
+  const bonus = useContentBonus("article", slug, seen, isAuthenticated);
   return (
     <>
       <span ref={ref} aria-hidden="true" style={{ display: "block", height: 1 }} />
-      <BonusToast show={awarded} />
+      <BonusLine bonus={bonus} what="this article" />
+      <BonusToast bonus={bonus} />
     </>
   );
 }

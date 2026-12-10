@@ -1,0 +1,29 @@
+/* The 11 Dec Bonus Reading Day banner (ReadingDayBanner.jsx) */
+.wa-rday {
+  display: flex; gap: 12px; align-items: flex-start;
+  margin: 0 auto 16px; max-width: 1100px; padding: 14px 16px;
+  border-radius: 16px; background: linear-gradient(135deg, #2E1065, #5B21B6);
+  color: #FFFFFF; box-shadow: 0 10px 24px rgba(46, 16, 101, 0.25);
+  font-size: 0.92rem; line-height: 1.45;
+}
+.wa-rday p { margin: 0; }
+.wa-rday-icon { flex: none; font-size: 1.6rem; color: #FBBF24; margin-top: 2px; }
+.wa-rday-text { display: grid; gap: 6px; min-width: 0; }
+.wa-rday-title { font-weight: 800; font-size: 1.02rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wa-rday-pill {
+  padding: 2px 10px; border-radius: 9999px; background: #FBBF24; color: #2E1065;
+  font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em;
+}
+.wa-rday strong { color: #FBBF24; }
+.wa-rday-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.wa-rday-links a { color: #FFFFFF; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.wa-rday-links a:hover { color: #FBBF24; }
+
+/* On a day page it sits above the lesson, inside the page's side margins */
+.wa-rday-day { padding: 12px 12px 0; }
+.wa-rday-day .wa-rday { margin-bottom: 0; }
+
+@media (max-width: 560px) {
+  .wa-rday { padding: 12px; gap: 10px; font-size: 0.88rem; }
+  .wa-rday-icon { font-size: 1.35rem; }
+}

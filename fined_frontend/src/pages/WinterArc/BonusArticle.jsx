@@ -1,7 +1,8 @@
 // The day's article: a tab on the side of a WinterArc day page opens a small
 // card for the article an admin picked for that day (picture, title, author,
 // reading time). Tapping the card opens the normal article page, where reading
-// it to the end earns the usual once-a-day +3 (ArticleReadBonus).
+// it to the end earns WinterArc points (ArticleReadBonus): the once-a-day +3
+// until Day 10, then the article's own points, once (per_item).
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PiBookOpenTextBold, PiCheckCircleFill, PiXBold, PiArrowRightBold } from "react-icons/pi";
@@ -19,12 +20,17 @@ export default function BonusArticle({ day, bonus }) {
 
   const a = bonus?.article;
   if (!a) return null;
-  const offer = bonus.today && !bonus.earned;
-  const tab = bonus.earned ? `+${bonus.points} earned today` : offer ? `Earn +${bonus.points} points` : `Day ${day}'s read`;
+  // From Day 11 each article pays its own points once (per_item), any day;
+  // before that the +3 was once a day, by any article or module.
+  const per = !!bonus.per_item;
+  const offer = per ? !bonus.earned : bonus.today && !bonus.earned;
+  const tab = bonus.earned ? `+${bonus.points} earned${per ? "" : " today"}` : offer ? `Earn +${bonus.points} points` : `Day ${day}'s read`;
   const note = bonus.earned
-    ? `You've already earned today's +${bonus.points}. Still worth a read.`
+    ? per
+      ? `You've earned this article's +${bonus.points}. Still worth a read again.`
+      : `You've already earned today's +${bonus.points}. Still worth a read.`
     : offer
-      ? `Read it to the end for +${bonus.points} points (once a day).`
+      ? `Read it to the end for +${bonus.points} points${per ? "" : " (once a day)"}.`
       : `Day ${day}'s suggested read.`;
 
   return (
@@ -38,7 +44,7 @@ export default function BonusArticle({ day, bonus }) {
           <div className="wab-scrim" onClick={() => setOpen(false)} aria-hidden="true" />
           <div className="wab-pop" id="wab-card" role="dialog" aria-label="Today's article">
             <div className="wab-pop-head">
-              <p className="wab-kicker">{offer ? `+${bonus.points} bonus points` : bonus.earned ? "Bonus earned" : "Suggested read"}</p>
+              <p className="wab-kicker">{offer ? `+${bonus.points} points` : bonus.earned ? "Points earned" : "Suggested read"}</p>
               <button type="button" className="wab-close" onClick={() => setOpen(false)} aria-label="Close">
                 <PiXBold />
               </button>

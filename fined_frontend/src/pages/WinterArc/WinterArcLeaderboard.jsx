@@ -28,6 +28,7 @@ import { CROSS_SELL, TIE_BREAKS, WINTERARC as W, dayInfo, isBeforeStart, isChall
 import { getWinterArcLeaderboard, getWinterArcPartnerReferrals, getWinterArcReferralBoard } from "../../services/api";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import WinnersWall, { WinnersBanner } from "./WinnersWall";
+import ReadingDayBanner from "./ReadingDayBanner";
 import "./WinterArcLeaderboard.css";
 
 // Today's challenge day (1-30), or null before 1 Dec and after 30 Dec
@@ -334,6 +335,7 @@ function PointsGuide({ today }) {
   const [open, setOpen] = useState(false);
   const wide = useWide();
   const ties = today ? TIE_BREAKS.day : TIE_BREAKS.board;
+  const CP = CROSS_SELL.contentPoints;
   const [t1, t2, t3] = W.tryPoints;
   const perDay = W.questionsPerDay;
   return (
@@ -367,8 +369,8 @@ function PointsGuide({ today }) {
           <li>
             <strong>+{CROSS_SELL.bonusPoints} reading bonus</strong>
             <span>
-              Once a day, for reading a FinEd article or finishing a course module. That's how a day can reach{" "}
-              {perDay * t1 + CROSS_SELL.bonusPoints}.
+              Once a day, for reading a FinEd article or finishing a course module. On {CP.date} only: +{CP.article} for
+              every article and +{CP.module} for every module instead, once each, up to {CP.hourlyCap} points an hour.
             </span>
           </li>
           {W.show.streakBonuses && !today && (
@@ -468,6 +470,7 @@ function Board() {
   return (
     <div className="wa wa-doc-page wa-app wa-lb">
       <div className="wa-wrap wa-narrow">
+        <ReadingDayBanner place="leaderboard" />
         <header className="wa-lb-hero">
           <span className="wa-lb-flakes" aria-hidden="true">
             {Array.from({ length: 9 }, (_, i) => <PiSnowflakeFill key={i} />)}
