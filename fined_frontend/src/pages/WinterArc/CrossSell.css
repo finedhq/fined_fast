@@ -90,6 +90,13 @@
 .wax-toast svg { color: var(--x-amber); flex: none; }
 .wax-toast a { color: var(--x-amber); font-weight: 800; white-space: nowrap; }
 
+/* "Read this to the end for +3 WinterArc points" on article / module pages */
+.wax-bonus-line {
+  display: flex; align-items: center; gap: 6px; margin: 16px auto; max-width: 720px; padding: 0 16px;
+  font-size: 14px; font-weight: 700; color: #5B21B6;
+}
+.wax-bonus-line svg { color: var(--x-amber, #F59E0B); flex: none; }
+
 /* Dashboard card for people not on WinterArc */
 .wax-dash-join .dh-wa-tag { margin: 0; }
 

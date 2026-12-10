@@ -330,10 +330,11 @@ function useWide() {
 }
 
 /** "How points work": beside the board on wide screens, a fold-out card on phones. */
-function PointsGuide({ today }) {
+function PointsGuide({ today, week }) {
   const [open, setOpen] = useState(false);
   const wide = useWide();
-  const ties = today ? TIE_BREAKS.day : TIE_BREAKS.board;
+  const ties = today ? TIE_BREAKS.day : week === 1 ? TIE_BREAKS.week1 : TIE_BREAKS.board;
+  const CP = CROSS_SELL.contentPoints;
   const [t1, t2, t3] = W.tryPoints;
   const perDay = W.questionsPerDay;
   return (
@@ -365,10 +366,10 @@ function PointsGuide({ today }) {
             </span>
           </li>
           <li>
-            <strong>+{CROSS_SELL.bonusPoints} reading bonus</strong>
+            <strong>Reading points</strong>
             <span>
-              Once a day, for reading a FinEd article or finishing a course module. That's how a day can reach{" "}
-              {perDay * t1 + CROSS_SELL.bonusPoints}.
+              From {CP.fromDate}: +{CP.article} for every FinEd article you read and +{CP.module} for every course
+              module you finish, once each, up to {CP.hourlyCap} points an hour. Before that, +{CROSS_SELL.bonusPoints} once a day.
             </span>
           </li>
           {W.show.streakBonuses && !today && (
@@ -388,7 +389,7 @@ function PointsGuide({ today }) {
           )}
         </ul>
         <div className="wa-lb-guide-ties">
-          <strong>{today ? "Ties on Today's board" : "Ties"}</strong>
+          <strong>{today ? "Ties on Today's board" : "Who ranks higher"}</strong>
           <ol>{ties.map((t) => <li key={t}>{t[0].toUpperCase() + t.slice(1)}</li>)}</ol>
         </div>
         <Link className="wa-lb-guide-link" to="/winterarc/rules">
@@ -550,7 +551,7 @@ function Board() {
         </div>
 
         <div className="wa-lb-layout">
-        <PointsGuide today={isToday} />
+        <PointsGuide today={isToday} week={week} />
         <div className="wa-lb-main">
         {onReferrals ? (
           club ? <PartnerReferrals key={club.key} club={club} /> : <ReferralBoard data={refData} contest={contest} setContest={setContest} />

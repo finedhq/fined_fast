@@ -569,8 +569,18 @@ export function answerWinterArcQuestion(day, cardId, answer) {
   });
 }
 
-// +3 WinterArc bonus for reading an article / finishing a course module
-// (once a day; anyone not on WinterArc just gets { awarded: false })
+// WinterArc points for an article / course module page: `open` starts its
+// minimum time and says what it pays ({ open: false } for anyone not on
+// WinterArc); `claim` collects them once it's read. Days 1-10: +3 once a day.
+// Day 11 on: each item once, after its minimum time, within the hourly limit.
+export function openWinterArcContent(kind, ref) {
+  return request("/winterarc/content/open", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind, ref }),
+  });
+}
+
 export function claimWinterArcBonus(kind, ref) {
   return request("/winterarc/bonus", {
     method: "POST",

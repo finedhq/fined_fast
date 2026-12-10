@@ -10,6 +10,7 @@
 # Streak bonuses and extra resets are written to winterarc_points (once each,
 # by `ref`) whenever an answer or a reset could have earned one.
 import asyncio
+import math
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -186,7 +187,7 @@ def _my_answers(email: str) -> list:
 
 
 def _my_points(email: str) -> list:
-    res = supabase.from_(POINTS).select("kind, points, week_no, day_no, ref, created_at").eq("email", email).execute()
+    res = supabase.from_(POINTS).select("kind, points, week_no, day_no, ref, reason, created_at").eq("email", email).execute()
     return res.data or []
 
 
@@ -387,16 +388,28 @@ def _article_card(slug: str) -> Optional[dict]:
 
 def _bonus_state(email: str, day: int, now: datetime, module: dict, extra: list) -> Optional[dict]:
     """The article picked for this day (a card; reading it on the article page
-    earns the usual once-a-day +3), or None when the day has none / it isn't
-    published. `earned`: today's +3 is already in, by any article or module."""
+    earns content points), or None when the day has none / it isn't published.
+    Days 1-10: the once-a-day +3; `earned` = today's +3 is in, by any item.
+    Day 11 on: this article's own points; `earned` = paid for this article."""
     slug = _day_article_slugs().get(day)
     card = _article_card(slug) if slug else None
     if not card:
         return None
     today = R.challenge_day(now)
+    if R.content_per_item(today):
+        # Day 11 on: this article pays its own points, once
+        item = f"article:{slug}"
+        return {
+            "article": card,
+            "points": R.ARTICLE_POINTS,
+            "per_item": True,
+            "today": today == day,
+            "earned": any(p.get("kind") == "content_bonus" and item in (p.get("ref"), p.get("reason")) for p in extra),
+        }
     return {
         "article": card,
         "points": R.CONTENT_BONUS,
+        "per_item": False,
         "today": today == day,
         "earned": bool(today) and any(p.get("kind") == "content_bonus" and p.get("ref") == f"content:{today}" for p in extra),
     }
@@ -661,40 +674,168 @@ class BonusRequest(BaseModel):
     ref: str = Field(min_length=1, max_length=120)
 
 
+OPENS = "winterarc_content_opens"
+
+
 def _content_exists(kind: str, ref: str) -> bool:
     """A published article (by slug), or a module of a course other than the
     WinterArc one (by id)."""
+    return _content_words(kind, ref) is not None
+
+
+def _content_words(kind: str, ref: str) -> Optional[int]:
+    """None if the item can't earn points; else its word count (0 for a module):
+    a published article (by slug), or a module of a course other than the
+    WinterArc one (by id)."""
     if kind == "article":
-        res = supabase.from_("articles").select("id").eq("slug", ref).eq("status", "published").limit(1).execute()
-        return bool(res and res.data)
+        res = supabase.from_("articles").select("id, content").eq("slug", ref).eq("status", "published").limit(1).execute()
+        if not (res and res.data):
+            return None
+        return len((res.data[0].get("content") or "").split())
     course = _course()
     res = supabase.from_("modules").select("id, course_id").eq("id", ref).limit(1).execute()
     row = res.data[0] if res and res.data else None
-    return bool(row) and (not course or row.get("course_id") != course["id"])
+    return 0 if row and (not course or row.get("course_id") != course["id"]) else None
+
+
+def _parse_time(value) -> Optional[datetime]:
+    if isinstance(value, datetime):
+        return value
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+
+
+def _content_rows(email: str) -> list:
+    """This person's content points rows (old +3 a day and per item)."""
+    return (supabase.from_(POINTS).select("ref, reason, points, created_at")
+            .eq("email", email).eq("kind", "content_bonus").execute().data or [])
+
+
+def _item_paid(rows: list, item: str) -> bool:
+    """Paid for this item already: per item from Day 11, or as an old +3."""
+    return any(r.get("ref") == item or r.get("reason") == item for r in rows)
+
+
+def _item_opened_at(email: str, kind: str, ref: str) -> Optional[datetime]:
+    res = supabase.from_(OPENS).select("opened_at").eq("email", email).eq("kind", kind).eq("ref", ref).limit(1).execute()
+    return _parse_time(res.data[0]["opened_at"]) if res and res.data else None
+
+
+def _module_finished(user: AuthUser, module_id: str) -> bool:
+    """The course records show this module's completion screen reached, on or
+    after the day per-item points began (an older finish pays nothing new)."""
+    cards = (supabase.from_("cards").select("card_id").eq("module_id", module_id)
+             .eq("card_template", "completion").execute().data or [])
+    if not cards:
+        return False
+    since = R.opens_at(R.CONTENT_ITEMS_FROM_DAY)
+
+    def recent(r):  # completion_date: a UTC time like 2026-12-11T05:00:00Z
+        t = _parse_time(r.get("completion_date"))
+        if t and not t.tzinfo:
+            t = t.replace(tzinfo=timezone.utc)
+        return bool(t) and t >= since
+    emails = {user.email or "", (user.email or "").strip().lower()} - {""}
+    for addr in emails:
+        rows = (supabase.from_("userCourses").select("status, completion_date")
+                .eq("email", addr).eq("card_id", cards[0]["card_id"]).eq("progress_type", "card").execute().data or [])
+        if any(r.get("status") == "completed" and recent(r) for r in rows):
+            return True
+    return False
+
+
+@router.post("/content/open")
+async def content_open(body: BonusRequest, user: AuthUser = Depends(get_current_user)):
+    """An article or course module page was opened: starts its minimum time
+    (only the first opening counts) and says what it pays. Quiet for anyone
+    not on WinterArc, or outside 1-30 Dec: {"open": false}."""
+    email = _email(user)
+    now = _now()
+    day = R.challenge_day(now)
+    if not day or not await asyncio.to_thread(_joined, email):
+        return {"open": False}
+    words = await asyncio.to_thread(_content_words, body.kind, body.ref)
+    if words is None:
+        return {"open": False}
+    if not R.content_per_item(day):
+        return {"open": True, "per_item": False, "points": R.CONTENT_BONUS}
+
+    def record():
+        try:
+            supabase.from_(OPENS).insert([{"email": email, "kind": body.kind, "ref": body.ref,
+                                           "opened_at": now.isoformat()}]).execute()
+        except Exception:
+            pass  # opened before: the first opening stands
+        return _content_rows(email)
+    rows = await asyncio.to_thread(record)
+    return {
+        "open": True, "per_item": True, "points": R.content_points(body.kind),
+        "earned": _item_paid(rows, f"{body.kind}:{body.ref}"),
+        "min_seconds": R.content_min_seconds(body.kind, words),
+    }
 
 
 @router.post("/bonus")
 async def content_bonus(body: BonusRequest, user: AuthUser = Depends(get_current_user)):
-    """+R.CONTENT_BONUS for reading an article or finishing a course module,
-    once per challenge day (the `ref` content:<day> is unique per person).
-    The site calls this quietly; anyone not on WinterArc, or outside 1-30 Dec,
-    just gets awarded: false."""
+    """Points for reading an article or finishing a course module.
+    Days 1-10: +R.CONTENT_BONUS once per challenge day (ref content:<day>).
+    Day 11 on: each item once per person (ref <kind>:<ref>), R.content_points,
+    once its minimum time since /content/open has passed, a module only once
+    the course records show it finished, and within the hourly limit.
+    Anyone not on WinterArc, or outside 1-30 Dec, just gets awarded: false.
+    A refusal says why: already, not_opened, too_early (wait: seconds),
+    not_finished, hourly_limit (retry_at)."""
     email = _email(user)
     now = _now()
     day = R.challenge_day(now)
     if not day or not await asyncio.to_thread(_joined, email):
         return {"awarded": False}
-    if not await asyncio.to_thread(_content_exists, body.kind, body.ref):
+    words = await asyncio.to_thread(_content_words, body.kind, body.ref)
+    if words is None:
         return {"awarded": False}
-    try:
-        await asyncio.to_thread(lambda: supabase.from_(POINTS).insert([{
-            "email": email, "kind": "content_bonus", "ref": f"content:{day}", "points": R.CONTENT_BONUS,
-            "week_no": R.week_at(now), "day_no": day, "reason": f"{body.kind}:{body.ref}",
-            "created_by": "winterarc", "created_at": now.isoformat(),
-        }]).execute())
-    except Exception:
-        return {"awarded": False, "already": True}  # today's bonus already earned
-    return {"awarded": True, "points": R.CONTENT_BONUS, "day": day}
+    if not R.content_per_item(day):
+        try:
+            await asyncio.to_thread(lambda: supabase.from_(POINTS).insert([{
+                "email": email, "kind": "content_bonus", "ref": f"content:{day}", "points": R.CONTENT_BONUS,
+                "week_no": R.week_at(now), "day_no": day, "reason": f"{body.kind}:{body.ref}",
+                "created_by": "winterarc", "created_at": now.isoformat(),
+            }]).execute())
+        except Exception:
+            return {"awarded": False, "already": True}  # today's bonus already earned
+        return {"awarded": True, "points": R.CONTENT_BONUS, "day": day}
+
+    item = f"{body.kind}:{body.ref}"
+    points = R.content_points(body.kind)
+
+    def check():
+        rows = _content_rows(email)
+        if _item_paid(rows, item):
+            return {"awarded": False, "already": True}
+        opened = _item_opened_at(email, body.kind, body.ref)
+        if not opened:
+            return {"awarded": False, "reason": "not_opened"}
+        wait = R.content_min_seconds(body.kind, words) - (now - opened).total_seconds()
+        if wait > 0:
+            return {"awarded": False, "reason": "too_early", "wait": math.ceil(wait)}
+        if body.kind == "module" and not _module_finished(user, body.ref):
+            return {"awarded": False, "reason": "not_finished"}
+        recent = [(t, r.get("points") or 0) for r in rows if (t := _parse_time(r.get("created_at")))]
+        retry = R.hourly_room(recent, now, points)
+        if retry:
+            return {"awarded": False, "reason": "hourly_limit", "retry_at": retry.isoformat(),
+                    "limit": R.CONTENT_HOURLY_CAP}
+        try:
+            supabase.from_(POINTS).insert([{
+                "email": email, "kind": "content_bonus", "ref": item, "points": points,
+                "week_no": R.week_at(now), "day_no": day, "reason": item,
+                "created_by": "winterarc", "created_at": now.isoformat(),
+            }]).execute()
+        except Exception:
+            return {"awarded": False, "already": True}  # paid by a request a moment ago
+        return {"awarded": True, "points": points, "day": day}
+    return await asyncio.to_thread(check)
 
 
 def _get_row(email: str, card_id: str) -> Optional[dict]:
@@ -938,10 +1079,16 @@ def standing_summary(me: Optional[dict], above: Optional[dict], players: Optiona
     once its board is final (R.day_closes). Newest day first."""
     overall = None
     if me:
+        # The final board ranks by days finished on time first (migration 027):
+        # if the next person up has more of those, points can't close the gap.
+        days_gap = ((above.get("on_time_days") or 0) - (me.get("on_time_days") or 0)) if above else 0
+        if above and above.get("on_time_days") is None:
+            days_gap = 0  # board read without the column
         overall = {"rank": me["rank"], "points": me["points"], "players": players,
                    # points to draw level with the next person up (ties then go
                    # by the tie-breaks, so "to pass" would overpromise)
-                   "gap_to_next": (above["points"] - me["points"]) if above else None,
+                   "gap_to_next": (above["points"] - me["points"]) if above and days_gap <= 0 else None,
+                   "days_to_next": days_gap if days_gap > 0 else None,
                    "next_rank": above["rank"] if above else None}
     final = {w["day_no"]: w for w in won if R.valid_day(w.get("day_no")) and now >= R.day_closes(w["day_no"])}
     return {
@@ -964,7 +1111,7 @@ async def my_standing(user: AuthUser = Depends(get_current_user)):
     day = R.challenge_day(now)
 
     def mine():
-        res = supabase.from_("winterarc_board_final").select("points, rank").eq("email", email).limit(1).execute().data
+        res = supabase.from_("winterarc_board_final").select("points, on_time_days, rank").eq("email", email).limit(1).execute().data
         return res[0] if res else None
 
     def players():
@@ -989,7 +1136,7 @@ async def my_standing(user: AuthUser = Depends(get_current_user)):
     def above():
         if not me or me["rank"] <= 1:
             return None
-        res = (supabase.from_("winterarc_board_final").select("points, rank")
+        res = (supabase.from_("winterarc_board_final").select("points, on_time_days, rank")
                .lt("rank", me["rank"]).order("rank", desc=True).limit(1).execute().data)
         return res[0] if res else None
 

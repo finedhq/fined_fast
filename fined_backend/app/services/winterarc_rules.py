@@ -21,6 +21,7 @@
 #     (weeks 1-4, any time before that week closes). A reset repairs one missed
 #     day's streak (since 2026-12-07 it no longer changes the day's points).
 import math
+from typing import Optional
 from datetime import datetime, timedelta
 
 from app.config import settings
@@ -39,6 +40,25 @@ STREAK_BONUSES = ((7, 10), (14, 20), (21, 30), (30, 40))
 # the daily board adds it to that day's answers (view in migration 016).
 CONTENT_BONUS = 3
 
+# Points per item (owner 2026-12-10), from Day 11 on: the once-a-day +3 above
+# is replaced by points for every article and course module, each paid once per
+# person for the whole challenge. Days 1-10 keep the old +3 rows as they are.
+#   - an article pays ARTICLE_POINTS, a module MODULE_POINTS
+#   - only after a minimum time since the person opened it (checked on the
+#     server, from the opening it records): an article 60% of its reading time
+#     at ARTICLE_WPM (at least ARTICLE_MIN_S), a module MODULE_MIN_S
+#   - a module only once the server's own course records show it finished
+#   - at most CONTENT_HOURLY_CAP content points in any 60 minutes; an item
+#     over the limit is not paid now, but pays when collected again later
+#   - an item already paid for under the old +3 does not pay again
+CONTENT_ITEMS_FROM_DAY = 11
+ARTICLE_POINTS = 3
+MODULE_POINTS = 10
+CONTENT_HOURLY_CAP = 15
+ARTICLE_MIN_SHARE = 0.6
+ARTICLE_MIN_S = 60
+MODULE_MIN_S = 180
+
 # Reading time (Day 7 mock, 2026-12-05): a question card may carry
 # `unlock_after_s`, the seconds that must pass after the person first opened
 # that day before the question takes an answer. The clock starts at their
@@ -54,6 +74,36 @@ ARTICLE_WPM = 220
 
 def article_minutes(words: int) -> int:
     return max(1, round((words or 0) / ARTICLE_WPM))
+
+
+def content_per_item(day: Optional[int]) -> bool:
+    """True on the days that pay per article / module (Day 11 on)."""
+    return bool(day) and day >= CONTENT_ITEMS_FROM_DAY
+
+
+def content_points(kind: str) -> int:
+    return MODULE_POINTS if kind == "module" else ARTICLE_POINTS
+
+
+def content_min_seconds(kind: str, words: int = 0) -> int:
+    """Seconds that must pass between opening an item and being paid for it."""
+    if kind == "module":
+        return MODULE_MIN_S
+    return max(ARTICLE_MIN_S, round((words or 0) / ARTICLE_WPM * 60 * ARTICLE_MIN_SHARE))
+
+
+def hourly_room(recent: list, now: datetime, points: int) -> Optional[datetime]:
+    """None if `points` more content points fit in the last hour; otherwise
+    when they will. recent: (time, points) of this person's content points."""
+    window = sorted((t, p) for t, p in recent if t > now - timedelta(hours=1))
+    used = sum(p for _, p in window)
+    if used + points <= CONTENT_HOURLY_CAP:
+        return None
+    for t, p in window:
+        used -= p
+        if used + points <= CONTENT_HOURLY_CAP:
+            return t + timedelta(hours=1)
+    return now + timedelta(hours=1)
 
 
 def unlock_after_s(card_data: dict) -> int:
