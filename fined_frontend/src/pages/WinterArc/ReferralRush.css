@@ -207,3 +207,54 @@
   flex: 1 1 100%; min-width: 0; padding: 7px 10px; border-radius: 8px;
   border: 1.5px solid var(--wa-purple); background: var(--wa-white); font: inherit; font-size: 0.82rem; color: var(--wa-ink);
 }
+
+/* The story offer, highlighted (owner 2026-12-10): gold card with an ink
+   border and offset shadow like the brand's sticker look, a badge, and a
+   soft pulse on the button so it isn't missed. */
+.wa-story-offer {
+  position: relative;
+  display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap;
+  margin-top: 18px; padding: 18px 18px 16px; border-radius: 16px;
+  border: 2px solid var(--wa-ink);
+  background: linear-gradient(120deg, #FFF3C4 0%, #FFE08A 55%, #FFD25C 100%);
+  box-shadow: 4px 4px 0 0 var(--wa-ink);
+}
+.wa .wa-story-offer-badge {
+  position: absolute; top: -12px; left: 16px;
+  padding: 3px 10px; border-radius: 999px;
+  background: var(--wa-purple); color: var(--wa-white);
+  font-family: var(--wa-action); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+  border: 2px solid var(--wa-ink);
+}
+.wa-story-offer-icon {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
+  background: linear-gradient(135deg, #7B2FF7, #E1306C 60%, #FFB600);
+  color: var(--wa-white); font-size: 1.7rem; border: 2px solid var(--wa-ink);
+  transform: rotate(-6deg);
+}
+.wa-story-offer-text { flex: 1 1 240px; min-width: 0; }
+.wa .wa-story-offer-text p { margin: 0; font-size: 0.88rem; line-height: 1.45; color: var(--wa-ink-2); }
+.wa .wa-story-offer-text .wa-story-offer-title {
+  margin-bottom: 2px; font-family: var(--wa-display); font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; color: var(--wa-ink);
+}
+.wa-story-offer-text strong { color: var(--wa-purple); white-space: nowrap; }
+.wa .wa-story-offer-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px; font-size: 0.95rem;
+  background: var(--wa-purple); color: var(--wa-white);
+  animation: wa-story-pulse 2.2s ease-in-out infinite;
+}
+.wa .wa-story-offer-btn:hover { background: #2E0087; color: var(--wa-white); }
+@keyframes wa-story-pulse {
+  0%, 100% { box-shadow: 3px 3px 0 0 var(--wa-ink), 0 0 0 0 rgba(65, 0, 188, 0.35); }
+  50% { box-shadow: 3px 3px 0 0 var(--wa-ink), 0 0 0 8px rgba(65, 0, 188, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa .wa-story-offer-btn { animation: none; }
+}
+@media (max-width: 600px) {
+  .wa-story-offer { padding: 18px 14px 14px; align-items: flex-start; }
+  .wa-story-offer-icon { width: 40px; height: 40px; font-size: 1.4rem; border-radius: 12px; }
+  .wa-story-offer-text { flex: 1 1 0; }
+  .wa .wa-story-offer-btn { width: 100%; justify-content: center; }
+}

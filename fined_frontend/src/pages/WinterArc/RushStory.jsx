@@ -7,7 +7,7 @@
    person, till the Rush ends. Cards are drawn in rushStoryCards.js. */
 import { useEffect, useMemo, useState } from "react";
 import {
-  PiArrowLeftBold, PiCheckBold, PiCopyBold, PiDownloadSimpleBold, PiInstagramLogoBold, PiShareNetworkBold,
+  PiArrowLeftBold, PiArrowRightBold, PiCheckBold, PiCopyBold, PiDownloadSimpleBold, PiInstagramLogoBold, PiShareNetworkBold,
 } from "react-icons/pi";
 import { sendWinterArcRushStory } from "../../services/api";
 import { trackEvent } from "../../utils/analytics";
@@ -237,19 +237,33 @@ export default function RushStory({ rush, over, me, onChange }) {
   }
   if (over) return null;
 
+  if (!open && story?.status === "rejected") {
+    return (
+      <div className="wa-story is-rejected">
+        <PiInstagramLogoBold aria-hidden="true" />
+        <p><strong>We couldn't find your story:</strong> {story.reason} Post it again and resend.</p>
+        <button type="button" className="wa-btn wa-btn-primary wa-btn-small" onClick={() => setOpen(true)}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  // The offer itself: made to stand out inside the Rush card (owner 2026-12-10)
   if (!open) {
     return (
-      <div className={`wa-story${story?.status === "rejected" ? " is-rejected" : ""}`}>
-        <PiInstagramLogoBold aria-hidden="true" />
-        <p>
-          {story?.status === "rejected" ? (
-            <><strong>We couldn't find your story:</strong> {story.reason} Post it again and resend.</>
-          ) : (
-            <><strong>Need more friends for a voucher?</strong> We made you a ready-to-post Instagram story with your code on it. Post it, tag {W.rushStory.tag}, and get +{each} Rush points from us too.</>
-          )}
-        </p>
-        <button type="button" className="wa-btn wa-btn-primary wa-btn-small" onClick={() => setOpen(true)}>
-          {story?.status === "rejected" ? "Try again" : "Get my story"}
+      <div className="wa-story-offer">
+        <span className="wa-story-offer-badge">Free · made for you</span>
+        <span className="wa-story-offer-icon" aria-hidden="true"><PiInstagramLogoBold /></span>
+        <div className="wa-story-offer-text">
+          <p className="wa-story-offer-title">Need more friends for a voucher?</p>
+          <p>
+            We made you a ready-to-post Instagram story with your code on it. Post it, tag {W.rushStory.tag},
+            and get <strong>+{each} Rush points</strong> from us too.
+          </p>
+        </div>
+        <button type="button" className="wa-btn wa-btn-primary wa-story-offer-btn" onClick={() => setOpen(true)}>
+          Get my story <PiArrowRightBold aria-hidden="true" />
         </button>
       </div>
     );
