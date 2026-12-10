@@ -175,7 +175,6 @@ function RankCard({ s }) {
   let note;
   if (!o) note = "Finish a question to get on the board.";
   else if (o.rank === 1) note = "You're top of the overall board. Keep it up.";
-  else if (o.days_to_next) note = `#${o.next_rank} has ${o.days_to_next} more ${o.days_to_next === 1 ? "day" : "days"} done on time. Finish each new day on time to catch up.`;
   else if (o.gap_to_next === 0) note = `Level on points with #${o.next_rank}. Tie-breaks decide the order.`;
   else if (o.gap_to_next != null) note = `${o.gap_to_next} ${o.gap_to_next === 1 ? "point" : "points"} to draw level with #${o.next_rank}.`;
   return (

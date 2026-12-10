@@ -40,9 +40,10 @@ STREAK_BONUSES = ((7, 10), (14, 20), (21, 30), (30, 40))
 # the daily board adds it to that day's answers (view in migration 016).
 CONTENT_BONUS = 3
 
-# Points per item (owner 2026-12-10), from Day 11 on: the once-a-day +3 above
-# is replaced by points for every article and course module, each paid once per
-# person for the whole challenge. Days 1-10 keep the old +3 rows as they are.
+# Points per item (owner 2026-12-10), a one-day trial on Day 11 only
+# (CONTENT_ITEMS_FROM_DAY to CONTENT_ITEMS_TO_DAY): the once-a-day +3 above is
+# replaced by points for every article and course module, each paid once per
+# person. Every other day keeps the old +3 once a day; rows already earned stay.
 #   - an article pays ARTICLE_POINTS, a module MODULE_POINTS
 #   - only after a minimum time since the person opened it (checked on the
 #     server, from the opening it records): an article 60% of its reading time
@@ -52,6 +53,7 @@ CONTENT_BONUS = 3
 #     over the limit is not paid now, but pays when collected again later
 #   - an item already paid for under the old +3 does not pay again
 CONTENT_ITEMS_FROM_DAY = 11
+CONTENT_ITEMS_TO_DAY = 11  # the last day of the trial; raise it to extend
 ARTICLE_POINTS = 3
 MODULE_POINTS = 10
 CONTENT_HOURLY_CAP = 15
@@ -77,8 +79,8 @@ def article_minutes(words: int) -> int:
 
 
 def content_per_item(day: Optional[int]) -> bool:
-    """True on the days that pay per article / module (Day 11 on)."""
-    return bool(day) and day >= CONTENT_ITEMS_FROM_DAY
+    """True on the days that pay per article / module (the Day 11 trial)."""
+    return bool(day) and CONTENT_ITEMS_FROM_DAY <= day <= CONTENT_ITEMS_TO_DAY
 
 
 def content_points(kind: str) -> int:

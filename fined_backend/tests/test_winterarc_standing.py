@@ -8,20 +8,8 @@ from app.services import winterarc_rules as R
 def test_overall_rank_and_gap():
     now = R.opens_at(5)
     out = standing_summary({"rank": 12, "points": 80}, {"rank": 11, "points": 92}, 340, None, 5, [], now)
-    assert out["overall"] == {"rank": 12, "points": 80, "players": 340, "gap_to_next": 12, "days_to_next": None,
-                              "next_rank": 11}
+    assert out["overall"] == {"rank": 12, "points": 80, "players": 340, "gap_to_next": 12, "next_rank": 11}
     assert out["today"] is None and out["day_wins"] == []
-
-
-def test_gap_in_on_time_days_comes_before_points():
-    # Migration 027: the final board ranks by days finished on time first
-    now = R.opens_at(12)
-    out = standing_summary({"rank": 5, "points": 300, "on_time_days": 9}, {"rank": 4, "points": 250, "on_time_days": 11},
-                           50, None, 12, [], now)["overall"]
-    assert (out["gap_to_next"], out["days_to_next"], out["next_rank"]) == (None, 2, 4)
-    out = standing_summary({"rank": 5, "points": 200, "on_time_days": 11}, {"rank": 4, "points": 230, "on_time_days": 11},
-                           50, None, 12, [], now)["overall"]
-    assert (out["gap_to_next"], out["days_to_next"]) == (30, None)
 
 
 def test_leader_has_no_gap_and_not_on_board_is_none():

@@ -1,4 +1,4 @@
-"""WinterArc points per article / module from Day 11 (owner 2026-12-10, migration 027).
+"""WinterArc Day 11 trial: points per article / module (owner 2026-12-10, migration 027).
 
 Each article pays R.ARTICLE_POINTS and each course module R.MODULE_POINTS, once
 per person, after a minimum time since it was opened, a module only once the
@@ -51,6 +51,7 @@ def test_rules_numbers():
     assert R.content_min_seconds("article", 10) == R.ARTICLE_MIN_S
     assert R.content_min_seconds("module") == R.MODULE_MIN_S
     assert not R.content_per_item(10) and R.content_per_item(11) and not R.content_per_item(None)
+    assert not R.content_per_item(12)                                   # Day 11 only
 
 
 def test_article_pays_once_after_its_minimum_time(lib, monkeypatch):
@@ -174,3 +175,15 @@ def test_hourly_room():
     assert R.hourly_room(recent, now, 3) == ist(11, 12, 10)       # the 10 drops out at 12:10
     assert R.hourly_room(recent, now, 2) is None
     assert R.hourly_room([(ist(11, 10), 15)], now, 3) is None       # older than an hour
+
+
+def test_day_12_goes_back_to_the_old_once_a_day_bonus(lib, monkeypatch):
+    at(monkeypatch, ist(11, 10))
+    open_item("article", "art-1")
+    at(monkeypatch, ist(11, 11))
+    assert claim("article", "art-1")["points"] == 3                  # the trial
+    at(monkeypatch, ist(12, 10))
+    assert open_item("article", "art-2") == {"open": True, "per_item": False, "points": R.CONTENT_BONUS}
+    assert claim("module", "cm1") == {"awarded": True, "points": R.CONTENT_BONUS, "day": 12}   # no wait, no record check
+    assert claim("article", "art-2") == {"awarded": False, "already": True}                  # once a day again
+    assert [p["ref"] for p in content_rows(lib)] == ["article:art-1", "content:12"]          # Day 11's points stay

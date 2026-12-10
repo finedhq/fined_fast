@@ -101,10 +101,10 @@ export default function WinterArcRules() {
                     <>
                       <li>Streak bonuses: {W.streakBonuses.map((b) => `+${b.points} at ${b.days} days`).join(", ")}.</li>
                       <li>If your streak breaks, start again: a new streak earns these bonuses again when it reaches each length.</li>
-                      <li>Reading points, {W.startDate} to 10 Dec: read a FinEd article or finish a course module on any challenge day for +{CROSS_SELL.bonusPoints} points, once per day.</li>
-                      <li>Reading points from {CP.fromDate}: every FinEd article you read earns +{CP.article} points and every course module you finish (outside {W.name} itself) earns +{CP.module}. Each article and module pays once per person for the whole challenge, including any that already earned the daily +{CROSS_SELL.bonusPoints}.</li>
-                      <li>An article pays once you reach its end and at least {CP.articleMinShare}% of its reading time has passed since you opened it (at least 1 minute). A module pays once you finish it and at least {CP.moduleMinMinutes} minutes have passed since you opened it. A module finished before {CP.fromDate} does not pay again.</li>
-                      <li>You can earn up to {CP.hourlyCap} reading points in any 60 minutes. Reading done over the limit is not lost: open the article or module again once there is room and its points are paid.</li>
+                      <li>Reading bonus: read a FinEd article or finish a course module on any challenge day for +{CROSS_SELL.bonusPoints} points, once per day.</li>
+                      <li>On {CP.date} only (a one-day trial), reading pays per item instead: every FinEd article you read earns +{CP.article} points and every course module you finish (outside {W.name} itself) earns +{CP.module}. Each article and module pays once per person, and not if it already earned the daily +{CROSS_SELL.bonusPoints} before.</li>
+                      <li>On {CP.date}, an article pays once you reach its end and at least {CP.articleMinShare}% of its reading time has passed since you opened it (at least 1 minute). A module pays once you finish it and at least {CP.moduleMinMinutes} minutes have passed since you opened it. A module finished before {CP.date} does not pay again.</li>
+                      <li>On {CP.date}, you can earn up to {CP.hourlyCap} reading points in any 60 minutes. Reading done over the limit is not lost: open the article or module again once there is room, still on {CP.date}, and its points are paid.</li>
                       <li>Reading points count on the daily (the day you earn them), weekly and overall leaderboards.</li>
                     </>
                   )}
@@ -169,9 +169,8 @@ export default function WinterArcRules() {
                 <li>Each weekly board closes on Sunday night.</li>
                 <li>Each day also has its own board: the highest score on that day's task within its {W.lateFullHours}-hour full-points window, plus the reading points earned that day. Only people who finished that day's task within the window are on it.</li>
                 <li>A final leaderboard adds up all {W.totalDays} days and closes at the end of {W.endDate}. Every day's task closes then too.</li>
-                <li>From week 2, the weekly boards and the final board rank people by: {TIE_BREAKS.board.join("; then ")}. So nobody can pass someone who has finished more days on time, however many points they earn. A day finished on time means every question within {W.lateFullHours} hours of opening.</li>
-                <li>Week 1's board ranks by: {TIE_BREAKS.week1.join("; then ")}.</li>
-                <li>Ties on a day's board: {TIE_BREAKS.day.join("; then ")}. The draw is made by our system from a secret random number, so nobody can know or change it in advance.</li>
+                <li>Ties on the weekly and final boards are broken in this order: {TIE_BREAKS.board.join("; then ")}. A day finished on time means every question within {W.lateFullHours} hours of opening.</li>
+                <li>Ties on a day's board: {TIE_BREAKS.day.join("; then ")}. The {CP.date} draw is made by our system from a secret random number, so nobody can know or change it in advance.</li>
                 <li>If still tied, the prize is split equally.</li>
               </ul>
             </section>
@@ -196,7 +195,7 @@ export default function WinterArcRules() {
                       ))}
                     </>
                   )}
-                  <li>Leaderboard winners are decided by the board order in section 7.</li>
+                  <li>Leaderboard winners are decided by score only, with ties broken as in section 7.</li>
                   <li>Verified winners are told by a FinEd notification and email, and leave a phone number on their prizes page. Someone from the FinEd team then calls them and takes their payment details on that call. Cash prizes are paid by UPI.</li>
                   <li>FinEd will never ask for your OTP, UPI PIN, card number or passwords, or ask you to pay anything to receive a prize.</li>
                   <li>FinEd does not deduct tax from prizes. Any tax due on winnings is the winner's own responsibility.</li>

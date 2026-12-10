@@ -389,15 +389,15 @@ def _article_card(slug: str) -> Optional[dict]:
 def _bonus_state(email: str, day: int, now: datetime, module: dict, extra: list) -> Optional[dict]:
     """The article picked for this day (a card; reading it on the article page
     earns content points), or None when the day has none / it isn't published.
-    Days 1-10: the once-a-day +3; `earned` = today's +3 is in, by any item.
-    Day 11 on: this article's own points; `earned` = paid for this article."""
+    Most days: the once-a-day +3; `earned` = today's +3 is in, by any item.
+    The Day 11 trial: this article's own points; `earned` = paid for it."""
     slug = _day_article_slugs().get(day)
     card = _article_card(slug) if slug else None
     if not card:
         return None
     today = R.challenge_day(now)
     if R.content_per_item(today):
-        # Day 11 on: this article pays its own points, once
+        # The Day 11 trial: this article pays its own points, once
         item = f"article:{slug}"
         return {
             "article": card,
@@ -780,8 +780,8 @@ async def content_open(body: BonusRequest, user: AuthUser = Depends(get_current_
 @router.post("/bonus")
 async def content_bonus(body: BonusRequest, user: AuthUser = Depends(get_current_user)):
     """Points for reading an article or finishing a course module.
-    Days 1-10: +R.CONTENT_BONUS once per challenge day (ref content:<day>).
-    Day 11 on: each item once per person (ref <kind>:<ref>), R.content_points,
+    Most days: +R.CONTENT_BONUS once per challenge day (ref content:<day>).
+    The Day 11 trial (R.content_per_item): each item once per person (ref <kind>:<ref>), R.content_points,
     once its minimum time since /content/open has passed, a module only once
     the course records show it finished, and within the hourly limit.
     Anyone not on WinterArc, or outside 1-30 Dec, just gets awarded: false.
@@ -1079,16 +1079,10 @@ def standing_summary(me: Optional[dict], above: Optional[dict], players: Optiona
     once its board is final (R.day_closes). Newest day first."""
     overall = None
     if me:
-        # The final board ranks by days finished on time first (migration 027):
-        # if the next person up has more of those, points can't close the gap.
-        days_gap = ((above.get("on_time_days") or 0) - (me.get("on_time_days") or 0)) if above else 0
-        if above and above.get("on_time_days") is None:
-            days_gap = 0  # board read without the column
         overall = {"rank": me["rank"], "points": me["points"], "players": players,
                    # points to draw level with the next person up (ties then go
                    # by the tie-breaks, so "to pass" would overpromise)
-                   "gap_to_next": (above["points"] - me["points"]) if above and days_gap <= 0 else None,
-                   "days_to_next": days_gap if days_gap > 0 else None,
+                   "gap_to_next": (above["points"] - me["points"]) if above else None,
                    "next_rank": above["rank"] if above else None}
     final = {w["day_no"]: w for w in won if R.valid_day(w.get("day_no")) and now >= R.day_closes(w["day_no"])}
     return {
@@ -1111,7 +1105,7 @@ async def my_standing(user: AuthUser = Depends(get_current_user)):
     day = R.challenge_day(now)
 
     def mine():
-        res = supabase.from_("winterarc_board_final").select("points, on_time_days, rank").eq("email", email).limit(1).execute().data
+        res = supabase.from_("winterarc_board_final").select("points, rank").eq("email", email).limit(1).execute().data
         return res[0] if res else None
 
     def players():
@@ -1136,7 +1130,7 @@ async def my_standing(user: AuthUser = Depends(get_current_user)):
     def above():
         if not me or me["rank"] <= 1:
             return None
-        res = (supabase.from_("winterarc_board_final").select("points, on_time_days, rank")
+        res = (supabase.from_("winterarc_board_final").select("points, rank")
                .lt("rank", me["rank"]).order("rank", desc=True).limit(1).execute().data)
         return res[0] if res else None
 

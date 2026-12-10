@@ -35,7 +35,9 @@ export function GoDeeper({ day }) {
       <TrackedLink to={link.href} source={`winterarc_day_${day}`} className="wax-row wax-row-strong">
         <PiBookOpenTextBold aria-hidden="true" /> <span>{link.title}</span> <PiArrowRightBold aria-hidden="true" className="wax-row-go" />
       </TrackedLink>
-      <p className="wax-note">Every article you read earns +{X.contentPoints.article} points and every course module +{X.contentPoints.module} (once each).</p>
+      <p className="wax-note">
+        Read an article or finish a course module any day for +{X.bonusPoints} bonus points (once a day). On {X.contentPoints.date} only: +{X.contentPoints.article} for every article and +{X.contentPoints.module} for every module.
+      </p>
     </div>
   );
 }

@@ -219,12 +219,13 @@ export const WINTERARC = {
 // paths; change them here and every placement follows. `src` tags each click
 // for GTM (winterarc_cross_sell event, and course_start carries it too).
 export const CROSS_SELL = {
-  bonusPoints: 3, // Days 1-10: +3 once a day for an article or module; matches CONTENT_BONUS in winterarc_rules.py
-  // Day 11 on (owner 2026-12-10): points per item, each once per person, after
-  // a minimum time, within an hourly limit. Matches CONTENT_ITEMS_FROM_DAY,
-  // ARTICLE_POINTS, MODULE_POINTS, CONTENT_HOURLY_CAP, ARTICLE_MIN_SHARE and
-  // MODULE_MIN_S in winterarc_rules.py; change both together.
-  contentPoints: { fromDay: 11, fromDate: "11 Dec", article: 3, module: 10, hourlyCap: 15, articleMinShare: 60, moduleMinMinutes: 3 },
+  bonusPoints: 3, // +3 once a day for an article or module; matches CONTENT_BONUS in winterarc_rules.py
+  // One-day trial on 11 Dec only (owner 2026-12-10): points per item, each once
+  // per person, after a minimum time, within an hourly limit. Matches
+  // CONTENT_ITEMS_FROM_DAY / _TO_DAY, ARTICLE_POINTS, MODULE_POINTS,
+  // CONTENT_HOURLY_CAP, ARTICLE_MIN_SHARE and MODULE_MIN_S in
+  // winterarc_rules.py; change both together.
+  contentPoints: { day: 11, date: "11 Dec", article: 3, module: 10, hourlyCap: 15, articleMinShare: 60, moduleMinMinutes: 3 },
   course: { title: "Basics of Stock Market", href: "/courses/basics-of-stock-market" },
   // "Go deeper" after a day is finished. Only the days listed here get one.
   goDeeper: {
@@ -268,19 +269,12 @@ export const PARTNERS = [
 ];
 export const partnerOf = (key) => PARTNERS.find((p) => p.key === key) || null;
 
-// How boards are ordered (owner 2026-12-01; changed 2026-12-10, migration 027
-// ranks the boards in exactly this order). `day` is a day's board, `board` the
-// weekly (from week 2) and final ones. Week 1's board keeps `week1`.
+// How ties are broken (owner 2026-12-01; migration 020 ranks the boards in
+// exactly this order; migration 027 adds the 11 Dec draw). `day` is a day's
+// board, `board` the weekly and final ones.
 export const TIE_BREAKS = {
-  day: ["more points", "more questions right on the first try", "a draw (Days 1 to 10: whoever finished first)"],
+  day: ["more points", "more questions right on the first try", "whoever finished first (on 11 Dec only: a draw)"],
   board: [
-    "more days finished on time",
-    "more points",
-    "more points from questions (not referrals or bonuses)",
-    "more questions right on the first try",
-    "whoever reached that score first",
-  ],
-  week1: [
     "more points",
     "more points from questions (not referrals or bonuses)",
     "more questions right on the first try",
