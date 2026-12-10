@@ -28,6 +28,7 @@ import { CROSS_SELL, TIE_BREAKS, WINTERARC as W, dayInfo, isBeforeStart, isChall
 import { getWinterArcLeaderboard, getWinterArcPartnerReferrals, getWinterArcReferralBoard } from "../../services/api";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import WinnersWall, { WinnersBanner } from "./WinnersWall";
+import ReadingDayBanner from "./ReadingDayBanner";
 import "./WinterArcLeaderboard.css";
 
 // Today's challenge day (1-30), or null before 1 Dec and after 30 Dec
@@ -469,6 +470,7 @@ function Board() {
   return (
     <div className="wa wa-doc-page wa-app wa-lb">
       <div className="wa-wrap wa-narrow">
+        <ReadingDayBanner place="leaderboard" />
         <header className="wa-lb-hero">
           <span className="wa-lb-flakes" aria-hidden="true">
             {Array.from({ length: 9 }, (_, i) => <PiSnowflakeFill key={i} />)}

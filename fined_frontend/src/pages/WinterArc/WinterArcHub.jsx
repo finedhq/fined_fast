@@ -21,6 +21,7 @@ import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import { Countdown } from "./WinterArcSignup";
 import { ShareCard } from "./CrossSell";
 import PresentedBy from "./PresentedBy";
+import ReadingDayBanner from "./ReadingDayBanner";
 import PhonePrompt from "./PhonePrompt";
 import WhatsAppGroup from "./WhatsAppGroup";
 import { trackEvent } from "../../utils/analytics";
@@ -402,6 +403,7 @@ function Hub() {
   return (
     <div className="wa wa-doc-page wa-app">
       <div className="wa-wrap">
+        <ReadingDayBanner place="hub" />
         <header className="wa-app-head">
           <div>
             <h1>{first ? `${first}'s WinterArc` : `Your ${W.name}`}</h1>
