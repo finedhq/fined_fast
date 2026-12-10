@@ -171,7 +171,7 @@
   display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
   background: var(--wa-purple); color: var(--wa-white); font-size: 0.75rem;
 }
-.wa-story-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 132px)); gap: 10px; }
+.wa-story-cards { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 132px)); gap: 10px; }
 .wa .wa-story-card {
   display: flex; flex-direction: column; gap: 6px; padding: 5px; border-radius: 12px;
   border: 2px solid var(--wa-border); background: var(--wa-white); cursor: pointer; text-align: center;
@@ -201,7 +201,9 @@
 .wa .wa-story-note { margin: 8px 0 0; font-size: 0.76rem; line-height: 1.45; color: var(--wa-ink-3); }
 
 @media (max-width: 600px) {
-  .wa-story-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .wa-story-cards { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; }
+  .wa-story-own small, .wa-story-own > span { display: none; }
+  .wa-story-label { font-size: 0.72rem; }
 }
 .wa .wa-story-manual {
   flex: 1 1 100%; min-width: 0; padding: 7px 10px; border-radius: 8px;
@@ -257,4 +259,21 @@
   .wa-story-offer-icon { width: 40px; height: 40px; font-size: 1.4rem; border-radius: 12px; }
   .wa-story-offer-text { flex: 1 1 0; }
   .wa .wa-story-offer-btn { width: 100%; justify-content: center; }
+}
+
+/* "Make your own" tile: same 9:16 shape as the story previews, dashed */
+.wa-story-own {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; aspect-ratio: 9 / 16; padding: 8px; border-radius: 8px; box-sizing: border-box;
+  border: 2px dashed var(--wa-purple-border); background: var(--wa-purple-surface, #F3EEFF);
+  color: var(--wa-purple); text-align: center;
+}
+.wa-story-own svg { font-size: 1.8rem; }
+.wa-story-own > span { font-family: var(--wa-action); font-weight: 800; font-size: 0.8rem; line-height: 1.2; color: var(--wa-ink); }
+.wa-story-own small { font-size: 0.68rem; font-weight: 700; color: var(--wa-ink-3); word-break: break-word; }
+.wa-story-card.is-on .wa-story-own { border-color: var(--wa-purple); }
+.wa .wa-story-own-note {
+  margin: 10px 0 0; padding: 10px 12px; border-radius: 10px;
+  background: var(--wa-white); border: 1.5px dashed var(--wa-purple-border);
+  font-size: 0.86rem; line-height: 1.45; color: var(--wa-ink-2);
 }

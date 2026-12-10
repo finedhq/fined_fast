@@ -1,20 +1,23 @@
 /* Referral Rush story bonus (migration 026, owner 2026-12-10): inside the
    Referral Rush card on the hub. Pitched as our help to bring in friends
    (a ready-made story with their code), with +10 as a thank-you on top. Pick one of our ready-made Instagram stories
-   (days done, day winner if you topped a day, prize and dare), post it with
+   (days done, day winner if you topped a day, prize and dare), or make their
+   own (last tile, owner 2026-12-10: any story of theirs counts), post it with
    the link sticker and a tag of @fined.personalfinance, then send us your
    Instagram username. Once our team sees the tag: +10 Rush points. Once per
    person, till the Rush ends. Cards are drawn in rushStoryCards.js. */
 import { useEffect, useMemo, useState } from "react";
 import {
-  PiArrowLeftBold, PiArrowRightBold, PiCheckBold, PiCopyBold, PiDownloadSimpleBold, PiInstagramLogoBold, PiShareNetworkBold,
+  PiArrowLeftBold, PiArrowRightBold, PiCheckBold, PiCopyBold, PiDownloadSimpleBold, PiInstagramLogoBold, PiPencilSimpleLineBold,
+  PiShareNetworkBold,
 } from "react-icons/pi";
 import { sendWinterArcRushStory } from "../../services/api";
 import { trackEvent } from "../../utils/analytics";
 import { drawRushStory } from "./rushStoryCards";
 import { WINTERARC as W, winterarcLink } from "./winterarcConfig";
 
-const LABELS = { days: "My days", winner: "Day winner", prize: "Prize dare" };
+const LABELS = { days: "My days", winner: "Day winner", prize: "Prize dare", own: "Make your own" };
+const OWN = "own";
 
 /** Copy to the clipboard; where that's blocked, `manual` names the row whose
     text is shown in a box to copy by hand. */
@@ -76,6 +79,7 @@ function useCards(cards, me) {
 
 function Picker({ me, story, onSent, onClose }) {
   const cards = me.winDay ? ["days", "winner", "prize"] : ["days", "prize"];
+  const tiles = [...cards, OWN]; // "Make your own" always last, on the right
   const made = useCards(cards, me);
   const [card, setCard] = useState(me.winDay ? "winner" : "days");
   const [handle, setHandle] = useState(story?.handle ? `@${story.handle}` : "");
@@ -132,8 +136,8 @@ function Picker({ me, story, onSent, onClose }) {
       </button>
 
       <p className="wa-story-step"><span>1</span> Pick the story your friends will see</p>
-      <div className="wa-story-cards" role="radiogroup" aria-label="Story cards">
-        {cards.map((c) => (
+      <div className="wa-story-cards" role="radiogroup" aria-label="Story cards" style={{ "--n": tiles.length }}>
+        {tiles.map((c) => (
           <button
             key={c}
             type="button"
@@ -142,12 +146,24 @@ function Picker({ me, story, onSent, onClose }) {
             className={`wa-story-card${card === c ? " is-on" : ""}`}
             onClick={() => setCard(c)}
           >
-            {made[c] ? <img src={made[c].url} alt={`${LABELS[c]} story`} /> : <span className="wa-story-wait" />}
+            {c === OWN ? (
+              <span className="wa-story-own">
+                <PiPencilSimpleLineBold aria-hidden="true" />
+                <span>Your own story</span>
+                <small>+ tag {tag}</small>
+              </span>
+            ) : made[c] ? <img src={made[c].url} alt={`${LABELS[c]} story`} /> : <span className="wa-story-wait" />}
             <span className="wa-story-label">{LABELS[c]}</span>
           </button>
         ))}
       </div>
 
+      {card === OWN ? (
+        <p className="wa-story-own-note">
+          Make any story you like on Instagram: a selfie, your day's score, a screenshot of WinterArc, in your own words.
+          Just add the two things below so friends can join and we can see it.
+        </p>
+      ) : (
       <div className="wa-story-actions">
         {canShare && current && (
           <button type="button" className="wa-btn wa-btn-primary wa-btn-small" onClick={share}>
@@ -163,8 +179,9 @@ function Picker({ me, story, onSent, onClose }) {
           <span className="wa-story-note">Drawing your stories…</span>
         )}
       </div>
+      )}
 
-      <p className="wa-story-step"><span>2</span> Post it as your Instagram story with these two, so friends can join from it:</p>
+      <p className="wa-story-step"><span>2</span> {card === OWN ? "Post your story with these two, so friends can join from it:" : "Post it as your Instagram story with these two, so friends can join from it:"}</p>
       <ul className="wa-story-must">
         <li>
           <span><strong>Link sticker</strong> with your link (friends tap it to join)</span>

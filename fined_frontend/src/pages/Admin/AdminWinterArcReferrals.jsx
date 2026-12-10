@@ -165,7 +165,7 @@ export default function AdminWinterArcReferrals() {
                       <td>
                         <a href={`https://www.instagram.com/${encodeURIComponent(st.ig_handle)}/`} target="_blank" rel="noopener noreferrer">@{st.ig_handle}</a>
                       </td>
-                      <td>{{ days: "Days done", winner: "Day winner", prize: "Prize dare" }[st.card] || st.card}</td>
+                      <td>{{ days: "Days done", winner: "Day winner", prize: "Prize dare", own: "Their own story" }[st.card] || st.card}</td>
                       <td>{when(st.submitted_at)}</td>
                       <td>
                         <span className={`adm-pill${st.status === "approved" ? " adm-pill--live" : st.status === "rejected" ? " adm-pill--bad" : " adm-pill--ok"}`}>

@@ -159,3 +159,10 @@ def test_strangers_cannot_send(db):
     with pytest.raises(HTTPException) as e:
         run(wr.send_story(wr.StoryRequest(handle="x", card="days"), AuthUser(email="new@x.com", sub="s9")))
     assert e.value.status_code == 403
+
+
+def test_own_story_is_accepted(db):
+    out = send(card="own")
+    assert out["story"]["card"] == "own" and out["story"]["status"] == "waiting"
+    decide("approve")
+    assert run(wr.my_rush(MEMBER))["points"] == 10
