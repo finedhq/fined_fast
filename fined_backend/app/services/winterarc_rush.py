@@ -9,6 +9,7 @@
 #     other referral contest.
 #   - Vouchers cost Rush points; each person can redeem each voucher once,
 #     while stock lasts. Stock is never sent to the browser.
+import re
 from datetime import datetime
 from typing import Optional
 
@@ -16,6 +17,17 @@ OPENS = datetime.fromisoformat("2026-12-09T09:00:00+05:30")
 CLOSES = datetime.fromisoformat("2026-12-12T23:59:59.999+05:30")
 POINTS_EACH = 10
 KIND = "voucher_referral"
+
+# Story bonus (migration 026, owner 2026-12-10): post one of our ready-made
+# Instagram stories tagging @fined.personalfinance during the Rush, tell us
+# your handle, and once an admin has seen the tag: +10 Rush points. Once per
+# person. The approval is a 0-point points row (kind 'voucher_story', ref
+# 'story'), counted like one approved friend.
+STORY_KIND = "voucher_story"
+STORY_REF = "story"
+STORY_TAG = "@fined.personalfinance"
+STORY_CARDS = ("days", "winner", "prize")
+_HANDLE = re.compile(r"^[a-z0-9._]{1,30}$")
 
 # What people see (the stock and the database's own prize text stay server-side)
 VOUCHERS = (
@@ -88,3 +100,23 @@ def friend_counts(friends: list, decided: dict) -> dict:
             rejected += 1
     return {"joined": len(friends), "approved": approved, "rejected": rejected,
             "waiting": len(friends) - approved - rejected}
+
+
+def clean_handle(raw: str) -> Optional[str]:
+    """An Instagram handle as typed ('@Name.x', a profile link) -> 'name.x',
+    or None when it can't be one (letters, numbers, dots, underscores; 30 max)."""
+    h = (raw or "").strip()
+    m = re.search(r"instagram\.com/([^/?#\s]+)", h, re.I)
+    if m:
+        h = m.group(1)
+    h = h.lstrip("@").strip().lower()
+    return h if _HANDLE.match(h) and not h.startswith(".") and not h.endswith(".") else None
+
+
+def story_state(row: Optional[dict]) -> Optional[dict]:
+    """What the member sees about their story: None when they haven't sent one."""
+    if not row:
+        return None
+    return {"status": row.get("status"), "handle": row.get("ig_handle"), "card": row.get("card"),
+            "reason": row.get("reason") if row.get("status") == "rejected" else None}
+

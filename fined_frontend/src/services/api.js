@@ -698,3 +698,24 @@ export function redeemWinterArcVoucher(voucher) {
 export function getWinterArcRushAdmin() {
   return request("/winterarc/admin/rush");
 }
+
+// Referral Rush story bonus (migration 026)
+export function sendWinterArcRushStory(handle, card) {
+  return request("/winterarc/rush/story", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ handle, card }),
+  });
+}
+
+export function getWinterArcRushStories() {
+  return request("/winterarc/admin/rush/stories");
+}
+
+export function decideWinterArcRushStory(email, decision, reason) {
+  return request("/winterarc/admin/rush/stories/decide", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, decision, reason }),
+  });
+}

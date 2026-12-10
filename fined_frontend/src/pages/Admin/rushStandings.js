@@ -7,7 +7,9 @@
 // matching the member's own Rush card. "If you approve" adds the friends
 // that are ready to check now. "Waiting" friends joined but have no finished
 // day yet (they can still count until 12 Dec ends).
-export function rushStandings(referrals, redemptions, vouchers, pointsEach = 10) {
+// stories (GET /winterarc/admin/rush/stories, optional): an approved story
+// is worth one friend; one waiting for its check counts as "ready".
+export function rushStandings(referrals, redemptions, vouchers, pointsEach = 10, stories = []) {
   const people = new Map();
   for (const r of referrals || []) {
     if (!r.rush || !r.referrer_email) continue;
@@ -18,6 +20,15 @@ export function rushStandings(referrals, redemptions, vouchers, pointsEach = 10)
     }
     const p = people.get(key);
     if (p[r.status] != null) p[r.status] += 1;
+  }
+  for (const st of stories || []) {
+    if (st.status !== "approved" && st.status !== "waiting") continue;
+    const key = (st.email || "").toLowerCase();
+    if (!people.has(key)) {
+      people.set(key, { email: st.email, name: st.name, id: null,
+                        approved: 0, ready: 0, waiting: 0, late: 0, rejected: 0 });
+    }
+    people.get(key)[st.status === "approved" ? "approved" : "ready"] += 1;
   }
 
   const spentBy = new Map();

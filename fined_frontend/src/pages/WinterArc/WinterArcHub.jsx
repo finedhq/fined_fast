@@ -454,7 +454,16 @@ function Hub() {
         <div className="wa-app-grid">
           <div className="wa-app-main">
             {today ? <Today day={today} now={now} /> : <BeforeStart opensAt={data.days[0].opens_at} />}
-            <ReferralRush />
+            <ReferralRush
+              me={{
+                name: standing?.name || user?.name,
+                college: standing?.college,
+                doneDays: data.days.filter((d) => d.status === "done").map((d) => d.day),
+                points: data.total_points,
+                streak: data.streak?.current || 0,
+                winDay: dayWins[0]?.day,
+              }}
+            />
             <Month days={data.days} weekPoints={data.week_points} today={data.today} />
           </div>
           <aside className="wa-app-side">

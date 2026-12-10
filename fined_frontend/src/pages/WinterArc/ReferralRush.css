@@ -141,3 +141,69 @@
   .wa-rush-fill { transition: none; }
   .wa-rush-fill::after, .rush-bottles img, .rush-art-photo { animation: none; }
 }
+
+/* ---------- Story bonus (RushStory.jsx) ---------- */
+.wa-story {
+  display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap;
+  margin-top: 12px; padding: 10px 12px; border-radius: 14px;
+  border: 1.5px dashed var(--wa-purple-border); background: var(--wa-gold-tint);
+}
+.wa-story > svg { flex: none; font-size: 1.5rem; color: var(--wa-purple); }
+.wa .wa-story > p { flex: 1 1 220px; margin: 0; font-size: 0.86rem; line-height: 1.4; color: var(--wa-ink-2); }
+.wa-story > p strong { color: var(--wa-ink); }
+.wa-story .wa-btn-small, .wa-story-pick .wa-btn-small { padding: 7px 14px; font-size: 0.85rem; }
+.wa-story.is-wait { border-style: solid; background: var(--wa-bg); }
+.wa-story.is-done { border-style: solid; border-color: var(--wa-green); background: var(--wa-green-tint); }
+.wa-story.is-done > svg { color: var(--wa-green); }
+.wa-story.is-rejected { border-color: var(--wa-red); background: var(--wa-white); }
+
+.wa-story-pick {
+  margin-top: 12px; padding: 12px; border-radius: 14px;
+  border: 1.5px solid var(--wa-purple-border); background: var(--wa-bg);
+}
+.wa .wa-story-back {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0; margin: 0 0 8px;
+  border: 0; background: none; color: var(--wa-ink-3); font-family: var(--wa-action); font-weight: 700; font-size: 0.8rem; cursor: pointer;
+}
+.wa .wa-story-step { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-family: var(--wa-action); font-weight: 800; font-size: 0.9rem; color: var(--wa-ink); }
+.wa .wa-story-pick > .wa-story-step:first-of-type { margin-top: 0; }
+.wa-story-step span {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--wa-purple); color: var(--wa-white); font-size: 0.75rem;
+}
+.wa-story-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 132px)); gap: 10px; }
+.wa .wa-story-card {
+  display: flex; flex-direction: column; gap: 6px; padding: 5px; border-radius: 12px;
+  border: 2px solid var(--wa-border); background: var(--wa-white); cursor: pointer; text-align: center;
+}
+.wa-story-card img, .wa-story-wait { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 8px; object-fit: cover; }
+.wa-story-wait { background: linear-gradient(100deg, var(--wa-ice) 30%, var(--wa-white) 50%, var(--wa-ice) 70%) 0 0 / 250% 100%; animation: wa-rush-sweep 1.6s ease-in-out infinite; }
+.wa-story-label { font-family: var(--wa-action); font-weight: 800; font-size: 0.78rem; color: var(--wa-ink-2); }
+.wa .wa-story-card.is-on { border-color: var(--wa-purple); box-shadow: 3px 3px 0 0 var(--wa-purple); }
+.wa-story-card.is-on .wa-story-label { color: var(--wa-purple); }
+.wa-story-card:focus-visible { outline: 3px solid var(--wa-amber); outline-offset: 2px; }
+
+.wa-story-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.wa-story-must { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.wa-story-must li {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 7px 10px; border-radius: 10px; background: var(--wa-white); border: 1.5px solid var(--wa-border);
+  font-size: 0.86rem; color: var(--wa-ink-2);
+}
+.wa-story-must strong { color: var(--wa-ink); }
+.wa-story-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.wa .wa-story-row input {
+  flex: 1 1 180px; min-width: 0; padding: 9px 12px; border-radius: 10px;
+  border: 1.5px solid var(--wa-border); background: var(--wa-white); font: inherit; font-size: 0.95rem; color: var(--wa-ink);
+}
+.wa .wa-story-row input:focus { outline: none; border-color: var(--wa-purple); box-shadow: 0 0 0 3px rgba(65, 0, 188, 0.15); }
+.wa .wa-story-err { margin: 6px 0 0; font-size: 0.84rem; font-weight: 700; color: var(--wa-red); }
+.wa .wa-story-note { margin: 8px 0 0; font-size: 0.76rem; line-height: 1.45; color: var(--wa-ink-3); }
+
+@media (max-width: 600px) {
+  .wa-story-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+}
+.wa .wa-story-manual {
+  flex: 1 1 100%; min-width: 0; padding: 7px 10px; border-radius: 8px;
+  border: 1.5px solid var(--wa-purple); background: var(--wa-white); font: inherit; font-size: 0.82rem; color: var(--wa-ink);
+}
