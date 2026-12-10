@@ -4,7 +4,7 @@
    points are separate from the leaderboard. Two bars fill towards the
    vouchers; a full bar can be redeemed once, while vouchers last (stock is
    never sent here, only "all claimed"). The story bonus (+10 for posting one
-   of our Instagram stories, RushStory.jsx) sits under the vouchers. */
+   of our Instagram stories, RushStory.jsx) sits above the vouchers. */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PiCheckBold, PiCopyBold, PiGiftBold, PiLightningBold, PiWhatsappLogoBold } from "react-icons/pi";
@@ -210,13 +210,14 @@ export default function ReferralRush({ me }) {
         </div>
       </div>
 
-      <ul className="wa-rush-vouchers">
-        {data.vouchers.map((v) => <VoucherBar key={v.key} v={v} onRedeem={redeem} busy={busy} />)}
-      </ul>
-
+      {/* the story offer sits above the vouchers so it's seen first, on phones too */}
       {me && (data.story || !over) && (
         <RushStory rush={data} over={over} me={{ ...me, code: data.code }} onChange={setData} />
       )}
+
+      <ul className="wa-rush-vouchers">
+        {data.vouchers.map((v) => <VoucherBar key={v.key} v={v} onRedeem={redeem} busy={busy} />)}
+      </ul>
 
       {msg && <p className={`wa-rush-msg${msg.ok ? "" : " is-error"}`} role="status">{msg.text}</p>}
 

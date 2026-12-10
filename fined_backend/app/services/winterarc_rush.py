@@ -26,7 +26,9 @@ KIND = "voucher_referral"
 STORY_KIND = "voucher_story"
 STORY_REF = "story"
 STORY_TAG = "@fined.personalfinance"
-STORY_CARDS = ("days", "winner", "prize")
+# "own": they made their own story (owner 2026-12-10); it still needs the link
+# sticker and the tag.
+STORY_CARDS = ("days", "winner", "prize", "own")
 _HANDLE = re.compile(r"^[a-z0-9._]{1,30}$")
 
 # What people see (the stock and the database's own prize text stay server-side)
