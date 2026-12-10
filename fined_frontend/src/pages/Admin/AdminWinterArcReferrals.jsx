@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import { decideReferral, getReferrals, when } from "./winterarcAdminApi";
 import { getWinterArcRushAdmin } from "../../services/api";
 import WinterArcAdminShell, { Loading, Notice } from "./WinterArcAdminShell";
+import { rushStandings } from "./rushStandings";
 
 const FILTERS = [
   ["ready", "Ready to check"],
@@ -32,6 +33,7 @@ export default function AdminWinterArcReferrals() {
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(null);
   const [rush, setRush] = useState(null);
+  const [allStandings, setAllStandings] = useState(false);
 
   const load = useCallback(() => {
     getWinterArcRushAdmin().then(setRush).catch(() => setRush(null));
@@ -70,6 +72,9 @@ export default function AdminWinterArcReferrals() {
     !data ? null : k in (data.counts || {}) ? data.counts[k] : k === "flagged" ? data.referrals.filter((r) => r.flags.length).length
       : k === "rush" ? data.referrals.filter((r) => r.rush).length : null;
 
+  const standings = data && rush ? rushStandings(data.referrals, rush.redemptions, rush.vouchers, data.rush?.points ?? 10) : [];
+  const shown = allStandings ? standings : standings.slice(0, 10);
+
   return (
     <WinterArcAdminShell
       title="Referral checks"
@@ -87,6 +92,65 @@ export default function AdminWinterArcReferrals() {
             {rush.redemptions.length} redeemed so far. Each one is on the Rewards page for the team to call and send.
           </div>
         </div>
+      )}
+
+      {standings.length > 0 && (
+        <section className="waa-ref waa-rush-standings">
+          <strong>Referral Rush: who is closest to a voucher</strong>
+          <div className="waa-ref-line">
+            Points now = approved friends x {data.rush?.points ?? 10}, minus vouchers already redeemed. "If you approve" adds the
+            friends ready to check now. Waiting friends joined but haven't finished a day yet.
+          </div>
+          <div className="adm-table-scroll">
+            <table className="adm-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Referrer</th>
+                  <th className="num">Points now</th>
+                  <th className="num">Ready to check</th>
+                  <th className="num">If you approve</th>
+                  <th className="num">Waiting</th>
+                  {rush.vouchers.map((v) => <th key={v.key}>{v.name} ({v.cost})</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((p, i) => (
+                  <tr key={p.email} className={p.goals.some((g) => g.state === "ready") ? "is-lead" : ""}>
+                    <td>{i + 1}</td>
+                    <td>
+                      {p.id ? <Link to={`/admin/winterarc/people?id=${p.id}`}>{p.name || p.email}</Link> : p.name || p.email}
+                      <div className="waa-ref-line">{p.email}</div>
+                    </td>
+                    <td className="num">{p.points}</td>
+                    <td className="num">{p.ready || "–"}</td>
+                    <td className="num">{p.ifApproved}</td>
+                    <td className="num">{p.waiting || "–"}</td>
+                    {p.goals.map((g) => (
+                      <td key={g.key}>
+                        {g.state === "redeemed" && <span className="adm-pill adm-pill--live">Redeemed</span>}
+                        {g.state === "ready" && <span className="adm-pill adm-pill--ok">Can redeem now</span>}
+                        {g.state === "short" && (
+                          <>
+                            {g.friends} more friend{g.friends === 1 ? "" : "s"}
+                            <div className="waa-ref-line">
+                              {g.points} pts short{p.ready > 0 && (g.afterChecks ? `, ${g.afterChecks} after checks` : ", reached after checks")}
+                            </div>
+                          </>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {standings.length > 10 && (
+            <button type="button" className="adm-btn" onClick={() => setAllStandings((v) => !v)}>
+              {allStandings ? "Show top 10" : `Show all ${standings.length}`}
+            </button>
+          )}
+        </section>
       )}
 
       <div className="adm-seg" role="group" aria-label="Filter">
