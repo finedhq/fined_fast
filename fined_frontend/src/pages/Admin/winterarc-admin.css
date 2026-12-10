@@ -94,3 +94,7 @@
 .waa-calls { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .waa-calls li { padding: 10px 12px; border: 1px solid var(--adm-border); border-radius: 6px; }
 .waa-calls p { margin: 6px 0 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Referral Rush standings (Referral checks page) */
+.waa-rush-standings { display: grid; gap: 8px; margin-bottom: 12px; }
+.waa-rush-standings .adm-btn { justify-self: start; }
