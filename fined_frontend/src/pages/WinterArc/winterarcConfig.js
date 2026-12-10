@@ -76,6 +76,32 @@ export const WINTERARC = {
     footer: "A new winner every day · 1 to 30 December",
   },
 
+  // Referral Rush story bonus (owner 2026-12-10; rushStoryCards.js, RushStory.jsx):
+  // ready-made Instagram stories; posting one with a tag of `tag` earns +10
+  // Rush points once our check is done, once per person. Owner's rule: every
+  // story leads with the rewards.
+  rushStory: {
+    tag: "@fined.personalfinance",
+    pill: "WinterArc · 30 Days of Money",
+    rewardsKicker: "WIN WHILE YOU LEARN",
+    rewardsTitle: "₹55,000 prize pool",
+    rewards: ["20 Imagicaa passes", "Free Aguafuel bottles", "Winners every day"],
+    codeLabel: "Join with my code",
+    linkHint: "Tap the link to join free",
+    daysLine: "out of 30",
+    aboutTitle: "What is WinterArc?",
+    aboutLines: [
+      "A free 30-day money challenge by FinEd, 1 to 30 Dec",
+      "One short lesson and quiz a day, in plain words",
+      "Saving, budgeting, investing and how markets work",
+    ],
+    winnerPrizes: ["Cash prize", "Aguafuel voucher"],
+    dareTop: "Bet you can't",
+    dareBottom: "finish Day 1.",
+    imagicaaTag: "20 Imagicaa passes",
+    aguafuelTag: "Free bottles",
+  },
+
   // Presenting partners, shown side by side at the same level in every
   // "presented by" line, in this order: Imagicaa (prize partner, owner
   // 2026-12-05, listed first by owner's choice) and Aguafuel (2026-11-27).

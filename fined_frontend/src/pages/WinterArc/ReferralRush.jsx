@@ -3,11 +3,13 @@
    day by 12 Dec earns 10 Rush points once our team has checked it. Rush
    points are separate from the leaderboard. Two bars fill towards the
    vouchers; a full bar can be redeemed once, while vouchers last (stock is
-   never sent here, only "all claimed"). */
+   never sent here, only "all claimed"). The story bonus (+10 for posting one
+   of our Instagram stories, RushStory.jsx) sits under the vouchers. */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PiCheckBold, PiCopyBold, PiGiftBold, PiLightningBold, PiWhatsappLogoBold } from "react-icons/pi";
 import { getWinterArcRush, redeemWinterArcVoucher } from "../../services/api";
+import RushStory from "./RushStory";
 import { winterarcLink } from "./winterarcConfig";
 import "./ReferralRush.css";
 
@@ -134,7 +136,8 @@ function VoucherBar({ v, onRedeem, busy }) {
   );
 }
 
-export default function ReferralRush() {
+/** me: what the story cards show (see RushStory); left out = no story bonus. */
+export default function ReferralRush({ me }) {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
@@ -210,6 +213,10 @@ export default function ReferralRush() {
       <ul className="wa-rush-vouchers">
         {data.vouchers.map((v) => <VoucherBar key={v.key} v={v} onRedeem={redeem} busy={busy} />)}
       </ul>
+
+      {me && (data.story || !over) && (
+        <RushStory rush={data} over={over} me={{ ...me, code: data.code }} onChange={setData} />
+      )}
 
       {msg && <p className={`wa-rush-msg${msg.ok ? "" : " is-error"}`} role="status">{msg.text}</p>}
 
