@@ -287,3 +287,126 @@ describe("Day 11 v2 · the Pool Fund, the fund house, the shelf", async () => {
     expect(r0((afterCost(10000, 10, 0.5, 20) - afterCost(10000, 10, 1.5, 20)) / 1000)).toBe(10);
   });
 });
+
+describe("Day 12 v2 · SIP year, the leaderboard, the copying fund", async () => {
+  const { WA12V2_CH1_SIP: S, WA12V2_CH2_STARS: T, WA12V2_CH3_COPY: X } = await import("./winterarcDay12v2Figures");
+  const { afterCost, lumpRun, sipRun } = await import("./winterarcDays815Math");
+  const r0 = Math.round;
+  it("SIP 129.74 units, ₹14,271 vs lump ₹13,200", () => {
+    const s = sipRun(S.navs, S.amount);
+    expect(s.units).toBeCloseTo(129.74, 2);
+    expect(r0(s.value)).toBe(14271);
+    expect(r0(lumpRun(S.navs, S.amount * 12).value)).toBe(13200);
+  });
+  it("pausing months 3–6: 79.34 units, ₹8,728 + ₹4,000 = ₹12,728", () => {
+    const p = sipRun(S.navs, S.amount, S.pause);
+    expect(p.units).toBeCloseTo(79.34, 2);
+    expect(r0(p.value)).toBe(8728);
+    expect(r0(p.value) + S.amount * S.pause.length).toBe(12728);
+  });
+  it("rising year: SIP ₹14,865 vs lump ₹18,600", () => {
+    expect(r0(sipRun(S.rising, S.amount).value)).toBe(14865);
+    expect(r0(lumpRun(S.rising, S.amount * 12).value)).toBe(18600);
+  });
+  it("10 years at 12%: index ₹3,05,083 vs active ₹2,71,408; Question 6 ≈ ₹34,000", () => {
+    const i = afterCost(T.start, T.gross, T.costs.index, T.years);
+    const a = afterCost(T.start, T.gross, T.costs.active, T.years);
+    expect([r0(i), r0(a)]).toEqual([305083, 271408]);
+    expect(Math.round((i - a) / 1000)).toBe(34);
+  });
+  it("exactly 3 of 10 beat the index next year; last year's top falls to the bottom half", () => {
+    expect(T.funds.filter((f) => f.next > T.indexNext)).toHaveLength(3);
+    const next = [...T.funds].sort((a, b) => b.next - a.next).map((f) => f.id);
+    expect(next.indexOf("a")).toBeGreaterThanOrEqual(5);
+  });
+  it("₹1,000 splits 400/250/150/120/80; years end +12.0/+11.8 and −8.0/−8.2", () => {
+    expect(X.companies.map((k) => (X.amount * k.w) / 100)).toEqual([400, 250, 150, 120, 80]);
+    expect(X.swap.in.w).toBe(X.companies.find((k) => k.id === X.swap.out).w);
+    const end = (a) => Math.round((a[a.length - 1] - 100) * 10) / 10;
+    expect([end(X.years.good.index), end(X.years.good.fund), end(X.years.bad.index), end(X.years.bad.fund)]).toEqual([12, 11.8, -8, -8.2]);
+  });
+  it("questions: 300 units at ₹6.67; units at ₹70 > ₹85 > ₹100 > ₹110", () => {
+    expect(1000 / 10 + 1000 / 5).toBe(300);
+    expect(Math.round((2000 / 300) * 100) / 100).toBe(6.67);
+    expect([70, 85, 100, 110].map((n) => 1000 / n)).toEqual([...[70, 85, 100, 110].map((n) => 1000 / n)].sort((a, b) => b - a));
+  });
+});
+
+describe("Day 13 v2 · the bond, the seesaw, three ways to lend", async () => {
+  const { WA13V2_CH1_LEND: L, WA13V2_CH2_SEESAW: S, WA13V2_CH3_THREE: T } = await import("./winterarcDay13v2Figures");
+  const { bondPrice, bondYield } = await import("./winterarcDays815Math");
+  const p = (years, y) => Math.round(bondPrice({ face: 10000, coupon: 7, years, yieldPct: y }));
+  it("₹700 a year: ₹3,500 + ₹10,000 back", () => {
+    expect((L.face * L.coupon) / 100).toBe(700);
+    expect(((L.face * L.coupon) / 100) * L.years).toBe(3500);
+  });
+  it("7% bond at 8%: 1y ₹9,907, 3y ₹9,742, 5y ₹9,601, 10y ₹9,329; at 6%: 5y ₹10,421", () => {
+    expect([p(1, 8), p(3, 8), p(5, 8), p(10, 8)]).toEqual([9907, 9742, 9601, 9329]);
+    expect(p(5, 6)).toBe(10421);
+    expect(p(5, 7)).toBe(10000);
+    expect(T.bondAfter).toBe(p(5, 8));
+  });
+  it("a buyer's yield is 8% at about ₹9,601; at ₹9,600 four of five say yes, at ₹9,650 two", () => {
+    expect(bondYield({ face: S.face, coupon: S.coupon, years: S.years, price: 9601 })).toBeCloseTo(8, 2);
+    const yes = (price) => S.buyers.filter((b) => bondYield({ face: S.face, coupon: S.coupon, years: S.years, price }) >= b - 1e-6).length;
+    expect([yes(10000), yes(9650), yes(9600)]).toEqual([0, 2, 4]);
+  });
+  it("ladder coupons rise down the rungs; Question 1 = ₹1,150", () => {
+    const cs = L.ladder.filter((r) => r.coupon !== null).map((r) => r.coupon);
+    expect([...cs].sort((a, b) => a - b)).toEqual(cs);
+    expect(1000 + 75 * 2).toBe(1150);
+  });
+});
+
+describe("Day 14 v2 · gold routes, locked boxes, card battle", async () => {
+  const { WA14V2_CH1_GOLD: G, WA14V2_CH2_LOCKS: K, WA14V2_CH3_BATTLE: B } = await import("./winterarcDay14v2Figures");
+  it("each route's costs + gold held = ₹10,000; the ETF keeps the most", () => {
+    G.routes.forEach((r) => expect(r.held + r.costs.reduce((a, k) => a + k.v, 0)).toBe(G.amount));
+    expect([...G.routes].sort((a, b) => b.held - a.held)[0].id).toBe("etf");
+  });
+  it("Question 1: chain ₹70,000 + 12% making + 3% GST = ₹80,752", () => {
+    const making = 70000 * 1.12;
+    expect(Math.round(making * 1.03)).toBe(80752);
+  });
+  it("locks open in the Question 4 order; PPF opens 15 years after 22", () => {
+    const at = (id) => K.rows.find((r) => r.id === id).opens;
+    expect(at("ppf")).toBe(K.start + 15);
+    expect(at("save")).toBeLessThanOrEqual(at("etf"));
+    expect(at("etf")).toBeLessThan(at("ppf"));
+    expect(at("ppf")).toBeLessThan(at("nps"));
+  });
+  it("every challenge has a card in the hand, each card wins once; Question 5 = 2 months", () => {
+    expect(B.challenges.map((c) => c.win).sort()).toEqual(B.hand.map((h) => h.id).sort());
+    B.hand.forEach((h) => expect(B.final.lose[h.id]).toBeTruthy());
+    expect((200000 - 150000) / 25000).toBe(2);
+  });
+});
+
+describe("Day 15 v2 · the race, the factsheet, the ride", async () => {
+  const { WA15V2_CH1_RACE: R, WA15V2_CH2_SHEET: S, WA15V2_CH3_RIDE: Y } = await import("./winterarcDay15v2Figures");
+  const grow = (start, rets) => rets.reduce((v, r) => v * (1 + r / 100), start);
+  const cagr = (rets) => (grow(1, rets) ** (1 / rets.length) - 1) * 100;
+  it("against benchmarks: A +1, C −1, B −8; A ahead 3 years of 5", () => {
+    expect(R.funds.map((f) => f.r - f.bench)).toEqual([1, -8, -1]);
+    expect(R.excess.filter((e) => e > 0).length).toBe(3);
+  });
+  it("X ≈ 12.4% and Y ≈ 12.0% a year; year 2: X ₹1,305, reordered ₹972, Y ₹1,232", () => {
+    expect(cagr(Y.x)).toBeCloseTo(12.44, 1);
+    expect(cagr(Y.y)).toBeCloseTo(11.99, 1);
+    expect([...Y.xReorder].sort()).toEqual([...Y.x].sort());
+    expect(Math.round(grow(Y.start, Y.x.slice(0, 2)))).toBe(1305);
+    expect(Math.round(grow(Y.start, Y.xReorder.slice(0, 2)))).toBe(972);
+    expect(Math.round(grow(Y.start, Y.y.slice(0, 2)))).toBe(1232);
+  });
+  it("−30% needs about +42.9%; +30% leaves ₹90 short; Question 5 = ₹600", () => {
+    expect((1 / 0.7 - 1) * 100).toBeCloseTo(42.86, 1);
+    expect(Math.round(1000 - 700 * 1.3)).toBe(90);
+    expect(50000 * 0.012).toBe(600);
+  });
+  it("factsheet: M ahead over 1 year, behind over 3 and 5; Question 4 order R, P, S, Q", () => {
+    expect(S.m.returns.map((r) => Math.sign(r.fund - r.bench))).toEqual([1, -1, -1]);
+    const q4 = { q: 18 - 20, s: 11.5 - 12, r: 16 - 14, p: 13 - 12 };
+    expect(Object.keys(q4).sort((a, b) => q4[b] - q4[a])).toEqual(["r", "p", "s", "q"]);
+    expect(new Set(S.compare.map((r) => r.win))).toEqual(new Set(["m", "n", "tie"]));
+  });
+});
