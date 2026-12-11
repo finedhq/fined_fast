@@ -96,6 +96,11 @@
   font-size: 14px; font-weight: 700; color: #5B21B6;
 }
 .wax-bonus-line svg { color: var(--x-amber, #F59E0B); flex: none; }
+.wax-bonus-line.is-counting {
+  padding: 10px 14px; border-radius: 12px; background: #F5F3FF; border: 1px solid #DDD6FE;
+  font-variant-numeric: tabular-nums;
+}
+.wax-bonus-line.is-done { color: #047857; }
 
 /* Dashboard card for people not on WinterArc */
 .wax-dash-join .dh-wa-tag { margin: 0; }

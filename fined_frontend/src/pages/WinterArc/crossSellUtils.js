@@ -42,13 +42,17 @@ const inChallenge = () => {
  *   - module not saved yet: tries again a few times
  *   - hourly limit: says so, and tries again when there's room
  * Silent for anyone not on WinterArc. Returns
- *   { info, awarded, limit }: info = { per_item, points, earned } or null,
- *   awarded = points just paid (0 if none), limit = { retryAt, cap } or null.
+ *   { info, awarded, limit, readyAt }: info = { per_item, points, earned } or
+ *   null, awarded = points just paid (0 if none), limit = { retryAt, cap } or
+ *   null, readyAt = when the minimum time is up (ms), for a countdown.
  */
 export function useContentBonus(kind, ref, ready, enabled = true) {
   const [info, setInfo] = useState(null);
   const [awarded, setAwarded] = useState(0);
   const [limit, setLimit] = useState(null);
+  // When the item's minimum time is up (from the server's first opening), for
+  // the countdown. Kept apart from `info` so updating it doesn't re-collect.
+  const [readyAt, setReadyAt] = useState(null);
   const timer = useRef(null);
   const tries = useRef(0);
   const busy = useRef(false);
@@ -61,7 +65,10 @@ export function useContentBonus(kind, ref, ready, enabled = true) {
     let live = true;
     openWinterArcContent(kind, ref)
       .then((res) => {
-        if (live && res?.open) setInfo(res);
+        if (!live || !res?.open) return;
+        setInfo(res);
+        const wait = res.ready_in ?? res.min_seconds;
+        if (res.per_item && wait != null) setReadyAt(Date.now() + wait * 1000);
       })
       .catch(() => {});
     return () => {
@@ -95,6 +102,7 @@ export function useContentBonus(kind, ref, ready, enabled = true) {
           } else if (tries.current > 20) {
             // give up quietly; reopening the page starts over
           } else if (res?.reason === "too_early") {
+            setReadyAt(Date.now() + (res.wait || 5) * 1000);
             later((res.wait || 5) * 1000 + 500);
           } else if (res?.reason === "not_finished" && tries.current <= 4) {
             later(3000); // the module's last save may still be on its way
@@ -118,5 +126,5 @@ export function useContentBonus(kind, ref, ready, enabled = true) {
     };
   }, [kind, ref, ready, enabled, info, awarded]);
 
-  return { info, awarded, limit };
+  return { info, awarded, limit, readyAt };
 }

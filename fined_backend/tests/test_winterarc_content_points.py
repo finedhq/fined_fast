@@ -57,7 +57,7 @@ def test_rules_numbers():
 def test_article_pays_once_after_its_minimum_time(lib, monkeypatch):
     at(monkeypatch, ist(11, 10))
     o = open_item("article", "art-1")
-    assert o == {"open": True, "per_item": True, "points": 3, "earned": False, "min_seconds": 180}
+    assert o == {"open": True, "per_item": True, "points": 3, "earned": False, "min_seconds": 180, "ready_in": 180}
     at(monkeypatch, ist(11, 10, 2))
     r = claim("article", "art-1")
     assert r["awarded"] is False and r["reason"] == "too_early" and r["wait"] == 60
@@ -71,8 +71,10 @@ def test_article_pays_once_after_its_minimum_time(lib, monkeypatch):
 def test_reopening_does_not_restart_the_clock(lib, monkeypatch):
     at(monkeypatch, ist(11, 10))
     open_item("article", "art-1")
+    at(monkeypatch, ist(11, 10, 1))
+    assert open_item("article", "art-1")["ready_in"] == 120   # counted from the first opening
     at(monkeypatch, ist(11, 12))
-    open_item("article", "art-1")                 # the first opening stands
+    assert open_item("article", "art-1")["ready_in"] == 0     # the first opening stands
     assert claim("article", "art-1")["awarded"] is True
 
 
@@ -187,3 +189,23 @@ def test_day_12_goes_back_to_the_old_once_a_day_bonus(lib, monkeypatch):
     assert claim("module", "cm1") == {"awarded": True, "points": R.CONTENT_BONUS, "day": 12}   # no wait, no record check
     assert claim("article", "art-2") == {"awarded": False, "already": True}                  # once a day again
     assert [p["ref"] for p in content_rows(lib)] == ["article:art-1", "content:12"]          # Day 11's points stay
+
+
+def test_items_collected_at_the_same_moment_still_keep_the_hourly_limit(lib, monkeypatch):
+    # Many tabs: every claim passes the first check before any of them is
+    # written. The check after writing undoes the ones past the limit.
+    at(monkeypatch, ist(11, 9))
+    for n in range(1, 9):
+        open_item("article", f"art-{n}")
+    at(monkeypatch, ist(11, 10))
+    real = wd._content_rows
+    seen = real("member@x.com")                       # what each claim saw before any was written
+    monkeypatch.setattr(wd, "_content_rows", lambda email: list(seen))
+    results = []
+    for n in range(1, 9):
+        at(monkeypatch, ist(11, 10) + timedelta(seconds=n))           # a moment apart, as real requests are
+        results.append(claim("article", f"art-{n}"))
+    monkeypatch.setattr(wd, "_content_rows", real)
+    assert sum(1 for r in results if r["awarded"]) == 5                    # 5 x 3 = 15
+    assert all(r["reason"] == "hourly_limit" for r in results if not r["awarded"])
+    assert sum(p["points"] for p in content_rows(lib)) == 15
