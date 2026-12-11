@@ -831,15 +831,48 @@ async def content_bonus(body: BonusRequest, user: AuthUser = Depends(get_current
             return {"awarded": False, "reason": "hourly_limit", "retry_at": retry.isoformat(),
                     "limit": R.CONTENT_HOURLY_CAP}
         try:
-            supabase.from_(POINTS).insert([{
+            res = supabase.from_(POINTS).insert([{
                 "email": email, "kind": "content_bonus", "ref": item, "points": points,
                 "week_no": R.week_at(now), "day_no": day, "reason": item,
                 "created_by": "winterarc", "created_at": now.isoformat(),
             }]).execute()
         except Exception:
             return {"awarded": False, "already": True}  # paid by a request a moment ago
+        # Several items collected at the same moment (many tabs) all pass the
+        # check above before any of them is written. So check again now that
+        # this one is written: in time order (ties by id, the same order every
+        # request sees), the payments that go past the hourly limit are undone.
+        mine = (res.data[0].get("id") if res and res.data else None)
+        if mine and _over_hourly_limit(email, mine, now):
+            try:
+                supabase.from_(POINTS).delete().eq("id", mine).execute()
+            except Exception:
+                pass
+            retry = R.hourly_room(
+                [(t, r.get("points") or 0) for r in _content_rows(email) if (t := _parse_time(r.get("created_at")))],
+                now, points) or now + timedelta(minutes=1)
+            return {"awarded": False, "reason": "hourly_limit", "retry_at": retry.isoformat(),
+                    "limit": R.CONTENT_HOURLY_CAP}
         return {"awarded": True, "points": points, "day": day}
     return await asyncio.to_thread(check)
+
+
+def _over_hourly_limit(email: str, row_id: str, now: datetime) -> bool:
+    """True if, among this person's per-item content points of the last hour
+    taken in time order (ties by id), the row `row_id` goes past the limit."""
+    rows = (supabase.from_(POINTS).select("id, ref, points, created_at")
+            .eq("email", email).eq("kind", "content_bonus").execute().data or [])
+    window = []
+    for r in rows:
+        t = _parse_time(r.get("created_at"))
+        if t and t > now - timedelta(hours=1):
+            window.append((t, str(r.get("id")), r.get("points") or 0))
+    used = 0
+    for t, rid, pts in sorted(window):
+        used += pts
+        if rid == str(row_id):
+            return used > R.CONTENT_HOURLY_CAP
+    return False
 
 
 def _get_row(email: str, card_id: str) -> Optional[dict]:

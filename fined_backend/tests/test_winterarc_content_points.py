@@ -189,3 +189,23 @@ def test_day_12_goes_back_to_the_old_once_a_day_bonus(lib, monkeypatch):
     assert claim("module", "cm1") == {"awarded": True, "points": R.CONTENT_BONUS, "day": 12}   # no wait, no record check
     assert claim("article", "art-2") == {"awarded": False, "already": True}                  # once a day again
     assert [p["ref"] for p in content_rows(lib)] == ["article:art-1", "content:12"]          # Day 11's points stay
+
+
+def test_items_collected_at_the_same_moment_still_keep_the_hourly_limit(lib, monkeypatch):
+    # Many tabs: every claim passes the first check before any of them is
+    # written. The check after writing undoes the ones past the limit.
+    at(monkeypatch, ist(11, 9))
+    for n in range(1, 9):
+        open_item("article", f"art-{n}")
+    at(monkeypatch, ist(11, 10))
+    real = wd._content_rows
+    seen = real("member@x.com")                       # what each claim saw before any was written
+    monkeypatch.setattr(wd, "_content_rows", lambda email: list(seen))
+    results = []
+    for n in range(1, 9):
+        at(monkeypatch, ist(11, 10) + timedelta(seconds=n))           # a moment apart, as real requests are
+        results.append(claim("article", f"art-{n}"))
+    monkeypatch.setattr(wd, "_content_rows", real)
+    assert sum(1 for r in results if r["awarded"]) == 5                    # 5 x 3 = 15
+    assert all(r["reason"] == "hourly_limit" for r in results if not r["awarded"])
+    assert sum(p["points"] for p in content_rows(lib)) == 15
