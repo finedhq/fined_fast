@@ -215,3 +215,15 @@ export function bondPrice({ face, coupon, years, yieldPct }) {
   for (let t = 1; t <= years; t += 1) p += (face * coupon) / 100 / (1 + y) ** t;
   return p + face / (1 + y) ** years;
 }
+
+/** The yield (in %) at which an annual-coupon bond is worth `price` (bisection). */
+export function bondYield({ face, coupon, years, price }) {
+  let lo = -5;
+  let hi = 40;
+  for (let k = 0; k < 60; k += 1) {
+    const mid = (lo + hi) / 2;
+    if (bondPrice({ face, coupon, years, yieldPct: mid }) > price) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
