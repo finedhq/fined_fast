@@ -6,6 +6,9 @@
 #                                         /winterarc/rewards like any prize
 #            POST /winterarc/rush/story   "I've posted our story" with my
 #                                         Instagram handle (migration 026)
+#            POST /winterarc/rush/game    my Money Ladder code from /play: its
+#                                         score becomes Rush points, once
+#                                         (migration 028)
 #   Admin    GET  /winterarc/admin/rush   stock left and every redemption
 #            GET  /winterarc/admin/rush/stories         every story sent
 #            POST /winterarc/admin/rush/stories/decide  approve (+10) / reject / undo
@@ -34,6 +37,7 @@ POINTS = "winterarc_points"
 VOUCHERS = "winterarc_vouchers"
 REDEMPTIONS = "winterarc_voucher_redemptions"
 STORIES = "winterarc_rush_stories"
+GAMES = "winterarc_game_claims"
 
 
 class RedeemRequest(BaseModel):
@@ -43,6 +47,10 @@ class RedeemRequest(BaseModel):
 class StoryRequest(BaseModel):
     handle: str = Field(max_length=120)
     card: str = Field(max_length=16)
+
+
+class GameRequest(BaseModel):
+    code: str = Field(max_length=24)
 
 
 class StoryDecideRequest(BaseModel):
@@ -75,6 +83,16 @@ def _story(email: str) -> Optional[dict]:
     return rows[0] if rows else None
 
 
+def _game(email: str) -> Optional[dict]:
+    """My claimed Money Ladder game, if any."""
+    try:
+        rows = (supabase.from_(GAMES).select("code, score, created_at")
+                .eq("email", email).limit(1).execute().data or [])
+    except Exception:  # migration 028 not run yet: no game points
+        return None
+    return rows[0] if rows else None
+
+
 def _redemptions(email: str) -> list:
     return (supabase.from_(REDEMPTIONS).select("voucher, cost, created_at")
             .eq("email", email).execute().data or [])
@@ -92,6 +110,7 @@ def _summary(email: str) -> dict:
     redeemed_f = days_api._io.submit(_redemptions, email)
     sold_f = days_api._io.submit(_sold_out)
     story_f = days_api._io.submit(_story, email)
+    game_f = days_api._io.submit(_game, email)
     decided = decided_f.result()
     story_ok = decided.pop(RUSH.STORY_KIND, None) is not None
     counts = RUSH.friend_counts(friends_f.result(), decided)
@@ -99,6 +118,9 @@ def _summary(email: str) -> dict:
     # bonus), exactly as the redeem function in the database counts them
     # (migrations 025 + 026)
     approved = sum(1 for kind in decided.values() if kind == RUSH.KIND) + (1 if story_ok else 0)
+    # plus a Money Ladder score (migration 028), counted the same way there too
+    game = game_f.result()
+    bonus = int(game["score"]) if game else 0
     redemptions = redeemed_f.result()
     now = days_api._now()
     return {
@@ -109,9 +131,10 @@ def _summary(email: str) -> dict:
         "points_each": RUSH.POINTS_EACH,
         "code": member.get("referral_code"),
         "friends": counts,
-        "points": RUSH.balance(approved, redemptions),
-        "earned": approved * RUSH.POINTS_EACH,
-        "vouchers": RUSH.voucher_states(approved, redemptions, sold_f.result()),
+        "points": RUSH.balance(approved, redemptions, bonus),
+        "earned": approved * RUSH.POINTS_EACH + bonus,
+        "vouchers": RUSH.voucher_states(approved, redemptions, sold_f.result(), bonus),
+        "game": {"code": game["code"], "score": int(game["score"])} if game else None,
         "story": RUSH.story_state(story_f.result()),
         "story_tag": RUSH.STORY_TAG,
     }
@@ -159,7 +182,7 @@ async def send_story(body: StoryRequest, user: AuthUser = Depends(get_current_us
     if not member or member.get("disqualified_at"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Join WinterArc to get the story bonus.")
     if not RUSH.is_open(days_api._now()):
-        raise HTTPException(status.HTTP_409_CONFLICT, "The story bonus is only open during Referral Rush (till 12 Dec, 11:59 PM).")
+        raise HTTPException(status.HTTP_409_CONFLICT, f"The story bonus is only open during Referral Rush (till {RUSH.CLOSES_TEXT}).")
     if body.card not in RUSH.STORY_CARDS:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Pick one of the story cards.")
     handle = RUSH.clean_handle(body.handle)
@@ -175,6 +198,48 @@ async def send_story(body: StoryRequest, user: AuthUser = Depends(get_current_us
            "submitted_at": days_api._now().isoformat(), "decided_at": None, "decided_by": None}
     await asyncio.to_thread(lambda: supabase.from_(STORIES).upsert(row, on_conflict="email").execute())
     return await asyncio.to_thread(_summary, email)
+
+
+@router.post("/rush/game")
+async def claim_game(body: GameRequest, user: AuthUser = Depends(get_current_user)):
+    """My Money Ladder code (from /play): its score becomes Rush points. One
+    game per account, each code once, while the Rush is open."""
+    email = days_api._email(user)
+    member = await asyncio.to_thread(days_api._member, email)
+    if not member or member.get("disqualified_at"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Join WinterArc to claim your game points.")
+    parsed = RUSH.parse_game_code(body.code)
+    if not parsed:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "That isn't a Money Ladder code. Check it and try again.")
+    code, score = parsed
+    if not RUSH.is_open(days_api._now()):
+        raise HTTPException(status.HTTP_409_CONFLICT, f"Game codes could be claimed till {RUSH.CLOSES_TEXT}.")
+
+    def save():
+        mine = supabase.from_(GAMES).select("code").eq("email", email).limit(1).execute().data or []
+        if mine:
+            return "same" if mine[0]["code"] == code else "already"
+        used = supabase.from_(GAMES).select("email").eq("code", code).limit(1).execute().data or []
+        if used:
+            return "used"
+        supabase.from_(GAMES).insert([{"email": email, "code": code, "score": score}]).execute()
+        return "ok"
+
+    try:
+        result = await asyncio.to_thread(save)
+    except Exception as exc:
+        # a duplicate key from two taps at once lands here too
+        print(f"[WARN] Money Ladder claim for {email} failed: {exc}")
+        mine = await asyncio.to_thread(_game, email)
+        if mine:
+            result = "same" if mine["code"] == code else "already"
+        else:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Couldn't add your game points. Please try again.")
+    if result == "already":
+        raise HTTPException(status.HTTP_409_CONFLICT, "You've already claimed points from one game. It counts once per person.")
+    if result == "used":
+        raise HTTPException(status.HTTP_409_CONFLICT, "This code has already been claimed.")
+    return {"claimed": score, "new": result == "ok", **(await asyncio.to_thread(_summary, email))}
 
 
 def _require_story_table(email: str) -> Optional[dict]:
@@ -273,7 +338,7 @@ async def decide_story(body: StoryDecideRequest, user: AuthUser = Depends(requir
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "Give a reason for rejecting (the member sees it).")
         await asyncio.to_thread(set_status, "rejected", reason)
         await asyncio.to_thread(_tell, email, f"We couldn't find your WinterArc story: {reason} "
-                                f"You can post it again and resend it until 12 Dec, 11:59 PM.")
+                                f"You can post it again and resend it until {RUSH.CLOSES_TEXT}.")
         return {"ok": True, "status": "rejected"}
 
     # Approve: +10 Rush points (a 0-point leaderboard row), once per person

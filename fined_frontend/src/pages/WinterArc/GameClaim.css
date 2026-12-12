@@ -1,0 +1,14 @@
+/* Money Ladder points note on the hub (GameClaim.jsx). Uses the .wa tokens. */
+.wa-game-claim {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 14px; border-radius: 16px;
+  border: 1.5px solid var(--wa-purple-border); background: var(--wa-white); box-shadow: var(--wa-shadow);
+  animation: wa-rise 0.5s var(--wa-ease) both;
+}
+.wa-game-claim.is-ok { border-color: rgba(255, 182, 0, 0.6); background: linear-gradient(90deg, var(--wa-gold-tint), var(--wa-white)); }
+.wa-game-claim-icon {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--wa-purple); color: var(--wa-white);
+}
+.wa-game-claim.is-ok .wa-game-claim-icon { background: var(--wa-amber); color: var(--wa-ink); }
+.wa .wa-game-claim p { flex: 1; margin: 0; font-weight: 700; color: var(--wa-ink); line-height: 1.4; }
+.wa-game-claim button { flex: none; border: 0; background: none; padding: 6px; cursor: pointer; color: var(--wa-ink-3); }

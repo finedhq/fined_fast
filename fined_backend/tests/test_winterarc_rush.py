@@ -11,7 +11,8 @@ def test_window_edges():
     assert RUSH.joined_in_window("2026-12-09T09:00:00+05:30")
     assert RUSH.joined_in_window("2026-12-09T03:30:00+00:00")        # 09:00 IST, stored in UTC
     assert RUSH.joined_in_window("2026-12-12T23:59:59+05:30")
-    assert not RUSH.joined_in_window("2026-12-13T00:00:00+05:30")
+    assert RUSH.joined_in_window("2026-12-13T23:59:59+05:30")        # extended to 13 Dec (028)
+    assert not RUSH.joined_in_window("2026-12-14T00:00:00+05:30")
     assert not RUSH.joined_in_window(None)
 
 
@@ -29,6 +30,29 @@ def test_balance_and_states():
     states = {v["key"]: v for v in RUSH.voucher_states(45, spent, set())}
     assert states["imagicaa"]["state"] == "redeemed"
     assert states["aguafuel"]["state"] == "locked" and states["aguafuel"]["progress"] == 50
+
+
+def test_game_score_counts_as_rush_points():
+    # 3 friends + a 60-point Money Ladder game = 90
+    assert RUSH.balance(3, [], 60) == 90
+    states = {v["key"]: v for v in RUSH.voucher_states(15, [], set(), 60)}
+    assert states["aguafuel"]["state"] == "ready" and states["aguafuel"]["progress"] == 200
+
+
+# Codes made by the frontend (pages/Play/gameCode.js makeCode), copied here
+# so the two checks can't drift apart
+JS_CODES = {"ES20-AE2U": 20, "ES40-RTGV": 40, "ES60-BYYT": 60, "ES80-7NT6": 80, "ES100-4BB3": 100}
+
+
+def test_game_codes():
+    for raw, score in JS_CODES.items():
+        assert RUSH.parse_game_code(raw) == (raw, score)
+    assert RUSH.parse_game_code(" es60-%s " % list(JS_CODES)[2][5:].lower()) == (list(JS_CODES)[2], 60)
+    good = list(JS_CODES)[0]
+    assert RUSH.parse_game_code(good[:-1] + ("A" if good[-1] != "A" else "B")) is None   # wrong check letter
+    assert RUSH.parse_game_code("ES50-" + good[5:]) is None                            # not a level score
+    assert RUSH.parse_game_code("K7MP3X") is None                                      # a referral code
+    assert RUSH.parse_game_code("") is None
 
 
 def test_sold_out_hides_stock():

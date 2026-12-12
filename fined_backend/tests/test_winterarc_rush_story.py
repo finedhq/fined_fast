@@ -149,7 +149,7 @@ def test_closed_after_the_rush_and_bad_input(db, monkeypatch):
     with pytest.raises(HTTPException) as e:
         send(handle="not a handle")
     assert e.value.status_code == 400
-    monkeypatch.setattr(wd, "_now", lambda: ist(13, 0, 1))
+    monkeypatch.setattr(wd, "_now", lambda: ist(14, 0, 1))
     with pytest.raises(HTTPException) as e:
         send()
     assert e.value.status_code == 409

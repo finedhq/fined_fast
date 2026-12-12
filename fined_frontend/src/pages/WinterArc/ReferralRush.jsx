@@ -1,6 +1,6 @@
-/* Referral Rush (9 Dec 09:00 to 12 Dec 23:59 IST, migration 025): on the hub.
+/* Referral Rush (9 Dec 09:00 to 13 Dec 23:59 IST, migrations 025 + 028): on the hub.
    Each friend who joins with your link during the Rush and finishes any one
-   day by 12 Dec earns 10 Rush points once our team has checked it. Rush
+   day by 13 Dec earns 10 Rush points once our team has checked it. Rush
    points are separate from the leaderboard. Two bars fill towards the
    vouchers; a full bar can be redeemed once, while vouchers last (stock is
    never sent here, only "all claimed"). The story bonus (+10 for posting one
@@ -195,13 +195,13 @@ export default function ReferralRush({ me }) {
       <div className="wa-rush-top">
         <div>
         <p className="wa-rush-kicker">
-          <PiLightningBold aria-hidden="true" /> {over ? "Ended 12 Dec" : `Till 12 Dec, 11:59 PM · ${timeLeft(closes - now)}`}
+          <PiLightningBold aria-hidden="true" /> {over ? "Ended 13 Dec" : `Till 13 Dec, 11:59 PM · ${timeLeft(closes - now)}`}
         </p>
         <h2 id="wa-rush-title">{RUSH_NAME}</h2>
         <p className="wa-rush-lede">
           {over
             ? "The Rush is over. Redeem your points while vouchers last."
-            : <>Each friend who joins with your link and finishes a day by 12 Dec: <strong>+{data.points_each} {RUSH_POINTS}</strong>.</>}
+            : <>Each friend who joins with your link and finishes a day by 13 Dec: <strong>+{data.points_each} {RUSH_POINTS}</strong>.</>}
         </p>
         </div>
         <div className="wa-rush-score">

@@ -27,6 +27,7 @@ const AdminCourseFunnel = lazy(() => import("./pages/Admin/AdminCourseFunnel"));
 const CardViewer = lazy(() => import("./pages/CoursesPage/CardViewer/CardViewer"));
 const ModulePagePreview = lazy(() => import("./pages/Admin/ModulePagePreview"));
 const TryModule = lazy(() => import("./pages/TryModule/TryModule"));
+const MoneyLadder = lazy(() => import("./pages/Play/MoneyLadder"));
 const AdminSources = lazy(() => import("./pages/Admin/AdminSources"));
 const AddCardForm = lazy(() => import("./pages/Admin/AddCardForm"));
 const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
@@ -84,6 +85,8 @@ function App() {
                   <Route path="/onboarding" element={<AuthenticationGuard component={OnboardingPage} />} />
                   <Route path="/cards/:cardSlug" element={<AuthenticationGuard component={CardViewer} />} />
                   <Route path="/try" element={<TryModule />} />
+                  {/* The Money Ladder, E-Summit game: full window, no sign-in */}
+                  <Route path="/play" element={<MoneyLadder />} />
                   {/* A WinterArc day: full window like /cards; signed-in members only (WinterArcGate) */}
                   <Route path="/winterarc/day/:day" element={<WinterArcDay />} />
                   {/* Admin preview of a new-course module page: full window, like /cards (no site navbar) */}

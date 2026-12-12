@@ -1,6 +1,7 @@
 # Referral Rush (migration 025): a voucher referral sprint, owner's rules 2026-12-09.
 #
-#   - Runs 9 Dec 09:00 IST to 12 Dec 23:59:59 IST.
+#   - Runs 9 Dec 09:00 IST to 13 Dec 23:59:59 IST (extended from 12 Dec by
+#     the owner on 2026-12-11 for E-Summit IIT Bombay; end set to 13 Dec on 2026-12-12).
 #   - A friend counts when they JOIN WinterArc with the referrer's link inside
 #     the window AND finish any one day inside the window, once an admin
 #     approves it (the check itself can be any time).
@@ -14,7 +15,8 @@ from datetime import datetime
 from typing import Optional
 
 OPENS = datetime.fromisoformat("2026-12-09T09:00:00+05:30")
-CLOSES = datetime.fromisoformat("2026-12-12T23:59:59.999+05:30")
+CLOSES = datetime.fromisoformat("2026-12-13T23:59:59.999+05:30")
+CLOSES_TEXT = "13 Dec, 11:59 PM"
 POINTS_EACH = 10
 KIND = "voucher_referral"
 
@@ -30,6 +32,44 @@ STORY_TAG = "@fined.personalfinance"
 # sticker and the tag.
 STORY_CARDS = ("days", "winner", "prize", "own")
 _HANDLE = re.compile(r"^[a-z0-9._]{1,30}$")
+
+# Money Ladder (migration 028, owner 2026-12-11): the E-Summit game at /play.
+# It runs in the browser with no sign-in and checks its own answers (the
+# owner's call), then shows a code like "ES60-K7QM": the score and a check
+# letter (frontend pages/Play/gameCode.js makes it the same way). A member
+# sends it once (POST /winterarc/rush/game) and the score becomes Rush
+# points. One game per account, each code once, only while the Rush is open.
+# The check stops typos and guessing, not someone who reads the site's code.
+GAME_SCORES = (20, 40, 60, 80, 100)
+_GAME_ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+_GAME_SALT = "fined-esummit-ladder"
+_GAME_CODE = re.compile(r"^ES(\d{2,3})([A-Z0-9]{4})$")
+
+
+def _game_check(body: str) -> str:
+    h = 7
+    for ch in body + _GAME_SALT:
+        h = (h * 31 + ord(ch)) % 1000003
+    return _GAME_ALPHA[h % len(_GAME_ALPHA)]
+
+
+def clean_game_code(raw: str) -> Optional[str]:
+    """'es 60 - k7qm' -> 'ES60-K7QM', or None when it can't be a code."""
+    s = re.sub(r"[^A-Z0-9]", "", (raw or "").upper())
+    m = _GAME_CODE.match(s)
+    return f"ES{m.group(1)}-{m.group(2)}" if m else None
+
+
+def parse_game_code(raw: str) -> Optional[tuple]:
+    """(clean code, score) for a real Money Ladder code, else None."""
+    code = clean_game_code(raw)
+    if not code:
+        return None
+    score = int(code[2:code.index("-")])
+    if score not in GAME_SCORES or _game_check(code[:-1]) != code[-1]:
+        return None
+    return code, score
+
 
 # What people see (the stock and the database's own prize text stay server-side)
 VOUCHERS = (
@@ -65,15 +105,17 @@ def is_open(now: datetime) -> bool:
     return OPENS <= now <= CLOSES
 
 
-def balance(approved: int, redemptions: list) -> int:
-    return approved * POINTS_EACH - sum(r.get("cost") or 0 for r in redemptions)
+def balance(approved: int, redemptions: list, bonus: int = 0) -> int:
+    """Rush points left: 10 per approval, plus `bonus` (a Money Ladder score),
+    minus what was spent."""
+    return approved * POINTS_EACH + bonus - sum(r.get("cost") or 0 for r in redemptions)
 
 
-def voucher_states(approved: int, redemptions: list, sold_out: set) -> list:
+def voucher_states(approved: int, redemptions: list, sold_out: set, bonus: int = 0) -> list:
     """Each voucher for one person: how far their points go towards it, and
     whether it's 'redeemed', 'ready', 'locked' or 'sold_out'. The bar fills
     from the points they have now (spent points no longer count)."""
-    have = balance(approved, redemptions)
+    have = balance(approved, redemptions, bonus)
     mine = {r["voucher"] for r in redemptions}
     out = []
     for v in VOUCHERS:

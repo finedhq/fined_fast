@@ -6,7 +6,7 @@
 // "Points now" is what they can spend (approved x 10 minus what they spent),
 // matching the member's own Rush card. "If you approve" adds the friends
 // that are ready to check now. "Waiting" friends joined but have no finished
-// day yet (they can still count until 12 Dec ends).
+// day yet (they can still count until 13 Dec ends).
 // stories (GET /winterarc/admin/rush/stories, optional): an approved story
 // is worth one friend; one waiting for its check counts as "ready".
 export function rushStandings(referrals, redemptions, vouchers, pointsEach = 10, stories = []) {
