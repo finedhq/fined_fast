@@ -13,6 +13,7 @@ import useWinterArcStatus, { refreshWinterArcStatus } from "./useWinterArcStatus
 import { HUB_PATH, JOIN_PATH } from "./useJoinWinterArc";
 import { PhoneInput } from "./PhonePrompt";
 import { PHONE_ERROR, PHONE_WHY, cleanPhone, markPhoneSaved } from "./winterarcPhone";
+import { cleanGameCode, pendingCode, scoreOf, setPendingCode } from "../Play/gameCode";
 
 const HEARD_OPTIONS = [
   ["", "Choose one"],
@@ -125,6 +126,13 @@ export default function SignupForm() {
     ref: linkCode,
   }));
   const [refError, setRefError] = useState("");
+  // A Money Ladder code (/play): from ?game= or kept in this browser by the
+  // game. The box only shows when there is one; the hub claims it after joining.
+  const [game, setGame] = useState(
+    () => cleanGameCode(new URLSearchParams(window.location.search).get("game")) || pendingCode(),
+  );
+  const [showGame] = useState(() => !!game);
+  const [gameError, setGameError] = useState("");
   const [state, setState] = useState({ status: "idle", error: "" });
   const navigate = useNavigate();
   const status = useWinterArcStatus();
@@ -163,6 +171,10 @@ export default function SignupForm() {
         ...s,
         error: "Please agree to the WinterArc rules and the privacy policy to join.",
       }));
+    if (game && !scoreOf(game)) {
+      setGameError("That isn't a Money Ladder code. Check it, or clear the box to join without it.");
+      return;
+    }
     setState((s) => ({ ...s, status: "sending", error: "", phoneError: "", heardError: "" }));
     setRefError("");
     try {
@@ -174,6 +186,7 @@ export default function SignupForm() {
         ref: form.ref || null,
       });
       markPhoneSaved();
+      setPendingCode(game); // the hub turns it into Rush points
       markJoined(res.referral_code);
       refreshWinterArcStatus();
       if (form.newsletter) trackEvent("newsletter_optin", { form_type: "winterarc_waitlist" });
@@ -331,6 +344,34 @@ export default function SignupForm() {
             </small>
           )}
         </label>
+        {showGame && (
+          <label className={`wa-field wa-field-code${gameError ? " has-error" : ""}`}>
+            <span>
+              Money Ladder code <em>from the game</em>
+            </span>
+            <input
+              type="text"
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck="false"
+              maxLength={12}
+              placeholder="e.g. ES60-K7QM"
+              value={game}
+              aria-invalid={gameError ? "true" : undefined}
+              aria-describedby="wa-game-help"
+              onChange={(e) => {
+                setGameError("");
+                setGame(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12));
+              }}
+            />
+            <small id="wa-game-help" className={gameError ? "wa-field-error" : "wa-field-hint"}>
+              {gameError ||
+                (scoreOf(game)
+                  ? `Filled in from your game: +${scoreOf(game)} Rush points once you join.`
+                  : "The code from the end of the Money Ladder game.")}
+            </small>
+          </label>
+        )}
         {W.show.referrals && (
           <label className={`wa-field wa-field-code${refError ? " has-error" : ""}`}>
             <span>

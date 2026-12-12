@@ -3,8 +3,8 @@
 #   Referral checks  every referral, its status and fraud flags; approve
 #                    (+10 to the referrer) or reject. A referral can be
 #                    approved once the friend has finished any one day.
-#                    Referral Rush friends (joined 9-12 Dec, migration 025)
-#                    must finish a day by the end of 12 Dec, and approving
+#                    Referral Rush friends (joined 9-13 Dec, migration 025)
+#                    must finish a day by the end of 13 Dec, and approving
 #                    one gives +10 Rush points instead (0 leaderboard points).
 #   People           search the list; one person's points, days, resets,
 #                    friends and history; grant or take back points (with a
@@ -291,7 +291,7 @@ async def decide_referral(body: DecideRequest, user: AuthUser = Depends(require_
     done = await asyncio.to_thread(_day_done_emails, [friend["email"].lower()], RUSH.CLOSES if rush else None)
     if not done:
         raise HTTPException(status.HTTP_409_CONFLICT,
-                            "This Referral Rush friend didn't finish a day by the end of 12 Dec." if rush and days_api._now() > RUSH.CLOSES
+                            "This Referral Rush friend didn't finish a day by the end of 13 Dec." if rush and days_api._now() > RUSH.CLOSES
                             else "The friend hasn't finished a day yet.")
     reason = (body.reason or "").strip() or f"Referred {friend.get('name') or 'a friend'}"
     # Referral Rush: +10 Rush points, kept apart from the leaderboard (0 points here)

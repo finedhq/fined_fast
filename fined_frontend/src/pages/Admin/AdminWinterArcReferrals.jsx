@@ -3,8 +3,8 @@
 // to look closely; none of them blocks anything. Rejections need a reason
 // and can be undone; approved points are taken back with a -10 grant on the
 // referrer (People page).
-// Referral Rush friends (joined 9 Dec 09:00 to 12 Dec 23:59 IST, migration 025)
-// must finish a day by the end of 12 Dec; approving one gives the referrer +10
+// Referral Rush friends (joined 9 Dec 09:00 to 13 Dec 23:59 IST, migrations 025 + 028)
+// must finish a day by the end of 13 Dec; approving one gives the referrer +10
 // Rush points (for vouchers), not leaderboard points. One who missed the day
 // is "late" and counts nowhere.
 // Story checks (migration 026): members who posted one of our Instagram
@@ -24,11 +24,11 @@ const FILTERS = [
   ["waiting", "Waiting for a finished day"],
   ["approved", "Approved"],
   ["rejected", "Rejected"],
-  ["late", "Rush: no day by 12 Dec"],
+  ["late", "Rush: no day by 13 Dec"],
   ["flagged", "Flagged"],
   ["all", "All"],
 ];
-const LABEL = { ready: "Ready to check", waiting: "Waiting for a finished day", approved: "Approved", rejected: "Rejected", late: "No day by 12 Dec" };
+const LABEL = { ready: "Ready to check", waiting: "Waiting for a finished day", approved: "Approved", rejected: "Rejected", late: "No day by 13 Dec" };
 const PILL = { ready: "ok", approved: "live", rejected: "bad" };
 
 export default function AdminWinterArcReferrals() {
@@ -110,7 +110,7 @@ export default function AdminWinterArcReferrals() {
   return (
     <WinterArcAdminShell
       title="Referral checks"
-      lede={`A referral earns the referrer +${data?.points ?? 10} points (no limit) once the friend finishes any one day and you approve it. Referral Rush friends (joined 9 Dec 9 AM to 12 Dec) need a day done by 12 Dec and earn +10 Rush points for vouchers instead. Flags are reasons to look closely; they don't block anything. The ₹500 Avalanche Award is on the Numbers page.`}
+      lede={`A referral earns the referrer +${data?.points ?? 10} points (no limit) once the friend finishes any one day and you approve it. Referral Rush friends (joined 9 Dec 9 AM to 13 Dec) need a day done by 13 Dec and earn +10 Rush points for vouchers instead. Flags are reasons to look closely; they don't block anything. The ₹500 Avalanche Award is on the Numbers page.`}
     >
       {notice && <Notice kind={notice.ok ? "ok" : "bad"}>{notice.message}</Notice>}
 
@@ -281,7 +281,7 @@ export default function AdminWinterArcReferrals() {
                 </div>
               </div>
               <span>
-                {r.rush && <span className="adm-pill adm-pill--ok" title="Joined 9-12 Dec: approving gives Rush points, not leaderboard points">Referral Rush</span>}{" "}
+                {r.rush && <span className="adm-pill adm-pill--ok" title="Joined 9-13 Dec: approving gives Rush points, not leaderboard points">Referral Rush</span>}{" "}
                 <span className={`adm-pill${PILL[r.status] ? ` adm-pill--${PILL[r.status]}` : ""}`}>{LABEL[r.status]}</span>
               </span>
             </div>

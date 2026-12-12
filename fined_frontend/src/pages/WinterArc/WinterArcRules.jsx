@@ -130,15 +130,16 @@ export default function WinterArcRules() {
                   <li>Referral points show as pending until checked. They count in the week the check passes, never in a closed week.</li>
                   <li>You cannot refer yourself, and each person can only be referred once.</li>
                 </ul>
-                <h3 id="rush">Referral Rush (9 to 12 Dec)</h3>
+                <h3 id="rush">Referral Rush (9 to 13 Dec)</h3>
                 <ul>
-                  <li>The Referral Rush runs from 9 Dec, 9:00 AM to 12 Dec, 11:59 PM (IST).</li>
-                  <li>A friend counts when they join {W.name} with your link during the Rush and finish any one full day (every question of the day) by 12 Dec, 11:59 PM, and then pass a manual check. The check can happen after 12 Dec.</li>
+                  <li>The Referral Rush runs from 9 Dec, 9:00 AM to 13 Dec, 11:59 PM (IST). (It first ended on 12 Dec and was extended by one day.)</li>
+                  <li>A friend counts when they join {W.name} with your link during the Rush and finish any one full day (every question of the day) by 13 Dec, 11:59 PM, and then pass a manual check. The check can happen after 13 Dec.</li>
                   <li>Each counted friend earns you 10 Rush points. Rush points are separate: they do not count on any leaderboard, and these friends do not earn leaderboard referral points or count for the {W.referralAwardName}.</li>
                   <li>Spend Rush points on vouchers: Aguafuel, a voucher for 2 bottles worth ₹250, for 200 points; Imagicaa, 2 passes worth ₹3,000 each, for 400 points.</li>
-                  <li>Ready-made story: to help you bring in friends, your Referral Rush card has Instagram stories made for you, with your code on them. You can also make your own story instead. Friends who join from your story count like any other Rush friend. Post it by 12 Dec, 11:59 PM with the link sticker and a tag of {W.rushStory.tag}, then send us your Instagram username there; once our team has seen the tag, you also get a 10 Rush point bonus. Once per person. Keep the story up for 24 hours so we can check it.</li>
+                  <li>Ready-made story: to help you bring in friends, your Referral Rush card has Instagram stories made for you, with your code on them. You can also make your own story instead. Friends who join from your story count like any other Rush friend. Post it by 13 Dec, 11:59 PM with the link sticker and a tag of {W.rushStory.tag}, then send us your Instagram username there; once our team has seen the tag, you also get a 10 Rush point bonus. Once per person. Keep the story up for 24 hours so we can check it.</li>
                   <li>Redeeming a voucher takes its points off your Rush points. Each person can redeem each voucher once.</li>
-                  <li>Vouchers are limited. You can keep redeeming after 12 Dec until they run out, and a voucher shows as all claimed once it has.</li>
+                  <li>Money Ladder: the game at myfined.com/play gives a code for the points you bank (20 to 100). Claim it from your WinterArc account by 13 Dec, 11:59 PM and the points are added as Rush points. One game per person, and each code can be claimed once.</li>
+                  <li>Vouchers are limited. You can keep redeeming after 13 Dec until they run out, and a voucher shows as all claimed once it has.</li>
                   <li>After you redeem, our team contacts you on your phone number to send the voucher. Fake, duplicate or self-made sign-ups do not count.</li>
                 </ul>
                 {W.show.referralContest && (
@@ -152,7 +153,7 @@ export default function WinterArcRules() {
                         </li>
                       ))}
                       <li>To be eligible, you need at least {W.referralAwardMin} counted friends in that contest. If nobody reaches {W.referralAwardMin}, that contest's award is not given.</li>
-                      <li>A friend counts in a contest when they join {W.name} with your link, using their FinEd account, inside that contest's dates, and then finish any one full day of the challenge (every question of the day). Friends who join during the Referral Rush (9 Dec, 9 AM to 12 Dec) do not count in these contests. You do not need to.</li>
+                      <li>A friend counts in a contest when they join {W.name} with your link, using their FinEd account, inside that contest's dates, and then finish any one full day of the challenge (every question of the day). Friends who join during the Referral Rush (9 Dec, 9 AM to 13 Dec) do not count in these contests. You do not need to.</li>
                       <li>If two people have the same number, the one whose friends reached it first wins.</li>
                       <li>Every referral is checked before the prize is paid. Fake, duplicate or self-made sign-ups do not count.</li>
                       <li>Winners are told after the check, by a FinEd notification and email, and leave a phone number so our team can call them. Prizes are paid by UPI. These contests are separate from referral points during the challenge.</li>

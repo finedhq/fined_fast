@@ -15,6 +15,7 @@ import {
 import { WINTERARC as W, dayInfo, isBeforeStart, winterarcLink } from "./winterarcConfig";
 import ContestCard from "./ContestCard";
 import ReferralRush, { RUSH_NAME, RUSH_POINTS } from "./ReferralRush";
+import GameClaim from "./GameClaim";
 import { getMyWinterArcRewards, getWinterArcMe, getWinterArcStanding, spendWinterArcReset } from "../../services/api";
 import "./WinterArcRewards.css";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
@@ -266,7 +267,7 @@ function Invite({ r }) {
   if (!r?.code || !W.show.referrals) return null;
   // Shown on screen without tags so it stays readable; copied and shared with them
   const link = `${SITE}/winterarc?ref=${r.code}`;
-  const rushOn = t >= Date.parse("2026-12-09T09:00:00+05:30") && t <= Date.parse("2026-12-12T23:59:59+05:30");
+  const rushOn = t >= Date.parse("2026-12-09T09:00:00+05:30") && t <= Date.parse("2026-12-13T23:59:59+05:30");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(winterarcLink({ code: r.code, source: "link", medium: "invite" }));
@@ -283,7 +284,7 @@ function Invite({ r }) {
       <ContestCard compact standing={r.contest} />
       <p className="wa-side-note wa-invite-note">
         In the challenge, each friend who finishes any one day earns you +{r.points_each} points, with no limit.
-        {rushOn && <> Friends who join from 9 Dec, 9 AM to 12 Dec earn you {RUSH_POINTS} in the {RUSH_NAME} instead.</>}
+        {rushOn && <> Friends who join from 9 Dec, 9 AM to 13 Dec earn you {RUSH_POINTS} in the {RUSH_NAME} instead.</>}
       </p>
       <div className="wa-invite-link">
         <code>{link}</code>
@@ -357,6 +358,7 @@ function Hub() {
   // means the team will call (a banner links to /winterarc/rewards)
   const [won, setWon] = useState([]);
   const [standing, setStanding] = useState(null);
+  const [rushKey, setRushKey] = useState(0); // remounts the Rush card after game points land
 
   const load = useCallback(() => {
     getWinterArcStanding().then(setStanding).catch(() => {}); // the rank card is optional
@@ -456,7 +458,9 @@ function Hub() {
         <div className="wa-app-grid">
           <div className="wa-app-main">
             {today ? <Today day={today} now={now} /> : <BeforeStart opensAt={data.days[0].opens_at} />}
+            <GameClaim onClaimed={() => setRushKey((k) => k + 1)} />
             <ReferralRush
+              key={rushKey}
               me={{
                 name: standing?.name || user?.name,
                 college: standing?.college,
