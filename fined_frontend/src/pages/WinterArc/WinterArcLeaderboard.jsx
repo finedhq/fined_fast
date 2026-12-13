@@ -106,7 +106,12 @@ function MyCard({ board, today }) {
   const above = board.rows.filter((r) => r.rank < me.rank).at(-1);
   const gap = above ? Math.max(0, above.points - me.points) : 0;
   let chase;
-  if (me.rank === 1) chase = <><PiCrownSimpleFill aria-hidden="true" /> You're in first place. Hold on to it.</>;
+  const tied = today && board.rows.some((r) => !r.me && r.rank === me.rank);
+  if (me.rank === 1 && tied) chase = <><PiCrownSimpleFill aria-hidden="true" /> Tied for first. One more point puts you ahead.</>;
+  else if (me.rank === 1) chase = <><PiCrownSimpleFill aria-hidden="true" /> You're in first place. Hold on to it.</>;
+  else if (tied) {
+    chase = <><PiArrowUpBold aria-hidden="true" /> Tied at #{me.rank}. One more point puts you ahead.</>;
+  }
   else if (above && gap === 0) {
     chase = <><PiArrowUpBold aria-hidden="true" /> Level with #{above.rank} on points. {today ? "First-try answers" : "Points from questions"} break the tie.</>;
   }
@@ -389,7 +394,7 @@ function PointsGuide({ today }) {
         </ul>
         <div className="wa-lb-guide-ties">
           <strong>{today ? "Ties on Today's board" : "Ties"}</strong>
-          <ol>{ties.map((t) => <li key={t}>{t[0].toUpperCase() + t.slice(1)}</li>)}</ol>
+          {today ? <p>Same points, same rank. If a tie decides a prize, we pick the winner by random draw.</p> : <ol>{ties.map((t) => <li key={t}>{t[0].toUpperCase() + t.slice(1)}</li>)}</ol>}
         </div>
         <Link className="wa-lb-guide-link" to="/winterarc/rules">
           All the rules <PiArrowRightBold aria-hidden="true" />

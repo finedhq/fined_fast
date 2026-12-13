@@ -240,7 +240,7 @@ export const partnerOf = (key) => PARTNERS.find((p) => p.key === key) || null;
 // How ties are broken (owner 2026-12-01; migration 020 ranks the boards in
 // exactly this order). `day` is a day's board, `board` the weekly and final ones.
 export const TIE_BREAKS = {
-  day: ["more points", "more questions right on the first try", "whoever finished first"],
+  day: ["more points", "everyone on the same points shares one rank", "a tie for a prize is settled by a random draw"],
   board: [
     "more points",
     "more points from questions (not referrals or bonuses)",
