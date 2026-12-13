@@ -1116,10 +1116,15 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
 
 
 def _day_rank(day: int, points) -> int:
-    """Shared rank on a day's board: 1 + how many scored more that day."""
-    res = (supabase.from_("winterarc_board_day").select("email", count="exact")
-           .eq("day_no", day).gt("points", points).limit(1).execute())
-    return 1 + (res.count or 0)
+    """Shared dense rank on a day's board: 1 + distinct higher point totals that day."""
+    seen, start, page = set(), 0, 1000
+    while True:
+        batch = (supabase.from_("winterarc_board_day").select("points")
+                 .eq("day_no", day).gt("points", points).range(start, start + page - 1).execute().data or [])
+        seen.update(r["points"] for r in batch)
+        if len(batch) < page:
+            return 1 + len(seen)
+        start += page
 
 
 def standing_summary(me: Optional[dict], above: Optional[dict], players: Optional[int],

@@ -433,7 +433,9 @@ def resets_left(earned: int, used: int, now: datetime) -> int:
 
 
 def shared_ranks(rows: list) -> list:
-    """A day's board with ties shown as one rank (owner 2026-12-13: everyone on
-    the same points shares a rank; the winner is drawn by hand). rows are in
-    board order (points high to low); rank = 1 + how many have more points."""
-    return [{**r, "rank": 1 + sum(1 for x in rows if x["points"] > r["points"])} for r in rows]
+    """A day's board with ties shown as one dense rank (everyone on the same
+    points shares a rank, and the next lower score is rank + 1; the winner is
+    drawn by hand). rows are in board order (points high to low)."""
+    scores = sorted({r["points"] for r in rows}, reverse=True)
+    rank_of = {pts: i for i, pts in enumerate(scores, start=1)}
+    return [{**r, "rank": rank_of[r["points"]]} for r in rows]
