@@ -219,7 +219,8 @@ def test_today_board_shows_only_todays_day(db, monkeypatch):
     out = run(wd.leaderboard(None, None, OTHER, today=True))
     assert out["today"] is True and out["day"] == 2 and out["week"] is None and out["closed"] is False
     rows = sorted(out["rows"], key=lambda r: r["rank"])          # the stand-in DB sorts by the last order() only
-    assert [(r["name"], r["rank"], r["first_try_right"]) for r in rows] == [("Asha R.", 1, 3), ("Om P.", 2, 2)]
+    # owner 2026-12-13: same points share one rank on a day's board
+    assert sorted((r["name"], r["rank"], r["first_try_right"]) for r in rows) == [("Asha R.", 1, 3), ("Om P.", 1, 2)]
     assert out["me"]["name"] == "Om P." and out["me"]["questions"] == 3
 
 

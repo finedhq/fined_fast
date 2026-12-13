@@ -171,8 +171,8 @@ export default function WinterArcRules() {
                 <li>Each day also has its own board: the highest score on that day's task within its {W.lateFullHours}-hour full-points window, plus the reading points earned that day. Only people who finished that day's task within the window are on it.</li>
                 <li>A final leaderboard adds up all {W.totalDays} days and closes at the end of {W.endDate}. Every day's task closes then too.</li>
                 <li>Ties on the weekly and final boards are broken in this order: {TIE_BREAKS.board.join("; then ")}. A day finished on time means every question within {W.lateFullHours} hours of opening.</li>
-                <li>Ties on a day's board: {TIE_BREAKS.day.join("; then ")}. The {CP.date} draw is made by our system from a secret random number, so nobody can know or change it in advance.</li>
-                <li>If still tied, the prize is split equally.</li>
+                <li>Day's boards rank by points only: everyone on the same points shares one rank. If a tie decides a daily prize, the winner is picked by a random draw. (The {CP.date} draw was made by our system from a secret random number, so nobody could know or change it in advance.)</li>
+                <li>If still tied on the weekly or final board, the prize is split equally.</li>
               </ul>
             </section>
 

@@ -1067,7 +1067,8 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
             if today and not day:
                 return []
             emails = E.emails(_partner_members(partner))
-            return E.rerank(safe(lambda c: E.board_rows(supabase, view, c + ", reached_at", emails, **eq)))
+            rows = E.rerank(safe(lambda c: E.board_rows(supabase, view, c + ", reached_at", emails, **eq)))
+            return R.shared_ranks(rows) if today else rows
 
         rows = await asyncio.to_thread(partner_rows)
         me = next((r for r in rows if r["email"] == email), None)
@@ -1098,6 +1099,12 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
         return safe(read)
 
     rows, me = await asyncio.gather(asyncio.to_thread(top), asyncio.to_thread(mine))
+    if today and day:
+        # Ties on a day's board share one rank (the winner is drawn by hand)
+        rows = R.shared_ranks(rows)
+        if me:
+            mine_row = next((r for r in rows if r["email"] == email), None)
+            me = {**me, "rank": mine_row["rank"] if mine_row else await asyncio.to_thread(_day_rank, day, me["points"])}
     return {
         **head,
         "board": "all",
@@ -1106,6 +1113,13 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
         "rows": [strip(r) for r in rows],
         "me": strip(me) if me else None,
     }
+
+
+def _day_rank(day: int, points) -> int:
+    """Shared rank on a day's board: 1 + how many scored more that day."""
+    res = (supabase.from_("winterarc_board_day").select("email", count="exact")
+           .eq("day_no", day).gt("points", points).limit(1).execute())
+    return 1 + (res.count or 0)
 
 
 def standing_summary(me: Optional[dict], above: Optional[dict], players: Optional[int],
@@ -1156,7 +1170,7 @@ async def my_standing(user: AuthUser = Depends(get_current_user)):
             return None
         res = (supabase.from_("winterarc_board_day").select("points, rank")
                .eq("day_no", day).eq("email", email).limit(1).execute().data)
-        return res[0] if res else None
+        return {**res[0], "rank": _day_rank(day, res[0]["points"])} if res else None
 
     def won():
         return (supabase.from_("winterarc_board_day").select("day_no, points, rank")

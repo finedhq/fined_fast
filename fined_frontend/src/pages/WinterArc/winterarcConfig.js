@@ -273,7 +273,7 @@ export const partnerOf = (key) => PARTNERS.find((p) => p.key === key) || null;
 // exactly this order; migration 027 adds the 11 Dec draw). `day` is a day's
 // board, `board` the weekly and final ones.
 export const TIE_BREAKS = {
-  day: ["more points", "more questions right on the first try", "whoever finished first (on 11 Dec only: a draw)"],
+  day: ["more points", "everyone on the same points shares one rank", "a tie for a prize is settled by a random draw"],
   board: [
     "more points",
     "more points from questions (not referrals or bonuses)",

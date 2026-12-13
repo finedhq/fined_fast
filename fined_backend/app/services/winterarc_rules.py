@@ -430,3 +430,10 @@ def resets_left(earned: int, used: int, now: datetime) -> int:
     if now >= ends_at():
         return 0
     return max(0, STARTING_RESETS + earned - used)
+
+
+def shared_ranks(rows: list) -> list:
+    """A day's board with ties shown as one rank (owner 2026-12-13: everyone on
+    the same points shares a rank; the winner is drawn by hand). rows are in
+    board order (points high to low); rank = 1 + how many have more points."""
+    return [{**r, "rank": 1 + sum(1 for x in rows if x["points"] > r["points"])} for r in rows]
