@@ -14,6 +14,7 @@ import { WA10_CH2_IPO } from "./figures/winterarcDay10Figures";
 import { WA10V2_CH3_INDEX } from "./figures/winterarcDay10v2Figures";
 import { WA11_CH2_VAULT } from "./figures/winterarcDay11Figures";
 import { WA11V2_CH3_SHELF } from "./figures/winterarcDay11v2Figures";
+import { WA12V2_CH2_STARS } from "./figures/winterarcDay12v2Figures";
 import { WA12_CH2_MANAGERS } from "./figures/winterarcDay12Figures";
 import { WA13_CH3_LENDERS } from "./figures/winterarcDay13Figures";
 import { WA14_CH1_GOLD, WA14_CH2_LOCKS, WA14_CH3_BATTLE } from "./figures/winterarcDay14Figures";
@@ -32,6 +33,10 @@ export const ARC_CHAPTERS = {
   wa10v2: { share: "wa-d10-ch1-share", ipo: "wa-d10-ch2-ipo-day", index: "wa-d10-ch3-market" },
   wa11: { fund: "wa-d11-ch1-run-fund", vault: "wa-d11-ch2-who-holds" },
   wa11v2: { pool: "wa-d11-ch1-pool", house: "wa-d11-ch2-who-holds", shelf: "wa-d11-ch3-menu" },
+  wa12v2: { sip: "wa-d12-ch1-sip", stars: "wa-d12-ch2-stars", copy: "wa-d12-ch3-copy" },
+  wa13v2: { lend: "wa-d13-ch1-lend", seesaw: "wa-d13-ch2-seesaw", three: "wa-d13-ch3-three" },
+  wa14v2: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", cards: "wa-d14-ch3-battle" },
+  wa15v2: { race: "wa-d15-ch1-race", sheet: "wa-d15-ch2-sheet", ride: "wa-d15-ch3-ride" },
   wa12: { sip: "wa-d12-ch1-sip", mgr: "wa-d12-ch2-pick-star" },
   wa13: { seesaw: "wa-d13-ch2-seesaw", lenders: "wa-d13-ch3-rate-rise" },
   wa14: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", battle: "wa-d14-ch3-card-battle" },
@@ -184,6 +189,17 @@ const STATS = {
       { label: "Jars opened", value: `${open.length} of ${WA11V2_CH3_SHELF.types.length}` },
     ];
   },
+  wa12v2(steps) {
+    const ch = ARC_CHAPTERS.wa12v2;
+    const g = guessed(steps, ch.sip, "s1-2");
+    const pick = WA12V2_CH2_STARS.funds.find((f) => f.id === steps[ch.stars]?.stars?.pick);
+    const swap = guessed(steps, ch.copy, "s3-2");
+    return [
+      { label: "Month 3 call", value: g ? (g === "keep" ? "Kept going" : "Would've paused") : "No guess" },
+      { label: "Your star", value: pick ? `${pick.name}*: ${pick.next > WA12V2_CH2_STARS.indexNext ? "beat" : "trailed"} the index` : "Not picked" },
+      { label: "Index change", value: swap ? (swap === "swap" ? "Right" : "Wrong") : "No guess" },
+    ];
+  },
   wa12(steps) {
     const ch = ARC_CHAPTERS.wa12;
     const sip = steps[ch.sip]?.sip || {};
@@ -196,6 +212,18 @@ const STATS = {
       { label: "Lump-sum guess", value: g ? (g === "sip" ? "Right" : "Wrong") : "No guess" },
     ];
   },
+  wa13v2(steps) {
+    const ch = ARC_CHAPTERS.wa13v2;
+    const call = (slug, id, right) => {
+      const g = guessed(steps, slug, id);
+      return g ? (g === right ? "Right" : "Wrong") : "No guess";
+    };
+    return [
+      { label: "Why 11%?", value: call(ch.lend, "s1-3", "risk") },
+      { label: "Rates up, price…", value: call(ch.seesaw, "s2-1", "less") },
+      { label: "Rate day", value: call(ch.three, "s3-1", "both") },
+    ];
+  },
   wa13(steps) {
     const ch = ARC_CHAPTERS.wa13;
     const ss = steps[ch.seesaw]?.seesaw || {};
@@ -205,6 +233,18 @@ const STATS = {
     return [
       { label: "Your selling price", value: ss.offered ? `${inr(ss.ask)} (fair ≈ ₹9,601)` : "Didn't offer" },
       { label: "Rate-rise guesses", value: all ? `${right} of 3` : "Not tried" },
+    ];
+  },
+  wa14v2(steps) {
+    const ch = ARC_CHAPTERS.wa14v2;
+    const call = (slug, id, right) => {
+      const g = guessed(steps, slug, id);
+      return g ? (g === right ? "Right" : "Wrong") : "No guess";
+    };
+    return [
+      { label: "Most gold kept", value: call(ch.gold, "s1-1", "etf") },
+      { label: "Locks opened", value: steps[ch.locks]?.locks?.age ? `To age ${steps[ch.locks].locks.age}` : "Not tried" },
+      { label: "Next-week cash", value: call(ch.cards, "s3-3", "jar") },
     ];
   },
   wa14(steps) {
@@ -219,6 +259,18 @@ const STATS = {
       { label: "Gold route picked", value: route ? `${route.label} (held ${inr(route.held)})` : "No pick" },
       { label: "Timeline", value: locks.done ? `${timeline} of 5` : "Not placed" },
       { label: "Card battle", value: `${battle} of 6` },
+    ];
+  },
+  wa15v2(steps) {
+    const ch = ARC_CHAPTERS.wa15v2;
+    const call = (slug, id, right) => {
+      const g = guessed(steps, slug, id);
+      return g ? (g === right ? "Right" : "Wrong") : "No guess";
+    };
+    return [
+      { label: "Fund B's +30%", value: call(ch.race, "s1-1", "cant") },
+      { label: "Yearly cost line", value: call(ch.sheet, "s2-1", "cost") },
+      { label: "Does the path matter?", value: call(ch.ride, "s3-1", "yes") },
     ];
   },
   wa15(steps) {

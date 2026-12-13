@@ -375,7 +375,7 @@ class NextModuleTeaser(BaseModel):
 # WinterArc Days 5–7: the day's collectible "Arc card" on the completion
 # screen, filled from the reader's own games on the page (frontend arc.js).
 class ArcCard(BaseModel):
-    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa9v2", "wa10", "wa10v2", "wa11", "wa11v2", "wa12", "wa13", "wa14", "wa15"]
+    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa9v2", "wa10", "wa10v2", "wa11", "wa11v2", "wa12v2", "wa13v2", "wa14v2", "wa15v2", "wa12", "wa13", "wa14", "wa15"]
     label: str = Field(max_length=40)
 
 class CompletionCardData(BaseModel):
@@ -448,6 +448,10 @@ FigureKind = Literal[
     "share_slicer_wa10", "ipo_drum_wa10", "index_builder_wa10",  # WinterArc Day 10
     "unit_shop_wa11", "fund_vault_wa11", "fund_menu_wa11",  # WinterArc Day 11
     "pool_wa11v2", "house_wa11v2", "shelf_wa11v2",  # WinterArc Day 11 v2
+    "sip_wa12v2", "stars_wa12v2", "copy_wa12v2",  # WinterArc Day 12 v2
+    "lend_wa13v2", "seesaw_wa13v2", "lenders_wa13v2",  # WinterArc Day 13 v2
+    "gold_wa14v2", "locks_wa14v2", "cards_wa14v2",  # WinterArc Day 14 v2
+    "race_wa15v2", "sheet_wa15v2", "ride_wa15v2",  # WinterArc Day 15 v2
     "sip_sim_wa12", "manager_pick_wa12", "index_fund_wa12",  # WinterArc Day 12
     "bond_card_wa13", "bond_seesaw_wa13", "three_lenders_wa13",  # WinterArc Day 13
     "gold_counter_wa14", "lock_timeline_wa14", "card_battle_wa14",  # WinterArc Day 14
@@ -538,6 +542,18 @@ FIGURE_STEP_COUNTS = {
     "pool_wa11v2": 4,
     "house_wa11v2": 3,
     "shelf_wa11v2": 3,
+    "sip_wa12v2": 4,
+    "stars_wa12v2": 3,
+    "copy_wa12v2": 3,
+    "lend_wa13v2": 4,
+    "seesaw_wa13v2": 3,
+    "lenders_wa13v2": 3,
+    "gold_wa14v2": 4,
+    "locks_wa14v2": 3,
+    "cards_wa14v2": 3,
+    "race_wa15v2": 4,
+    "sheet_wa15v2": 3,
+    "ride_wa15v2": 3,
     "sip_sim_wa12": 4,
     "manager_pick_wa12": 4,
     "index_fund_wa12": 3,

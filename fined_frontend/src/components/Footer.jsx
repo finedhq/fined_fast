@@ -77,6 +77,20 @@ export default function Footer() {
               <PiInstagramLogoFill aria-hidden="true" />
             </a>
           </div>
+          <a
+            className="ft-badge"
+            href="https://launchbuff.com/products/fined-6ag7nm"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Featured on LaunchBuff"
+          >
+            <img
+              src="https://launchbuff.com/badge-featured-dark.svg"
+              alt="Featured on LaunchBuff"
+              width="256"
+              height="80"
+            />
+          </a>
         </div>
 
         <nav className="ft-col" aria-label="Featured">

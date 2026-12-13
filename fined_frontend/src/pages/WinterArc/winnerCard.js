@@ -4,23 +4,24 @@
 // over the home page's hills. Drawn on a canvas so it downloads as a PNG.
 // Used by the winner's own hub card (CrossSell ShareCard) and the admin
 // Daily winners tab. Prize wording lives in WINTERARC.dailyWinner.
+// The drawing helpers are shared with the Rush story cards (rushStoryCards.js).
 import { WINTERARC as W } from "./winterarcConfig";
 import sceneImg from "../../assets/newnewbg-imgofhomepg.webp";
 import markImg from "../../assets/fined-mark.png";
 
-const INK = "#171321";
-const INK_2 = "#3E3A4A";
-const PURPLE = "#4100BC";
-const AMBER = "#FFB600";
-const LAVENDER = "#D9D4F5";
-const JAKARTA = "'Plus Jakarta Sans', 'Segoe UI', sans-serif";
-const NUNITO = "'Nunito', 'Segoe UI', sans-serif";
+export const INK = "#171321";
+export const INK_2 = "#3E3A4A";
+export const PURPLE = "#4100BC";
+export const AMBER = "#FFB600";
+export const LAVENDER = "#D9D4F5";
+export const JAKARTA = "'Plus Jakarta Sans', 'Segoe UI', sans-serif";
+export const NUNITO = "'Nunito', 'Segoe UI', sans-serif";
 
 // Phosphor icons (bold), 256 x 256 viewBox
-const TROPHY = "M232,60H212V48a12,12,0,0,0-12-12H56A12,12,0,0,0,44,48V60H24A20,20,0,0,0,4,80V96a44.05,44.05,0,0,0,44,44h.77A84.18,84.18,0,0,0,116,195.15V212H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24H140V195.11c30.94-4.51,56.53-26.2,67-55.11h1a44.05,44.05,0,0,0,44-44V80A20,20,0,0,0,232,60ZM28,96V84H44v28c0,1.21,0,2.41.09,3.61A20,20,0,0,1,28,96Zm160,15.1c0,33.330-26.71,60.65-59.54,60.9A60,60,0,0,1,68,112V60H188ZM228,96a20,20,0,0,1-16.12,19.62c.08-1.5.12-3,.12-4.52V84h16Z";
-const CAP = "M249.8,85.49l-116-64a12,12,0,0,0-11.6,0l-116,64a12,12,0,0,0,0,21l21.8,12v47.76a19.89,19.89,0,0,0,5.09,13.32C46.63,194.7,77,220,128,220a136.88,136.88,0,0,0,40-5.75V240a12,12,0,0,0,24,0V204.12a119.53,119.53,0,0,0,30.910-24.51A19.89,19.89,0,0,0,228,166.29V118.53l21.8-12a12,12,0,0,0,0-21ZM128,45.71,219.16,96,186,114.3a1.88,1.88,0,0,1-.18-.12l-52-28.69a12,12,0,0,0-11.6,21l39,21.49L128,146.3,36.84,96ZM128,196c-40.42,0-64.65-19.07-76-31.27v-33l70.2,38.74a12,12,0,0,0,11.6,0L168,151.64v37.23A110.46,110.46,0,0,1,128,196Zm76-31.27a93.21,93.21,0,0,1-12,10.81V138.39l12-6.62Z";
+export const TROPHY = "M232,60H212V48a12,12,0,0,0-12-12H56A12,12,0,0,0,44,48V60H24A20,20,0,0,0,4,80V96a44.05,44.05,0,0,0,44,44h.77A84.18,84.18,0,0,0,116,195.15V212H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24H140V195.11c30.94-4.51,56.53-26.2,67-55.11h1a44.05,44.05,0,0,0,44-44V80A20,20,0,0,0,232,60ZM28,96V84H44v28c0,1.21,0,2.41.09,3.61A20,20,0,0,1,28,96Zm160,15.1c0,33.330-26.71,60.65-59.54,60.9A60,60,0,0,1,68,112V60H188ZM228,96a20,20,0,0,1-16.12,19.62c.08-1.5.12-3,.12-4.52V84h16Z";
+export const CAP = "M249.8,85.49l-116-64a12,12,0,0,0-11.6,0l-116,64a12,12,0,0,0,0,21l21.8,12v47.76a19.89,19.89,0,0,0,5.09,13.32C46.63,194.7,77,220,128,220a136.88,136.88,0,0,0,40-5.75V240a12,12,0,0,0,24,0V204.12a119.53,119.53,0,0,0,30.910-24.51A19.89,19.89,0,0,0,228,166.29V118.53l21.8-12a12,12,0,0,0,0-21ZM128,45.71,219.16,96,186,114.3a1.88,1.88,0,0,1-.18-.12l-52-28.69a12,12,0,0,0-11.6,21l39,21.49L128,146.3,36.84,96ZM128,196c-40.42,0-64.65-19.07-76-31.27v-33l70.2,38.74a12,12,0,0,0,11.6,0L168,151.64v37.23A110.46,110.46,0,0,1,128,196Zm76-31.27a93.21,93.21,0,0,1-12,10.81V138.39l12-6.62Z";
 
-const loadImage = (src) =>
+export const loadImage = (src) =>
   new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
@@ -28,7 +29,7 @@ const loadImage = (src) =>
     img.src = src;
   });
 
-function rr(g, x, y, w, h, r) {
+export function rr(g, x, y, w, h, r) {
   g.beginPath();
   g.moveTo(x + r, y);
   g.arcTo(x + w, y, x + w, y + h, r);
@@ -39,7 +40,7 @@ function rr(g, x, y, w, h, r) {
 }
 
 /** Filled box with an ink border and a solid offset shadow (the brand's card look). */
-function inkBox(g, x, y, w, h, r, { fill = "#FFFFFF", off = 8, border = 4, stroke = INK } = {}) {
+export function inkBox(g, x, y, w, h, r, { fill = "#FFFFFF", off = 8, border = 4, stroke = INK } = {}) {
   if (off) {
     g.fillStyle = INK;
     rr(g, x + off, y + off, w, h, r);
@@ -55,7 +56,7 @@ function inkBox(g, x, y, w, h, r, { fill = "#FFFFFF", off = 8, border = 4, strok
   }
 }
 
-function spaced(g, text, x, y, px) {
+export function spaced(g, text, x, y, px) {
   if ("letterSpacing" in g) {
     g.letterSpacing = `${px}px`;
     g.fillText(text, x, y);
@@ -65,10 +66,10 @@ function spaced(g, text, x, y, px) {
   }
 }
 
-const textW = (g, text, px) => g.measureText(text).width + ("letterSpacing" in g ? px * text.length : 0);
+export const textW = (g, text, px) => g.measureText(text).width + ("letterSpacing" in g ? px * text.length : 0);
 
 /** Largest font (down to `min`) that keeps `text` within `maxW`. */
-function fit(g, text, weight, size, min, maxW, family = JAKARTA) {
+export function fit(g, text, weight, size, min, maxW, family = JAKARTA) {
   let px = size;
   g.font = `${weight} ${px}px ${family}`;
   while (px > min && g.measureText(text).width > maxW) {
@@ -78,7 +79,7 @@ function fit(g, text, weight, size, min, maxW, family = JAKARTA) {
   return px;
 }
 
-function icon(g, d, x, y, size, color) {
+export function icon(g, d, x, y, size, color) {
   g.save();
   g.translate(x, y);
   g.scale(size / 256, size / 256);
@@ -88,7 +89,7 @@ function icon(g, d, x, y, size, color) {
 }
 
 /** One tilted prize card, drawn around its centre. */
-function tilted(g, cx, cy, w, h, deg, draw) {
+export function tilted(g, cx, cy, w, h, deg, draw) {
   g.save();
   g.translate(cx, cy);
   g.rotate((deg * Math.PI) / 180);

@@ -76,6 +76,32 @@ export const WINTERARC = {
     footer: "A new winner every day · 1 to 30 December",
   },
 
+  // Referral Rush story bonus (owner 2026-12-10; rushStoryCards.js, RushStory.jsx):
+  // ready-made Instagram stories; posting one with a tag of `tag` earns +10
+  // Rush points once our check is done, once per person. Owner's rule: every
+  // story leads with the rewards.
+  rushStory: {
+    tag: "@fined.personalfinance",
+    pill: "WinterArc · 30 Days of Money",
+    rewardsKicker: "WIN WHILE YOU LEARN",
+    rewardsTitle: "₹55,000 prize pool",
+    rewards: ["20 Imagicaa passes", "Free Aguafuel bottles", "Winners every day"],
+    codeLabel: "Join with my code",
+    linkHint: "Tap the link to join free",
+    daysLine: "out of 30",
+    aboutTitle: "What is WinterArc?",
+    aboutLines: [
+      "A free 30-day money challenge by FinEd, 1 to 30 Dec",
+      "One short lesson and quiz a day, in plain words",
+      "Saving, budgeting, investing and how markets work",
+    ],
+    winnerPrizes: ["Cash prize", "Aguafuel voucher"],
+    dareTop: "Bet you can't",
+    dareBottom: "finish Day 1.",
+    imagicaaTag: "20 Imagicaa passes",
+    aguafuelTag: "Free bottles",
+  },
+
   // Presenting partners, shown side by side at the same level in every
   // "presented by" line, in this order: Imagicaa (prize partner, owner
   // 2026-12-05, listed first by owner's choice) and Aguafuel (2026-11-27).
@@ -194,6 +220,12 @@ export const WINTERARC = {
 // for GTM (winterarc_cross_sell event, and course_start carries it too).
 export const CROSS_SELL = {
   bonusPoints: 3, // +3 once a day for an article or module; matches CONTENT_BONUS in winterarc_rules.py
+  // One-day trial on 11 Dec only (owner 2026-12-10): points per item, each once
+  // per person, after a minimum time, within an hourly limit. Matches
+  // CONTENT_ITEMS_FROM_DAY / _TO_DAY, ARTICLE_POINTS, MODULE_POINTS,
+  // CONTENT_HOURLY_CAP, ARTICLE_MIN_SHARE and MODULE_MIN_S in
+  // winterarc_rules.py; change both together.
+  contentPoints: { day: 11, date: "11 Dec", article: 3, module: 10, hourlyCap: 15, articleMinShare: 60, moduleMinMinutes: 3 },
   course: { title: "Basics of Stock Market", href: "/courses/basics-of-stock-market" },
   // "Go deeper" after a day is finished. Only the days listed here get one.
   goDeeper: {
@@ -238,7 +270,8 @@ export const PARTNERS = [
 export const partnerOf = (key) => PARTNERS.find((p) => p.key === key) || null;
 
 // How ties are broken (owner 2026-12-01; migration 020 ranks the boards in
-// exactly this order). `day` is a day's board, `board` the weekly and final ones.
+// exactly this order; migration 027 adds the 11 Dec draw). `day` is a day's
+// board, `board` the weekly and final ones.
 export const TIE_BREAKS = {
   day: ["more points", "everyone on the same points shares one rank", "a tie for a prize is settled by a random draw"],
   board: [

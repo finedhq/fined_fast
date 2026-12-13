@@ -569,8 +569,18 @@ export function answerWinterArcQuestion(day, cardId, answer) {
   });
 }
 
-// +3 WinterArc bonus for reading an article / finishing a course module
-// (once a day; anyone not on WinterArc just gets { awarded: false })
+// WinterArc points for an article / course module page: `open` starts its
+// minimum time and says what it pays ({ open: false } for anyone not on
+// WinterArc); `claim` collects them once it's read. Days 1-10: +3 once a day.
+// Day 11 on: each item once, after its minimum time, within the hourly limit.
+export function openWinterArcContent(kind, ref) {
+  return request("/winterarc/content/open", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind, ref }),
+  });
+}
+
 export function claimWinterArcBonus(kind, ref) {
   return request("/winterarc/bonus", {
     method: "POST",
@@ -680,7 +690,7 @@ export function claimWinterArcReward(id, phone, consent) {
   });
 }
 
-// Referral Rush (routes/winterarc_rush.py, 9-12 Dec): my Rush points, friends
+// Referral Rush (routes/winterarc_rush.py, 9-13 Dec): my Rush points, friends
 // and vouchers, and redeeming one (it then shows on /winterarc/rewards).
 export function getWinterArcRush() {
   return request("/winterarc/rush");
@@ -694,7 +704,37 @@ export function redeemWinterArcVoucher(voucher) {
   });
 }
 
+// Money Ladder (/play, migration 028): my game code; its score becomes Rush points once
+export function claimWinterArcGame(code) {
+  return request("/winterarc/rush/game", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code }),
+  });
+}
+
 // Admin: stock left and every redemption
 export function getWinterArcRushAdmin() {
   return request("/winterarc/admin/rush");
+}
+
+// Referral Rush story bonus (migration 026)
+export function sendWinterArcRushStory(handle, card) {
+  return request("/winterarc/rush/story", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ handle, card }),
+  });
+}
+
+export function getWinterArcRushStories() {
+  return request("/winterarc/admin/rush/stories");
+}
+
+export function decideWinterArcRushStory(email, decision, reason) {
+  return request("/winterarc/admin/rush/stories/decide", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, decision, reason }),
+  });
 }

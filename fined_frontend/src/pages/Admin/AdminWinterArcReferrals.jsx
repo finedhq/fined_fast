@@ -3,14 +3,18 @@
 // to look closely; none of them blocks anything. Rejections need a reason
 // and can be undone; approved points are taken back with a -10 grant on the
 // referrer (People page).
-// Referral Rush friends (joined 9 Dec 09:00 to 12 Dec 23:59 IST, migration 025)
-// must finish a day by the end of 12 Dec; approving one gives the referrer +10
+// Referral Rush friends (joined 9 Dec 09:00 to 13 Dec 23:59 IST, migrations 025 + 028)
+// must finish a day by the end of 13 Dec; approving one gives the referrer +10
 // Rush points (for vouchers), not leaderboard points. One who missed the day
 // is "late" and counts nowhere.
+// Story checks (migration 026): members who posted one of our Instagram
+// stories tagging @fined.personalfinance send their handle; approving gives
+// them +10 Rush points, once per person. Check within 24 hours, while the
+// story is still up.
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { decideReferral, getReferrals, when } from "./winterarcAdminApi";
-import { getWinterArcRushAdmin } from "../../services/api";
+import { decideWinterArcRushStory, getWinterArcRushAdmin, getWinterArcRushStories } from "../../services/api";
 import WinterArcAdminShell, { Loading, Notice } from "./WinterArcAdminShell";
 import { rushStandings } from "./rushStandings";
 
@@ -20,11 +24,11 @@ const FILTERS = [
   ["waiting", "Waiting for a finished day"],
   ["approved", "Approved"],
   ["rejected", "Rejected"],
-  ["late", "Rush: no day by 12 Dec"],
+  ["late", "Rush: no day by 13 Dec"],
   ["flagged", "Flagged"],
   ["all", "All"],
 ];
-const LABEL = { ready: "Ready to check", waiting: "Waiting for a finished day", approved: "Approved", rejected: "Rejected", late: "No day by 12 Dec" };
+const LABEL = { ready: "Ready to check", waiting: "Waiting for a finished day", approved: "Approved", rejected: "Rejected", late: "No day by 13 Dec" };
 const PILL = { ready: "ok", approved: "live", rejected: "bad" };
 
 export default function AdminWinterArcReferrals() {
@@ -34,9 +38,12 @@ export default function AdminWinterArcReferrals() {
   const [busy, setBusy] = useState(null);
   const [rush, setRush] = useState(null);
   const [allStandings, setAllStandings] = useState(false);
+  const [stories, setStories] = useState(null);
+  const [storyFilter, setStoryFilter] = useState("waiting");
 
   const load = useCallback(() => {
     getWinterArcRushAdmin().then(setRush).catch(() => setRush(null));
+    getWinterArcRushStories().then(setStories).catch(() => setStories(null));
     return getReferrals().then(setData).catch((e) => setNotice({ ok: false, message: e.message }));
   }, []);
   useEffect(() => {
@@ -65,6 +72,31 @@ export default function AdminWinterArcReferrals() {
     }
   };
 
+  const actStory = async (st, decision) => {
+    let reason = null;
+    if (decision === "reject") {
+      reason = window.prompt(`Why reject @${st.ig_handle}'s story? They see this reason and can send it again.`, "We couldn't see a tag of @fined.personalfinance.");
+      if (!reason || !reason.trim()) return;
+    } else if (decision === "approve") {
+      if (!window.confirm(`Approve @${st.ig_handle}: +${stories.points} Rush points to ${st.name || st.email}?`)) return;
+    } else if (!window.confirm(`Undo the decision on @${st.ig_handle}? It goes back to waiting${st.status === "approved" ? ` and the +${stories.points} is taken back` : ""}.`)) {
+      return;
+    }
+    setBusy(`story:${st.email}`);
+    setNotice(null);
+    try {
+      await decideWinterArcRushStory(st.email, decision, reason);
+      setNotice({ ok: true, message: decision === "approve" ? "Story approved." : decision === "reject" ? "Story rejected." : "Back to waiting." });
+      await load();
+    } catch (e) {
+      setNotice({ ok: false, message: e.message });
+    } finally {
+      setBusy(null);
+    }
+  };
+  const storyRows = (stories?.stories || []).filter((st) => storyFilter === "all" || st.status === storyFilter);
+  const storyCount = (k) => (stories?.stories || []).filter((st) => k === "all" || st.status === k).length;
+
   const rows = (data?.referrals || []).filter((r) =>
     filter === "all" ? true : filter === "flagged" ? r.flags.length > 0 : filter === "rush" ? r.rush : r.status === filter
   );
@@ -72,13 +104,13 @@ export default function AdminWinterArcReferrals() {
     !data ? null : k in (data.counts || {}) ? data.counts[k] : k === "flagged" ? data.referrals.filter((r) => r.flags.length).length
       : k === "rush" ? data.referrals.filter((r) => r.rush).length : null;
 
-  const standings = data && rush ? rushStandings(data.referrals, rush.redemptions, rush.vouchers, data.rush?.points ?? 10) : [];
+  const standings = data && rush ? rushStandings(data.referrals, rush.redemptions, rush.vouchers, data.rush?.points ?? 10, stories?.stories) : [];
   const shown = allStandings ? standings : standings.slice(0, 10);
 
   return (
     <WinterArcAdminShell
       title="Referral checks"
-      lede={`A referral earns the referrer +${data?.points ?? 10} points (no limit) once the friend finishes any one day and you approve it. Referral Rush friends (joined 9 Dec 9 AM to 12 Dec) need a day done by 12 Dec and earn +10 Rush points for vouchers instead. Flags are reasons to look closely; they don't block anything. The ₹500 Avalanche Award is on the Numbers page.`}
+      lede={`A referral earns the referrer +${data?.points ?? 10} points (no limit) once the friend finishes any one day and you approve it. Referral Rush friends (joined 9 Dec 9 AM to 13 Dec) need a day done by 13 Dec and earn +10 Rush points for vouchers instead. Flags are reasons to look closely; they don't block anything. The ₹500 Avalanche Award is on the Numbers page.`}
     >
       {notice && <Notice kind={notice.ok ? "ok" : "bad"}>{notice.message}</Notice>}
 
@@ -94,12 +126,81 @@ export default function AdminWinterArcReferrals() {
         </div>
       )}
 
+      {stories?.ready && (
+        <section className="waa-ref waa-rush-stories">
+          <strong>Story checks</strong>
+          <div className="waa-ref-line">
+            Members who posted one of our Instagram stories and tagged {stories.tag}. Find the mention in the {stories.tag} account's
+            notifications or DMs (stories last 24 hours), then approve: +{stories.points} Rush points, once per person.
+          </div>
+          <div className="adm-seg" role="group" aria-label="Story filter">
+            {[["waiting", "To check"], ["approved", "Approved"], ["rejected", "Rejected"], ["all", "All"]].map(([k, l]) => (
+              <button key={k} type="button" className={storyFilter === k ? "on" : ""} aria-pressed={storyFilter === k} onClick={() => setStoryFilter(k)}>
+                {l}<span className="adm-count">({storyCount(k)})</span>
+              </button>
+            ))}
+          </div>
+          {storyRows.length === 0 ? (
+            <div className="adm-empty">Nothing here.</div>
+          ) : (
+            <div className="adm-table-scroll">
+              <table className="adm-table">
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Instagram</th>
+                    <th>Card</th>
+                    <th>Sent</th>
+                    <th>Status</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {storyRows.map((st) => (
+                    <tr key={st.email}>
+                      <td>
+                        {st.name || "(no name)"}
+                        <div className="waa-ref-line">{st.email}{st.college ? ` · ${st.college}` : ""}</div>
+                      </td>
+                      <td>
+                        <a href={`https://www.instagram.com/${encodeURIComponent(st.ig_handle)}/`} target="_blank" rel="noopener noreferrer">@{st.ig_handle}</a>
+                      </td>
+                      <td>{{ days: "Days done", winner: "Day winner", prize: "Prize dare", own: "Their own story" }[st.card] || st.card}</td>
+                      <td>{when(st.submitted_at)}</td>
+                      <td>
+                        <span className={`adm-pill${st.status === "approved" ? " adm-pill--live" : st.status === "rejected" ? " adm-pill--bad" : " adm-pill--ok"}`}>
+                          {st.status === "waiting" ? "To check" : st.status === "approved" ? "Approved" : "Rejected"}
+                        </span>
+                        {st.reason && <div className="waa-ref-line">{st.reason}</div>}
+                      </td>
+                      <td>
+                        <div className="adm-actions">
+                          {st.status === "waiting" && (
+                            <>
+                              <button type="button" className="adm-btn adm-btn--primary" disabled={busy === `story:${st.email}`} onClick={() => actStory(st, "approve")}>Approve</button>
+                              <button type="button" className="adm-btn adm-btn--danger" disabled={busy === `story:${st.email}`} onClick={() => actStory(st, "reject")}>Reject</button>
+                            </>
+                          )}
+                          {st.status !== "waiting" && (
+                            <button type="button" className="adm-btn" disabled={busy === `story:${st.email}`} onClick={() => actStory(st, "undo")}>Undo</button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
       {standings.length > 0 && (
         <section className="waa-ref waa-rush-standings">
           <strong>Referral Rush: who is closest to a voucher</strong>
           <div className="waa-ref-line">
-            Points now = approved friends x {data.rush?.points ?? 10}, minus vouchers already redeemed. "If you approve" adds the
-            friends ready to check now. Waiting friends joined but haven't finished a day yet.
+            Points now = approved friends (and an approved story) x {data.rush?.points ?? 10}, minus vouchers already redeemed. "If you approve" adds the
+            friends and stories ready to check now. Waiting friends joined but haven't finished a day yet.
           </div>
           <div className="adm-table-scroll">
             <table className="adm-table">
@@ -180,7 +281,7 @@ export default function AdminWinterArcReferrals() {
                 </div>
               </div>
               <span>
-                {r.rush && <span className="adm-pill adm-pill--ok" title="Joined 9-12 Dec: approving gives Rush points, not leaderboard points">Referral Rush</span>}{" "}
+                {r.rush && <span className="adm-pill adm-pill--ok" title="Joined 9-13 Dec: approving gives Rush points, not leaderboard points">Referral Rush</span>}{" "}
                 <span className={`adm-pill${PILL[r.status] ? ` adm-pill--${PILL[r.status]}` : ""}`}>{LABEL[r.status]}</span>
               </span>
             </div>

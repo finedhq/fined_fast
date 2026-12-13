@@ -11,6 +11,7 @@ import { FinaleNext, GoDeeper, ShareCard } from "./CrossSell";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import PhonePrompt from "./PhonePrompt";
 import BonusArticle from "./BonusArticle";
+import ReadingDayBanner from "./ReadingDayBanner";
 
 const ScrollyModulePage = lazy(() => import("../../components/scrolly/ScrollyModulePage"));
 
@@ -255,6 +256,9 @@ function Day() {
   return (
     <>
       {bundle.preview && <div className="wa-preview-bar">Admin preview: learners can't open Day {n} yet.</div>}
+      <div className="wa wa-rday-day">
+        <ReadingDayBanner place={`day_${n}`} />
+      </div>
       <Suspense fallback={null}>
         <ScrollyModulePage
           key={bundle.module_id}
