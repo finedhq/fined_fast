@@ -6,7 +6,7 @@
 //
 // Game look (owner 2026-11-30: "bolder, more game-like"): a dark arena header
 // with your own scorecard (rank, points, gap to the next place up), chunky
-// board tabs, a medal podium for the top 3, and a ranked list whose bars show
+// board tabs, and a ranked list whose bars show
 // how close each person is to the leader. Your row stays pinned at the bottom
 // when you're outside the top 50.
 //
@@ -51,8 +51,6 @@ const CONTEST_TABS = { nov: "By 12 Dec", dec: "1-30 Dec" };
 // The small line under someone's points: what breaks their ties on this board
 const subLine = (r) => (r.questions != null ? `${r.first_try_right ?? 0} first try` : `${r.on_time_days ?? 0} on time`);
 const MEDALS = ["gold", "silver", "bronze"];
-// Podium columns left to right: 2nd, 1st, 3rd
-const PODIUM_ORDER = [2, 1, 3];
 
 const initials = (name) =>
   (name || "?").split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
@@ -132,28 +130,6 @@ function MyCard({ board, today }) {
       </dl>
       <p className="wa-lb-me-chase">{chase}</p>
     </div>
-  );
-}
-
-function Podium({ rows }) {
-  return (
-    <ol className="wa-lb-podium" aria-label="Top three">
-      {rows.map((r, place) => {
-        const medal = MEDALS[place];
-        return (
-          <li key={`${r.rank}-${r.name}`} className={`wa-lb-step is-${medal}${r.me ? " is-me" : ""}`} style={{ order: PODIUM_ORDER.indexOf(place + 1) }}>
-            {place === 0 && <PiCrownSimpleFill className="wa-lb-crown" aria-hidden="true" />}
-            <Avatar name={r.name} medal={medal} size="lg" />
-            <span className="wa-lb-step-name">{r.name}{r.me && <em className="wa-lb-you">You</em>}</span>
-            <span className="wa-lb-step-points"><Count value={r.points} /> pts</span>
-            <span className="wa-lb-step-block">
-              <span className="wa-lb-medal" aria-label={`Rank ${r.rank}`}>{r.rank}</span>
-              <small>{subLine(r)}</small>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 
@@ -467,8 +443,6 @@ function Board() {
   const shown = data && shownKey === week && (data.board || "all") === board ? data : null;
   const club = board === "all" ? null : partnerOf(board);
   const top = shown?.rows[0]?.points || 0;
-  const podium = shown ? shown.rows.slice(0, 3) : [];
-  const rest = shown ? shown.rows.slice(3) : [];
   const meShown = shown?.rows.some((r) => r.me);
   const players = shown?.rows.length || 0;
 
@@ -570,14 +544,7 @@ function Board() {
           <div className="wa-lb-skeleton" />
         ) : players === 0 ? (
           <div className="wa-lb-empty">
-            <ol className="wa-lb-podium is-ghost" aria-hidden="true">
-              {MEDALS.map((m, place) => (
-                <li key={m} className={`wa-lb-step is-${m}`} style={{ order: PODIUM_ORDER.indexOf(place + 1) }}>
-                  <span className="wa-lb-step-block"><span className="wa-lb-medal">{place + 1}</span></span>
-                </li>
-              ))}
-            </ol>
-            <h2>The podium is empty</h2>
+            <h2>The board is empty</h2>
             <p>
               {isToday
                 ? `Finish Day ${day}'s questions and your name goes up here.`
@@ -589,10 +556,9 @@ function Board() {
           </div>
         ) : (
           <>
-            <Podium rows={podium} />
-            {rest.length > 0 && (
-              <ol className="wa-lb-list" aria-label="Everyone else">
-                {rest.map((r, i) => <Row key={`${r.rank}-${r.name}`} r={r} top={top} i={i} />)}
+            {shown.rows.length > 0 && (
+              <ol className="wa-lb-list" aria-label="Leaderboard">
+                {shown.rows.map((r, i) => <Row key={`${r.rank}-${r.name}`} r={r} top={top} i={i} />)}
               </ol>
             )}
             {shown.me && !meShown && (
