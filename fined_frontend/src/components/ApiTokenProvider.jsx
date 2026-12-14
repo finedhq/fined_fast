@@ -87,6 +87,9 @@ function LoginNotice({ error }) {
           <button type="button" className="ass-btn" onClick={() => loginWithRedirect()}>
             I've verified, log in
           </button>
+          <button type="button" className="ass-btn ass-btn-ghost" onClick={() => loginWithRedirect({ authorizationParams: { screen_hint: "signup", prompt: "login" } })}>
+            Sign up with a different email
+          </button>
           <button type="button" className="ass-btn ass-btn-ghost" onClick={() => setDismissed(true)}>
             Back to home
           </button>
