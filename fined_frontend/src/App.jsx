@@ -50,6 +50,7 @@ const Leaderboard = lazy(() => import("./pages/Leaderboard/Leaderboard"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const NotFoundPage = lazy(() => import("./pages/NotFound/NotFoundPage"));
 const OnboardingPage = lazy(() => import("./pages/Onboarding/OnboardingPage"));
+const EmailVerifiedPage = lazy(() => import("./pages/EmailVerified/EmailVerifiedPage"));
 const WinterArcLanding = lazy(() => import("./pages/WinterArc/WinterArcLanding"));
 const WinterArcJoin = lazy(() => import("./pages/WinterArc/WinterArcJoin"));
 const WinterArcRules = lazy(() => import("./pages/WinterArc/WinterArcRules"));
@@ -84,6 +85,7 @@ function App() {
                 <Routes>
                   <Route path="/onboarding" element={<AuthenticationGuard component={OnboardingPage} />} />
                   <Route path="/cards/:cardSlug" element={<AuthenticationGuard component={CardViewer} />} />
+                  <Route path="/email-verified" element={<EmailVerifiedPage />} />
                   <Route path="/try" element={<TryModule />} />
                   {/* The Money Ladder, E-Summit game: full window, no sign-in */}
                   <Route path="/play" element={<MoneyLadder />} />

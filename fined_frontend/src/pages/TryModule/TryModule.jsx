@@ -48,7 +48,7 @@ export default function TryModule() {
         bundle={bundle}
         preview
         backTo={isAuthenticated ? coursePage : "/"}
-        onSignup={isAuthenticated ? undefined : () => loginWithRedirect({ appState: { returnTo: coursePage } })}
+        onSignup={isAuthenticated ? undefined : () => loginWithRedirect({ appState: { returnTo: coursePage }, authorizationParams: { screen_hint: "signup" } })}
       />
     </Suspense>
   );
