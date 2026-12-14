@@ -12,7 +12,7 @@
 import { WINTERARC as W } from "./winterarcConfig";
 import {
   AMBER, CAP, INK, INK_2, JAKARTA, LAVENDER, NUNITO, PURPLE, TROPHY,
-  fit, icon, inkBox, loadImage, rr, spaced, textW, tilted,
+  fit, icon, inkBox, loadImage, rr, socialPartnerLine, spaced, textW, tilted,
 } from "./winnerCard";
 import sceneImg from "../../assets/newnewbg-imgofhomepg.webp";
 import markImg from "../../assets/fined-mark.png";
@@ -159,7 +159,7 @@ function about(g, y) {
 }
 
 /** "Join with my code ABC123", the link-sticker gap, then the partners. */
-async function footer(g, code, partnerImgs) {
+async function footer(g, code, partnerImgs, social) {
   const R = W.rushStory;
   // the code
   const y = 1300;
@@ -207,6 +207,8 @@ async function footer(g, code, partnerImgs) {
     .map((p, i) => ({ img: partnerImgs[i], h: 40 * (p.logoScale || 1) }))
     .filter((l) => l.img)
     .map((l) => ({ ...l, w: (l.img.naturalWidth / l.img.naturalHeight) * l.h }));
+  // the social media partner on its own line, under the presented-by pill
+  socialPartnerLine(g, social, { x: CX, y: 1664, h: 56, px: 19 });
   if (!logos.length) return;
   const GAP = 36;
   g.font = `800 19px ${JAKARTA}`;
@@ -415,12 +417,13 @@ function prizeCard(g, { imagicaa, bottles }) {
 export async function drawRushStory({ card, name, college, code, doneDays, points, streak, winDay }) {
   await fonts();
   const partners = W.show.sponsor ? W.sponsors || [] : [];
-  const [scene, mark, imagicaa, blue, lychee, ...partnerImgs] = await Promise.all([
+  const [scene, mark, imagicaa, blue, lychee, social, ...partnerImgs] = await Promise.all([
     loadImage(sceneImg),
     loadImage(markImg),
     card === "prize" ? loadImage("/sponsors/rush/imagicaa-park.webp") : null,
     card === "prize" ? loadImage("/sponsors/rush/aguafuel-blueberry.webp") : null,
     card === "prize" ? loadImage("/sponsors/rush/aguafuel-lychee.webp") : null,
+    W.socialPartner ? loadImage(W.socialPartner.logo) : null,
     ...partners.map((p) => loadImage(p.logo)),
   ]);
 
@@ -433,7 +436,7 @@ export async function drawRushStory({ card, name, college, code, doneDays, point
   if (card === "winner") winnerCard(g, { name, college, winDay });
   else if (card === "prize") prizeCard(g, { imagicaa, bottles: [blue, lychee] });
   else daysCard(g, { name, doneDays, points, streak });
-  await footer(g, code, partnerImgs);
+  await footer(g, code, partnerImgs, social);
 
   return new Promise((resolve) => c.toBlob(resolve, "image/png"));
 }

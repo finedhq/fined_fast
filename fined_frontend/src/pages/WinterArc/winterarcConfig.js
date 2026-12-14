@@ -113,6 +113,13 @@ export const WINTERARC = {
   // shows on the rules page only once it is filled in. Each logo links to `url`
   // (new tab, rel="sponsored", UTM-tagged; clicks send GTM sponsor_click).
   // Turn it all off with show.sponsor.
+  // Social media partner (owner 2026-12-14): its own line under the
+  // presenting partners, never beside them. Set to null to hide it.
+  socialPartner: {
+    name: "flynt.social",
+    url: "https://flynt.social/",
+    logo: "/sponsors/flynt-logo.jpg",
+  },
   sponsors: [
     {
       name: "Imagicaa",

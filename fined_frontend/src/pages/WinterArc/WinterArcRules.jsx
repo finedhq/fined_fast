@@ -189,6 +189,9 @@ export default function WinterArcRules() {
                   {W.show.sponsor && (W.sponsors || []).length > 0 && (
                     <>
                       <li>{W.name} is presented by {W.sponsors.map((s) => s.name).join(" and ")}.</li>
+                      {W.socialPartner && (
+                        <li>{W.socialPartner.name} is the social media partner of {W.name}.</li>
+                      )}
                       {W.sponsors.filter((s) => s.vouchers).map((s) => (
                         <li key={s.name}>
                           {s.voucherName}: {s.vouchers}{s.voucherReward && `, each ${s.voucherReward}`}.{s.vouchersHow && ` ${s.vouchersHow}`}
