@@ -229,7 +229,7 @@ export default function Navbar() {
               <button type="button" className="fn-text-btn" onClick={() => loginWithRedirect()}>
                 Log In
               </button>
-              <button type="button" className="fn-signup" onClick={() => loginWithRedirect()}>
+              <button type="button" className="fn-signup" onClick={() => loginWithRedirect({ authorizationParams: { screen_hint: "signup" } })}>
                 Sign Up
               </button>
             </>
@@ -297,7 +297,7 @@ export default function Navbar() {
                 </button>
               ) : (
                 <>
-                  <button type="button" className="fn-sheet-btn fn-signup" onClick={() => { closeMenu(); loginWithRedirect(); }}>
+                  <button type="button" className="fn-sheet-btn fn-signup" onClick={() => { closeMenu(); loginWithRedirect({ authorizationParams: { screen_hint: "signup" } }); }}>
                     Sign Up
                   </button>
                   <button type="button" className="fn-sheet-btn fn-sheet-ghost" onClick={() => { closeMenu(); loginWithRedirect(); }}>

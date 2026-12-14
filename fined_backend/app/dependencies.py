@@ -95,7 +95,21 @@ async def get_current_user(credentials:HTTPAuthorizationCredentials=Depends(bear
 
         if not sub:
             raise credentials_exception
-        
+
+        # Users are matched by email, so an unverified email/password account
+        # must not get in (it could claim someone else's address). Only an
+        # explicit false is rejected: tokens that don't carry the claim yet
+        # keep working until the Auth0 Action adds it.
+        email_verified = payload.get(
+            "email_verified",
+            payload.get("https://fined.com/email_verified", payload.get("https://myfined.com/email_verified")),
+        )
+        if email_verified is False and settings.ENVIRONMENT != "development":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Please verify your email address to continue.",
+            )
+
         return AuthUser(
             email=email,
             sub=sub,
