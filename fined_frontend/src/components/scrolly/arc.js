@@ -19,6 +19,8 @@ import { WA12_CH2_MANAGERS } from "./figures/winterarcDay12Figures";
 import { WA13_CH3_LENDERS } from "./figures/winterarcDay13Figures";
 import { WA14_CH1_GOLD, WA14_CH2_LOCKS, WA14_CH3_BATTLE } from "./figures/winterarcDay14Figures";
 import { WA15_CH1_TABLE, WA15_CH2_PLANS } from "./figures/winterarcDay15Figures";
+import { WA16V2_CH2_MOAT, WA16V2_CH3_DEBT } from "./figures/winterarcDay16v2Figures";
+import { matches } from "./figures/winterarcDays1630Math";
 import { basketSummary, indexLevel, inrBig, monthlyPot, pct, real, savingsValues } from "./figures/winterarcDays815Math";
 
 export const ARC_CHAPTERS = {
@@ -37,6 +39,7 @@ export const ARC_CHAPTERS = {
   wa13v2: { lend: "wa-d13-ch1-lend", seesaw: "wa-d13-ch2-seesaw", three: "wa-d13-ch3-three" },
   wa14v2: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", cards: "wa-d14-ch3-battle" },
   wa15v2: { race: "wa-d15-ch1-race", sheet: "wa-d15-ch2-sheet", ride: "wa-d15-ch3-ride" },
+  wa16v2: { cup: "wa-d16-ch1-cup", moat: "wa-d16-ch2-moat", owe: "wa-d16-ch3-owe" },
   wa12: { sip: "wa-d12-ch1-sip", mgr: "wa-d12-ch2-pick-star" },
   wa13: { seesaw: "wa-d13-ch2-seesaw", lenders: "wa-d13-ch3-rate-rise" },
   wa14: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", battle: "wa-d14-ch3-card-battle" },
@@ -271,6 +274,18 @@ const STATS = {
       { label: "Fund B's +30%", value: call(ch.race, "s1-1", "cant") },
       { label: "Yearly cost line", value: call(ch.sheet, "s2-1", "cost") },
       { label: "Does the path matter?", value: call(ch.ride, "s3-1", "yes") },
+    ];
+  },
+  wa16v2(steps) {
+    const ch = ARC_CHAPTERS.wa16v2;
+    const g = guessed(steps, ch.cup, "s1-1");
+    const flipped = steps[ch.moat]?.moat?.flipped || [];
+    const debt = steps[ch.owe]?.debt || {};
+    const keep = WA16V2_CH3_DEBT.checks.filter((x) => x.keep).map((x) => x.id);
+    return [
+      { label: "Profit per cup", value: g ? (g === "p2" ? "Spot on" : "Too high") : "No guess" },
+      { label: "Moat tests", value: `${flipped.length} of ${WA16V2_CH2_MOAT.challengers.length}` },
+      { label: "Checklist", value: debt.compared ? `${matches(debt.picks || [], keep)} of 4 match` : "Not built" },
     ];
   },
   wa15(steps) {

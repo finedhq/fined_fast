@@ -375,7 +375,7 @@ class NextModuleTeaser(BaseModel):
 # WinterArc Days 5–7: the day's collectible "Arc card" on the completion
 # screen, filled from the reader's own games on the page (frontend arc.js).
 class ArcCard(BaseModel):
-    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa9v2", "wa10", "wa10v2", "wa11", "wa11v2", "wa12v2", "wa13v2", "wa14v2", "wa15v2", "wa12", "wa13", "wa14", "wa15"]
+    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa9v2", "wa10", "wa10v2", "wa11", "wa11v2", "wa12v2", "wa13v2", "wa14v2", "wa15v2", "wa16v2", "wa12", "wa13", "wa14", "wa15"]
     label: str = Field(max_length=40)
 
 class CompletionCardData(BaseModel):
@@ -452,6 +452,7 @@ FigureKind = Literal[
     "lend_wa13v2", "seesaw_wa13v2", "lenders_wa13v2",  # WinterArc Day 13 v2
     "gold_wa14v2", "locks_wa14v2", "cards_wa14v2",  # WinterArc Day 14 v2
     "race_wa15v2", "sheet_wa15v2", "ride_wa15v2",  # WinterArc Day 15 v2
+    "cup_wa16v2", "moat_wa16v2", "debt_wa16v2",  # WinterArc Day 16 v2
     "sip_sim_wa12", "manager_pick_wa12", "index_fund_wa12",  # WinterArc Day 12
     "bond_card_wa13", "bond_seesaw_wa13", "three_lenders_wa13",  # WinterArc Day 13
     "gold_counter_wa14", "lock_timeline_wa14", "card_battle_wa14",  # WinterArc Day 14
@@ -554,6 +555,9 @@ FIGURE_STEP_COUNTS = {
     "race_wa15v2": 4,
     "sheet_wa15v2": 3,
     "ride_wa15v2": 3,
+    "cup_wa16v2": 3,
+    "moat_wa16v2": 3,
+    "debt_wa16v2": 3,
     "sip_sim_wa12": 4,
     "manager_pick_wa12": 4,
     "index_fund_wa12": 3,

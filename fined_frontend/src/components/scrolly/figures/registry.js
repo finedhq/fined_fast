@@ -49,6 +49,7 @@ import { WA10_CH1_SLICE, WA10_CH2_IPO, WA10_CH3_INDEX } from "./winterarcDay10Fi
 import { WA10V2_CH1_KULHAD, WA10V2_CH2_IPO, WA10V2_CH3_INDEX } from "./winterarcDay10v2Figures";
 import { WA11V2_CH1_POOL, WA11V2_CH2_HOUSE, WA11V2_CH3_SHELF } from "./winterarcDay11v2Figures";
 import { WA15V2_CH1_RACE, WA15V2_CH2_SHEET, WA15V2_CH3_RIDE } from "./winterarcDay15v2Figures";
+import { WA16V2_CH1_CUP, WA16V2_CH2_MOAT, WA16V2_CH3_DEBT } from "./winterarcDay16v2Figures";
 import { WA14V2_CH1_GOLD, WA14V2_CH2_LOCKS, WA14V2_CH3_BATTLE } from "./winterarcDay14v2Figures";
 import { WA13V2_CH1_LEND, WA13V2_CH2_SEESAW, WA13V2_CH3_THREE } from "./winterarcDay13v2Figures";
 import { WA12V2_CH1_SIP, WA12V2_CH2_STARS, WA12V2_CH3_COPY } from "./winterarcDay12v2Figures";
@@ -652,6 +653,24 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./RideTwo")),
     config: WA15V2_CH3_RIDE,
+  },
+  cup_wa16v2: {
+    label: "What one cup earns: split ₹20, one outlet's month, the company's thin margin — WinterArc Day 16 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./CupSplit")),
+    config: WA16V2_CH1_CUP,
+  },
+  moat_wa16v2: {
+    label: "Is it a good business: the moat, revenue vs profit, promises kept — WinterArc Day 16 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./MoatCastle")),
+    config: WA16V2_CH2_MOAT,
+  },
+  debt_wa16v2: {
+    label: "What does it owe: borrow ₹10 crore, a bad year, your checklist — WinterArc Day 16 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./LoanChain")),
+    config: WA16V2_CH3_DEBT,
   },
   fund_table_wa15: {
     label: "The wrong race: crown a fund, categories, benchmarks, five years — WinterArc Day 15 §1",
