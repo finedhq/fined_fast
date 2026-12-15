@@ -326,6 +326,12 @@
 }
 .nc-root .wa-day-done-card h2 { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; color: #171321; }
 .nc-root .wa-done-next { margin: 8px 0 22px; color: #625D6D; line-height: 1.5; }
+/* Phase 2: FinCoins balance under a finished day */
+.nc-root .wa-done-coins {
+  margin: -10px 0 18px; padding: 8px 12px; border-radius: 12px;
+  background: #FFF6DC; border: 1.5px solid #FFB600; color: #1B1530; font-size: 0.92rem; line-height: 1.45;
+}
+.nc-root .wa-done-coins strong { font-weight: 800; }
 .nc-root .wa-done-points {
   margin: 0 auto 16px;
   width: 116px; height: 116px;
@@ -399,3 +405,47 @@
   display: grid; place-items: center; border: 1px solid var(--wa-border); background: var(--wa-white); color: var(--wa-ink-3); cursor: pointer;
 }
 .wa-welcome-close:focus-visible { outline: 3px solid var(--wa-electric); outline-offset: 2px; }
+
+/* Phase 2: small text link to the frozen Phase 1 board (hub header) */
+.wa-p1-link {
+  display: inline-flex; align-items: center; gap: 6px; align-self: center;
+  font: 700 0.9rem 'Manrope', sans-serif; color: var(--wa-ink-2, #3E3A4A); text-decoration: underline;
+  text-underline-offset: 4px; text-decoration-color: var(--wa-purple-border, #DCD3F7);
+}
+.wa-p1-link:hover { color: var(--wa-purple, #4100BC); text-decoration-color: currentColor; }
+.wa-p1-link svg { width: 14px; height: 14px; }
+
+/* Phase 2: the FinCoins Store card on the hub (links to /fincoins) */
+.wa-store {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px;
+  padding: 20px 22px; border-radius: 20px; text-decoration: none; color: #F6F3FF;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(255, 182, 0, 0.28), transparent 55%),
+    radial-gradient(80% 120% at 0% 100%, rgba(74, 58, 255, 0.45), transparent 60%),
+    #17112E;
+  border: 2px solid var(--wa-ink, #171321);
+  box-shadow: 5px 5px 0 0 var(--wa-amber, #FFB600);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.wa-store:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 0 var(--wa-amber, #FFB600); }
+.wa-store:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 0 var(--wa-amber, #FFB600); }
+.wa-store-coin { flex: none; filter: drop-shadow(0 8px 16px rgba(255, 182, 0, 0.35)); }
+.wa-store-main { display: grid; gap: 2px; min-width: 0; }
+.wa-store-label { font: 800 0.74rem 'Manrope', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(246, 243, 255, 0.6); }
+.wa-store-num { font: 800 2.2rem 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; color: #FFFFFF; }
+.wa-store-next { display: grid; gap: 6px; margin-top: 8px; font: 700 0.84rem 'Manrope', sans-serif; color: rgba(246, 243, 255, 0.78); }
+.wa-store-bar { display: block; height: 6px; max-width: 260px; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.14); }
+.wa-store-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FFB600, #FFD45C); }
+.wa-store-cta {
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 9999px; white-space: nowrap;
+  background: #FFB600; color: #171321; font: 800 0.95rem 'Manrope', sans-serif;
+}
+.wa-store-cta svg { width: 16px; height: 16px; transition: transform 0.25s ease; }
+.wa-store:hover .wa-store-cta svg { transform: translateX(4px); }
+@media (max-width: 900px) { .wa-store { order: 1; } }
+@media (max-width: 600px) {
+  .wa-store { grid-template-columns: auto minmax(0, 1fr); padding: 16px; gap: 14px; }
+  .wa-store-coin { width: 48px; height: 48px; }
+  .wa-store-cta { grid-column: 1 / -1; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .wa-store, .wa-store-cta svg { transition: none; } }

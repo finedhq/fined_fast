@@ -5,8 +5,8 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
-import { WINTERARC as W } from "./winterarcConfig";
-import { answerWinterArcQuestion, getWinterArcDay, getWinterArcMe, tickWinterArcAction } from "../../services/api";
+import { WINTERARC as W, PHASE2, isPhase2 } from "./winterarcConfig";
+import { answerWinterArcQuestion, getWinterArcDay, getWinterArcMe, getWinterArcWallet, tickWinterArcAction } from "../../services/api";
 import { FinaleNext, GoDeeper, ShareCard } from "./CrossSell";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import PhonePrompt from "./PhonePrompt";
@@ -84,6 +84,27 @@ function FinaleEnd() {
   );
 }
 
+// Phase 2: once a day is finished, the FinCoins balance and the next reward
+// (fetched fresh, so it includes this day's answers). Hidden if the wallet
+// isn't available (migration 030 not run).
+function CoinsLine({ done }) {
+  const [w, setW] = useState(null);
+  useEffect(() => {
+    if (!done) return undefined;
+    let live = true;
+    getWinterArcWallet().then((d) => live && setW(d)).catch(() => {});
+    return () => { live = false; };
+  }, [done]);
+  if (!w || !w.enabled) return null;
+  const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
+  return (
+    <p className="wa-done-coins">
+      You have <strong>{fmt(w.balance)} {PHASE2.coinName}</strong>
+      {w.next ? <> · {fmt(w.next.to_go)} to {w.next.name}</> : " · enough for every reward"}
+    </p>
+  );
+}
+
 // After a finished day: Day 30's finale, or the day's "go deeper" link
 const AfterDay = ({ day }) => (day >= W.totalDays ? <FinaleEnd /> : <GoDeeper day={day} />);
 
@@ -96,6 +117,7 @@ function DayDone({ day, opensAt, questions, action, onAction, inside = false }) 
   const finished = list.filter((q) => q.finished).length;
   const points = list.reduce((s, q) => s + (q.points || 0), 0);
   const done = list.length > 0 && finished === list.length;
+  const phase2 = isPhase2();
   const nextOpens = opensAt ? new Date(new Date(opensAt).getTime() + 24 * 3600 * 1000) : null;
   const next = day >= W.totalDays
     ? "That was the finale. Final results come after the checks."
@@ -105,7 +127,9 @@ function DayDone({ day, opensAt, questions, action, onAction, inside = false }) 
   const links = (
     <div className="wa-done-actions">
       <Link className="wa-day-done-btn" to="/winterarc/challenge">Back to {W.name}</Link>
-      <Link className="wa-done-link" to="/winterarc/leaderboard">See the leaderboard</Link>
+      {phase2
+        ? <Link className="wa-done-link" to="/fincoins">Spend your {PHASE2.coinName}</Link>
+        : <Link className="wa-done-link" to="/winterarc/leaderboard">See the leaderboard</Link>}
     </div>
   );
   if (inside) {
@@ -123,6 +147,7 @@ function DayDone({ day, opensAt, questions, action, onAction, inside = false }) 
             </p>
           </div>
         )}
+        {phase2 && <CoinsLine done={done} />}
         {action && <DayAction day={day} action={action} onChange={onAction} />}
         {done && <AfterDay day={day} />}
         {links}
@@ -140,6 +165,7 @@ function DayDone({ day, opensAt, questions, action, onAction, inside = false }) 
             </p>
             <h2>Day {day} done</h2>
             {next && <p className="wa-done-next">{next}</p>}
+            {phase2 && <CoinsLine done={done} />}
           </>
         ) : (
           <>
@@ -154,7 +180,9 @@ function DayDone({ day, opensAt, questions, action, onAction, inside = false }) 
         {done && <AfterDay day={day} />}
         <div className="wa-done-actions">
           <Link className="wa-day-done-btn" to="/winterarc/challenge">Back to {W.name}</Link>
-          <Link className="wa-done-link" to="/winterarc/leaderboard">See the leaderboard</Link>
+          {phase2
+        ? <Link className="wa-done-link" to="/fincoins">Spend your {PHASE2.coinName}</Link>
+        : <Link className="wa-done-link" to="/winterarc/leaderboard">See the leaderboard</Link>}
         </div>
       </div>
     </section>

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { PiSnowflakeBold, PiXBold, PiArrowRightBold, PiLightningFill, PiTrophyFill } from "react-icons/pi";
-import { WINTERARC as W } from "./winterarcConfig";
+import { WINTERARC as W, PHASE2, isPhase2 } from "./winterarcConfig";
 import SnowField from "./SnowField";
 import PrizeTicket from "./PrizeTicket";
 import PresentedBy from "./PresentedBy";
@@ -95,14 +95,18 @@ export default function WinterArcPopup() {
             </h2>
             <PresentedBy size="sm" className="wap-sponsor" />
             <p className="wap-sub">
-              {W.totalDays} days of short, fun money lessons. One task a day, and you could win real cash.
+              {isPhase2()
+                ? `${W.totalDays} days of short, fun money lessons. Every right answer earns ${PHASE2.coinName} you can spend on real rewards.`
+                : `${W.totalDays} days of short, fun money lessons. One task a day, and you could win real cash.`}
             </p>
 
-            {W.show.prizes && <PrizeTicket amount={W.prizePool} className="wap-ticket" />}
+            {W.show.prizes && (isPhase2()
+              ? <PrizeTicket amount={PHASE2.coinName} label="on every question" className="wap-ticket" />
+              : <PrizeTicket amount={W.prizePool} className="wap-ticket" />)}
 
             <ul className="wap-chips">
               <li><PiLightningFill aria-hidden="true" /> Points every day</li>
-              {W.show.prizes && <li><PiTrophyFill aria-hidden="true" /> Cash every week</li>}
+              {W.show.prizes && <li><PiTrophyFill aria-hidden="true" /> {isPhase2() ? "Rewards for everyone" : "Cash every week"}</li>}
             </ul>
             <div className="wap-actions">
               <button type="button" ref={ctaRef} className="wap-btn wap-btn-primary" data-snow-ledge="10" onClick={go}>

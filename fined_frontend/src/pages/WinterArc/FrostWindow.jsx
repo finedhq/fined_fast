@@ -4,6 +4,7 @@
 // the frost for keyboard users.
 import { useEffect, useRef, useState } from "react";
 import { PiHandSwipeRightBold } from "react-icons/pi";
+import { isPhase2 } from "./winterarcConfig";
 
 const BRUSH = 30;
 
@@ -71,7 +72,7 @@ export default function FrostWindow({ children }) {
       ctx.fillStyle = "#4100BC";
       ctx.textAlign = "center";
       ctx.font = "800 17px Manrope, sans-serif";
-      ctx.fillText("Rub the frost to see the prizes", w / 2, h / 2 + 6);
+      ctx.fillText(isPhase2() ? "Rub the frost to see the rewards" : "Rub the frost to see the prizes", w / 2, h / 2 + 6);
     };
 
     const wipeAt = (x, y) => {

@@ -12,8 +12,9 @@ import {
   PiCheckSquareOffsetBold, PiTargetBold, PiArrowCounterClockwiseBold, PiTrophyBold,
   PiUsersThreeBold, PiCheckBold, PiGiftBold,
 } from "react-icons/pi";
-import { WINTERARC as W } from "./winterarcConfig";
+import { PHASE2, WINTERARC as W, isPhase2 } from "./winterarcConfig";
 import SnowField from "./SnowField";
+import LearnEarnRedeem from "./LandingPhase2";
 import AdventCalendar from "./AdventCalendar";
 import SnowballStreak from "./SnowballStreak";
 import FrostWindow from "./FrostWindow";
@@ -120,7 +121,9 @@ function Hero() {
             <PresentedBy size="lg" placement="landing_hero" />
           </motion.div>
           <motion.p className="wa-hero-sub" {...rise(0.16)}>
-            One short money task a day for {W.totalDays} days. Free to enter, free to win.
+            {isPhase2()
+              ? <>Learn a little about money every day and earn {PHASE2.coinName} for it. Redeem them for Imagicaa passes, Aguafuel and cash. <strong>No catch.</strong></>
+              : <>One short money task a day for {W.totalDays} days. Free to enter, free to win.</>}
           </motion.p>
           <motion.div className="wa-hero-ctas" {...rise(0.24)}>
             {joined ? (
@@ -166,13 +169,15 @@ function Hero() {
             <Countdown labelClass="wa-hero-card-label" />
             <ul className="wa-hero-facts">
               <li><strong>{W.totalDays}</strong> days</li>
-              <li><strong>{W.questionsPerDay}</strong> questions a day</li>
+              <li><strong>{isPhase2() ? 8 : W.questionsPerDay}</strong> questions a day</li>
               <li><strong>₹0</strong> to enter</li>
             </ul>
           </div>
           {W.show.prizes && (
             <div className="wa-hero-ticket">
-              <PrizeTicket amount={W.prizePool} delay={0.9} data-snow-ledge="12" />
+              {isPhase2()
+                ? <PrizeTicket amount={W.prizePool} label="prize pool" delay={0.9} data-snow-ledge="12" />
+                : <PrizeTicket amount={W.prizePool} delay={0.9} data-snow-ledge="12" />}
             </div>
           )}
         </motion.div>
@@ -186,7 +191,7 @@ function Hero() {
 function HowADayWorks() {
   const steps = [
     { Icon: PiBookOpenTextBold, tone: "blue", title: "Read", body: "A short, story-led lesson on one money idea." },
-    { Icon: PiChatCircleDotsBold, tone: "gold", title: `Answer ${W.questionsPerDay} questions`, body: "Every answer comes with an explanation, right or wrong." },
+    { Icon: PiChatCircleDotsBold, tone: "gold", title: `Answer ${isPhase2() ? 8 : W.questionsPerDay} questions`, body: isPhase2() ? `Every right answer earns ${PHASE2.coinName}, with an explanation either way.` : "Every answer comes with an explanation, right or wrong." },
     { Icon: PiCheckSquareOffsetBold, tone: "purple", title: "Try it, if you like", body: "One small real-life step to tick off. Optional, no points." },
   ];
   return (
@@ -222,7 +227,9 @@ function Calendar() {
         <Reveal className="wa-head">
           <h2>30 doors. One for every day.</h2>
           <p className="wa-lede">
-            Each row is a leaderboard week, and every day has its own winner. The coloured stripes show the four learning themes.
+            {isPhase2()
+              ? `From Day 16, every day you finish earns ${PHASE2.coinName}, even the ones you catch up on later. The coloured stripes show the four learning themes.`
+              : "Each row is a leaderboard week, and every day has its own winner. The coloured stripes show the four learning themes."}
           </p>
         </Reveal>
         <Reveal delay={0.1}>
@@ -233,7 +240,37 @@ function Calendar() {
   );
 }
 
+// Phase 2: points are FinCoins. No streak bonuses, no leaderboard, no finale points.
+function EarnCoins() {
+  const facts = [
+    { Icon: PiTargetBold, tone: "gold", title: `${W.tryPoints[0]} / ${W.tryPoints[1]} / ${W.tryPoints[2]} per right answer`, body: "Full coins on your first try. Each retry earns a little less." },
+    { Icon: PiBookOpenTextBold, tone: "blue", title: "+3 for the day's article", body: "Read the article picked for the day. Once a day." },
+    { Icon: PiArrowCounterClockwiseBold, tone: "purple", title: "Missed days still pay", body: `From Day 16: full coins for ${PHASE2.fullHours} hours after a day opens, half after that, until the end of ${W.endDate}.` },
+    { Icon: PiUsersThreeBold, tone: "green", title: `+${W.referralPoints} per friend`, body: "When a friend you invite finishes any one day. No limit." },
+  ];
+  return (
+    <section className="wa-section">
+      <div className="wa-wrap">
+        <Reveal className="wa-head">
+          <h2>Every point is a {PHASE2.coinName.slice(0, -1)}.</h2>
+          <p className="wa-lede">Learn, earn coins, and spend them on real rewards. No ranks and no racing. Everyone who keeps going gets there.</p>
+        </Reveal>
+        <div className="wa-facts">
+          {facts.map(({ Icon, tone, title, body }, i) => (
+            <Reveal key={title} delay={i * 0.06} className="wa-fact">
+              <span className={`wa-icon wa-icon-${tone}`}><Icon aria-hidden="true" /></span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Scoring() {
+  if (isPhase2()) return <EarnCoins />;
   const facts = [
     { Icon: PiTargetBold, tone: "gold", title: `${W.pointsPerQuestion} points per right answer`, body: "Full points on your first try. Each retry earns a little less.", show: true },
     { Icon: PiArrowCounterClockwiseBold, tone: "blue", title: `${W.startingResets} streak resets`, body: "Missed a day? Use a reset to repair your streak.", show: W.show.resets },
@@ -289,7 +326,25 @@ function PrizesAndRules() {
             ))}
           </ul>
         </Reveal>
-        {W.show.prizes && (
+        {isPhase2() ? (
+          <Reveal delay={0.1}>
+            <FrostWindow>
+              <div className="wa-prize wa-prize-p2">
+                <PiGiftBold className="wa-prize-icon" aria-hidden="true" />
+                <p className="wa-prize-amount">{W.prizePool}</p>
+                <p className="wa-prize-label">prize pool, redeemed with {PHASE2.coinName}</p>
+                <ul className="wa-prize-more">
+                  <li><strong>Imagicaa</strong> theme park passes</li>
+                  <li><strong>Aguafuel</strong> protein water</li>
+                  <li><strong>Cash</strong> straight to your UPI</li>
+                  <li>A LinkedIn shout-out or recommendation from our founders, and your certificate</li>
+                </ul>
+                <PresentedBy size="sm" className="wa-prize-sponsor" placement="landing_prizes" />
+                <Link className="wa-prize-link" to="/winterarc/rules#fincoins">How {PHASE2.coinName} work</Link>
+              </div>
+            </FrostWindow>
+          </Reveal>
+        ) : W.show.prizes && (
           <Reveal delay={0.1}>
             <FrostWindow>
               <div className="wa-prize">
@@ -396,22 +451,24 @@ function Faqs() {
           <h2>Questions</h2>
         </Reveal>
         <Faq q="Does it cost anything?">
-          No. Entry is free and you can win without paying anything.
+          No. Entry is free and you can {isPhase2() ? `earn and spend ${PHASE2.coinName}` : "win"} without paying anything.
           {W.show.certificatePrice &&
             ` The only paid extra is the optional completion certificate (${W.certificatePrice}), which you can choose once you've finished.`}
         </Faq>
-        <Faq q="How long does a day take?">A few minutes: one short read and {W.questionsPerDay} questions.</Faq>
+        <Faq q="How long does a day take?">A few minutes: one short read and {isPhase2() ? 8 : W.questionsPerDay} questions.</Faq>
         <Faq q="What if I miss a day?">
-          You can still do it later for full points, until the end of {W.endDate}. That goes for joining late too.
-          Only a day's own prize needs you to finish it on time.
-          {W.show.resets && ` Your ${W.startingResets} resets can repair a broken streak.`}
+          {isPhase2()
+            ? `You can still do it later, until the end of ${W.endDate}. Days 16 to 30 earn full ${PHASE2.coinName} for ${PHASE2.fullHours} hours after they open and half after that, up to ${PHASE2.dailyCap} a day. Days 1 to 15 can still be played to learn, but no longer earn coins.`
+            : `You can still do it later for full points, until the end of ${W.endDate}. That goes for joining late too.`}
+          {!isPhase2() && "Only a day's own prize needs you to finish it on time."}
+          {W.show.resets && !isPhase2() && ` Your ${W.startingResets} resets can repair a broken streak.`}
         </Faq>
         <Faq q="Do I need to know about finance already?">No. It starts from the basics and builds up over the month.</Faq>
         {W.show.referrals && (
           <Faq q="How do referrals work?">
             After you join, you get your own link. When a friend joins with it and finishes any one day, you earn{" "}
-            {W.referralPoints} points, with no limit on friends, once a quick check is done.
-            {W.show.referralContest &&
+            {W.referralPoints} {isPhase2() ? `${PHASE2.coinName}, and so does your friend` : "points"}, with no limit on friends, once a quick check is done.
+            {W.show.referralContest && !isPhase2() &&
               ` On top of that, the ${W.referralAwardName} gives ${W.referralContestPrize} to whoever brings in the most friends (at least ${W.referralAwardMin}), twice: once for friends who join by 12 Dec (extended from 30 Nov), and again for friends who join from 1 to 30 Dec.`}
           </Faq>
         )}
@@ -419,7 +476,7 @@ function Faqs() {
           <Faq q="Is there a certificate?">
             If you complete at least {W.certificateMinDays} of the {W.totalDays} days, you can get a completion
             certificate after the challenge ends. It records that you finished WinterArc; it is not an accredited
-            qualification, and getting one does not change your score, rank or prizes.
+            qualification{isPhase2() ? `. You can also get it for ${PHASE2.rewards.find((r) => r.key === "certificate")?.cost} ${PHASE2.coinName}` : ", and getting one does not change your score, rank or prizes"}.
             {W.show.certificatePrice && ` It's optional and costs ${W.certificatePrice}, paid only after the challenge ends.`}
           </Faq>
         )}
@@ -442,7 +499,7 @@ export default function WinterArcLanding() {
   return (
     <div className="wa">
       <Hero />
-      <HowADayWorks />
+      {isPhase2() ? <LearnEarnRedeem /> : <HowADayWorks />}
       <Calendar />
       <Scoring />
       <PrizesAndRules />

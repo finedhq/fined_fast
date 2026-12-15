@@ -24,7 +24,7 @@ import {
   PiArrowRightBold, PiArrowUpBold, PiCrownSimpleFill, PiFireFill, PiFlagCheckeredFill,
   PiCaretDownBold, PiInfoFill, PiSnowflakeFill, PiTrophyFill, PiUsersThreeFill,
 } from "react-icons/pi";
-import { CROSS_SELL, TIE_BREAKS, WINTERARC as W, dayInfo, isBeforeStart, isChallengeOver, partnerOf } from "./winterarcConfig";
+import { CROSS_SELL, PHASE2, TIE_BREAKS, WINTERARC as W, dayInfo, isBeforeStart, isChallengeOver, isPhase2, partnerOf } from "./winterarcConfig";
 import { getWinterArcLeaderboard, getWinterArcPartnerReferrals, getWinterArcReferralBoard } from "../../services/api";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import WinnersWall, { WinnersBanner } from "./WinnersWall";
@@ -38,11 +38,17 @@ const todayNo = () => {
 };
 const TODAY = "today";
 const REFERRALS = "referrals";
-const makeTabs = (day) => [
-  ...(day ? [{ week: TODAY, label: "Today", dates: `Day ${day}`, closes: day }] : []),
-  ...W.weeks.map((w, i) => ({ week: i + 1, label: w.label, dates: `${w.from}-${w.to} Dec`, closes: w.to })),
-  { week: null, label: "Overall", dates: `${W.startDate}-${W.endDate}`, closes: W.totalDays },
-  ...(W.show.referralContest ? [{ week: REFERRALS, label: "Referrals", dates: W.referralAwardName, closes: W.totalDays }] : []),
+// Phase 2 (from 16 Dec): the race is over, so no Today board and no weeks
+// after Day 15; "Overall" becomes the frozen Phase 1 final board.
+const makeTabs = (day, phase2 = false) => [
+  ...(day && !phase2 ? [{ week: TODAY, label: "Today", dates: `Day ${day}`, closes: day }] : []),
+  ...W.weeks
+    .map((w, i) => ({ week: i + 1, label: w.label, dates: `${w.from}-${w.to} Dec`, closes: w.to, from: w.from }))
+    .filter((w) => !phase2 || w.closes <= PHASE2.lastPhase1Day),
+  phase2
+    ? { week: null, label: "Phase 1 final", dates: `${W.startDate}-${PHASE2.lastPhase1Day} Dec`, closes: PHASE2.lastPhase1Day }
+    : { week: null, label: "Overall", dates: `${W.startDate}-${W.endDate}`, closes: W.totalDays },
+  ...(W.show.referralContest ? [{ week: REFERRALS, label: "Referrals", dates: phase2 ? "Results" : W.referralAwardName, closes: W.totalDays }] : []),
 ];
 // The referral contest running now (the last one once both have closed)
 const liveContest = () =>
@@ -215,7 +221,8 @@ function ReferralCard({ data }) {
   const above = ranked ? data.rows.filter((r) => r.rank < me.rank).at(-1) : null;
   const need = Math.max(0, data.minimum - friends);
   let chase;
-  if (ranked && me.rank === 1) chase = <><PiCrownSimpleFill aria-hidden="true" /> You lead the race. Keep inviting.</>;
+  if (isPhase2()) chase = <><PiFlagCheckeredFill aria-hidden="true" /> The race is over. Friends now earn you +{W.referralPoints} {PHASE2.coinName} each.</>;
+  else if (ranked && me.rank === 1) chase = <><PiCrownSimpleFill aria-hidden="true" /> You lead the race. Keep inviting.</>;
   else if (need > 0) chase = <><PiArrowUpBold aria-hidden="true" /> {need} more {need === 1 ? "friend" : "friends"} to qualify for the prize</>;
   else if (above) {
     const gap = above.friends - friends;
@@ -248,14 +255,17 @@ function ReferralBoard({ data, contest, setContest }) {
         <span className="wa-lb-race-prize">{c.prize}</span>
         <div>
           <p className="wa-lb-kicker"><PiFlagCheckeredFill aria-hidden="true" /> {W.referralAwardName} · {c.name}</p>
-          <h2 id="wa-lb-race-title">Bring the most friends by {shortDate(c.endsAt)}</h2>
+          <h2 id="wa-lb-race-title">{isPhase2() ? `Final standings: most friends by ${shortDate(c.endsAt)}` : `Bring the most friends by ${shortDate(c.endsAt)}`}</h2>
           <p>
             A friend counts once they join with your link and finish {c.friendDays}. You need at least{" "}
             {W.referralAwardMin} to win. Results on {c.results}, after we check every friend.
           </p>
         </div>
       </div>
-      <p className="wa-lb-race-overlap">A friend who joins between 1 and 12 Dec counts in both contests.</p>
+      {W.referralContests.length > 1 && (
+        <p className="wa-lb-race-overlap">A friend who joins between 1 and 12 Dec counts in both contests.</p>
+      )}
+      {W.referralContests.length > 1 && (
       <div className="wa-lb-switch wa-lb-race-contests" role="group" aria-label="Which referral contest">
         {W.referralContests.map((x) => (
           <button key={x.key} type="button" aria-pressed={contest === x.key} className={contest === x.key ? "is-on" : ""} onClick={() => setContest(x.key)}>
@@ -263,6 +273,7 @@ function ReferralBoard({ data, contest, setContest }) {
           </button>
         ))}
       </div>
+      )}
       {!shown ? (
         <div className="wa-lb-skeleton is-short" />
       ) : shown.rows.length === 0 ? (
@@ -287,7 +298,12 @@ function ReferralBoard({ data, contest, setContest }) {
           )}
         </ol>
       )}
-      {shown && shown.rows.some((r) => !r.eligible) && (
+      {isPhase2() && (
+        <p className="wa-lb-race-note wa-lb-race-p2">
+          There's no referral race in Phase 2. Every friend who joins with your link and finishes a day earns you +{W.referralPoints} {PHASE2.coinName}, and them +{W.referralPoints} too.
+        </p>
+      )}
+      {shown && !isPhase2() && shown.rows.some((r) => !r.eligible) && (
         <p className="wa-lb-race-note">Faded names have fewer than {W.referralAwardMin} friends so far. We check every friend before we announce the winner, so these numbers may still change.</p>
       )}
       <Link className="wa-btn wa-btn-primary wa-btn-small" to="/winterarc/challenge">
@@ -388,8 +404,9 @@ function Board() {
   const [todayOk, setTodayOk] = useState(true);
   const [serverDay, setServerDay] = useState(null);
   const day = todayOk && clientDay ? serverDay || clientDay : null;
-  const TABS = makeTabs(day);
-  const [week, setWeek] = useState(clientDay ? TODAY : 1);
+  const [phase2] = useState(isPhase2);
+  const TABS = makeTabs(day, phase2);
+  const [week, setWeek] = useState(phase2 ? null : clientDay ? TODAY : 1);
   const [board, setBoard] = useState("all"); // "all" or a partner club key
   const [myClub, setMyClub] = useState(null); // the viewer's partner club, if any
   const [data, setData] = useState(null);
@@ -456,7 +473,7 @@ function Board() {
           </span>
           <div className="wa-lb-hero-text">
             <p className="wa-lb-kicker"><PiTrophyFill aria-hidden="true" /> {W.name} · {tab.label}</p>
-            <h1>{club ? `${club.name} board` : onReferrals ? "Referral race" : "Leaderboards"}</h1>
+            <h1>{club ? `${club.name} board` : onReferrals ? "Referral race" : phase2 ? "Phase 1 results" : "Leaderboards"}</h1>
             <p className="wa-lb-hero-sub">
               {onReferrals
                 ? club
@@ -466,7 +483,9 @@ function Board() {
                 ? `Same points as the main board, ranked among ${club.name} members only.`
                 : isToday
                   ? `Day ${day}'s questions answered on time, plus today's reading bonus.`
-                  : "Points first. Ties go to points from questions, then first-try answers."}
+                  : phase2 && week === null
+                    ? `The race ended with Day ${PHASE2.lastPhase1Day}. From 16 Dec every point you earn is a ${PHASE2.coinName.slice(0, -1)}, and everyone can win rewards.`
+                    : "Points first. Ties go to points from questions, then first-try answers."}
             </p>
             {onReferrals ? (
               <p className={`wa-lb-status${refData?.closed ? " is-closed" : ""}`}>
@@ -478,11 +497,15 @@ function Board() {
             ) : (
             <p className={`wa-lb-status${shown?.closed ? " is-closed" : ""}`}>
               {shown?.closed ? <PiFlagCheckeredFill aria-hidden="true" /> : <span className="wa-lb-live" aria-hidden="true" />}
-              {shown?.closed
+              {shown?.phase1_final
+                ? "Final. Frozen at 12:00 noon IST on 16 Dec. Winners are checked before they're announced."
+                : shown?.closed
                 ? "Board closed. Winners are checked before they're announced."
                 : isToday
                   ? `Live · Day ${day} · resets at midnight (IST)`
-                  : `Live · closes end of ${closeInfo.weekday} ${closeInfo.label} (IST)`}
+                  : phase2 && week === null
+                    ? "Live · freezes at 12:00 noon IST on 16 Dec"
+                    : `Live · closes end of ${closeInfo.weekday} ${closeInfo.label} (IST)`}
             </p>
             )}
           </div>

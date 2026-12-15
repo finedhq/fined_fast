@@ -1,0 +1,74 @@
+/* Phase 2 welcome popup + confetti (FinCoinsWelcome.jsx). Self-contained
+   colours, since it shows on any page of the site. */
+.fcw-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 10001; pointer-events: none; }
+
+.fcw-backdrop {
+  position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 20px;
+  background: rgba(16, 10, 36, 0.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.fcw-card {
+  position: relative; overflow: hidden; width: 100%; max-width: 440px; padding: 34px 30px 24px;
+  border-radius: 28px; text-align: center; color: #F6F3FF;
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgba(255, 182, 0, 0.28), transparent 60%),
+    radial-gradient(80% 90% at 0% 100%, rgba(74, 58, 255, 0.45), transparent 60%),
+    #17112E;
+  border: 2px solid #171321;
+  box-shadow: 8px 8px 0 0 #FFB600, 0 40px 80px -30px rgba(0, 0, 0, 0.6);
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.fcw-glow {
+  position: absolute; left: 50%; top: 18px; width: 220px; height: 220px; translate: -50% 0; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 212, 92, 0.45), transparent 65%);
+  animation: fcw-pulse 2.6s ease-in-out infinite;
+}
+@keyframes fcw-pulse { 50% { opacity: 0.55; scale: 1.08; } }
+.fcw-close {
+  position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.1); color: #FFFFFF; cursor: pointer; font-size: 1rem;
+}
+.fcw-close:hover { background: rgba(255, 255, 255, 0.2); }
+.fcw-coin { position: relative; display: inline-block; filter: drop-shadow(0 14px 24px rgba(255, 182, 0, 0.45)); }
+
+.fcw-kicker {
+  position: relative; margin: 16px 0 0; font: 800 0.78rem 'Manrope', sans-serif;
+  letter-spacing: 0.1em; text-transform: uppercase; color: #FFD45C;
+}
+.fcw-amount {
+  position: relative; margin: 2px 0 0; display: flex; align-items: baseline; justify-content: center; gap: 8px;
+  font: 800 3.6rem 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.05em; line-height: 1; color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+.fcw-amount small { font: 800 1rem 'Manrope', sans-serif; letter-spacing: 0; color: rgba(246, 243, 255, 0.7); }
+.fcw-card h2 {
+  position: relative; margin: 14px 0 0; font: 800 1.45rem 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.03em; line-height: 1.2; color: #FFFFFF;
+}
+.fcw-text { position: relative; margin: 10px auto 0; max-width: 34ch; font-size: 0.98rem; line-height: 1.55; color: rgba(246, 243, 255, 0.8); }
+
+.fcw-cta {
+  position: relative; margin-top: 22px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 15px 22px; border-radius: 9999px; border: 2px solid #171321; cursor: pointer;
+  background: #FFB600; color: #171321; font: 800 1rem 'Manrope', sans-serif;
+  box-shadow: 4px 4px 0 0 #FFFFFF; transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.fcw-cta:hover { background: #FFC933; transform: translate(-1px, -1px); box-shadow: 6px 6px 0 0 #FFFFFF; }
+.fcw-cta:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 0 #FFFFFF; }
+.fcw-cta svg { width: 18px; height: 18px; transition: transform 0.25s ease; }
+.fcw-cta:hover svg { transform: translateX(4px); }
+.fcw-cta:focus-visible, .fcw-later:focus-visible, .fcw-close:focus-visible { outline: 3px solid #FFD45C; outline-offset: 3px; }
+.fcw-later {
+  position: relative; margin-top: 12px; padding: 6px 10px; border: 0; background: none; cursor: pointer;
+  font: 700 0.9rem 'Manrope', sans-serif; color: rgba(246, 243, 255, 0.65); text-decoration: underline; text-underline-offset: 4px;
+}
+.fcw-later:hover { color: #FFFFFF; }
+
+@media (max-width: 600px) {
+  .fcw-backdrop { place-items: end center; padding: 0; }
+  .fcw-card { max-width: none; border-radius: 28px 28px 0 0; padding: 30px 20px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.6); }
+  .fcw-amount { font-size: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fcw-glow { animation: none; }
+  .fcw-cta, .fcw-cta svg { transition: none; }
+}

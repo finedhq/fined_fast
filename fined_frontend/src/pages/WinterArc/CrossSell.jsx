@@ -9,8 +9,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { PiArrowRightBold, PiBookOpenTextBold, PiDownloadSimpleBold, PiShareNetworkBold, PiSparkleBold, PiWhatsappLogoBold, PiXBold } from "react-icons/pi";
-import { CROSS_SELL as X, WINTERARC as W, winterarcLink } from "./winterarcConfig";
+import { CROSS_SELL as X, PHASE2, WINTERARC as W, isPhase2, winterarcLink } from "./winterarcConfig";
 import { useContentBonus } from "./crossSellUtils";
+import FinCoin from "./FinCoin";
 import { drawWinnerCard } from "./winnerCard";
 import { trackCrossSell, trackEvent } from "../../utils/analytics";
 import sceneImg from "../../assets/newnewbg-imgofhomepg.webp";
@@ -29,16 +30,20 @@ function TrackedLink({ to, source, className, children }) {
 export function GoDeeper({ day }) {
   const link = X.goDeeper[day];
   if (!link) return null;
+  const unit = isPhase2() ? PHASE2.coinName : "points";
   return (
-    <div className="wax wax-deeper">
-      <p className="wax-kicker">Go deeper (optional)</p>
-      <TrackedLink to={link.href} source={`winterarc_day_${day}`} className="wax-row wax-row-strong">
-        <PiBookOpenTextBold aria-hidden="true" /> <span>{link.title}</span> <PiArrowRightBold aria-hidden="true" className="wax-row-go" />
-      </TrackedLink>
-      <p className="wax-note">
-        Read an article or finish a course module any day for +{X.bonusPoints} bonus points (once a day). On {X.contentPoints.date} only: +{X.contentPoints.article} for every article and +{X.contentPoints.module} for every module.
-      </p>
-    </div>
+    <TrackedLink to={link.href} source={`winterarc_day_${day}`} className="wax wax-deeper">
+      <span className="wax-deeper-coin" aria-hidden="true">
+        <FinCoin size={54} />
+        <strong>+{X.bonusPoints}</strong>
+      </span>
+      <span className="wax-deeper-text">
+        <span className="wax-deeper-label"><PiBookOpenTextBold aria-hidden="true" /> Read next, if you like</span>
+        <span className="wax-deeper-title">{link.title}</span>
+        <span className="wax-deeper-note">Read any article or course module today for +{X.bonusPoints} {unit}. Once a day.</span>
+      </span>
+      <span className="wax-deeper-go" aria-hidden="true"><PiArrowRightBold /></span>
+    </TrackedLink>
   );
 }
 

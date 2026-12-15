@@ -13,7 +13,7 @@ import UsernameReminder from "../../components/UsernameReminder/UsernameReminder
 import WinterArcPopup from "../WinterArc/WinterArcPopup";
 import useWinterArcStatus from "../WinterArc/useWinterArcStatus";
 import PresentedBy from "../WinterArc/PresentedBy";
-import { WINTERARC as WA, isBeforeStart, isChallengeOver } from "../WinterArc/winterarcConfig";
+import { PHASE2, WINTERARC as WA, isBeforeStart, isChallengeOver, isPhase2 } from "../WinterArc/winterarcConfig";
 import { trackCrossSell } from "../../utils/analytics";
 import {
   PiArrowRightBold,
@@ -388,7 +388,7 @@ const Dashboard = () => {
                   {isBeforeStart() ? `${WA.name} starts ${WA.startDate}` : `${WA.name} is on. Join any day`}
                 </h2>
                 <p className="dh-setup-sub">
-                  One short money task a day, {WA.startDate} to {WA.endDate}. Free to join, with a {WA.prizePool} prize pool.
+                  One short money task a day, {WA.startDate} to {WA.endDate}. Free to join{isPhase2() ? `, and every right answer earns ${PHASE2.coinName} for real rewards.` : `, with a ${WA.prizePool} prize pool.`}
                 </p>
                 <PresentedBy size="sm" className="dh-wa-sponsor" placement="dashboard_join_card" />
               </div>
