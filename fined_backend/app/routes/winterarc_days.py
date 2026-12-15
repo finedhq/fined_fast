@@ -25,6 +25,7 @@ from app.config import settings
 from app.dependencies import AuthUser, get_current_user, require_admin
 from app.integrations.supabase_client import supabase
 from app.models.card_data import quiz_is_right
+from app.services import winterarc_coins as COINS
 from app.services import winterarc_ecp as E
 from app.services import winterarc_rules as R
 from app.services import winterarc_rush as RUSH
@@ -1010,6 +1011,21 @@ async def use_reset(body: ResetRequest, user: AuthUser = Depends(get_current_use
 
 
 BOARD_SIZE = 50
+PHASE1_FINAL = "winterarc_phase1_final"
+
+
+def _phase1_snapshot_ready(now: datetime) -> bool:
+    """True once Phase 1 is frozen AND the snapshot has been taken (until the
+    snapshot SQL has run, the live final board keeps showing)."""
+    if not COINS.phase1_frozen(now):
+        return False
+
+    def load():
+        try:
+            return bool(supabase.from_(PHASE1_FINAL).select("email").limit(1).execute().data)
+        except Exception:  # migration 030 not run
+            return False
+    return _cached(("phase1_snapshot",), load, keep=lambda ready: ready)
 
 
 @router.get("/leaderboard")
@@ -1037,6 +1053,10 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
         eq = {"day_no": day}
     else:
         view = "winterarc_board_week" if week else "winterarc_board_final"
+        # Phase 2: once Phase 1 is frozen (16 Dec 12:00 IST) the final board is
+        # the snapshot copy, so late answers can't move it (migration 030)
+        if not week and await asyncio.to_thread(_phase1_snapshot_ready, now):
+            view = PHASE1_FINAL
         cols = "email, display_name, points, on_time_days, question_points, first_try_right, rank"
         old_cols = "email, display_name, points, on_time_days, rank"
         eq = {"week_no": week} if week else {}
@@ -1053,8 +1073,8 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
     strip = lambda r: {"name": r["display_name"], "points": r["points"], "on_time_days": r.get("on_time_days"),
                        "questions": r.get("questions"), "question_points": r.get("question_points"),
                        "first_try_right": r.get("first_try_right"), "rank": r["rank"], "me": r["email"] == email}
-    closed = False if today else now >= (R.week_closes(week) if week else R.ends_at())
-    head = {"week": week, "today": today, "day": day}
+    closed = False if today else (view == PHASE1_FINAL or now >= (R.week_closes(week) if week else R.ends_at()))
+    head = {"week": week, "today": today, "day": day, "phase1_final": view == PHASE1_FINAL}
     who = {"ecp": viewer_partner == E.ECP, "partner": viewer_partner,
            "partner_name": E.partner_name(viewer_partner) or None}
 

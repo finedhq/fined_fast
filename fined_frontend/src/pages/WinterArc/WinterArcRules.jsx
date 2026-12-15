@@ -1,10 +1,11 @@
 // WinterArc rules. Values come from winterarcConfig.js (final since launch).
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { CROSS_SELL, TIE_BREAKS, WINTERARC as W } from "./winterarcConfig";
+import { CROSS_SELL, PHASE2, TIE_BREAKS, WINTERARC as W, isPhase2 } from "./winterarcConfig";
 import "./WinterArcLanding.css";
 
 const SECTIONS = [
+  ["fincoins", "From 16 Dec: FinCoins"],
   ["about", "About WinterArc"],
   ["entry", "Who can take part"],
   ["days", "How the days work"],
@@ -48,6 +49,24 @@ export default function WinterArcRules() {
           </nav>
 
           <div className="wa-doc-body">
+            <section id="fincoins">
+              <h2>From 16 Dec: {PHASE2.coinName}</h2>
+              <p>Phase 1 (Days 1 to {PHASE2.lastPhase1Day}) was a race. Phase 2 (Days 16 to 30) is not: everyone who keeps learning can win.</p>
+              <ul>
+                <li>Every point you earn from the start of 16 Dec (midnight IST) is one {PHASE2.coinName.slice(0, -1)}. Points work as before: {W.tryPoints.join(" / ")} for a right answer on try 1 / 2 / 3, +3 for the day's article once a day, and +{W.referralPoints} for each friend who joins with your link and finishes any one day (after our check), and the friend gets +{W.referralPoints} too.</li>
+                <li>A day's questions earn full {PHASE2.coinName} for {PHASE2.fullHours} hours after the day opens (midnight IST), and half after that, rounded up. Missed days from Day 16 on still count: play them any time until the end of {PHASE2.earningEnds}.</li>
+                <li>Only Days 16 to 30 earn {PHASE2.coinName}. Days 1 to 15 were Phase 1 and had their own prizes, so playing them now doesn't earn coins. You can still play them to learn and towards your certificate. This way nobody who joins late can get ahead of people who played all along.</li>
+                <li>You can earn at most {PHASE2.dailyCap} {PHASE2.coinName} a day (IST) in total, from questions, the article and referrals together. Questions answered on time always count first. Referral coins are dated on the day our team approves them.</li>
+                <li>Spend {PHASE2.coinName} in the {PHASE2.storeName} at myfined.com/fincoins: {PHASE2.rewards.map((r) => `${r.name.charAt(0).toLowerCase()}${r.name.slice(1)} (${r.cost.toLocaleString("en-IN")})`).join(", ")}.</li>
+                <li>Joining bonus: everyone who joined {W.name} by 15 Dec gets a one-time bonus, based on their place on the Phase 1 final leaderboard. {PHASE2.joiningBonus.map((t) => `Ranks ${t.ranks}: ${t.coins}`).join(". ")}. It's added when Day 16 opens (midnight IST on 16 Dec). Until the Phase 1 board is frozen at 12:00 noon that day, the rank is read from the live board.</li>
+                <li>Each reward can be redeemed once per person. ₹50 cash can be redeemed once a week.</li>
+                <li>Limited rewards (Aguafuel, cash and Imagicaa) are released in batches every Monday. A reward shows as all claimed until the next batch.</li>
+                <li>Redeeming opens by 18 Dec. Everything you earn before then is kept. The store stays open until the end of {PHASE2.storeCloses}.</li>
+                <li>{PHASE2.coinName} can't be exchanged for money except through the store, and can't be moved to another person. Anyone disqualified under section 9 loses their {PHASE2.coinName}.</li>
+                <li>Phase 1's leaderboards closed with Day {PHASE2.lastPhase1Day}. Phase 1 winners are contacted directly by our team. There are no daily prizes or leaderboards from Day 16. The December referral contest has been cancelled.</li>
+              </ul>
+            </section>
+
             <section id="about">
               <h2>1. About WinterArc</h2>
               <ul>
@@ -146,7 +165,7 @@ export default function WinterArcRules() {
                   <>
                     <h3>The {W.referralAwardName}</h3>
                     <ul>
-                      <li>The {W.referralAwardName} is given twice, once for each referral contest below.</li>
+                      <li>The {W.referralAwardName} is given for the referral contest below. (The December contest was cancelled on 15 Dec, when Phase 2 began.)</li>
                       {W.referralContests.map((c) => (
                         <li key={c.key}>
                           {c.name}: the person whose invite link brings in the most friends{c.opens ? ` from ${c.opens}` : ""} until {c.closes}{c.extended ? " (extended from 30 Nov)" : ""} wins {c.prize}. A friend counts once they finish {c.friendDays}. Results on {c.results}.
@@ -169,20 +188,32 @@ export default function WinterArcRules() {
                 <li>Weekly leaderboards: {weeks}.</li>
                 <li>Each weekly board closes on Sunday night.</li>
                 <li>Each day also has its own board: the highest score on that day's task within its {W.lateFullHours}-hour full-points window, plus the reading points earned that day. Only people who finished that day's task within the window are on it.</li>
-                <li>A final leaderboard adds up all {W.totalDays} days and closes at the end of {W.endDate}. Every day's task closes then too.</li>
+                <li>The final leaderboard covers Phase 1 (Days 1 to {PHASE2.lastPhase1Day}). It was frozen at 12:00 noon IST on 16 Dec, when Day {PHASE2.lastPhase1Day}'s full-points window closed. Every day's task stays open until the end of {W.endDate} and earns {PHASE2.coinName} (see the first section).</li>
                 <li>Ties on the weekly and final boards are broken in this order: {TIE_BREAKS.board.join("; then ")}. A day finished on time means every question within {W.lateFullHours} hours of opening.</li>
                 <li>Day's boards rank by points only: everyone on the same points shares one rank. If a tie decides a daily prize, the winner is picked by a random draw. (The {CP.date} draw was made by our system from a secret random number, so nobody could know or change it in advance.)</li>
                 <li>If still tied on the weekly or final board, the prize is split equally.</li>
               </ul>
             </section>
 
-            {W.show.prizes && (
+            {W.show.prizes && isPhase2() && (
+              <section id="prizes">
+                <h2>8. Prizes</h2>
+                <ul>
+                  <li>From 16 Dec, rewards come from {PHASE2.coinName} (see the first section). There is no prize pool, leaderboard or daily prize in Phase 2.</li>
+                  <li>Phase 1 (Days 1 to {PHASE2.lastPhase1Day}) prizes were decided on the frozen boards. Phase 1 winners are contacted directly by our team.</li>
+                  <li>Rewards are sent after our team contacts you on your phone number. Cash is paid by UPI.</li>
+                  <li>FinEd will never ask for your OTP, UPI PIN, card number or passwords, or ask you to pay anything to receive a reward.</li>
+                  <li>FinEd does not deduct tax from rewards. Any tax due is the winner's own responsibility.</li>
+                </ul>
+              </section>
+            )}
+            {W.show.prizes && !isPhase2() && (
               <section id="prizes">
                 <h2>8. Prizes</h2>
                 <ul>
                   <li>Total prize pool: {W.prizePool}.</li>
                   <li>Final leaderboard: {W.finalPrizes.map((p) => `${p.place} place ${p.amount}`).join(", ")}.</li>
-                  <li>Daily prizes: {W.dailyPrizeTotal} in total, {W.dailyPrizeEach} to the top scorer of each of the {W.totalDays} days.</li>
+                  <li>Daily prizes: {W.dailyPrizeEach} to the top scorer of each of Days 1 to {PHASE2.lastPhase1Day}. From Day 16, {PHASE2.coinName} replace daily prizes.</li>
                   {W.show.referralContest && (
                     <li>{W.referralAwardName}: {W.referralContests.map((c) => `${c.prize} to the top referrer until ${c.closes.split(",")[0]}${c.extended ? " (extended)" : ""}`).join(", and ")}, with at least {W.referralAwardMin} friends (see section 6).</li>
                   )}

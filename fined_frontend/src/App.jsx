@@ -58,6 +58,8 @@ const WinterArcHub = lazy(() => import("./pages/WinterArc/WinterArcHub"));
 const WinterArcDay = lazy(() => import("./pages/WinterArc/WinterArcDay"));
 const WinterArcLeaderboard = lazy(() => import("./pages/WinterArc/WinterArcLeaderboard"));
 const WinterArcRewards = lazy(() => import("./pages/WinterArc/WinterArcRewards"));
+const FinCoinsStore = lazy(() => import("./pages/WinterArc/FinCoinsStore"));
+const FinCoinsWelcome = lazy(() => import("./pages/WinterArc/FinCoinsWelcome"));
 const AdminWinterArcRewards = lazy(() => import("./pages/Admin/AdminWinterArcRewards"));
 const AdminWinterArc = lazy(() => import("./pages/Admin/AdminWinterArc"));
 const AdminWinterArcMetrics = lazy(() => import("./pages/Admin/AdminWinterArcMetrics"));
@@ -81,6 +83,8 @@ function App() {
         <ApiTokenProvider>
           <UserProfileProvider>
               <EditProfileModal />
+              {/* WinterArc Phase 2: one-time confetti + joining-bonus popup for members */}
+              <Suspense fallback={null}><FinCoinsWelcome /></Suspense>
               <Suspense fallback={<PageLoader />}>
                 <Routes>
                   <Route path="/onboarding" element={<AuthenticationGuard component={OnboardingPage} />} />
@@ -112,6 +116,7 @@ function App() {
                     <Route path="winterarc/challenge" element={<WinterArcHub />} />
                     <Route path="winterarc/leaderboard" element={<WinterArcLeaderboard />} />
                     <Route path="winterarc/rewards" element={<WinterArcRewards />} />
+                    <Route path="fincoins" element={<FinCoinsStore />} />
                     <Route path="rewards" element={<AuthenticationGuard component={RewardsPage} />} />
                     <Route path="profile" element={<AuthenticationGuard component={ProfilePage} />} />
 

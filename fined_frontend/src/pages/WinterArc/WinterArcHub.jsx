@@ -12,11 +12,12 @@ import {
   PiArrowCounterClockwiseBold, PiArrowRightBold, PiCheckBold, PiClockBold, PiCopyBold, PiLockSimpleBold, PiTrophyBold,
   PiWhatsappLogoBold, PiXBold,
 } from "react-icons/pi";
-import { WINTERARC as W, dayInfo, isBeforeStart, winterarcLink } from "./winterarcConfig";
+import { WINTERARC as W, PHASE2, dayInfo, isBeforeStart, isPhase2, winterarcLink } from "./winterarcConfig";
+import FinCoin from "./FinCoin";
 import ContestCard from "./ContestCard";
 import ReferralRush, { RUSH_NAME, RUSH_POINTS } from "./ReferralRush";
 import GameClaim from "./GameClaim";
-import { getMyWinterArcRewards, getWinterArcMe, getWinterArcStanding, spendWinterArcReset } from "../../services/api";
+import { getMyWinterArcRewards, getWinterArcMe, getWinterArcStanding, getWinterArcWallet, spendWinterArcReset } from "../../services/api";
 import "./WinterArcRewards.css";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import { Countdown } from "./WinterArcSignup";
@@ -61,7 +62,14 @@ function Today({ day, now }) {
   const fullUntil = new Date(opens.getTime() + FULL_HOURS * 3600 * 1000);
   const pips = Array.from({ length: day.questions || 0 }, (_, i) => i < day.finished_questions);
   let timing;
-  if (day.status === "done") timing = `Done. You earned ${day.points} points.`;
+  if (isPhase2()) {
+    // Phase 2: no daily prize; every point is a FinCoin until the end of 30 Dec
+    timing = day.status === "done"
+      ? `Done. Your ${PHASE2.coinName} are in your wallet.`
+      : now < fullUntil
+        ? `Full ${PHASE2.coinName} until ${timeOf(fullUntil)} ${at(fullUntil, { day: "numeric" }) === at(now, { day: "numeric" }) ? "today" : "tomorrow"}, half after that.`
+        : `Half ${PHASE2.coinName} now. Still open until the end of ${W.endDate}.`;
+  } else if (day.status === "done") timing = `Done. You earned ${day.points} points.`;
   else if (now < fullUntil) {
     const sameDay = at(fullUntil, { day: "numeric" }) === at(now, { day: "numeric" });
     timing = `Counts for today's prize until ${timeOf(fullUntil)} ${sameDay ? "today" : "tomorrow"}.`;
@@ -101,13 +109,39 @@ function BeforeStart({ opensAt }) {
   );
 }
 
+// Phase 2: the way into the FinCoins Store. Only the coin count and the next
+// reward; everything else about rewards lives on /fincoins.
+function StoreCard({ wallet }) {
+  const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
+  const next = wallet?.enabled ? wallet.next : null;
+  const pct = next ? Math.round((100 * next.progress) / Math.max(next.cost, 1)) : 100;
+  return (
+    <Link className="wa-store" to="/fincoins">
+      <FinCoin size={60} className="wa-store-coin" />
+      <span className="wa-store-main">
+        <span className="wa-store-label">Your {PHASE2.coinName}</span>
+        <span className="wa-store-num">{!wallet ? "..." : wallet.enabled ? fmt(wallet.balance) : "0"}</span>
+        {next && (
+          <span className="wa-store-next">
+            <span className="wa-store-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
+            {fmt(next.to_go)} to your next reward
+          </span>
+        )}
+      </span>
+      <span className="wa-store-cta">
+        Open the {PHASE2.coinName} Store <PiArrowRightBold aria-hidden="true" />
+      </span>
+    </Link>
+  );
+}
+
 function Month({ days, weekPoints, today }) {
   const byDay = Object.fromEntries(days.map((d) => [d.day, d]));
   return (
     <section className="wa-month" aria-labelledby="wa-month-title">
       <div className="wa-month-head">
         <h2 id="wa-month-title">Your month</h2>
-        <p>Each row is one leaderboard week.</p>
+        <p>{isPhase2() ? `Missed a day from Day 16 on? Play it any time for half ${PHASE2.coinName}.` : "Each row is one leaderboard week."}</p>
       </div>
       <div className="wa-weeks">
         <div className="wa-week is-head" aria-hidden="true">
@@ -283,7 +317,7 @@ function Invite({ r }) {
       <h3 id="wa-invite-title">Invite friends</h3>
       <ContestCard compact standing={r.contest} />
       <p className="wa-side-note wa-invite-note">
-        In the challenge, each friend who finishes any one day earns you +{r.points_each} points, with no limit.
+        In the challenge, each friend who finishes any one day earns you +{r.points_each} {isPhase2() ? `${PHASE2.coinName}, and them +${r.points_each} too` : "points"}, with no limit.
         {rushOn && <> Friends who join from 9 Dec, 9 AM to 13 Dec earn you {RUSH_POINTS} in the {RUSH_NAME} instead.</>}
       </p>
       <div className="wa-invite-link">
@@ -358,10 +392,12 @@ function Hub() {
   // means the team will call (a banner links to /winterarc/rewards)
   const [won, setWon] = useState([]);
   const [standing, setStanding] = useState(null);
+  const [wallet, setWallet] = useState(null); // Phase 2: FinCoins wallet (null = not available)
   const [rushKey, setRushKey] = useState(0); // remounts the Rush card after game points land
 
   const load = useCallback(() => {
     getWinterArcStanding().then(setStanding).catch(() => {}); // the rank card is optional
+    if (isPhase2()) getWinterArcWallet().then((w) => setWallet(w || { enabled: false })).catch(() => setWallet({ enabled: false }));
     return getWinterArcMe().then(setData).catch((e) => setError(e.message || "Couldn't load WinterArc."));
   }, []);
   useEffect(() => {
@@ -393,12 +429,15 @@ function Hub() {
 
   const now = new Date(data.now); // the server's clock, so "today" and the hub agree
   const today = data.days.find((d) => d.day === data.today);
+  const phase2 = isPhase2();
   const first = (user?.given_name || user?.name || "").split(" ")[0];
   // Share card: the latest streak milestone (7/14/21) or the finish, until hidden
   const finished = data.days.find((d) => d.day === W.totalDays)?.status === "done";
   const milestone = shareMilestone(data.streak.best, finished);
   // A day this person topped beats a streak milestone: the newest one not hidden
-  const dayWins = standing?.day_wins || [];
+  // Phase 2: days after Day 15 have no daily prize, so topping one isn't a win
+  // (the day's board still ranks them; the winner card would promise ₹100)
+  const dayWins = (standing?.day_wins || []).filter((w) => !phase2 || w.day <= PHASE2.lastPhase1Day);
   const dayWin = dayWins.find((w) => !shareHidden(`day${w.day}`));
   const showShare = !dayWin && milestone && !shareHidden(milestone);
 
@@ -410,13 +449,20 @@ function Hub() {
           <div>
             <h1>{first ? `${first}'s WinterArc` : `Your ${W.name}`}</h1>
             <p className="wa-app-sub">
-              {today ? `Day ${today.day} of ${W.totalDays}` : `Starts ${W.startDate}`} <span aria-hidden="true">·</span> <strong>{data.total_points}</strong> points
+              {today ? `Day ${today.day} of ${W.totalDays}` : `Starts ${W.startDate}`}
+              {!phase2 && <> <span aria-hidden="true">·</span> <strong>{data.total_points}</strong> points</>}
             </p>
             <PresentedBy size="sm" className="wa-hub-sponsor" placement="hub" />
           </div>
-          <Link className="wa-btn wa-btn-ghost" to="/winterarc/leaderboard">
-            <PiTrophyBold aria-hidden="true" /> Leaderboards
-          </Link>
+          {phase2 ? (
+            <Link className="wa-p1-link" to="/winterarc/leaderboard">
+              View Phase 1 leaderboard <PiArrowRightBold aria-hidden="true" />
+            </Link>
+          ) : (
+            <Link className="wa-btn wa-btn-ghost" to="/winterarc/leaderboard">
+              <PiTrophyBold aria-hidden="true" /> Leaderboards
+            </Link>
+          )}
         </header>
 
         {won.length > 0 && (() => {
@@ -458,6 +504,7 @@ function Hub() {
         <div className="wa-app-grid">
           <div className="wa-app-main">
             {today ? <Today day={today} now={now} /> : <BeforeStart opensAt={data.days[0].opens_at} />}
+            {phase2 && <StoreCard wallet={wallet} />}
             <GameClaim onClaimed={() => setRushKey((k) => k + 1)} />
             <ReferralRush
               key={rushKey}
@@ -500,14 +547,19 @@ function Hub() {
               />
             )}
             {/* one card on phones, two on wider screens */}
-            <div className="wa-stats">
-              <RankCard s={standing} />
-              <Streak streak={data.streak} />
-              <Resets resets={data.resets} busy={busy} msg={resetMsg} onRepair={repair} />
-            </div>
+            {/* Phase 2: no ranks, streak bonuses or resets (FinCoins replace them) */}
+            {!phase2 && (
+              <div className="wa-stats">
+                <RankCard s={standing} />
+                <Streak streak={data.streak} />
+                <Resets resets={data.resets} busy={busy} msg={resetMsg} onRepair={repair} />
+              </div>
+            )}
             <Invite r={data.referrals} />
             <WhatsAppGroup placement="hub_side" />
-            <p className="wa-app-rules"><Link to="/winterarc/rules">How points work</Link></p>
+            <p className="wa-app-rules">
+              <Link to={phase2 ? "/winterarc/rules#fincoins" : "/winterarc/rules"}>{phase2 ? `How ${PHASE2.coinName} work` : "How points work"}</Link>
+            </p>
           </aside>
         </div>
       </div>

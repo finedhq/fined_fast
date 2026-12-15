@@ -653,6 +653,13 @@ export function getWinterArcLeaderboard(week, board) {
   return request(`/winterarc/leaderboard${q.toString() ? `?${q}` : ""}`);
 }
 
+// Phase 2 (from 16 Dec): my FinCoins and the FinEd Rewards store, with how
+// many coins each reward still needs (needs migration 030; enabled: false
+// until then)
+export function getWinterArcWallet() {
+  return request("/winterarc/wallet");
+}
+
 // The signed-in member's own place: overall rank and points to the next
 // person up, today's rank, and the days they topped (hub rank card + share card)
 export function getWinterArcStanding() {

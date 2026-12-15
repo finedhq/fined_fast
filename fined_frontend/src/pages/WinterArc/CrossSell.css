@@ -52,9 +52,38 @@
 .wax-row-strong { background: var(--x-white); }
 .wax-row-go { margin-left: auto; }
 
-/* Go deeper (inside the day's end card) */
-.wax-deeper { margin-top: 16px; }
-.wax-deeper .wax-row { margin-top: 8px; }
+/* Go deeper (inside the day's end card): one tappable reading card */
+.wax.wax-deeper {
+  margin: 18px 0 22px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px;
+  padding: 16px 18px; border-radius: 18px; text-decoration: none;
+  background: radial-gradient(90% 120% at 0% 0%, rgba(255, 182, 0, 0.16), transparent 60%), var(--x-white);
+  border: 1.5px solid var(--x-border);
+  box-shadow: 0 18px 40px -28px rgba(65, 0, 188, 0.45);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+}
+.wax.wax-deeper:hover { transform: translateY(-2px); border-color: var(--x-purple); box-shadow: 0 24px 46px -26px rgba(65, 0, 188, 0.55); }
+.wax.wax-deeper:active { transform: translateY(0); }
+.wax-deeper .wax-deeper-coin { position: relative; display: block; width: 54px; height: 54px; }
+.wax-deeper .wax-deeper-coin strong {
+  position: absolute; right: -8px; bottom: -4px; padding: 2px 7px; border-radius: 999px;
+  background: var(--x-ink); color: var(--x-white); font: 800 0.78rem var(--x-display); border: 2px solid var(--x-white);
+}
+.wax-deeper .wax-deeper-text { display: grid; gap: 4px; min-width: 0; }
+.wax-deeper .wax-deeper-label { display: inline-flex; align-items: center; gap: 6px; font: 700 0.8rem var(--x-action); color: var(--x-purple); }
+.wax-deeper .wax-deeper-title { font: 800 1.08rem var(--x-display); letter-spacing: -0.015em; line-height: 1.3; color: var(--x-ink); }
+.wax-deeper .wax-deeper-note { font-size: 0.85rem; line-height: 1.4; color: var(--x-ink-3); }
+.wax-deeper .wax-deeper-go {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+  background: var(--x-purple); color: var(--x-white); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wax.wax-deeper:hover .wax-deeper-go { transform: translateX(3px); }
+@media (max-width: 520px) {
+  .wax.wax-deeper { grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .wax-deeper .wax-deeper-go { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wax.wax-deeper, .wax-deeper .wax-deeper-go { transition: none; }
+}
 
 /* Day 30 */
 .wax-finale { margin-top: 16px; padding: 20px; border-radius: 18px; background: linear-gradient(160deg, var(--x-ice), var(--x-white)); border: 1px solid var(--x-border); }
