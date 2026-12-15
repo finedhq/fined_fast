@@ -1,5 +1,5 @@
 /* Phase 2 welcome (owner, 15 Dec): the first time a WinterArc member opens
-   the site after the joining bonus exists (16 Dec noon, Phase 1 snapshot), a
+   the site after the joining bonus is released (with Day 16, 16 Dec 00:00), a
    confetti burst, then a popup with their bonus and a button to the FinCoins
    Store. Once per member per browser. Members who joined after 15 Dec get the
    same welcome without a bonus number. Mounted once in App.jsx. */

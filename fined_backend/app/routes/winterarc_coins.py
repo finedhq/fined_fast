@@ -57,12 +57,9 @@ def wallet(email: str) -> dict:
         print(f"[winterarc] wallet unavailable (migration 030?): {exc}")
         return {**head, "enabled": False}
     states = C.item_states(bal["balance"], items)
-    # The joining bonus exists once the Phase 1 snapshot is taken (16 Dec noon):
-    # the site's one-time welcome popup waits for this
-    try:
-        ready = days_api._phase1_snapshot_ready(now)
-    except Exception:
-        ready = False
+    # The joining bonus is released with Day 16 (16 Dec 00:00 IST); the site's
+    # one-time welcome popup waits for this
+    ready = C.phase2(now)
     return {**head, "enabled": True, **bal, "bonus_ready": ready, "items": states, "next": C.next_reward(states)}
 
 

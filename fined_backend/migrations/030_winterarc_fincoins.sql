@@ -203,21 +203,27 @@ AS $$
     -- by 15 Dec. The further down the frozen Phase 1 board, the bigger it is,
     -- so people who dropped off have a reason to come back: ranks 1-200 get
     -- 20, 201-400 get 40, 401-600 get 60, 601-800 get 80, below that or not
-    -- on the board 100. Appears once the Phase 1 snapshot has been taken
-    -- (16 Dec 12:00 IST). Outside the daily limit.
+    -- on the board 100. Released with Day 16 (16 Dec 00:00 IST, owner). Until
+    -- the Phase 1 snapshot is taken (16 Dec 12:00 IST) the rank comes from the
+    -- live final board, after that from the frozen copy. Outside the daily
+    -- limit.
     joined AS (
         SELECT EXISTS (SELECT 1 FROM public.winterarc_waitlist w, me
                        WHERE public.winterarc_canonical(w.email) = me.canon AND w.created_at < me.starts) AS yes
     ),
     snap AS (
-        SELECT EXISTS (SELECT 1 FROM public.winterarc_phase1_final) AS taken,
-               (SELECT min(f.rank) FROM public.winterarc_phase1_final f, me WHERE public.winterarc_canonical(f.email) = me.canon) AS rank
+        SELECT CASE WHEN EXISTS (SELECT 1 FROM public.winterarc_phase1_final)
+                    THEN (SELECT min(f.rank) FROM public.winterarc_phase1_final f, me
+                          WHERE public.winterarc_canonical(f.email) = me.canon)
+                    ELSE (SELECT min(b.rank) FROM public.winterarc_board_final b, me
+                          WHERE public.winterarc_canonical(b.email) = me.canon)
+               END AS rank
     ),
     bonus AS (
-        SELECT CASE WHEN NOT joined.yes OR NOT snap.taken THEN 0
+        SELECT CASE WHEN NOT joined.yes OR me.today < date '2026-12-16' THEN 0
                     WHEN snap.rank IS NULL THEN 100
                     ELSE least(100, 20 * ceil(snap.rank / 200.0))::integer END AS coins
-        FROM joined, snap
+        FROM joined, snap, me
     ),
     e AS (
         SELECT
