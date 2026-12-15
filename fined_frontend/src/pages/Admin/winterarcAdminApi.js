@@ -45,3 +45,6 @@ export const logCall = (id, outcome, note) => post(`/winterarc/admin/people/${id
 
 export const when = (iso) =>
   iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "";
+
+// FinCoins board: every member's coins, richest first (migration 031)
+export const getCoinBoard = () => request("/winterarc/admin/coins");
