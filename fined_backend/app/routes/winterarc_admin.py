@@ -320,6 +320,27 @@ async def decide_referral(body: DecideRequest, user: AuthUser = Depends(require_
     return {"ok": True, "status": "approved", "rush": rush, "friend_coins": COINS.WELCOME_COINS if welcomed else 0}
 
 
+# --- FinCoins board ----------------------------------------------------------
+
+@router.get("/coins")
+async def coin_board(user: AuthUser = Depends(require_admin)):
+    """Every member's FinCoins (same numbers as their wallet), richest first.
+    Needs migration 031; before it runs: {"enabled": false}."""
+    try:
+        res = await asyncio.to_thread(lambda: supabase.rpc("winterarc_coin_board", {}).execute())
+    except Exception as exc:
+        print(f"[winterarc] coin board unavailable (migration 031?): {exc}")
+        return {"enabled": False, "people": []}
+    rows = res.data or []
+    return {
+        "enabled": True,
+        "people": rows,
+        "total_balance": sum(int(r.get("balance") or 0) for r in rows),
+        "total_spent": sum(int(r.get("spent") or 0) for r in rows),
+        "with_coins": sum(1 for r in rows if (r.get("balance") or 0) > 0),
+    }
+
+
 # --- People -----------------------------------------------------------------
 
 @router.get("/people")

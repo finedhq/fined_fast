@@ -28,6 +28,7 @@ const ADMIN_NAV = [
     links: [
       { to: "/admin/winterarc", label: "Calendar", end: true },
       { to: "/admin/winterarc/metrics", label: "Numbers" },
+      { to: "/admin/winterarc/coins", label: "FinCoins" },
       { to: "/admin/winterarc/people", label: "People and winners" },
       { to: "/admin/winterarc/calls", label: "Call list" },
       { to: "/admin/winterarc/referrals", label: "Referral checks" },
