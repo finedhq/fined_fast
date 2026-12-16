@@ -6,7 +6,9 @@
      Earn    gold discs drop and stack, with a glow and sparkles
      Redeem  a gift box's lid lifts, light bursts out, confetti flies
    General on purpose: no brands and no coin logo. Pauses off screen; with
-   reduced motion it shows each step's finished frame and nothing moves. */
+   reduced motion it shows each step's finished frame and nothing moves.
+   Below 960px (one column: phones, small tablets) the stage is not shown and
+   the steps are a plain list that does not cycle. */
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { PiBookOpenTextBold, PiCoinsBold, PiGiftBold, PiShieldCheckBold } from "react-icons/pi";
@@ -16,6 +18,19 @@ import "./LandingPhase2.css";
 const EASE = [0.16, 1, 0.3, 1];
 const COIN = PHASE2.coinName;
 const STEP_MS = 3600;
+const WIDE_QUERY = "(min-width: 960px)";
+
+function useWide() {
+  const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia(WIDE_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE_QUERY);
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
 const INK = "#171321";
 
 const draw = (delay, duration = 0.5) => ({
@@ -224,12 +239,13 @@ export default function LearnEarnRedeem() {
   const inView = useInView(ref, { amount: 0.4 });
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const wide = useWide();
 
   useEffect(() => {
-    if (reduce || !inView || paused) return undefined;
+    if (!wide || reduce || !inView || paused) return undefined;
     const t = setTimeout(() => setActive((a) => (a + 1) % 3), STEP_MS);
     return () => clearTimeout(t);
-  }, [active, inView, reduce, paused]);
+  }, [active, inView, reduce, paused, wide]);
 
   const steps = [
     { Icon: PiBookOpenTextBold, tone: "blue", title: "Learn", body: "A short, story-led lesson and 8 questions. A few minutes a day." },
@@ -239,7 +255,7 @@ export default function LearnEarnRedeem() {
 
   return (
     <section className="wa-section" id="try" ref={ref}>
-      <div className="wa-wrap wa-split">
+      <div className={`wa-wrap ${wide ? "wa-split" : "ler-narrow"}`}>
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -250,19 +266,29 @@ export default function LearnEarnRedeem() {
           <p className="wa-lede">A few minutes a day, and every one of them pays.</p>
           <ol className="wa-steps ler-steps">
             {steps.map(({ Icon, tone, title, body }, i) => (
-              <li key={title} className={active === i ? "is-active" : ""}>
-                <button
-                  type="button"
-                  className="ler-step"
-                  aria-pressed={active === i}
-                  onClick={() => { setActive(i); setPaused(true); }}
-                >
-                  <span className={`wa-icon wa-icon-${tone}`}><Icon aria-hidden="true" /></span>
-                  <span className="ler-step-text">
-                    <span className="ler-step-title">{title}</span>
-                    <span className="ler-step-body">{body}</span>
-                  </span>
-                </button>
+              <li key={title} className={wide && active === i ? "is-active" : ""}>
+                {wide ? (
+                  <button
+                    type="button"
+                    className="ler-step"
+                    aria-pressed={active === i}
+                    onClick={() => { setActive(i); setPaused(true); }}
+                  >
+                    <span className={`wa-icon wa-icon-${tone}`}><Icon aria-hidden="true" /></span>
+                    <span className="ler-step-text">
+                      <span className="ler-step-title">{title}</span>
+                      <span className="ler-step-body">{body}</span>
+                    </span>
+                  </button>
+                ) : (
+                  <div className="ler-step ler-step-static">
+                    <span className={`wa-icon wa-icon-${tone}`}><Icon aria-hidden="true" /></span>
+                    <span className="ler-step-text">
+                      <span className="ler-step-title">{title}</span>
+                      <span className="ler-step-body">{body}</span>
+                    </span>
+                  </div>
+                )}
               </li>
             ))}
           </ol>
@@ -272,6 +298,7 @@ export default function LearnEarnRedeem() {
           </p>
         </motion.div>
 
+        {wide && (
         <motion.div
           className="ler-stage"
           initial={reduce ? false : { opacity: 0, y: 28 }}
@@ -299,6 +326,7 @@ export default function LearnEarnRedeem() {
             ))}
           </div>
         </motion.div>
+        )}
       </div>
     </section>
   );
