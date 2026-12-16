@@ -14,6 +14,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 
+from app.config import settings
 from app.dependencies import get_current_user, AuthUser
 from app.integrations.supabase_client import supabase
 from app.repositories.course_repo import course_repo
@@ -27,9 +28,13 @@ _CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 _CODE_RE = re.compile(r"^FINED-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$")
 NAME_MIN, NAME_MAX = 2, 60
 MAX_NAME_CHANGES = 3
+# The WinterArc certificate allows one name change (owner, 16 Dec 2026).
+WINTERARC_NAME_CHANGES = 1
 
 PUBLIC_FIELDS = ("code", "recipient_name", "course_title", "modules_count", "completed_at", "issued_at")
 
+
+WINTERARC_CERT_TITLE = "WinterArc 2026"
 
 FINISH_EVERY_MODULE = "Finish every module in this course to get its certificate."
 
@@ -78,8 +83,26 @@ def _owner_view(cert: dict, course: dict) -> dict:
     return {
         **_public(cert),
         "course_slug": course.get("slug"),
-        "name_changes_left": max(0, MAX_NAME_CHANGES - (cert.get("name_changes") or 0)),
+        "name_changes_left": max(0, _max_changes(course) - (cert.get("name_changes") or 0)),
     }
+
+
+def _is_winterarc(course: dict) -> bool:
+    return (course or {}).get("slug") == settings.WINTERARC_COURSE_SLUG
+
+
+def _max_changes(course: dict) -> int:
+    return WINTERARC_NAME_CHANGES if _is_winterarc(course) else MAX_NAME_CHANGES
+
+
+def _may_view(course: dict, user) -> bool:
+    """The WinterArc course is hidden from the course list (draft), but its
+    certificate is claimed like any other once unlocked in the FinCoins Store."""
+    return can_view_course(course, user) or _is_winterarc(course)
+
+
+def _title(course: dict) -> str:
+    return WINTERARC_CERT_TITLE if _is_winterarc(course) else (course.get("title") or "")
 
 
 def _course_by_slug(slug: str) -> Optional[dict]:
@@ -93,12 +116,45 @@ def _course_by_slug(slug: str) -> Optional[dict]:
     return course
 
 
+def winterarc_state(email: str) -> dict:
+    """The WinterArc certificate: unlocked by redeeming it in the FinCoins
+    Store, which needs 18 of the 30 days done (owner, 16 Dec). modules_count
+    is the number of days done."""
+    from app.routes import winterarc_days as days_api  # late: winterarc imports are heavy
+    from app.services import winterarc_coins as C
+
+    progress = days_api._progress(email, days_api._now())
+    done = [d["done_at"] for d in progress["days"].values() if d.get("done_at")]
+    canon = days_api.canonical_email(email)
+    rows = (supabase.from_("winterarc_store_redemptions").select("email")
+            .eq("item", C.CERT_ITEM).execute().data or [])
+    redeemed = any(days_api.canonical_email(r.get("email") or "") == canon for r in rows)
+    eligible = redeemed and len(done) >= C.CERT_MIN_DAYS
+    if eligible:
+        reason = None
+    elif len(done) < C.CERT_MIN_DAYS:
+        reason = (f"The WinterArc certificate needs {C.CERT_MIN_DAYS} of 30 days done. "
+                  f"You've done {len(done)}.")
+    else:
+        reason = "Unlock the WinterArc certificate in the FinCoins Store."
+    return {
+        "eligible": eligible,
+        "completed_at": max(done).isoformat() if (eligible and done) else None,
+        "modules_count": len(done),
+        "test": None,
+        "reason": reason,
+    }
+
+
 def completion_state(course: dict, email: str) -> dict:
     """{eligible, completed_at, modules_count, test, reason} for this learner and course.
     Eligible = the course is whole (nothing left to release), every card in it
     is completed — the same rule as the course completion reward — and, when
     the course has a test (a module whose completion card sets `pass_mark`),
-    at least that many of the test's questions are right."""
+    at least that many of the test's questions are right.
+    The WinterArc course has its own rule (winterarc_state)."""
+    if _is_winterarc(course):
+        return winterarc_state(email)
     modules = course_repo.get_modules(course["id"])
     released = [m for m in modules if is_released(m)]
     module_ids = [m["id"] for m in released]
@@ -138,7 +194,14 @@ def completion_state(course: dict, email: str) -> dict:
     }
 
 
-def _existing(email: str, course_id: str) -> Optional[dict]:
+def _existing(email: str, course_id: str, course: Optional[dict] = None) -> Optional[dict]:
+    if _is_winterarc(course):
+        # WinterArc is unlocked per canonical inbox, so every alias login of
+        # one inbox shares one certificate (and its one name change)
+        from app.routes.winterarc_days import canonical_email
+        canon = canonical_email(email)
+        rows = supabase.from_("certificates").select("*").eq("course_id", course_id).execute().data or []
+        return next((r for r in rows if canonical_email(r.get("email") or "") == canon), None)
     res = supabase.from_("certificates").select("*").match({"email": email, "course_id": course_id}).limit(1).execute()
     return res.data[0] if res.data else None
 
@@ -147,10 +210,10 @@ def _existing(email: str, course_id: str) -> Optional[dict]:
 async def my_certificate_for_course(course_slug: str, user: AuthUser = Depends(get_current_user)):
     """The signed-in learner's certificate for a course, or whether they can claim one."""
     course = await asyncio.to_thread(_course_by_slug, course_slug)
-    if not course or not can_view_course(course, user):
+    if not course or not _may_view(course, user):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Course not found")
 
-    cert = await asyncio.to_thread(_existing, user.email, course["id"])
+    cert = await asyncio.to_thread(_existing, user.email, course["id"], course)
     if cert and not cert.get("revoked"):
         return {"eligible": True, "certificate": _owner_view(cert, course)}
 
@@ -161,7 +224,7 @@ async def my_certificate_for_course(course_slug: str, user: AuthUser = Depends(g
         "test": state["test"],
         "certificate": None,
         "suggested_name": suggested_name(user),
-        "course_title": course.get("title"),
+        "course_title": _title(course),
         "modules_count": state["modules_count"],
         "completed_at": state["completed_at"],
     }
@@ -173,16 +236,16 @@ async def claim_certificate(course_slug: str, body: ClaimRequest, user: AuthUser
     issued one (a few times at most; the code never changes)."""
     name = clean_name(body.name)
     course = await asyncio.to_thread(_course_by_slug, course_slug)
-    if not course or not can_view_course(course, user):
+    if not course or not _may_view(course, user):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Course not found")
 
-    cert = await asyncio.to_thread(_existing, user.email, course["id"])
+    cert = await asyncio.to_thread(_existing, user.email, course["id"], course)
     if cert:
         if cert.get("revoked"):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "This certificate is no longer valid.")
         if name == cert.get("recipient_name"):
             return {"certificate": _owner_view(cert, course)}
-        if (cert.get("name_changes") or 0) >= MAX_NAME_CHANGES:
+        if (cert.get("name_changes") or 0) >= _max_changes(course):
             raise HTTPException(status.HTTP_409_CONFLICT, "The name on this certificate can't be changed again. Contact us if it's wrong.")
         changes = {"recipient_name": name, "name_changes": (cert.get("name_changes") or 0) + 1}
         res = await asyncio.to_thread(lambda: supabase.from_("certificates").update(changes).eq("id", cert["id"]).execute())
@@ -197,7 +260,7 @@ async def claim_certificate(course_slug: str, body: ClaimRequest, user: AuthUser
         "email": user.email,
         "course_id": course["id"],
         "recipient_name": name,
-        "course_title": course.get("title") or "",
+        "course_title": _title(course),
         "modules_count": state["modules_count"],
         "completed_at": state["completed_at"] or now,
         "issued_at": now,
@@ -210,7 +273,7 @@ async def claim_certificate(course_slug: str, body: ClaimRequest, user: AuthUser
             return {"certificate": _owner_view(res.data[0], course)}
         except Exception as e:  # unique violation: code clash, or a double click won the race
             last_error = e
-            raced = await asyncio.to_thread(_existing, user.email, course["id"])
+            raced = await asyncio.to_thread(_existing, user.email, course["id"], course)
             if raced:
                 return {"certificate": _owner_view(raced, course)}
     raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, f"Could not issue certificate: {last_error}")

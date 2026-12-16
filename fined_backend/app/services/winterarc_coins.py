@@ -36,9 +36,35 @@ STORE_WEEKS = (
     (3, datetime(2026, 12, 28, tzinfo=IST), STORE_CLOSES),
 )
 
-# Redeeming arrives in Drop 2 (a later migration + deploy). Until then the
-# store only shows prices and how far away each reward is.
-REDEEM_OPEN = False
+# Redeeming (Drop 2, migration 032) opens here and runs until the store closes.
+# Players were told "Redeeming opens by 18 Dec".
+REDEEM_OPENS = datetime(2026, 12, 18, 0, 0, tzinfo=IST)
+
+# The certificate needs at least 60% of WinterArc done (owner, 16 Dec):
+# 18 of the 30 days with every question answered
+CERT_ITEM = "certificate"
+CERT_MIN_DAYS = 18
+
+# What winterarc_redeem_item() returns, as the message a person sees
+REDEEM_ERRORS = {
+    "closed": (409, "The FinCoins Store isn't open right now."),
+    "no_item": (404, "There is no such reward."),
+    "not_member": (403, "Join WinterArc to redeem rewards."),
+    "disqualified": (403, "Your WinterArc entry was disqualified, so you can't redeem rewards."),
+    "no_phone": (409, "Add your mobile number first, so the FinEd team can reach you."),
+    "already": (409, "You've already redeemed this reward."),
+    "this_week": (409, "You've already taken ₹50 cash this week."),
+    "sold_out": (409, "This reward is all gone for now."),
+    "short": (409, "You don't have enough FinCoins for this reward yet."),
+}
+
+
+def redeem_open(now: datetime) -> bool:
+    return REDEEM_OPENS <= now < STORE_CLOSES
+
+
+def cert_days_left(days_done: int) -> int:
+    return max(CERT_MIN_DAYS - days_done, 0)
 
 
 def phase2(now: datetime) -> bool:
@@ -54,6 +80,17 @@ def store_week(now: datetime) -> Optional[int]:
         if start <= now < end:
             return week
     return None
+
+
+def stock_left(item: str, week: Optional[int], stock: list, redemptions: list) -> Optional[int]:
+    """Units of a limited item still there this store week: the stock of this
+    week and every earlier one (unused stock rolls over) minus everything
+    redeemed so far. Same sum as winterarc_redeem_item."""
+    if week is None:
+        return 0
+    have = sum(int(s.get("stock") or 0) for s in stock if s["item"] == item and int(s["week_no"]) <= week)
+    used = sum(1 for r in redemptions if r["item"] == item and int(r["week_no"]) <= week)
+    return max(have - used, 0)
 
 
 def item_states(balance: int, items: list) -> list:

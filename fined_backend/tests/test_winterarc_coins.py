@@ -48,6 +48,9 @@ def test_wallet(monkeypatch):
     monkeypatch.setattr(days_api, "_now", lambda: datetime(2026, 12, 17, 10, 0, tzinfo=IST))
     monkeypatch.setattr(wallet_api, "_items", lambda: ITEMS)
     monkeypatch.setattr(wallet_api, "_balance", lambda email: {"earned": 330, "spent": 0, "balance": 330, "pending": 0, "bonus": 40})
+    monkeypatch.setattr(wallet_api, "_store_rows", lambda fresh=False: ([], []))
+    monkeypatch.setattr(wallet_api, "days_done", lambda email: 0)
+    monkeypatch.setattr(days_api, "_phone_missing", lambda email: False)
     w = wallet_api.wallet("a@x.com")
     assert w["bonus"] == 40 and w["bonus_ready"] is True
     assert w["enabled"] and w["phase2"] and w["name"] == "FinCoins"

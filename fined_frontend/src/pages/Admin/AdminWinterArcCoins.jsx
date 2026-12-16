@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getCoinBoard } from "./winterarcAdminApi";
 import WinterArcAdminShell, { Loading, Notice } from "./WinterArcAdminShell";
+import AdminStoreStock from "./AdminStoreStock";
 
 const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
 
@@ -33,9 +34,10 @@ export default function AdminWinterArcCoins() {
   return (
     <WinterArcAdminShell
       title="FinCoins"
-      lede="Everyone's FinCoins, leaders at the top. Same numbers each member sees in their wallet."
+      lede="Store stock, then everyone's FinCoins, leaders at the top. Same numbers each member sees in their wallet."
       actions={<button type="button" className="adm-btn" onClick={load}>Refresh</button>}
     >
+      <AdminStoreStock />
       {error && <Notice kind="bad">{error}</Notice>}
       {!data && !error && <Loading />}
       {data && !data.enabled && <Notice kind="warn">The FinCoins board needs migration 031 to be run.</Notice>}
