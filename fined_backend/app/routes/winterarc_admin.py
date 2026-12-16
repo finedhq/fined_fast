@@ -35,6 +35,7 @@ from app.integrations.supabase_client import supabase
 from app.routes import winterarc_days as days_api
 from app.routes.winterarc import canonical_email
 from app.services import winterarc_ecp as E
+from app.services import winterarc_coins as COINS
 from app.services import winterarc_rules as R
 from app.services import winterarc_rush as RUSH
 
@@ -287,6 +288,11 @@ async def decide_referral(body: DecideRequest, user: AuthUser = Depends(require_
         raise HTTPException(status.HTTP_409_CONFLICT, "The referrer is disqualified.")
     if friend.get("disqualified_at"):
         raise HTTPException(status.HTTP_409_CONFLICT, "This friend is disqualified.")
+    # Self-referral: the same inbox, or the same phone number, on both sides
+    if _canon(friend) == _canon(owner):
+        raise HTTPException(status.HTTP_409_CONFLICT, "The friend and the referrer are the same person (same inbox).")
+    if friend.get("phone") and friend.get("phone") == owner.get("phone"):
+        raise HTTPException(status.HTTP_409_CONFLICT, "The friend has the same phone number as the referrer. Reject it if it's a self-referral.")
     rush = RUSH.joined_in_window(friend.get("created_at"))
     done = await asyncio.to_thread(_day_done_emails, [friend["email"].lower()], RUSH.CLOSES if rush else None)
     if not done:
@@ -300,7 +306,39 @@ async def decide_referral(body: DecideRequest, user: AuthUser = Depends(require_
         await asyncio.to_thread(_write_points, owner["email"], kind, points, reason, user, ref)
     except Exception:
         raise HTTPException(status.HTTP_409_CONFLICT, "This referral has already been decided.")
-    return {"ok": True, "status": "approved", "rush": rush}
+    # Phase 2 (owner 15 Dec): the friend who joined gets +10 FinCoins too, once.
+    # A coin-only row (kind coin_welcome, migration 030), never on a leaderboard.
+    welcomed = False
+    if not rush and COINS.phase2(days_api._now()):
+        try:
+            await asyncio.to_thread(_write_points, friend["email"], COINS.WELCOME_KIND, COINS.WELCOME_COINS,
+                                    f"Joined with {owner.get('name') or 'a friend'}'s link", user,
+                                    f"welcome:{_canon(friend)}")
+            welcomed = True
+        except Exception as exc:  # already welcomed, or migration 030 not run yet
+            print(f"[winterarc] friend welcome coins not written: {exc}")
+    return {"ok": True, "status": "approved", "rush": rush, "friend_coins": COINS.WELCOME_COINS if welcomed else 0}
+
+
+# --- FinCoins board ----------------------------------------------------------
+
+@router.get("/coins")
+async def coin_board(user: AuthUser = Depends(require_admin)):
+    """Every member's FinCoins (same numbers as their wallet), richest first.
+    Needs migration 031; before it runs: {"enabled": false}."""
+    try:
+        res = await asyncio.to_thread(lambda: supabase.rpc("winterarc_coin_board", {}).execute())
+    except Exception as exc:
+        print(f"[winterarc] coin board unavailable (migration 031?): {exc}")
+        return {"enabled": False, "people": []}
+    rows = res.data or []
+    return {
+        "enabled": True,
+        "people": rows,
+        "total_balance": sum(int(r.get("balance") or 0) for r in rows),
+        "total_spent": sum(int(r.get("spent") or 0) for r in rows),
+        "with_coins": sum(1 for r in rows if (r.get("balance") or 0) > 0),
+    }
 
 
 # --- People -----------------------------------------------------------------

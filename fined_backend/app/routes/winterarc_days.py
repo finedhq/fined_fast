@@ -25,6 +25,7 @@ from app.config import settings
 from app.dependencies import AuthUser, get_current_user, require_admin
 from app.integrations.supabase_client import supabase
 from app.models.card_data import quiz_is_right
+from app.services import winterarc_coins as COINS
 from app.services import winterarc_ecp as E
 from app.services import winterarc_rules as R
 from app.services import winterarc_rush as RUSH
@@ -1010,6 +1011,21 @@ async def use_reset(body: ResetRequest, user: AuthUser = Depends(get_current_use
 
 
 BOARD_SIZE = 50
+PHASE1_FINAL = "winterarc_phase1_final"
+
+
+def _phase1_snapshot_ready(now: datetime) -> bool:
+    """True once Phase 1 is frozen AND the snapshot has been taken (until the
+    snapshot SQL has run, the live final board keeps showing)."""
+    if not COINS.phase1_frozen(now):
+        return False
+
+    def load():
+        try:
+            return bool(supabase.from_(PHASE1_FINAL).select("email").limit(1).execute().data)
+        except Exception:  # migration 030 not run
+            return False
+    return _cached(("phase1_snapshot",), load, keep=lambda ready: ready)
 
 
 @router.get("/leaderboard")
@@ -1037,6 +1053,10 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
         eq = {"day_no": day}
     else:
         view = "winterarc_board_week" if week else "winterarc_board_final"
+        # Phase 2: once Phase 1 is frozen (16 Dec 12:00 IST) the final board is
+        # the snapshot copy, so late answers can't move it (migration 030)
+        if not week and await asyncio.to_thread(_phase1_snapshot_ready, now):
+            view = PHASE1_FINAL
         cols = "email, display_name, points, on_time_days, question_points, first_try_right, rank"
         old_cols = "email, display_name, points, on_time_days, rank"
         eq = {"week_no": week} if week else {}
@@ -1053,8 +1073,8 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
     strip = lambda r: {"name": r["display_name"], "points": r["points"], "on_time_days": r.get("on_time_days"),
                        "questions": r.get("questions"), "question_points": r.get("question_points"),
                        "first_try_right": r.get("first_try_right"), "rank": r["rank"], "me": r["email"] == email}
-    closed = False if today else now >= (R.week_closes(week) if week else R.ends_at())
-    head = {"week": week, "today": today, "day": day}
+    closed = False if today else (view == PHASE1_FINAL or now >= (R.week_closes(week) if week else R.ends_at()))
+    head = {"week": week, "today": today, "day": day, "phase1_final": view == PHASE1_FINAL}
     who = {"ecp": viewer_partner == E.ECP, "partner": viewer_partner,
            "partner_name": E.partner_name(viewer_partner) or None}
 
@@ -1067,7 +1087,8 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
             if today and not day:
                 return []
             emails = E.emails(_partner_members(partner))
-            return E.rerank(safe(lambda c: E.board_rows(supabase, view, c + ", reached_at", emails, **eq)))
+            rows = E.rerank(safe(lambda c: E.board_rows(supabase, view, c + ", reached_at", emails, **eq)))
+            return R.shared_ranks(rows) if today else rows
 
         rows = await asyncio.to_thread(partner_rows)
         me = next((r for r in rows if r["email"] == email), None)
@@ -1098,6 +1119,12 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
         return safe(read)
 
     rows, me = await asyncio.gather(asyncio.to_thread(top), asyncio.to_thread(mine))
+    if today and day:
+        # Ties on a day's board share one rank (the winner is drawn by hand)
+        rows = R.shared_ranks(rows)
+        if me:
+            mine_row = next((r for r in rows if r["email"] == email), None)
+            me = {**me, "rank": mine_row["rank"] if mine_row else await asyncio.to_thread(_day_rank, day, me["points"])}
     return {
         **head,
         "board": "all",
@@ -1106,6 +1133,18 @@ async def leaderboard(week: Optional[int] = None, board: Optional[str] = None,
         "rows": [strip(r) for r in rows],
         "me": strip(me) if me else None,
     }
+
+
+def _day_rank(day: int, points) -> int:
+    """Shared dense rank on a day's board: 1 + distinct higher point totals that day."""
+    seen, start, page = set(), 0, 1000
+    while True:
+        batch = (supabase.from_("winterarc_board_day").select("points")
+                 .eq("day_no", day).gt("points", points).range(start, start + page - 1).execute().data or [])
+        seen.update(r["points"] for r in batch)
+        if len(batch) < page:
+            return 1 + len(seen)
+        start += page
 
 
 def standing_summary(me: Optional[dict], above: Optional[dict], players: Optional[int],
@@ -1156,7 +1195,7 @@ async def my_standing(user: AuthUser = Depends(get_current_user)):
             return None
         res = (supabase.from_("winterarc_board_day").select("points, rank")
                .eq("day_no", day).eq("email", email).limit(1).execute().data)
-        return res[0] if res else None
+        return {**res[0], "rank": _day_rank(day, res[0]["points"])} if res else None
 
     def won():
         return (supabase.from_("winterarc_board_day").select("day_no, points, rank")

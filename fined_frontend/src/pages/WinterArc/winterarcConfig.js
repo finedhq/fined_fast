@@ -42,13 +42,15 @@ export const WINTERARC = {
   // Nov one extended from 30 Nov to 12 Dec on 2026-11-29, then to 12 Dec on 2026-12-09 (overlaps Dec 1-12).
   referralContests: [
     { key: "nov", name: "Pre-launch referral contest", prize: "₹500", closes: "12 Dec 2026, 11:59 pm IST", endsAt: "2026-12-12T23:59:59+05:30", friendDays: "any one day by 12 Dec", results: "13 Dec 2026", extended: "Extended to 12 Dec" },
-    { key: "dec", name: "December referral contest", prize: "₹500", opens: "1 Dec 2026", closes: "30 Dec 2026, 11:59 pm IST", endsAt: "2026-12-30T23:59:59+05:30", friendDays: "any one day by 30 Dec", results: "31 Dec 2026" },
+    // The December contest ("dec") was scrapped on 15 Dec 2026 for Phase 2 (owner)
   ],
   referralContestPrize: "₹500",
   // The referral prize's name, and the fewest friends needed to win it
   referralAwardName: "Avalanche Award",
   referralAwardMin: 3,
-  certificateMinDays: 21,
+  // 60% of the 30 days (owner, 16 Dec 2026; was 21). The FinCoins Store's
+  // certificate uses the same number (backend CERT_MIN_DAYS)
+  certificateMinDays: 18,
   // Owner decided 27 Nov 2026 to show the price on all pages while payment
   // gateway approval is pending.
   certificatePrice: "₹199",
@@ -262,6 +264,49 @@ export const CROSS_SELL = {
   shareMilestones: [7, 14, 21, 30],
 };
 
+// Phase 2 (owner 2026-12-15): from 16 Dec every point is a FinCoin, spent in
+// the FinEd Rewards store; the race (daily ₹100, final top 3) ends with Day 15.
+// Matches services/winterarc_coins.py; change both together.
+export const PHASE2 = {
+  startsAt: "2026-12-16T00:00:00+05:30",
+  // Day 15's on-time window closes: the Phase 1 final board is frozen
+  phase1FrozenAt: "2026-12-16T12:00:00+05:30",
+  coinName: "FinCoins",
+  storeName: "FinCoins Store", // not "FinEd Rewards": /rewards is the FinStars page
+  // The store's rewards (prices match migration 030's winterarc_store_items)
+  rewards: [
+    { key: "shoutout", name: "A LinkedIn shout-out or recommendation from our founders", cost: 300 },
+    { key: "aguafuel", name: "Aguafuel voucher, 2 bottles", cost: 500 },
+    { key: "cash50", name: "₹50 by UPI, once a week", cost: 750 },
+    { key: "certificate", name: "Your WinterArc certificate", cost: 1000 },
+    { key: "imagicaa", name: "Imagicaa passes", cost: 1400 },
+  ],
+  lastPhase1Day: 15,
+  // Coin rules (migration 030, owner 15 Dec): full coins within fullHours of a
+  // day opening, half after that; at most dailyCap coins a day from answers
+  fullHours: 36,
+  dailyCap: 170,
+  // One-time joining bonus for everyone who joined by 15 Dec, by Phase 1 final
+  // rank (migration 030): bigger further down the board, so people who
+  // dropped off have a reason to come back
+  joiningBonus: [
+    { ranks: "1 to 200", coins: 20 },
+    { ranks: "201 to 400", coins: 40 },
+    { ranks: "401 to 600", coins: 60 },
+    { ranks: "601 to 800", coins: 80 },
+    { ranks: "801 and below, or not on the board", coins: 100 },
+  ],
+  earningEnds: "30 Dec",
+  storeCloses: "5 Jan",
+};
+/** Phase 2 has started (16 Dec 00:00 IST). `?phase2=1` previews it earlier. */
+export const isPhase2 = () => {
+  try {
+    if (new URLSearchParams(window.location.search).get("phase2") === "1") return true;
+  } catch { /* no window */ }
+  return Date.now() >= Date.parse(PHASE2.startsAt);
+};
+
 /** Before Day 1 opens. */
 export const isBeforeStart = () => Date.now() < Date.parse(WINTERARC.startsAt);
 /** After the end of Day 30. */
@@ -280,7 +325,7 @@ export const partnerOf = (key) => PARTNERS.find((p) => p.key === key) || null;
 // exactly this order; migration 027 adds the 11 Dec draw). `day` is a day's
 // board, `board` the weekly and final ones.
 export const TIE_BREAKS = {
-  day: ["more points", "more questions right on the first try", "whoever finished first (on 11 Dec only: a draw)"],
+  day: ["more points", "everyone on the same points shares one rank", "a tie for a prize is settled by a random draw"],
   board: [
     "more points",
     "more points from questions (not referrals or bonuses)",

@@ -1,0 +1,62 @@
+/* WinterArc landing, Phase 2: Learn, Earn, Redeem (LandingPhase2.jsx).
+   Same section shell as "A few minutes a day"; .wa tokens. */
+
+/* Steps: each one is a button; the playing step lights up */
+.wa-steps.ler-steps { gap: 8px; }
+.wa-steps.ler-steps li { display: block; }
+/* The card reaches 14px past the column on each side so the icons and text
+   stay lined up with the heading above. */
+.ler-step {
+  width: calc(100% + 28px); display: grid; grid-template-columns: 46px 1fr; gap: 16px; align-items: start;
+  margin: 0 -14px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid transparent;
+  background: transparent; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.35s var(--wa-ease);
+}
+.ler-step:hover { background: rgba(65, 0, 188, 0.04); }
+.ler-steps li.is-active .ler-step { background: var(--wa-white); border-color: var(--wa-purple-border); box-shadow: 0 16px 34px -24px rgba(65, 0, 188, 0.45); }
+.ler-step-text { display: grid; gap: 3px; }
+.ler-step-title { font-family: var(--wa-display); font-size: 1.1rem; font-weight: 800; letter-spacing: -0.01em; color: var(--wa-ink); }
+.ler-step-body { color: var(--wa-ink-3, #625D6D); line-height: 1.55; }
+.ler-step .wa-icon { transition: transform 0.35s var(--wa-ease); }
+.ler-steps li.is-active .wa-icon { transform: scale(1.08); }
+.ler-step:focus-visible { outline: 3px solid var(--wa-electric); outline-offset: 2px; }
+
+.ler-nocatch {
+  margin: 28px 0 0; display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 16px; border-radius: 9999px;
+  background: var(--wa-green-tint); color: var(--wa-ink-2); font-size: 0.95rem;
+}
+.ler-nocatch svg { flex: none; width: 20px; height: 20px; color: var(--wa-green); }
+.ler-nocatch strong { color: var(--wa-ink); }
+
+/* The stage */
+.ler-stage {
+  position: relative; overflow: hidden; max-width: 480px; width: 100%; margin: 0 auto;
+  padding: 26px 26px 20px; border-radius: 28px;
+  background: var(--wa-white); border: 2px solid var(--wa-ink); box-shadow: 8px 8px 0 0 var(--wa-ink);
+}
+.ler-stage-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 50% 45%, rgba(74, 58, 255, 0.10), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgba(23, 19, 33, 0.08) 1px, transparent 1.5px) 0 0 / 18px 18px;
+}
+.ler-svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+
+.ler-rail { position: relative; margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ler-rail-step { display: grid; gap: 8px; font: 800 0.8rem var(--wa-action); color: var(--wa-muted); transition: color 0.3s ease; }
+.ler-rail-step.is-on, .ler-rail-step.is-done { color: var(--wa-ink); }
+.ler-rail-bar { position: relative; display: block; height: 5px; border-radius: 999px; overflow: hidden; background: var(--wa-ice); }
+.ler-rail-step.is-done .ler-rail-bar, .ler-rail-step.is-on .ler-rail-bar:not(:has(span)) { background: var(--wa-purple); }
+.ler-rail-bar span { position: absolute; inset: 0; transform-origin: left center; border-radius: 999px; background: var(--wa-purple); }
+
+/* One column (below 960px): no stage, the steps are a plain list */
+.ler-narrow .wa-steps.ler-steps { gap: 22px; }
+.ler-step-static { width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; cursor: default; }
+.ler-step-static:hover { background: transparent; }
+@media (max-width: 600px) {
+  .ler-nocatch { display: flex; border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ler-step, .ler-step .wa-icon { transition: none; }
+}

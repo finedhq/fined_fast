@@ -45,3 +45,13 @@ export const logCall = (id, outcome, note) => post(`/winterarc/admin/people/${id
 
 export const when = (iso) =>
   iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "";
+
+// FinCoins board: every member's coins, richest first (migration 031)
+export const getCoinBoard = () => request("/winterarc/admin/coins");
+
+// FinCoins Store (Phase 2 Drop 2): items, weekly stock and what's been redeemed
+const put = (path, body) =>
+  request(path, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+export const getStoreStock = () => request("/winterarc/admin/store");
+export const setStoreStock = (item, weekNo, stock) => put("/winterarc/admin/store/stock", { item, week_no: weekNo, stock });
+export const setStoreItemActive = (item, active) => put("/winterarc/admin/store/item", { item, active });

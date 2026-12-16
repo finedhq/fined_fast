@@ -202,7 +202,9 @@ export default function CertificateModal({ courseSlug, courseTitle, onClose }) {
                 <p className="cm-hint">
                   {cert
                     ? `You can change it ${cert.name_changes_left} more time${cert.name_changes_left === 1 ? '' : 's'}. Your certificate ID stays the same.`
-                    : 'Type it exactly as you want it printed, as on your ID or LinkedIn.'}
+                    : courseSlug === 'winterarc'
+                      ? 'Type it exactly as you want it printed, as on your ID or LinkedIn. You can change it only once after this.'
+                      : 'Type it exactly as you want it printed, as on your ID or LinkedIn.'}
                 </p>
                 <div className="cm-form-row">
                   <input

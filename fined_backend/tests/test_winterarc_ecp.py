@@ -219,8 +219,23 @@ def test_today_board_shows_only_todays_day(db, monkeypatch):
     out = run(wd.leaderboard(None, None, OTHER, today=True))
     assert out["today"] is True and out["day"] == 2 and out["week"] is None and out["closed"] is False
     rows = sorted(out["rows"], key=lambda r: r["rank"])          # the stand-in DB sorts by the last order() only
-    assert [(r["name"], r["rank"], r["first_try_right"]) for r in rows] == [("Asha R.", 1, 3), ("Om P.", 2, 2)]
+    # owner 2026-12-13: same points share one rank on a day's board
+    assert sorted((r["name"], r["rank"], r["first_try_right"]) for r in rows) == [("Asha R.", 1, 3), ("Om P.", 1, 2)]
     assert out["me"]["name"] == "Om P." and out["me"]["questions"] == 3
+
+
+def test_today_board_uses_dense_ranks_after_ties(db, monkeypatch):
+    from app.services import winterarc_rules as R
+    from test_winterarc_engine import at, ist
+    _day_rows(db)
+    db.tables["winterarc_board_day"].append({
+        "day_no": 2, "email": "fcc@x.com", "display_name": "Ravi I.", "points": 30,
+        "questions": 3, "first_try_right": 3, "rank": 3, "reached_at": "2026-12-02T10:00:00+05:30",
+    })
+    at(monkeypatch, ist(2, 15))
+    out = run(wd.leaderboard(None, None, OTHER, today=True))
+    assert sorted((r["name"], r["rank"]) for r in out["rows"]) == [("Asha R.", 1), ("Om P.", 1), ("Ravi I.", 2)]
+    assert [r["rank"] for r in R.shared_ranks([{"points": 33}, {"points": 33}, {"points": 30}, {"points": 30}, {"points": 27}])] == [1, 1, 2, 2, 3]
 
 
 def test_today_board_for_a_partner_club(db, monkeypatch):

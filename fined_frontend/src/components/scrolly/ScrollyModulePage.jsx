@@ -45,6 +45,7 @@ import "./scrolly-app.css";
 import "./scrolly-blocks.css";
 import "./scrolly-winterarc.css";
 import "./scrolly-winterarc-815.css";
+import "./scrolly-winterarc-1630.css";
 import "./scrolly-reels.css";
 import "./scrolly-tour.css";
 

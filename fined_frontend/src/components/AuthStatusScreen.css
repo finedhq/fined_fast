@@ -1,0 +1,82 @@
+.ass-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #faf8ff;
+  font-family: "Nunito", system-ui, sans-serif;
+  color: #2b2540;
+}
+
+.ass-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow-y: auto;
+}
+
+.ass-card {
+  width: 100%;
+  max-width: 460px;
+  background: #fff;
+  border-radius: 24px;
+  padding: 44px 32px 36px;
+  text-align: center;
+  box-shadow: 0 18px 50px rgba(60, 40, 120, 0.12);
+}
+
+.ass-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 800;
+}
+.ass-info { background: #efe9ff; color: #6b46d6; }
+.ass-success { background: #e2f6e9; color: #1f8f4e; }
+.ass-error { background: #fdebe8; color: #c0392b; }
+
+.ass-title {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 800;
+  margin: 0 0 12px;
+}
+
+.ass-body {
+  font-size: 16px;
+  line-height: 1.55;
+  color: #5a5470;
+}
+
+.ass-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.ass-btn {
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 14px 20px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  background: #ffb800;
+  color: #241a00;
+}
+.ass-btn:hover { filter: brightness(0.96); }
+.ass-btn-ghost {
+  background: transparent;
+  color: #5a5470;
+  border: 1px solid #ddd6ee;
+}

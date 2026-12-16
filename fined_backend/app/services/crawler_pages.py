@@ -542,6 +542,12 @@ def home_page_body(course: dict | None, articles: list, authors: list) -> str:
     parts.append("<section><h2>Your financial journey starts here.</h2>")
     parts.append("<p>Small steps today. Bigger opportunities tomorrow.</p>")
     parts.append(f"<p>{try_link} · {articles_link}</p></section>")
+    parts.append(
+        '<footer><a href="https://launchbuff.com/products/fined-6ag7nm" '
+        'target="_blank" rel="noopener noreferrer" title="Featured on LaunchBuff">'
+        '<img src="https://launchbuff.com/badge-featured-dark.svg" '
+        'alt="Featured on LaunchBuff" width="256" height="80" /></a></footer>'
+    )
     parts.append("</main>")
     return "\n".join(parts)
 

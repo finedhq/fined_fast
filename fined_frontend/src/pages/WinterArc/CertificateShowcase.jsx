@@ -4,18 +4,22 @@
 import { useState } from "react";
 import { PiCalendarCheckBold, PiHourglassMediumBold } from "react-icons/pi";
 import CertificatePreview from "../../components/Certificate/CertificatePreview";
-import { WINTERARC as W } from "./winterarcConfig";
+import { PHASE2, WINTERARC as W, isPhase2 } from "./winterarcConfig";
+
+const CERT_COINS = (PHASE2.rewards.find((r) => r.key === "certificate")?.cost || 1000).toLocaleString("en-IN");
 
 export default function CertificateShowcase() {
   const [name, setName] = useState("");
 
-  const when = W.show.certificatePrice
+  const when = isPhase2()
+    ? `Redeem it for ${CERT_COINS} ${PHASE2.coinName} and it unlocks straight away.${W.show.certificatePrice ? ` Or pay ${W.certificatePrice} after the challenge ends on ${W.endDate}.` : ""}`
+    : W.show.certificatePrice
     ? `Optional, ${W.certificatePrice}. You only decide after the challenge ends on ${W.endDate}, never before you start.`
     : `Available once the challenge ends on ${W.endDate}.`;
 
   const facts = [
     { Icon: PiCalendarCheckBold, tone: "purple", title: `Finish ${W.certificateMinDays} of ${W.totalDays} days`, body: "Only days you actually complete count towards it." },
-    { Icon: PiHourglassMediumBold, tone: "gold", title: "After the finale", body: when },
+    { Icon: PiHourglassMediumBold, tone: "gold", title: isPhase2() ? "Now, with FinCoins" : "After the finale", body: when },
   ];
 
   return (

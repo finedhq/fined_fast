@@ -430,3 +430,12 @@ def resets_left(earned: int, used: int, now: datetime) -> int:
     if now >= ends_at():
         return 0
     return max(0, STARTING_RESETS + earned - used)
+
+
+def shared_ranks(rows: list) -> list:
+    """A day's board with ties shown as one dense rank (everyone on the same
+    points shares a rank, and the next lower score is rank + 1; the winner is
+    drawn by hand). rows are in board order (points high to low)."""
+    scores = sorted({r["points"] for r in rows}, reverse=True)
+    rank_of = {pts: i for i, pts in enumerate(scores, start=1)}
+    return [{**r, "rank": rank_of[r["points"]]} for r in rows]

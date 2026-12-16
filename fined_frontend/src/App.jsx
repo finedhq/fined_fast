@@ -50,6 +50,7 @@ const Leaderboard = lazy(() => import("./pages/Leaderboard/Leaderboard"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const NotFoundPage = lazy(() => import("./pages/NotFound/NotFoundPage"));
 const OnboardingPage = lazy(() => import("./pages/Onboarding/OnboardingPage"));
+const EmailVerifiedPage = lazy(() => import("./pages/EmailVerified/EmailVerifiedPage"));
 const WinterArcLanding = lazy(() => import("./pages/WinterArc/WinterArcLanding"));
 const WinterArcJoin = lazy(() => import("./pages/WinterArc/WinterArcJoin"));
 const WinterArcRules = lazy(() => import("./pages/WinterArc/WinterArcRules"));
@@ -57,7 +58,10 @@ const WinterArcHub = lazy(() => import("./pages/WinterArc/WinterArcHub"));
 const WinterArcDay = lazy(() => import("./pages/WinterArc/WinterArcDay"));
 const WinterArcLeaderboard = lazy(() => import("./pages/WinterArc/WinterArcLeaderboard"));
 const WinterArcRewards = lazy(() => import("./pages/WinterArc/WinterArcRewards"));
+const FinCoinsStore = lazy(() => import("./pages/WinterArc/FinCoinsStore"));
+const FinCoinsWelcome = lazy(() => import("./pages/WinterArc/FinCoinsWelcome"));
 const AdminWinterArcRewards = lazy(() => import("./pages/Admin/AdminWinterArcRewards"));
+const AdminWinterArcCoins = lazy(() => import("./pages/Admin/AdminWinterArcCoins"));
 const AdminWinterArc = lazy(() => import("./pages/Admin/AdminWinterArc"));
 const AdminWinterArcMetrics = lazy(() => import("./pages/Admin/AdminWinterArcMetrics"));
 const AdminWinterArcReferrals = lazy(() => import("./pages/Admin/AdminWinterArcReferrals"));
@@ -80,10 +84,13 @@ function App() {
         <ApiTokenProvider>
           <UserProfileProvider>
               <EditProfileModal />
+              {/* WinterArc Phase 2: one-time confetti + joining-bonus popup for members */}
+              <Suspense fallback={null}><FinCoinsWelcome /></Suspense>
               <Suspense fallback={<PageLoader />}>
                 <Routes>
                   <Route path="/onboarding" element={<AuthenticationGuard component={OnboardingPage} />} />
                   <Route path="/cards/:cardSlug" element={<AuthenticationGuard component={CardViewer} />} />
+                  <Route path="/email-verified" element={<EmailVerifiedPage />} />
                   <Route path="/try" element={<TryModule />} />
                   {/* The Money Ladder, E-Summit game: full window, no sign-in */}
                   <Route path="/play" element={<MoneyLadder />} />
@@ -110,6 +117,7 @@ function App() {
                     <Route path="winterarc/challenge" element={<WinterArcHub />} />
                     <Route path="winterarc/leaderboard" element={<WinterArcLeaderboard />} />
                     <Route path="winterarc/rewards" element={<WinterArcRewards />} />
+                    <Route path="fincoins" element={<FinCoinsStore />} />
                     <Route path="rewards" element={<AuthenticationGuard component={RewardsPage} />} />
                     <Route path="profile" element={<AuthenticationGuard component={ProfilePage} />} />
 
@@ -136,6 +144,7 @@ function App() {
                     <Route path="winterarc/people" element={<AdminWinterArcPeople />} />
                     <Route path="winterarc/calls" element={<AdminWinterArcCalls />} />
                     <Route path="winterarc/rewards" element={<AdminWinterArcRewards />} />
+                    <Route path="winterarc/coins" element={<AdminWinterArcCoins />} />
                     <Route path="certificate-preview" element={<CertificatePreviewPage />} />
                     <Route index element={<AdminDashboard />} />
                     <Route path="articles" element={<AdminArticleList />} />

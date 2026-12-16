@@ -48,6 +48,12 @@ import { WA9V2_CH1_REPLAY, WA9V2_CH2_SCENES, WA9V2_CH3_NEWS } from "./winterarcD
 import { WA10_CH1_SLICE, WA10_CH2_IPO, WA10_CH3_INDEX } from "./winterarcDay10Figures";
 import { WA10V2_CH1_KULHAD, WA10V2_CH2_IPO, WA10V2_CH3_INDEX } from "./winterarcDay10v2Figures";
 import { WA11V2_CH1_POOL, WA11V2_CH2_HOUSE, WA11V2_CH3_SHELF } from "./winterarcDay11v2Figures";
+import { WA15V2_CH1_RACE, WA15V2_CH2_SHEET, WA15V2_CH3_RIDE } from "./winterarcDay15v2Figures";
+import { WA16V2_CH1_CUP, WA16V2_CH2_MOAT, WA16V2_CH3_DEBT } from "./winterarcDay16v2Figures";
+import { WA17V2_CH1_PNL, WA17V2_CH2_BALANCE, WA17V2_CH3_CASH } from "./winterarcDay17v2Figures";
+import { WA14V2_CH1_GOLD, WA14V2_CH2_LOCKS, WA14V2_CH3_BATTLE } from "./winterarcDay14v2Figures";
+import { WA13V2_CH1_LEND, WA13V2_CH2_SEESAW, WA13V2_CH3_THREE } from "./winterarcDay13v2Figures";
+import { WA12V2_CH1_SIP, WA12V2_CH2_STARS, WA12V2_CH3_COPY } from "./winterarcDay12v2Figures";
 import { WA11_CH1_FUND, WA11_CH2_VAULT, WA11_CH3_MENU } from "./winterarcDay11Figures";
 import { WA12_CH1_SIP, WA12_CH2_MANAGERS, WA12_CH3_INDEX_FUND } from "./winterarcDay12Figures";
 import { WA13_CH1_BOND, WA13_CH2_SEESAW, WA13_CH3_LENDERS } from "./winterarcDay13Figures";
@@ -523,6 +529,24 @@ export const FIGURES = {
     component: lazy(() => import("./FundMenu")),
     config: WA11_CH3_MENU,
   },
+  sip_wa12v2: {
+    label: "The monthly habit: a SIP year, keep or pause, SIP vs lump sum, a rising year — WinterArc Day 12 v2 §1",
+    steps: 4,
+    component: lazy(() => import("./SipYear")),
+    config: WA12V2_CH1_SIP,
+  },
+  stars_wa12v2: {
+    label: "Pick the star: costs race, last year's leaderboard, next year reshuffles — WinterArc Day 12 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./StarBoard")),
+    config: WA12V2_CH2_STARS,
+  },
+  copy_wa12v2: {
+    label: "Copy the index: split ₹1,000, the index change, tracking difference — WinterArc Day 12 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./IndexCopy")),
+    config: WA12V2_CH3_COPY,
+  },
   sip_sim_wa12: {
     label: "The monthly habit: unit buckets, keep or pause, SIP vs lump sum — WinterArc Day 12 §1",
     steps: 4,
@@ -540,6 +564,24 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./IndexFund")),
     config: WA12_CH3_INDEX_FUND,
+  },
+  lend_wa13v2: {
+    label: "Be the lender: lend ₹10,000, five coupons, Volt's 11%, the rating ladder — WinterArc Day 13 v2 §1",
+    steps: 4,
+    component: lazy(() => import("./BondLend")),
+    config: WA13V2_CH1_LEND,
+  },
+  seesaw_wa13v2: {
+    label: "The seesaw: rates rise, set your price, longer swings more — WinterArc Day 13 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./RateSeesaw")),
+    config: WA13V2_CH2_SEESAW,
+  },
+  lenders_wa13v2: {
+    label: "Three ways to lend: rate day, the comparison card, jobs — WinterArc Day 13 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./LendThree")),
+    config: WA13V2_CH3_THREE,
   },
   bond_card_wa13: {
     label: "Be the lender: buy a bond, collect, risk and ratings — WinterArc Day 13 §1",
@@ -559,6 +601,24 @@ export const FIGURES = {
     component: lazy(() => import("./ThreeLenders")),
     config: WA13_CH3_LENDERS,
   },
+  gold_wa14v2: {
+    label: "Four ways to buy gold: counters, the scale, safety nets, what gold pays — WinterArc Day 14 v2 §1",
+    steps: 4,
+    component: lazy(() => import("./GoldRoutes")),
+    config: WA14V2_CH1_GOLD,
+  },
+  locks_wa14v2: {
+    label: "The locked boxes: open PPF/EPF/NPS, the age slider, who sets the return — WinterArc Day 14 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./LockBoxes")),
+    config: WA14V2_CH2_LOCKS,
+  },
+  cards_wa14v2: {
+    label: "Card battle: flat vs REIT, five challenges, the final round — WinterArc Day 14 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./DeckBattle")),
+    config: WA14V2_CH3_BATTLE,
+  },
   gold_counter_wa14: {
     label: "Four ways to buy gold: guess, weigh, shields, silver and SGBs — WinterArc Day 14 §1",
     steps: 4,
@@ -576,6 +636,60 @@ export const FIGURES = {
     steps: 4,
     component: lazy(() => import("./CardBattle")),
     config: WA14_CH3_BATTLE,
+  },
+  race_wa15v2: {
+    label: "The wrong race: last year's returns, two lanes, benchmark finish lines, five years — WinterArc Day 15 v2 §1",
+    steps: 4,
+    component: lazy(() => import("./RaceLanes")),
+    config: WA15V2_CH1_RACE,
+  },
+  sheet_wa15v2: {
+    label: "Read the factsheet: its lines, the returns table, two factsheets row by row — WinterArc Day 15 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./FactSheet")),
+    config: WA15V2_CH2_SHEET,
+  },
+  ride_wa15v2: {
+    label: "Steady or rollercoaster: two paths, the year-2 exit, the climb back — WinterArc Day 15 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./RideTwo")),
+    config: WA15V2_CH3_RIDE,
+  },
+  pnl_wa17v2: {
+    label: "The profit & loss: pour costs out of a glass of revenue, interest and tax, a one-off gain — WinterArc Day 17 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./PnlPour")),
+    config: WA17V2_CH1_PNL,
+  },
+  balance_wa17v2: {
+    label: "The balance sheet: place items on a scale, owners' equity balances it, keep profit, borrow — WinterArc Day 17 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./BalanceSheet")),
+    config: WA17V2_CH2_BALANCE,
+  },
+  cash_wa17v2: {
+    label: "Profit isn't cash: a cash tank with three pipes, a late payer, two companies' tanks — WinterArc Day 17 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./CashTank")),
+    config: WA17V2_CH3_CASH,
+  },
+  cup_wa16v2: {
+    label: "What one cup earns: split ₹20, one outlet's month, the company's thin margin — WinterArc Day 16 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./CupSplit")),
+    config: WA16V2_CH1_CUP,
+  },
+  moat_wa16v2: {
+    label: "Is it a good business: the moat, revenue vs profit, promises kept — WinterArc Day 16 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./MoatCastle")),
+    config: WA16V2_CH2_MOAT,
+  },
+  debt_wa16v2: {
+    label: "What does it owe: borrow ₹10 crore, a bad year, your checklist — WinterArc Day 16 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./LoanChain")),
+    config: WA16V2_CH3_DEBT,
   },
   fund_table_wa15: {
     label: "The wrong race: crown a fund, categories, benchmarks, five years — WinterArc Day 15 §1",
