@@ -27,6 +27,7 @@ import useJoinWinterArc from "./useJoinWinterArc";
 import useWinterArcStatus from "./useWinterArcStatus";
 import sceneImg from "../../assets/newnewbg-imgofhomepg.webp";
 import planeImg from "../../assets/newnewplane.webp";
+import { trackEvent } from "../../utils/analytics";
 import "./WinterArcLanding.css";
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -486,6 +487,28 @@ function Faqs() {
   );
 }
 
+/* The social media partner: a band right under the hero, apart from
+   the presenting partners (owner 2026-12-14). */
+function SocialPartner() {
+  const p = W.socialPartner;
+  if (!p) return null;
+  const href = `${p.url}?utm_source=fined&utm_medium=referral&utm_campaign=winterarc&utm_content=landing_partner_band`;
+  return (
+    <section className="wa-social-strip" aria-label="Social media partner">
+      <span className="wa-social-label">Social media partner</span>
+      <a
+        href={href}
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+        aria-label={`${p.name} (opens in a new tab)`}
+        onClick={() => trackEvent("sponsor_click", { sponsor: p.name, placement: "landing_partner_band" })}
+      >
+        <img src={p.logo} alt={p.name} loading="lazy" decoding="async" />
+      </a>
+    </section>
+  );
+}
+
 export default function WinterArcLanding() {
   useEffect(() => {
     document.title = `${W.name}: ${W.tagline} | FinEd`;
@@ -499,6 +522,7 @@ export default function WinterArcLanding() {
   return (
     <div className="wa">
       <Hero />
+      <SocialPartner />
       {isPhase2() ? <LearnEarnRedeem /> : <HowADayWorks />}
       <Calendar />
       <Scoring />

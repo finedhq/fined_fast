@@ -749,3 +749,11 @@
   .wa-join-grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 56px; }
   .wa-join-side { position: sticky; top: 110px; }
 }
+
+/* Social media partner band, right under the hero */
+.wa-social-strip { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 22px 20px; background: #fff; border-top: 1px solid rgba(98, 93, 109, 0.12); border-bottom: 1px solid rgba(98, 93, 109, 0.12); position: relative; z-index: 1; }
+.wa-social-label { font-family: "Manrope", "Nunito", sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #625D6D; }
+.wa-social-strip a { display: block; border-radius: 10px; transition: opacity 0.15s ease; }
+.wa-social-strip a:hover { opacity: 0.8; }
+.wa-social-strip a:focus-visible { outline: 2px solid #4100BC; outline-offset: 4px; }
+.wa-social-strip img { display: block; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }

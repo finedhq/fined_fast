@@ -66,6 +66,31 @@ export function spaced(g, text, x, y, px) {
   }
 }
 
+/**
+ * "SOCIAL MEDIA PARTNER [logo]": the social media partner's own line, kept
+ * apart from the "presented by" partners (owner 2026-12-14). `align` is where
+ * x sits: "center", "right" or "left". y is the line's middle.
+ */
+export function socialPartnerLine(g, img, { x, y, h, px, align = "center", color = INK_2 }) {
+  if (!img) return;
+  const label = "SOCIAL MEDIA PARTNER";
+  const sp = Math.round(px * 0.16);
+  g.font = `800 ${px}px ${JAKARTA}`;
+  const tw = textW(g, label, sp);
+  const lw = (img.naturalWidth / img.naturalHeight) * h;
+  const gap = Math.round(px * 0.9);
+  const total = tw + gap + lw;
+  const sx = align === "center" ? x - total / 2 : align === "right" ? x - total : x;
+  g.save();
+  g.textAlign = "left";
+  g.fillStyle = color;
+  spaced(g, label, sx, y + px * 0.36, sp);
+  rr(g, sx + tw + gap, y - h / 2, lw, h, h * 0.2);
+  g.clip();
+  g.drawImage(img, sx + tw + gap, y - h / 2, lw, h);
+  g.restore();
+}
+
 export const textW = (g, text, px) => g.measureText(text).width + ("letterSpacing" in g ? px * text.length : 0);
 
 /** Largest font (down to `min`) that keeps `text` within `maxW`. */
@@ -116,9 +141,10 @@ export async function drawWinnerCard({ name, college, day }) {
     // fallbacks are fine
   }
   const partners = W.show.sponsor ? W.sponsors || [] : [];
-  const [scene, mark, ...partnerImgs] = await Promise.all([
+  const [scene, mark, social, ...partnerImgs] = await Promise.all([
     loadImage(sceneImg),
     loadImage(markImg),
+    W.socialPartner ? loadImage(W.socialPartner.logo) : null,
     ...partners.map((p) => loadImage(p.logo)),
   ]);
   const logos = partners
@@ -185,6 +211,8 @@ export async function drawWinnerCard({ name, college, day }) {
     const label = "PRESENTED BY";
     spaced(g, label, lx - 18 - textW(g, label, 2.5), 83, 2.5);
   }
+  // the social media partner on its own line under them
+  socialPartnerLine(g, social, { x: S - 60, y: 126, h: 36, px: 13, align: "right" });
 
   // "WinterArc · Day N winner" pill
   g.textAlign = "center";

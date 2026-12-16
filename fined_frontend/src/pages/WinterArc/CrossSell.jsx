@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { PiArrowRightBold, PiBookOpenTextBold, PiDownloadSimpleBold, PiShareNetworkBold, PiSparkleBold, PiWhatsappLogoBold, PiXBold } from "react-icons/pi";
 import { CROSS_SELL as X, PHASE2, WINTERARC as W, isPhase2, winterarcLink } from "./winterarcConfig";
+import { socialPartnerLine } from "./winnerCard";
 import { useContentBonus } from "./crossSellUtils";
 import FinCoin from "./FinCoin";
 import { drawWinnerCard } from "./winnerCard";
@@ -167,10 +168,11 @@ async function drawCard({ name, milestone, points }) {
     // fonts not ready: the fallbacks are fine
   }
   const partners = W.show.sponsor ? W.sponsors || [] : [];
-  const [scene, plane, mark, ...partnerImgs] = await Promise.all([
+  const [scene, plane, mark, social, ...partnerImgs] = await Promise.all([
     loadImage(sceneImg),
     loadImage(planeImg),
     loadImage(markImg),
+    W.socialPartner ? loadImage(W.socialPartner.logo) : null,
     ...partners.map((p) => loadImage(p.logo)),
   ]);
   // each partner logo that loaded, with its height on the card
@@ -361,6 +363,8 @@ async function drawCard({ name, milestone, points }) {
   g.fill();
   g.fillStyle = INK;
   g.fillText(link, 540, 1257);
+  // the social media partner on its own line, under the link
+  socialPartnerLine(g, social, { x: 540, y: 1314, h: 44, px: 16 });
 
   return new Promise((resolve) => c.toBlob(resolve, "image/png"));
 }
