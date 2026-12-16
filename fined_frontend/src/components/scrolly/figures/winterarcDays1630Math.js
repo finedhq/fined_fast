@@ -33,3 +33,27 @@ export function afterInterest({ before, interest, badCut }, bad) {
 
 /** How many of the reader's picks are on Arjun's list. */
 export const matches = (picks, keep) => picks.filter((p) => keep.includes(p)).length;
+
+// ── Day 17 · the three statements ───────────────────────────────────
+/** Running total down a P&L: start, then each line taken away. */
+export function pnlRun(revenue, lines) {
+  const out = [];
+  let left = revenue;
+  for (const l of lines) {
+    left -= l.amount;
+    out.push({ ...l, left });
+  }
+  return out;
+}
+
+/** Owns, owes and the owners' equity that balances them. */
+export function balance(items, { cash = 0, loan = 0 } = {}) {
+  const owns = items.filter((i) => i.side === "owns").reduce((s, i) => s + i.amount, 0) + cash;
+  const owes = items.filter((i) => i.side === "owes").reduce((s, i) => s + i.amount, 0) + loan;
+  return { owns, owes, equity: owns - owes };
+}
+
+/** Cash at the end of the year from a start and pipe flows. */
+export const tankEnd = (start, flows) => flows.reduce((s, f) => s + f, start);
+
+// ── Day 18 · EPS and P/E ────────────────────────────────────────────

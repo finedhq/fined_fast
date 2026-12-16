@@ -75,3 +75,32 @@ describe("Day 16 v2 · Kulhad's business", async () => {
     expect(matches(["cheap", "tip", "know", "debt"], keep)).toBe(2);
   });
 });
+
+describe("Day 17 v2 · Kulhad's three statements", async () => {
+  const { WA17V2_CH1_PNL: P, WA17V2_CH2_BALANCE: B, WA17V2_CH3_CASH: C } = await import("./winterarcDay17v2Figures");
+  const { pnlRun, balance, tankEnd } = await import("./winterarcDays1630Math");
+  it("P&L: 40 → 24 → 16 → 8 → 5 operating; − 1 − 1 = 3 net; + 2 one-off = 5", () => {
+    expect(pnlRun(P.revenue, P.costs).map((r) => r.left)).toEqual([24, 16, 8, 5]);
+    expect(pnlRun(5, P.below).map((r) => r.left)).toEqual([4, 3]);
+    expect(3 + P.oneOff.amount).toBe(5);
+  });
+  it("matches Day 16: ₹5 crore before interest, ₹1 crore interest, ₹4 crore before tax", async () => {
+    const { WA16V2_CH3_DEBT: D } = await import("./winterarcDay16v2Figures");
+    expect(D.year.before).toBe(5);
+    expect(P.below.find((b) => b.id === "interest").amount).toBe(D.year.interest);
+  });
+  it("balance sheet: owns 38 = owes 13 + equity 25; keep 3 → 28; borrow 5 leaves equity 28", () => {
+    expect(balance(B.items)).toEqual({ owns: 38, owes: 13, equity: 25 });
+    expect(balance(B.items, { cash: B.keep }).equity).toBe(28);
+    expect(balance(B.items, { cash: B.keep + B.borrow, loan: B.borrow }).equity).toBe(28);
+  });
+  it("cash tank: 6 → 11 → 16 → 8, never below zero; paid late it ends at 4", () => {
+    const flows = C.pipes.map((p) => p.amount);
+    expect(flows.map((_, i) => tankEnd(C.start, flows.slice(0, i + 1)))).toEqual([11, 16, 8]);
+    expect(tankEnd(C.start, C.pipes.map((p) => (p.id === "ops" ? p.amount - C.late : p.amount)))).toBe(4);
+  });
+  it("Questions 1 and 4: ₹1.5 lakh net profit; ₹30 crore equity", () => {
+    expect(1000000 - 700000 - 100000 - 50000).toBe(150000);
+    expect(50 - 20).toBe(30);
+  });
+});

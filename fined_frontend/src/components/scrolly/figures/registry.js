@@ -50,6 +50,7 @@ import { WA10V2_CH1_KULHAD, WA10V2_CH2_IPO, WA10V2_CH3_INDEX } from "./winterarc
 import { WA11V2_CH1_POOL, WA11V2_CH2_HOUSE, WA11V2_CH3_SHELF } from "./winterarcDay11v2Figures";
 import { WA15V2_CH1_RACE, WA15V2_CH2_SHEET, WA15V2_CH3_RIDE } from "./winterarcDay15v2Figures";
 import { WA16V2_CH1_CUP, WA16V2_CH2_MOAT, WA16V2_CH3_DEBT } from "./winterarcDay16v2Figures";
+import { WA17V2_CH1_PNL, WA17V2_CH2_BALANCE, WA17V2_CH3_CASH } from "./winterarcDay17v2Figures";
 import { WA14V2_CH1_GOLD, WA14V2_CH2_LOCKS, WA14V2_CH3_BATTLE } from "./winterarcDay14v2Figures";
 import { WA13V2_CH1_LEND, WA13V2_CH2_SEESAW, WA13V2_CH3_THREE } from "./winterarcDay13v2Figures";
 import { WA12V2_CH1_SIP, WA12V2_CH2_STARS, WA12V2_CH3_COPY } from "./winterarcDay12v2Figures";
@@ -653,6 +654,24 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./RideTwo")),
     config: WA15V2_CH3_RIDE,
+  },
+  pnl_wa17v2: {
+    label: "The profit & loss: pour costs out of a glass of revenue, interest and tax, a one-off gain — WinterArc Day 17 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./PnlPour")),
+    config: WA17V2_CH1_PNL,
+  },
+  balance_wa17v2: {
+    label: "The balance sheet: place items on a scale, owners' equity balances it, keep profit, borrow — WinterArc Day 17 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./BalanceSheet")),
+    config: WA17V2_CH2_BALANCE,
+  },
+  cash_wa17v2: {
+    label: "Profit isn't cash: a cash tank with three pipes, a late payer, two companies' tanks — WinterArc Day 17 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./CashTank")),
+    config: WA17V2_CH3_CASH,
   },
   cup_wa16v2: {
     label: "What one cup earns: split ₹20, one outlet's month, the company's thin margin — WinterArc Day 16 v2 §1",
