@@ -83,12 +83,18 @@ const CertificateDesign = forwardRef(function CertificateDesign(
     name, courseTitle, modulesCount, completedAt, code, verifyUrl, sample = false,
     // Optional wording overrides (WinterArc uses these); defaults are the course certificate
     leadText = 'This certifies that',
-    actionText = 'has successfully completed the course',
-    bandLabel = 'Course complete',
-    bandStat = null,
+    actionText,
+    bandLabel,
+    bandStat,
   },
   ref
 ) {
+  // A WinterArc certificate (unlocked in the FinCoins Store) counts days, not
+  // modules, wherever it is shown: the modal, the profile, the verify page, downloads
+  const winterArc = /^WinterArc\b/.test(courseTitle || '');
+  actionText = actionText ?? (winterArc ? "has successfully completed FinEd's 30-day challenge" : 'has successfully completed the course');
+  bandLabel = bandLabel ?? (winterArc ? 'Challenge complete' : 'Course complete');
+  bandStat = bandStat ?? (winterArc && modulesCount ? `${modulesCount} of 30 days` : null);
   const displayName = (name || '').trim() || 'Your Name';
   const shownCode = code || 'FINED-XXXX-XXXX';
   const verifyHost = verifyUrl ? verifyUrl.replace(/^https?:\/\//, '').replace(/\/certificate\/.*$/, '') : 'myfined.com';

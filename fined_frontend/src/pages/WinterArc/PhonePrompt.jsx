@@ -35,7 +35,9 @@ export function PhoneInput({ id, value, onChange, invalid, describedBy, autoFocu
   );
 }
 
-function PhoneModal({ onClose, onSaved }) {
+/* copy: optional { text, why, done, later, placement } to reword it for
+   another place (the FinCoins Store asks for it before redeeming). */
+export function PhoneModal({ onClose, onSaved, copy = {} }) {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -60,7 +62,7 @@ function PhoneModal({ onClose, onSaved }) {
     setError("");
     try {
       await saveWinterArcPhone(digits);
-      trackEvent("winterarc_phone_added", { placement: "popup" });
+      trackEvent("winterarc_phone_added", { placement: copy.placement || "popup" });
       setDone(true);
       markPhoneSaved();
       onSaved?.();
@@ -74,28 +76,28 @@ function PhoneModal({ onClose, onSaved }) {
   return createPortal(
     <div className="wa wa-phone-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="wa-phone-card" role="dialog" aria-modal="true" aria-labelledby="wa-phone-title">
-        <button type="button" className="wa-phone-close" onClick={onClose} aria-label="Close, ask me tomorrow">
+        <button type="button" className="wa-phone-close" onClick={onClose} aria-label={copy.later ? "Close" : "Close, ask me tomorrow"}>
           <PiXBold aria-hidden="true" />
         </button>
         {done ? (
           <div className="wa-phone-done" role="status">
             <PiCheckCircleFill aria-hidden="true" />
-            <p>Saved. You're all set for prizes.</p>
+            <p>{copy.done || "Saved. You're all set for prizes."}</p>
           </div>
         ) : (
           <form onSubmit={submit} noValidate>
             <span className="wa-phone-icon"><PiPhoneBold aria-hidden="true" /></span>
             <h2 id="wa-phone-title">Add your phone number</h2>
             <p className="wa-phone-text">
-              We need it to send your prize if you win. Without it, we can't pay you.
+              {copy.text || "We need it to send your prize if you win. Without it, we can't pay you."}
             </p>
             <PhoneInput value={phone} onChange={(v) => { setPhone(v); setError(""); }} invalid={!!error} describedBy="wa-phone-why" inputRef={inputRef} />
             {error && <p className="wa-phone-error" role="alert">{error}</p>}
-            <p id="wa-phone-why" className="wa-phone-why">{PHONE_WHY}</p>
+            <p id="wa-phone-why" className="wa-phone-why">{copy.why || PHONE_WHY}</p>
             <button type="submit" className="wa-btn wa-btn-primary wa-btn-block" disabled={saving}>
               {saving ? "Saving..." : "Save my number"}
             </button>
-            <button type="button" className="wa-phone-later" onClick={onClose}>Remind me tomorrow</button>
+            <button type="button" className="wa-phone-later" onClick={onClose}>{copy.later || "Remind me tomorrow"}</button>
           </form>
         )}
       </div>

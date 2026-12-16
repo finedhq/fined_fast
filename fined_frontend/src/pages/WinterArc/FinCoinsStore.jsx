@@ -1,19 +1,25 @@
 /* The FinCoins Store (/fincoins), WinterArc Phase 2 (from 16 Dec, migration 030).
    1 point = 1 FinCoin. This page is the reward side of learning: your card
    and balance, the road from 0 to the top reward, every reward with real art,
-   and what earns coins. Redeeming switches on with wallet.redeem_open (Drop 2);
-   until then a reached reward says "Redeeming opens soon".
+   and what earns coins. Redeeming (Drop 2, migration 032) is open from
+   wallet.redeem_opens_at: Redeem -> confirm -> (mobile number if missing) ->
+   done. The certificate needs wallet.cert_min_days of 30 days done and, once
+   redeemed, opens the site's certificate flow straight away.
    Members only (WinterArcGate). Stock numbers are never shown. */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import {
   PiArrowRightBold, PiBookOpenTextBold, PiCertificateBold, PiCheckBold, PiClockCountdownBold, PiDropBold, PiLinkedinLogoFill,
-  PiLockSimpleBold, PiMoneyBold, PiTicketBold, PiUsersThreeBold,
+  PiLockSimpleBold, PiMoneyBold, PiPhoneBold, PiSealCheckBold, PiTicketBold, PiUsersThreeBold, PiWarningCircleBold, PiXBold,
 } from "react-icons/pi";
-import { fetchAuthors, getWinterArcStatus, getWinterArcWallet } from "../../services/api";
+import { fetchAuthors, getFinCoinsFeed, getWinterArcStatus, getWinterArcWallet, redeemFinCoins } from "../../services/api";
 import CertificatePreview from "../../components/Certificate/CertificatePreview";
+import CertificateModal from "../../components/Certificate/CertificateModal";
+import { PhoneModal } from "./PhonePrompt";
+import { trackEvent } from "../../utils/analytics";
 import WinterArcGate from "./WinterArcGate";
 import FinCoin from "./FinCoin";
 import { PHASE2, WINTERARC as W } from "./winterarcConfig";
@@ -21,6 +27,9 @@ import "./WinterArcLanding.css";
 import "./FinCoinsStore.css";
 
 const EASE = [0.16, 1, 0.3, 1];
+const CERT_SLUG = "winterarc";
+const opensOn = (w) => new Date(w.redeem_opens_at || "2026-12-18T00:00:00+05:30")
+  .toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
 // Short names for tight spots (the road, the card)
 const SHORT = { shoutout: "Founders' shout-out", aguafuel: "Aguafuel", cash50: "₹50 UPI", certificate: "Certificate", imagicaa: "Imagicaa" };
@@ -169,7 +178,48 @@ function Road({ wallet }) {
   );
 }
 
-function State({ it, redeemOpen }) {
+/* The certificate's rule, shown before and after redeeming (owner, 16 Dec) */
+function CertRule({ it, wallet }) {
+  const need = wallet.cert_min_days || 18;
+  const done = wallet.days_done || 0;
+  const met = done >= need;
+  return (
+    <p className={`fs-rule${met ? " is-met" : ""}`}>
+      {met ? <PiSealCheckBold aria-hidden="true" /> : <PiCertificateBold aria-hidden="true" />}
+      <span>
+        {it.redeemed
+          ? <>Unlocked. You finished <strong>{done} of 30</strong> days (needs {need}, that's 60%).</>
+          : <>Needs <strong>{need} of 30</strong> days done (60%). You've done <strong>{done}</strong>.</>}
+      </span>
+    </p>
+  );
+}
+
+function State({ it, wallet, onRedeem, onCert }) {
+  const open = wallet.redeem_open;
+  const cert = it.key === "certificate";
+  // The last store week (28 Dec - 5 Jan) has no Monday restock
+  const lastWeek = wallet.store_week === 3;
+
+  // Already mine
+  if (it.redeemed) {
+    if (cert) {
+      return (
+        <div className="fs-state is-ready">
+          <button type="button" className="wa-btn wa-btn-primary fs-redeem" onClick={onCert}>
+            Get your certificate <PiArrowRightBold aria-hidden="true" />
+          </button>
+        </div>
+      );
+    }
+    return (
+      <div className="fs-state is-done">
+        <p><PiSealCheckBold aria-hidden="true" />
+          {it.per_person === "weekly" ? (lastWeek ? "Taken this week. The store closes on 5 Jan." : "Taken this week. It's back on Monday.") : "Redeemed. We'll contact you within 48 hours."}
+        </p>
+      </div>
+    );
+  }
   if (it.to_go > 0) {
     const pct = Math.round((100 * it.progress) / Math.max(it.cost, 1));
     return (
@@ -179,13 +229,30 @@ function State({ it, redeemOpen }) {
       </div>
     );
   }
+  if (cert && it.days_left > 0) {
+    return (
+      <div className="fs-state is-wait">
+        <p><PiLockSimpleBold aria-hidden="true" /> {it.days_left} more {it.days_left === 1 ? "day" : "days"} to unlock it.</p>
+      </div>
+    );
+  }
+  if (!open) {
+    return (
+      <div className="fs-state is-ready">
+        <p><PiCheckBold aria-hidden="true" /> You've reached it. Redeeming opens on {opensOn(wallet)}.</p>
+      </div>
+    );
+  }
+  if (it.sold_out) {
+    return (
+      <div className="fs-state is-wait">
+        <p><PiClockCountdownBold aria-hidden="true" /> {lastWeek ? "All gone." : "This week's batch is gone. A new one comes on Monday."}</p>
+      </div>
+    );
+  }
   return (
     <div className="fs-state is-ready">
-      {redeemOpen ? (
-        <button type="button" className="wa-btn wa-btn-primary fs-redeem">Redeem</button>
-      ) : (
-        <p><PiCheckBold aria-hidden="true" /> You've reached it. Redeeming opens soon.</p>
-      )}
+      <button type="button" className="wa-btn wa-btn-primary fs-redeem" onClick={() => onRedeem(it)}>Redeem</button>
     </div>
   );
 }
@@ -231,7 +298,7 @@ function Art({ k, founders, name }) {
         <div className="fs-cert-sheet">
           <CertificatePreview
             name={name || "Your name"}
-            courseTitle="Personal Finance & Stock Market Basics"
+            courseTitle="WinterArc 2026"
             completedAt="2026-12-30T18:00:00+05:30"
             code="FINED-WNTR-2026"
             sample
@@ -263,7 +330,7 @@ const COPY = {
   shoutout: { title: "A shout-out or recommendation from our founders", body: "Shravan and Anish write about you on LinkedIn: a shout-out post or a recommendation on your profile. Your first reward." },
 };
 
-function Catalogue({ wallet, founders, name }) {
+function Catalogue({ wallet, founders, name, onRedeem, onCert }) {
   const reduce = useReducedMotion();
   // Fixed bento order: the big prize leads, cheap and quick ones follow
   const order = ["imagicaa", "aguafuel", "cash50", "shoutout", "certificate"];
@@ -289,7 +356,8 @@ function Catalogue({ wallet, founders, name }) {
                 <Tags it={it} />
                 <h3>{c.title}</h3>
                 <p className="fs-tile-copy">{c.body}</p>
-                <State it={it} redeemOpen={wallet.redeem_open} />
+                {k === "certificate" && <CertRule it={it} wallet={wallet} />}
+                <State it={it} wallet={wallet} onRedeem={onRedeem} onCert={onCert} />
               </div>
             </motion.article>
           );
@@ -333,7 +401,7 @@ function Earn({ today }) {
   );
 }
 
-function FinePrint() {
+function FinePrint({ wallet }) {
   return (
     <section className="fs-fine" aria-label="Store rules">
       <ul>
@@ -342,9 +410,123 @@ function FinePrint() {
         <li>The store stays open until the end of {PHASE2.storeCloses}.</li>
         <li>Each reward once per person. ₹50 cash once a week.</li>
         <li>Limited rewards come in a new batch every Monday.</li>
+        <li>You need a mobile number on your WinterArc profile to redeem.</li>
+        <li>The FinEd team contacts you within 48 hours. Rewards can take 24 hours to 30 days to reach you.</li>
+        <li>The certificate needs {wallet.cert_min_days || W.certificateMinDays} of the 30 days done (60%). It unlocks as soon as you redeem it.</li>
       </ul>
       <Link to="/winterarc/rules#fincoins">All {PHASE2.coinName} rules</Link>
     </section>
+  );
+}
+
+/* "Recently redeemed": first name + college only (public endpoint) */
+const FEED_WHAT = { shoutout: "a founders' shout-out", aguafuel: "Aguafuel", cash50: "₹50 cash", certificate: "the certificate", imagicaa: "Imagicaa passes" };
+function ago(at) {
+  const m = Math.max(1, Math.round((Date.now() - new Date(at).getTime()) / 60000));
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 24 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
+}
+function Feed({ feed }) {
+  if (!feed?.length) return null;
+  return (
+    <section className="fs-feed" aria-label="Recently redeemed">
+      <p className="fs-feed-head"><span className="fs-feed-dot" aria-hidden="true" /> Recently redeemed</p>
+      <ul>
+        {feed.slice(0, 8).map((f, i) => (
+          <li key={`${f.at}-${i}`}>
+            <FinCoin size={18} simple />
+            <span><strong>{f.first_name}</strong>{f.college ? `, ${f.college}` : ""} got {FEED_WHAT[f.item] || "a reward"}</span>
+            <time dateTime={f.at}>{ago(f.at)}</time>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* Redeem: confirm -> working -> done (or a clear error). */
+function RedeemSheet({ it, wallet, onClose, onDone, onCert, onNeedPhone }) {
+  const [step, setStep] = useState("confirm"); // confirm | busy | done | error
+  const [msg, setMsg] = useState("");
+  const closeRef = useRef(null);
+  const cert = it.key === "certificate";
+  const c = COPY[it.key] || { title: it.name };
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e) => e.key === "Escape" && step !== "busy" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, step]);
+
+  const go = async () => {
+    setStep("busy");
+    try {
+      const res = await redeemFinCoins(it.key);
+      trackEvent("fincoins_redeem", { item: it.key, cost: it.cost });
+      setMsg(res.message || "");
+      setStep("done");
+      onDone(res.wallet);
+    } catch (err) {
+      if (err.status === 409 && /mobile number/i.test(err.message || "")) {
+        onNeedPhone();
+        return;
+      }
+      setMsg(err.message || "Couldn't redeem. Please try again.");
+      setStep("error");
+    }
+  };
+
+  return createPortal(
+    <div className="wa fs-sheet-overlay" onMouseDown={(e) => e.target === e.currentTarget && step !== "busy" && onClose()}>
+      <div className="fs-sheet" role="dialog" aria-modal="true" aria-labelledby="fs-sheet-title">
+        <button ref={closeRef} type="button" className="fs-sheet-close" onClick={onClose} disabled={step === "busy"} aria-label="Close">
+          <PiXBold aria-hidden="true" />
+        </button>
+        {step === "done" ? (
+          <motion.div className="fs-sheet-done" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4, ease: EASE }}>
+            <span className="fs-sheet-seal" aria-hidden="true"><PiSealCheckBold /></span>
+            <h2 id="fs-sheet-title">{cert ? "Certificate unlocked" : "Redeemed!"}</h2>
+            <p>{cert ? "Confirm the name to print on it, then download it or add it to LinkedIn." : msg}</p>
+            {cert ? (
+              <button type="button" className="wa-btn wa-btn-primary" onClick={onCert}>Get your certificate <PiArrowRightBold aria-hidden="true" /></button>
+            ) : (
+              <Link className="wa-btn wa-btn-primary" to="/winterarc/rewards">See my rewards <PiArrowRightBold aria-hidden="true" /></Link>
+            )}
+          </motion.div>
+        ) : (
+          <>
+            <p className="fs-sheet-kicker">{PHASE2.coinName} Store</p>
+            <h2 id="fs-sheet-title">Spend {fmt(it.cost)} {PHASE2.coinName} on {c.title.replace(/^Your /, "your ")}?</h2>
+            <div className="fs-sheet-math" aria-label="Your coins">
+              <span>You have</span><strong>{fmt(wallet.balance)}</strong>
+              <span>This costs</span><strong>−{fmt(it.cost)}</strong>
+              <span>Left after</span><strong>{fmt(wallet.balance - it.cost)}</strong>
+            </div>
+            <ul className="fs-sheet-notes">
+              {cert ? (
+                <li>Your certificate unlocks straight away. You confirm the name on it next.</li>
+              ) : (
+                <>
+                  <li><PiPhoneBold aria-hidden="true" /> The FinEd team contacts you on your number within 48 hours.</li>
+                  <li className="fs-sheet-small">Rewards can take 24 hours to 30 days to reach you.</li>
+                </>
+              )}
+              <li>Coins can't be returned once spent.</li>
+            </ul>
+            {step === "error" && <p className="fs-sheet-error" role="alert"><PiWarningCircleBold aria-hidden="true" /> {msg}</p>}
+            <div className="fs-sheet-actions">
+              <button type="button" className="wa-btn wa-btn-ghost" onClick={onClose} disabled={step === "busy"}>Not now</button>
+              <button type="button" className="wa-btn wa-btn-primary" onClick={go} disabled={step === "busy"}>
+                {step === "busy" ? "Redeeming…" : `Redeem for ${fmt(it.cost)}`}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -362,11 +544,21 @@ function Store() {
   const [failed, setFailed] = useState(false);
   const [founders, setFounders] = useState([{ slug: FOUNDER_SLUGS[0], name: "Shravan Mutha" }, { slug: FOUNDER_SLUGS[1], name: "Anish Pujari" }]);
   const [today, setToday] = useState(null);
+  const [feed, setFeed] = useState([]);
+  const [picked, setPicked] = useState(null);     // the reward being redeemed
+  const [askPhone, setAskPhone] = useState(false);
+  const [certOpen, setCertOpen] = useState(false);
+  const phoneSaved = useRef(false);
+
+  const refreshFeed = useCallback(() => {
+    getFinCoinsFeed().then((d) => setFeed(d?.feed || [])).catch(() => {});
+  }, []);
 
   useEffect(() => {
     document.title = `${PHASE2.coinName} Store | FinEd`;
     let live = true;
     getWinterArcWallet().then((d) => live && setWallet(d)).catch(() => live && setFailed(true));
+    getFinCoinsFeed().then((d) => live && setFeed(d?.feed || [])).catch(() => {});
     getWinterArcStatus().then((s) => live && setToday(s?.today || null)).catch(() => {});
     fetchAuthors()
       .then((list) => {
@@ -379,6 +571,34 @@ function Store() {
   }, []);
 
   const name = user?.name || user?.given_name || "";
+
+  // Redeem: a missing mobile number is asked for first, then the sheet opens
+  const startRedeem = (it) => {
+    phoneSaved.current = false;
+    if (wallet?.phone_missing) {
+      setPicked(it);
+      setAskPhone(true);
+      return;
+    }
+    setPicked(it);
+  };
+  const onPhoneSaved = () => {
+    phoneSaved.current = true;
+    setWallet((w) => (w ? { ...w, phone_missing: false } : w));
+  };
+  // Closing the number box without saving drops the redeem; after saving, the sheet opens
+  const closePhone = () => {
+    setAskPhone(false);
+    if (!phoneSaved.current) setPicked(null);
+  };
+  const onRedeemed = (next) => {
+    if (next) setWallet(next);
+    refreshFeed();
+  };
+  const openCert = () => {
+    setPicked(null);
+    setCertOpen(true);
+  };
 
   if (failed) {
     return (
@@ -418,13 +638,48 @@ function Store() {
         <CoinCard name={name} wallet={wallet} />
       </header>
 
+      <Feed feed={feed} />
       <Road wallet={wallet} />
-      <Catalogue wallet={wallet} founders={founders} name={name} />
-      <Earn today={today} />
-      <FinePrint />
-      {!wallet.redeem_open && (
-        <p className="fs-soon"><PiLockSimpleBold aria-hidden="true" /> Redeeming opens by 18 Dec. Everything you earn until then is kept.</p>
+      {wallet.phone_missing && (
+        <p className="fs-phone-note"><PiPhoneBold aria-hidden="true" /> Add your mobile number before you redeem, so the FinEd team can reach you.
+          <button type="button" className="fs-link" onClick={() => setAskPhone(true)}>Add number</button>
+        </p>
       )}
+      <Catalogue wallet={wallet} founders={founders} name={name} onRedeem={startRedeem} onCert={openCert} />
+      <Earn today={today} />
+      <FinePrint wallet={wallet} />
+      {!wallet.redeem_open && (
+        <p className="fs-soon"><PiLockSimpleBold aria-hidden="true" /> Redeeming opens on {opensOn(wallet)}. Everything you earn until then is kept.</p>
+      )}
+
+      {askPhone && (
+        <PhoneModal
+          onClose={closePhone}
+          onSaved={onPhoneSaved}
+          copy={{
+            text: "You need it to redeem. The FinEd team calls or messages you on it within 48 hours to send your reward.",
+            why: "Only the FinEd team sees it. One number can redeem each reward once.",
+            done: "Saved. You can redeem now.",
+            later: "Not now",
+            placement: "fincoins_store",
+          }}
+        />
+      )}
+      {picked && !askPhone && (
+        <RedeemSheet
+          it={picked}
+          wallet={wallet}
+          onClose={() => setPicked(null)}
+          onDone={onRedeemed}
+          onCert={openCert}
+          onNeedPhone={() => {
+            phoneSaved.current = false;
+            setWallet((w) => ({ ...w, phone_missing: true }));
+            setAskPhone(true);
+          }}
+        />
+      )}
+      {certOpen && <CertificateModal courseSlug={CERT_SLUG} courseTitle="WinterArc 2026" onClose={() => setCertOpen(false)} />}
     </div>
   );
 }

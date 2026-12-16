@@ -59,9 +59,12 @@ export default function WinterArcRules() {
                 <li>You can earn at most {PHASE2.dailyCap} {PHASE2.coinName} a day (IST) in total, from questions, the article and referrals together. Questions answered on time always count first. Referral coins are dated on the day our team approves them.</li>
                 <li>Spend {PHASE2.coinName} in the {PHASE2.storeName} at myfined.com/fincoins: {PHASE2.rewards.map((r) => `${r.name.charAt(0).toLowerCase()}${r.name.slice(1)} (${r.cost.toLocaleString("en-IN")})`).join(", ")}.</li>
                 <li>Joining bonus: everyone who joined {W.name} by 15 Dec gets a one-time bonus, based on their place on the Phase 1 final leaderboard. {PHASE2.joiningBonus.map((t) => `Ranks ${t.ranks}: ${t.coins}`).join(". ")}. It's added when Day 16 opens (midnight IST on 16 Dec). Until the Phase 1 board is frozen at 12:00 noon that day, the rank is read from the live board.</li>
-                <li>Each reward can be redeemed once per person. ₹50 cash can be redeemed once a week.</li>
+                <li>Each reward can be redeemed once per person. ₹50 cash can be redeemed once a week. "Per person" means per inbox and per mobile number: two accounts on the same inbox or the same number share these limits.</li>
+                <li>You need a mobile number on your {W.name} profile to redeem. After you redeem, the FinEd team contacts you on it within 48 hours and sends your reward within 30 days.</li>
+                <li>The certificate needs at least {W.certificateMinDays} of the {W.totalDays} days done (60%), with every question of a day answered. Once you redeem it, it unlocks straight away and you confirm the name printed on it. You can change that name once.</li>
+                <li>Spent {PHASE2.coinName} can't be returned.</li>
                 <li>Limited rewards (Aguafuel, cash and Imagicaa) are released in batches every Monday. A reward shows as all claimed until the next batch.</li>
-                <li>Redeeming opens by 18 Dec. Everything you earn before then is kept. The store stays open until the end of {PHASE2.storeCloses}.</li>
+                <li>Redeeming opens on 18 Dec. Everything you earn before then is kept. The store stays open until the end of {PHASE2.storeCloses}.</li>
                 <li>{PHASE2.coinName} can't be exchanged for money except through the store, and can't be moved to another person. Anyone disqualified under section 9 loses their {PHASE2.coinName}.</li>
                 <li>Phase 1's leaderboards closed with Day {PHASE2.lastPhase1Day}. Phase 1 winners are contacted directly by our team. There are no daily prizes or leaderboards from Day 16. The December referral contest has been cancelled.</li>
               </ul>
@@ -250,6 +253,7 @@ export default function WinterArcRules() {
                 <h2>10. Completion certificate</h2>
                 <ul>
                   <li>Anyone who completes at least {W.certificateMinDays} of the {W.totalDays} days can get a completion certificate after the challenge ends.</li>
+                  {isPhase2() && <li>From 18 Dec you can also unlock it in the {PHASE2.storeName} with {PHASE2.coinName}. It unlocks as soon as you redeem it, as long as you have done at least {W.certificateMinDays} days by then.</li>}
                   <li>It records that you completed {W.name}. It is not an accredited qualification.</li>
                   <li>Getting a certificate never changes your points, rank or prize chances.</li>
                   <li>The certificate is paid. The expected price is {W.certificatePrice}, confirmed when it goes on sale.</li>

@@ -660,6 +660,20 @@ export function getWinterArcWallet() {
   return request("/winterarc/wallet");
 }
 
+// Spend FinCoins on a store reward (Phase 2 Drop 2): { ok, message, wallet, certificate }
+export function redeemFinCoins(item) {
+  return request("/winterarc/store/redeem", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ item }),
+  });
+}
+
+// Public: latest redemptions (first name, college, reward)
+export function getFinCoinsFeed() {
+  return request("/winterarc/store/feed");
+}
+
 // The signed-in member's own place: overall rank and points to the next
 // person up, today's rank, and the days they topped (hub rank card + share card)
 export function getWinterArcStanding() {

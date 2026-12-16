@@ -48,7 +48,9 @@ export const WINTERARC = {
   // The referral prize's name, and the fewest friends needed to win it
   referralAwardName: "Avalanche Award",
   referralAwardMin: 3,
-  certificateMinDays: 21,
+  // 60% of the 30 days (owner, 16 Dec 2026; was 21). The FinCoins Store's
+  // certificate uses the same number (backend CERT_MIN_DAYS)
+  certificateMinDays: 18,
   // Owner decided 27 Nov 2026 to show the price on all pages while payment
   // gateway approval is pending.
   certificatePrice: "₹199",
