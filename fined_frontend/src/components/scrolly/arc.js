@@ -20,6 +20,7 @@ import { WA13_CH3_LENDERS } from "./figures/winterarcDay13Figures";
 import { WA14_CH1_GOLD, WA14_CH2_LOCKS, WA14_CH3_BATTLE } from "./figures/winterarcDay14Figures";
 import { WA15_CH1_TABLE, WA15_CH2_PLANS } from "./figures/winterarcDay15Figures";
 import { WA16V2_CH2_MOAT, WA16V2_CH3_DEBT } from "./figures/winterarcDay16v2Figures";
+import { WA17V2_CH2_BALANCE } from "./figures/winterarcDay17v2Figures";
 import { matches } from "./figures/winterarcDays1630Math";
 import { basketSummary, indexLevel, inrBig, monthlyPot, pct, real, savingsValues } from "./figures/winterarcDays815Math";
 
@@ -40,6 +41,7 @@ export const ARC_CHAPTERS = {
   wa14v2: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", cards: "wa-d14-ch3-battle" },
   wa15v2: { race: "wa-d15-ch1-race", sheet: "wa-d15-ch2-sheet", ride: "wa-d15-ch3-ride" },
   wa16v2: { cup: "wa-d16-ch1-cup", moat: "wa-d16-ch2-moat", owe: "wa-d16-ch3-owe" },
+  wa17v2: { pnl: "wa-d17-ch1-pnl", balance: "wa-d17-ch2-balance", cash: "wa-d17-ch3-cash" },
   wa12: { sip: "wa-d12-ch1-sip", mgr: "wa-d12-ch2-pick-star" },
   wa13: { seesaw: "wa-d13-ch2-seesaw", lenders: "wa-d13-ch3-rate-rise" },
   wa14: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", battle: "wa-d14-ch3-card-battle" },
@@ -274,6 +276,20 @@ const STATS = {
       { label: "Fund B's +30%", value: call(ch.race, "s1-1", "cant") },
       { label: "Yearly cost line", value: call(ch.sheet, "s2-1", "cost") },
       { label: "Does the path matter?", value: call(ch.ride, "s3-1", "yes") },
+    ];
+  },
+  wa17v2(steps) {
+    const ch = ARC_CHAPTERS.wa17v2;
+    const call = (slug, id, right) => {
+      const g = guessed(steps, slug, id);
+      return g ? (g === right ? "Right" : "Wrong") : "No guess";
+    };
+    const placed = steps[ch.balance]?.balance?.placed || {};
+    const done = WA17V2_CH2_BALANCE.items.every((i) => placed[i.id] === i.side);
+    return [
+      { label: "Net profit guess", value: call(ch.pnl, "s1-2", "n3") },
+      { label: "Balance sheet", value: done ? "Balanced" : "Not built" },
+      { label: "Trouble spotted", value: call(ch.cash, "s3-3", "b") },
     ];
   },
   wa16v2(steps) {
