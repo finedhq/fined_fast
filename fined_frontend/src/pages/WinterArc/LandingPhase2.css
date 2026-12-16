@@ -2,10 +2,13 @@
    Same section shell as "A few minutes a day"; .wa tokens. */
 
 /* Steps: each one is a button; the playing step lights up */
+.wa-steps.ler-steps { gap: 8px; }
 .wa-steps.ler-steps li { display: block; }
+/* The card reaches 14px past the column on each side so the icons and text
+   stay lined up with the heading above. */
 .ler-step {
-  width: 100%; display: grid; grid-template-columns: 46px 1fr; gap: 16px; align-items: start;
-  margin: -10px -14px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid transparent;
+  width: calc(100% + 28px); display: grid; grid-template-columns: 46px 1fr; gap: 16px; align-items: start;
+  margin: 0 -14px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid transparent;
   background: transparent; text-align: left; font: inherit; color: inherit; cursor: pointer;
   transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.35s var(--wa-ease);
 }
@@ -47,9 +50,12 @@
 .ler-rail-step.is-done .ler-rail-bar, .ler-rail-step.is-on .ler-rail-bar:not(:has(span)) { background: var(--wa-purple); }
 .ler-rail-bar span { position: absolute; inset: 0; transform-origin: left center; border-radius: 999px; background: var(--wa-purple); }
 
+/* One column (below 960px): no stage, the steps are a plain list */
+.ler-narrow .wa-steps.ler-steps { gap: 22px; }
+.ler-step-static { width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; cursor: default; }
+.ler-step-static:hover { background: transparent; }
 @media (max-width: 600px) {
-  .ler-stage { padding: 18px 16px 16px; box-shadow: 5px 5px 0 0 var(--wa-ink); }
-  .ler-nocatch { border-radius: 16px; }
+  .ler-nocatch { display: flex; border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ler-step, .ler-step .wa-icon { transition: none; }
