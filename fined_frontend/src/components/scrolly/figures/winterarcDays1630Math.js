@@ -57,3 +57,10 @@ export function balance(items, { cash = 0, loan = 0 } = {}) {
 export const tankEnd = (start, flows) => flows.reduce((s, f) => s + f, start);
 
 // ── Day 18 · EPS and P/E ────────────────────────────────────────────
+export const eps = (profit, shares) => profit / shares;
+export const peRatio = (price, e) => price / e;
+/** Yearly profit growth (%) needed for `years` so that `price` is P/E `target`. */
+export function growthNeeded({ price, shares, profit, target, years }) {
+  const needed = (price * shares) / target;
+  return ((needed / profit) ** (1 / years) - 1) * 100;
+}
