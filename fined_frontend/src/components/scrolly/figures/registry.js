@@ -51,6 +51,7 @@ import { WA11V2_CH1_POOL, WA11V2_CH2_HOUSE, WA11V2_CH3_SHELF } from "./winterarc
 import { WA15V2_CH1_RACE, WA15V2_CH2_SHEET, WA15V2_CH3_RIDE } from "./winterarcDay15v2Figures";
 import { WA16V2_CH1_CUP, WA16V2_CH2_MOAT, WA16V2_CH3_DEBT } from "./winterarcDay16v2Figures";
 import { WA17V2_CH1_PNL, WA17V2_CH2_BALANCE, WA17V2_CH3_CASH } from "./winterarcDay17v2Figures";
+import { WA18V2_CH1_EPS, WA18V2_CH2_PE, WA18V2_CH3_TRAP } from "./winterarcDay18v2Figures";
 import { WA14V2_CH1_GOLD, WA14V2_CH2_LOCKS, WA14V2_CH3_BATTLE } from "./winterarcDay14v2Figures";
 import { WA13V2_CH1_LEND, WA13V2_CH2_SEESAW, WA13V2_CH3_THREE } from "./winterarcDay13v2Figures";
 import { WA12V2_CH1_SIP, WA12V2_CH2_STARS, WA12V2_CH3_COPY } from "./winterarcDay12v2Figures";
@@ -672,6 +673,24 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./CashTank")),
     config: WA17V2_CH3_CASH,
+  },
+  eps_wa18v2: {
+    label: "Profit per share: a profit pie cut into share wedges, new shares thin them, Tapri's fat slice — WinterArc Day 18 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./EpsPie")),
+    config: WA18V2_CH1_EPS,
+  },
+  pe_wa18v2: {
+    label: "How many years of profit: a P/E tape measure, Kulhad vs Tapri, profit doubles — WinterArc Day 18 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./PeTape")),
+    config: WA18V2_CH2_PE,
+  },
+  trap_wa18v2: {
+    label: "Cheap can be a trap: three P/E story cards, market moods, be the buyer — WinterArc Day 18 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./TrapCards")),
+    config: WA18V2_CH3_TRAP,
   },
   cup_wa16v2: {
     label: "What one cup earns: split ₹20, one outlet's month, the company's thin margin — WinterArc Day 16 v2 §1",

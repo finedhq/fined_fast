@@ -172,3 +172,53 @@
   .nc-root .wk17-chip { min-height: 38px; font-size: 0.72rem; padding: 5px 10px; }
   .nc-root .wk17-mini svg { max-height: 90px; }
 }
+
+/* ── Day 18 · valuation ──────────────────────────────────────────────── */
+.nc-root .wk18-stage.is-sky { background: linear-gradient(180deg, #e7f5ff, #fff 75%); }
+.nc-root .wk18-plate { fill: #f1f3f5; stroke: #dee2e6; stroke-width: 2; }
+.nc-root .wk18-pie { fill: #fcc419; stroke: #f59f00; stroke-width: 1.5; }
+.nc-root .wk18-cut { stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+.nc-root .wk18-wedge { fill: #f08c00; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 3px 4px rgba(124, 63, 0, 0.35)); }
+.nc-root .wk18-tag-t { font-family: var(--font-display); font-size: 11px; font-weight: 800; fill: #ffd43b; }
+.nc-root .wk18-case { fill: #fab005; stroke: #e67700; stroke-width: 2; }
+.nc-root .wk18-case-dot { fill: #fff9db; stroke: #e67700; stroke-width: 2; }
+.nc-root .wk18-tape { fill: #ffe066; stroke: #e67700; stroke-width: 1.2; }
+.nc-root .wk18-tick { stroke: #7c3f00; stroke-width: 1; }
+.nc-root .wk18-tick-t { font-size: 9px; font-weight: 800; fill: var(--ink-2); }
+.nc-root .wk18-tape-l { font-family: var(--font-display); font-size: 12px; font-weight: 800; fill: var(--ink); }
+.nc-root .wk18-tape-s { font-size: 9.5px; font-weight: 700; fill: var(--ink-3); }
+.nc-root .wk18-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; perspective: 700px; }
+.nc-root .wk18-card { display: flex; flex-direction: column; gap: 5px; min-height: 150px; padding: 10px; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface); text-align: left; font-family: inherit; cursor: pointer; }
+.nc-root .wk18-card-pe { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; color: var(--purple); }
+.nc-root .wk18-card strong { font-size: 0.8rem; color: var(--ink); }
+.nc-root .wk18-card-story { font-size: 0.72rem; line-height: 1.35; color: var(--ink-2); }
+.nc-root .wk18-card em { margin-top: auto; font-style: normal; font-size: 0.7rem; font-weight: 800; }
+.nc-root .wk18-card-q { margin-top: auto; font-size: 0.74rem; font-weight: 800; color: var(--purple); }
+.nc-root .wk18-card.is-low.is-on { border-color: #ff922b; background: #fff4e6; }
+.nc-root .wk18-card.is-low em { color: #d9480f; }
+.nc-root .wk18-card.is-mid.is-on { border-color: #74c0fc; background: #e7f5ff; }
+.nc-root .wk18-card.is-mid em { color: #1971c2; }
+.nc-root .wk18-card.is-high.is-on { border-color: #b197fc; background: #f3f0ff; }
+.nc-root .wk18-card.is-high em { color: #6741d9; }
+.nc-root .wk18-sky.is-gloomy { color: #868e96; }
+.nc-root .wk18-sky.is-normal { color: #fab005; }
+.nc-root .wk18-sky.is-excited { color: #f59f00; }
+.nc-root .wk18-sparkle { color: #fcc419; }
+.nc-root .wk18-dial { fill: none; stroke: #dee2e6; stroke-width: 10; stroke-linecap: round; }
+.nc-root .wk18-needle { stroke: #c92a2a; stroke-width: 4; stroke-linecap: round; }
+.nc-root .wk18-price { font-family: var(--font-display); font-size: 14px; font-weight: 800; fill: var(--ink); }
+.nc-root .wk18-meter { display: grid; grid-template-columns: 110px 1fr 64px; align-items: center; gap: 8px; width: 100%; }
+.nc-root .wk18-meter span { font-size: 0.76rem; font-weight: 800; color: var(--ink-2); }
+.nc-root .wk18-meter strong { font-family: var(--font-display); font-size: 1.05rem; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.nc-root .wk18-meter-track { position: relative; height: 18px; border-radius: 9px; background: #f1f3f5; overflow: hidden; }
+.nc-root .wk18-meter-track i { position: absolute; inset: 0 auto 0 0; display: block; border-radius: 9px; }
+.nc-root .wk18-meter-track i.is-pe { background: linear-gradient(90deg, #ffe066, #fab005); }
+.nc-root .wk18-meter-track i.is-growth { background: linear-gradient(90deg, #8ce99a, #40c057); }
+.nc-root .wk18-meter-track i.is-growth.is-hot { background: linear-gradient(90deg, #ffa94d, #fa5252); }
+
+@media (max-width: 600px) {
+  .nc-root .wk18-cards { gap: 5px; }
+  .nc-root .wk18-card { min-height: 132px; padding: 7px; }
+  .nc-root .wk18-card-story { font-size: 0.66rem; }
+  .nc-root .wk18-meter { grid-template-columns: 92px 1fr 56px; }
+}

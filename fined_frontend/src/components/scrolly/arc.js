@@ -21,6 +21,7 @@ import { WA14_CH1_GOLD, WA14_CH2_LOCKS, WA14_CH3_BATTLE } from "./figures/winter
 import { WA15_CH1_TABLE, WA15_CH2_PLANS } from "./figures/winterarcDay15Figures";
 import { WA16V2_CH2_MOAT, WA16V2_CH3_DEBT } from "./figures/winterarcDay16v2Figures";
 import { WA17V2_CH2_BALANCE } from "./figures/winterarcDay17v2Figures";
+import { WA18V2_CH3_TRAP } from "./figures/winterarcDay18v2Figures";
 import { matches } from "./figures/winterarcDays1630Math";
 import { basketSummary, indexLevel, inrBig, monthlyPot, pct, real, savingsValues } from "./figures/winterarcDays815Math";
 
@@ -42,6 +43,7 @@ export const ARC_CHAPTERS = {
   wa15v2: { race: "wa-d15-ch1-race", sheet: "wa-d15-ch2-sheet", ride: "wa-d15-ch3-ride" },
   wa16v2: { cup: "wa-d16-ch1-cup", moat: "wa-d16-ch2-moat", owe: "wa-d16-ch3-owe" },
   wa17v2: { pnl: "wa-d17-ch1-pnl", balance: "wa-d17-ch2-balance", cash: "wa-d17-ch3-cash" },
+  wa18v2: { eps: "wa-d18-ch1-eps", pe: "wa-d18-ch2-pe", trap: "wa-d18-ch3-trap" },
   wa12: { sip: "wa-d12-ch1-sip", mgr: "wa-d12-ch2-pick-star" },
   wa13: { seesaw: "wa-d13-ch2-seesaw", lenders: "wa-d13-ch3-rate-rise" },
   wa14: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", battle: "wa-d14-ch3-card-battle" },
@@ -290,6 +292,19 @@ const STATS = {
       { label: "Net profit guess", value: call(ch.pnl, "s1-2", "n3") },
       { label: "Balance sheet", value: done ? "Balanced" : "Not built" },
       { label: "Trouble spotted", value: call(ch.cash, "s3-3", "b") },
+    ];
+  },
+  wa18v2(steps) {
+    const ch = ARC_CHAPTERS.wa18v2;
+    const call = (slug, id, right) => {
+      const g = guessed(steps, slug, id);
+      return g ? (g === right ? "Right" : "Wrong") : "No guess";
+    };
+    const price = steps[ch.trap]?.trap?.price;
+    return [
+      { label: "Tapri's EPS", value: call(ch.eps, "s1-3", "e25") },
+      { label: "Cheaper per rupee", value: call(ch.pe, "s2-2", "tapri") },
+      { label: "Your price", value: price ? `₹${price} (P/E ${(price / WA18V2_CH3_TRAP.eps).toFixed(1).replace(/\.0$/, "")})` : "Not set" },
     ];
   },
   wa16v2(steps) {

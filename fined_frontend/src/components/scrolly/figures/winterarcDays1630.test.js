@@ -104,3 +104,42 @@ describe("Day 17 v2 · Kulhad's three statements", async () => {
     expect(50 - 20).toBe(30);
   });
 });
+
+describe("Day 18 v2 · EPS and P/E", async () => {
+  const { WA18V2_CH1_EPS: E, WA18V2_CH2_PE: P, WA18V2_CH3_TRAP: T } = await import("./winterarcDay18v2Figures");
+  const { eps, peRatio, growthNeeded } = await import("./winterarcDays1630Math");
+  it("Kulhad EPS ₹2.40, P/E 25; 25 lakh new shares → ₹2; 25 → 30 wedges", () => {
+    expect(eps(E.profit, E.shares)).toBeCloseTo(2.4);
+    expect(eps(E.profit, E.shares + E.newShares)).toBeCloseTo(2);
+    expect(E.shares / E.wedge).toBe(25);
+    expect((E.shares + E.newShares) / E.wedge).toBe(30);
+    expect(peRatio(P.kulhad.price, P.kulhad.eps)).toBeCloseTo(25);
+  });
+  it("Tapri: ₹2.5 crore ÷ 10 lakh = ₹25 EPS, P/E 16, ₹40 crore market cap (Day 10); 2 wedges", () => {
+    expect(eps(E.rival.profit, E.rival.shares)).toBe(25);
+    expect(peRatio(E.rival.price, 25)).toBe(16);
+    expect(E.rival.price * E.rival.shares).toBe(40 * 1e7);
+    expect(E.rival.shares / E.wedge).toBe(2);
+  });
+  it("Kulhad matches Day 17's ₹3 crore net profit", async () => {
+    const { pnlRun } = await import("./winterarcDays1630Math");
+    const { WA17V2_CH1_PNL: L } = await import("./winterarcDay17v2Figures");
+    const op = pnlRun(L.revenue, L.costs).at(-1).left;
+    expect(pnlRun(op, L.below).at(-1).left * 1e7).toBe(E.profit);
+  });
+  it("profit doubled → 12.5; moods ₹45/₹60/₹80 → ≈19/25/33", () => {
+    expect(peRatio(60, 4.8)).toBeCloseTo(12.5);
+    expect(T.moods.map((m) => Math.round(peRatio(m.price, T.eps)))).toEqual([19, 25, 33]);
+  });
+  it("at ₹60, P/E 15 in five years needs ≈10.8% growth; ₹30 needs none", () => {
+    const b = T.buyer;
+    expect(growthNeeded({ price: 60, shares: b.shares, profit: b.profit, target: b.target, years: b.years })).toBeCloseTo(10.76, 1);
+    expect(growthNeeded({ price: 30, shares: b.shares, profit: b.profit, target: b.target, years: b.years })).toBeLessThan(0);
+  });
+  it("Question 3 order X, Z, Y, W; Questions 1 and 4: ₹5 EPS, P/E 20", () => {
+    const q = { x: 100 / 10, z: 50 / 2.5, y: 300 / 10, w: 40 / 1 };
+    expect(Object.keys(q).sort((a, b) => q[a] - q[b])).toEqual(["x", "z", "y", "w"]);
+    expect(10e7 / 2e7).toBe(5);
+    expect(120 / 6).toBe(20);
+  });
+});
