@@ -10,7 +10,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import {
   PiArrowCounterClockwiseBold, PiArrowRightBold, PiCheckBold, PiClockBold, PiCopyBold, PiLockSimpleBold, PiTrophyBold,
-  PiWhatsappLogoBold, PiXBold,
+  PiUserBold, PiUserPlusBold, PiWhatsappLogoBold, PiXBold,
 } from "react-icons/pi";
 import { WINTERARC as W, PHASE2, dayInfo, isBeforeStart, isPhase2, winterarcLink } from "./winterarcConfig";
 import FinCoin from "./FinCoin";
@@ -311,15 +311,45 @@ function Invite({ r }) {
       // clipboard blocked: the link is on screen
     }
   };
-  const shareText = `I'm doing WinterArc: 30 Days of Money with FinEd, 1 to 30 Dec. One short money task a day, free to join. Join with my link: ${winterarcLink({ code: r.code, source: "whatsapp", medium: "invite" })}`;
+  const phase2 = isPhase2();
+  const each = r.points_each ?? W.referralPoints;
+  const shareText = phase2
+    ? `I'm doing WinterArc: 30 Days of Money with FinEd. One short money task a day, free to join, and you earn ${PHASE2.coinName} you can swap for real rewards. Join with my link and finish one day: we both get +${each} ${PHASE2.coinName}. ${winterarcLink({ code: r.code, source: "whatsapp", medium: "invite" })}`
+    : `I'm doing WinterArc: 30 Days of Money with FinEd, 1 to 30 Dec. One short money task a day, free to join. Join with my link: ${winterarcLink({ code: r.code, source: "whatsapp", medium: "invite" })}`;
   return (
     <section className="wa-side-card wa-invite" aria-labelledby="wa-invite-title">
       <h3 id="wa-invite-title">Invite friends</h3>
-      <ContestCard compact standing={r.contest} />
-      <p className="wa-side-note wa-invite-note">
-        In the challenge, each friend who finishes any one day earns you +{r.points_each} {isPhase2() ? `${PHASE2.coinName}, and them +${r.points_each} too` : "points"}, with no limit.
-        {rushOn && <> Friends who join from 9 Dec, 9 AM to 13 Dec earn you {RUSH_POINTS} in the {RUSH_NAME} instead.</>}
-      </p>
+      {phase2 ? (
+        <div className="wa-refcoins">
+          <div className="wa-rc-scene" aria-hidden="true">
+            <div className="wa-rc-person">
+              <span className="wa-rc-avatar is-you"><PiUserBold /></span>
+              <span className="wa-rc-badge"><FinCoin size={16} />+{each}</span>
+              <span className="wa-rc-name">You</span>
+            </div>
+            <div className="wa-rc-bridge">
+              <svg viewBox="0 0 120 40" preserveAspectRatio="none"><path d="M4 34 Q60 -6 116 34" /></svg>
+              <FinCoin size={38} className="wa-rc-coin" />
+              <i className="wa-rc-spark s1" /><i className="wa-rc-spark s2" /><i className="wa-rc-spark s3" />
+            </div>
+            <div className="wa-rc-person">
+              <span className="wa-rc-avatar is-friend"><PiUserPlusBold /></span>
+              <span className="wa-rc-badge"><FinCoin size={16} />+{each}</span>
+              <span className="wa-rc-name">Your friend</span>
+            </div>
+          </div>
+          <p className="wa-rc-title">You <em>both</em> get <mark>+{each} {PHASE2.coinName}</mark></p>
+          <p className="wa-rc-sub">When a friend joins with your link and finishes any one day. Invite as many as you like.</p>
+        </div>
+      ) : (
+        <>
+          <ContestCard compact standing={r.contest} />
+          <p className="wa-side-note wa-invite-note">
+            In the challenge, each friend who finishes any one day earns you +{r.points_each} points, with no limit.
+            {rushOn && <> Friends who join from 9 Dec, 9 AM to 13 Dec earn you {RUSH_POINTS} in the {RUSH_NAME} instead.</>}
+          </p>
+        </>
+      )}
       <div className="wa-invite-link">
         <code>{link}</code>
         <div className="wa-invite-actions">
