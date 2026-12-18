@@ -128,6 +128,14 @@ class QuizZone(BaseModel):
     id: str
     label: str
 
+class ChartBand(BaseModel):
+    id: str = Field(pattern=r"^[a-z0-9_]{1,16}$")
+    lo: float
+    hi: float
+    label: Optional[str] = None
+
+DATE_ANSWER = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
 class QuizCardData(BaseModel):
     """A quiz card. `format` (Module 12 on) picks how it is answered; every
     format saves ONE answer string and is right only if it equals
@@ -139,7 +147,7 @@ class QuizCardData(BaseModel):
       order_book  the locked-in limit price            ("101")
     """
     card_type: Literal["quiz"] = "quiz"
-    format: Literal["choice", "multi", "order", "sort", "order_book"] = "choice"
+    format: Literal["choice", "multi", "order", "sort", "order_book", "chart_pick"] = "choice"
     card_label: Optional[str] = None
     badge_label: Optional[str] = None              # "Question 7 of 20" (default "Quick check")
     title: str
@@ -152,6 +160,12 @@ class QuizCardData(BaseModel):
     book: Optional[dict] = None                    # format "order_book" (see check below)
     control: Optional[dict] = None
     correct: Optional[int | float] = None           # format "order_book": the right limit price
+    # format "chart_pick": `chart` is the frontend's chart setup (series,
+    # window, indicators, levels); the reader taps a candle or a price band
+    chart: Optional[dict] = None
+    pick: Optional[Literal["bar", "band"]] = None
+    bands: list[ChartBand] = Field(default_factory=list, max_length=8)
+    accept: list[str] = Field(default_factory=list, max_length=12)
     explanation: str
     cta_text: str = "Continue"
     allotted_finstars: int = Field(ge=0, default=0)
@@ -194,6 +208,17 @@ class QuizCardData(BaseModel):
             # The stored answer must be the book's cheapest ask: the lowest buy limit that fills now.
             if self.correct != min(asks) or not (control["min"] <= self.correct <= control["max"]):
                 raise ValueError(f"'correct' must be the cheapest ask (₹{min(asks)}) and inside the control's range")
+        if f == "chart_pick":
+            if not self.chart or not self.pick or not self.accept:
+                raise ValueError("a 'chart_pick' quiz needs chart, pick and accept")
+            if self.pick == "band":
+                ids = [b.id for b in self.bands]
+                if len(ids) < 2 or len(set(ids)) != len(ids) or any(b.lo >= b.hi for b in self.bands):
+                    raise ValueError("a 'band' pick needs 2–8 bands with unique ids and lo < hi")
+                if any(a not in ids for a in self.accept):
+                    raise ValueError("every accepted answer must be a band id")
+            elif any(not DATE_ANSWER.match(a) for a in self.accept):
+                raise ValueError("a 'bar' pick accepts candle dates (YYYY-MM-DD)")
         return self
 
 
@@ -214,9 +239,13 @@ def quiz_answer_key(cd: dict) -> Optional[str]:
         return ";".join(f"{i['id']}={i.get('zone')}" for i in cd.get("items", [])) or None
     if f == "order_book":
         return _num(cd["correct"]) if cd.get("correct") is not None else None
+    if f == "chart_pick":
+        return (cd.get("accept") or [None])[0]
     return None
 
 def quiz_is_right(cd: dict, answer) -> bool:
+    if (cd.get("format") or "choice") == "chart_pick":
+        return (answer or "").strip() in (cd.get("accept") or [])
     key = quiz_answer_key(cd)
     return key is not None and (answer or "").strip() == key
 
@@ -375,7 +404,7 @@ class NextModuleTeaser(BaseModel):
 # WinterArc Days 5–7: the day's collectible "Arc card" on the completion
 # screen, filled from the reader's own games on the page (frontend arc.js).
 class ArcCard(BaseModel):
-    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa9v2", "wa10", "wa10v2", "wa11", "wa11v2", "wa12v2", "wa13v2", "wa14v2", "wa15v2", "wa16v2", "wa17v2", "wa18v2", "wa12", "wa13", "wa14", "wa15"]
+    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa9v2", "wa10", "wa10v2", "wa11", "wa11v2", "wa12v2", "wa13v2", "wa14v2", "wa15v2", "wa16v2", "wa17v2", "wa18v2", "wa22v3", "wa23v2", "wa24v3", "wa12", "wa13", "wa14", "wa15"]
     label: str = Field(max_length=40)
 
 class CompletionCardData(BaseModel):
@@ -455,6 +484,9 @@ FigureKind = Literal[
     "cup_wa16v2", "moat_wa16v2", "debt_wa16v2",  # WinterArc Day 16 v2
     "pnl_wa17v2", "balance_wa17v2", "cash_wa17v2",  # WinterArc Day 17 v2
     "eps_wa18v2", "pe_wa18v2", "trap_wa18v2",  # WinterArc Day 18 v2
+    "lens_wa22v2",  # WinterArc Day 22 §2 (Two ways to look)
+    "live0_wa22v3", "live_wa22v3", "live3_wa22v3", "live_wa23v3", "live3_wa23v3", "live_wa24v3", "live2_wa24v3", "live3_wa24v3",  # WinterArc Days 22–24: the live chart (LiveChartFigure)
+    "candle_wa23v2",  # WinterArc Day 23 §1 (CandleBuilder)
     "sip_sim_wa12", "manager_pick_wa12", "index_fund_wa12",  # WinterArc Day 12
     "bond_card_wa13", "bond_seesaw_wa13", "three_lenders_wa13",  # WinterArc Day 13
     "gold_counter_wa14", "lock_timeline_wa14", "card_battle_wa14",  # WinterArc Day 14
@@ -566,6 +598,16 @@ FIGURE_STEP_COUNTS = {
     "eps_wa18v2": 3,
     "pe_wa18v2": 3,
     "trap_wa18v2": 3,
+    "lens_wa22v2": 3,
+    "live0_wa22v3": 3,
+    "live_wa22v3": 4,
+    "live3_wa22v3": 3,
+    "live_wa23v3": 3,
+    "live3_wa23v3": 3,
+    "live_wa24v3": 3,
+    "live2_wa24v3": 3,
+    "live3_wa24v3": 3,
+    "candle_wa23v2": 3,
     "sip_sim_wa12": 4,
     "manager_pick_wa12": 4,
     "index_fund_wa12": 3,

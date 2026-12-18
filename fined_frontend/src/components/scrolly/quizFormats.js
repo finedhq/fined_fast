@@ -7,6 +7,8 @@
 //   order       the item ids in the reader's order    "costs,staff,govt,owners"
 //   sort        item=zone for each item, items order  "bank=z_money;trading=z_order"
 //   order_book  the locked-in limit price             "101"
+//   chart_pick  a tap on the live chart: a candle date "2025-08-14" or a
+//               price band id "b2"; right if it is in the card's `accept`
 
 export const quizFormat = (cd) => cd?.format || "choice";
 
@@ -26,6 +28,8 @@ export function quizAnswerKey(cd) {
       return encodeSort(d, Object.fromEntries((d.items || []).map((i) => [i.id, i.zone]))) || null;
     case "order_book":
       return d.correct == null ? null : num(d.correct);
+    case "chart_pick":
+      return d.accept?.[0] ?? null;
     default:
       return null;
   }
@@ -33,6 +37,7 @@ export function quizAnswerKey(cd) {
 
 /** True when `answer` is this card's right answer. */
 export function isRightAnswer(cd, answer) {
+  if (quizFormat(cd) === "chart_pick") return typeof answer === "string" && (cd?.accept || []).includes(answer.trim());
   const key = quizAnswerKey(cd);
   return key != null && typeof answer === "string" && answer.trim() === key;
 }
@@ -68,6 +73,9 @@ export function decodeQuiz(cd, raw) {
     }
     case "order_book":
       return Number.isFinite(Number(raw)) ? raw : undefined;
+    case "chart_pick":
+      if (d.pick === "band") return (d.bands || []).some((b) => b.id === raw) ? raw : undefined;
+      return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : undefined;
     default:
       return undefined;
   }

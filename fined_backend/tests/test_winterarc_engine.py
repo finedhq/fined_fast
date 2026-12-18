@@ -580,3 +580,63 @@ def test_admin_picks_the_day_article(picks, monkeypatch):
     cal = run(wd.admin_calendar(ADMIN))
     assert cal["days"][1]["article"] == {"slug": "read-me", "title": "Read me"}
     assert "Its bonus article isn't published." in cal["days"][2]["problems"]
+
+
+# --- One database trip per try on today's day --------------------------------
+
+def _count_reads(db, monkeypatch):
+    """Counts selects on winterarc_answers / winterarc_points."""
+    seen = []
+    real = Query.execute
+
+    def counting(self):
+        if self.mode == "select" and self.table in ("winterarc_answers", "winterarc_points"):
+            seen.append(self.table)
+        return real(self)
+    monkeypatch.setattr(Query, "execute", counting)
+    return seen
+
+
+def test_a_try_on_todays_opened_day_reads_nothing(db, monkeypatch):
+    at(monkeypatch, ist(2, 9))
+    run(wd.open_day(2, MEMBER))
+    reads = _count_reads(db, monkeypatch)
+    res = answer(2, "c21", "a")                     # wrong: remembered as tries 1
+    assert reads == []                               # one write, no reads
+    monkeypatch.setattr(wd, "_sync_after_answer", lambda *a: None)  # runs after the reply on the server
+    res = answer(2, "c21", "b")                     # right on try 2
+    assert res["finished"] and res["points"] == 5
+    assert reads == []
+    rows = [r for r in db.tables["winterarc_answers"] if r["card_id"] == "c21"]
+    assert len(rows) == 1 and rows[0]["tries"] == 2
+
+
+def test_stale_memory_falls_back_to_reading(db, monkeypatch):
+    at(monkeypatch, ist(2, 9))
+    run(wd.open_day(2, MEMBER))                      # remembers: no row for c22
+    answer(2, "c22", "a")
+    # Another server process (or tab) lands a try this one doesn't know about
+    row = next(r for r in db.tables["winterarc_answers"] if r["card_id"] == "c22")
+    row["tries"] = 2
+    res = answer(2, "c22", "b")                     # memory says tries 1: write misses, re-reads
+    assert res["finished"] and res["points"] == R.points_for(3, True, 2, ist(2, 9), False)
+    assert row["tries"] == 3
+
+
+def test_stale_empty_memory_never_doubles_a_row(db, monkeypatch):
+    at(monkeypatch, ist(2, 9))
+    run(wd.open_day(2, MEMBER))                      # remembers: no row for c23
+    db.tables.setdefault("winterarc_answers", []).append({
+        "id": "x", "email": "member@x.com", "card_id": "c23", "module_id": "m2", "day_no": 2, "week_no": 1,
+        "tries": 1, "is_correct": False, "finished": False, "points": 0})
+    res = answer(2, "c23", "b")                     # insert refused, re-read, update to try 2
+    assert res["points"] == 5
+    assert len([r for r in db.tables["winterarc_answers"] if r["card_id"] == "c23"]) == 1
+
+
+def test_an_older_day_always_reads(db, monkeypatch):
+    at(monkeypatch, ist(2, 9))
+    run(wd.open_day(1, MEMBER))                      # yesterday: not remembered
+    reads = _count_reads(db, monkeypatch)
+    answer(1, "c11", "b")
+    assert "winterarc_answers" in reads and "winterarc_points" in reads
