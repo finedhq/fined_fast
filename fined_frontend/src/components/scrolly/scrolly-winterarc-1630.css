@@ -222,3 +222,39 @@
   .nc-root .wk18-card-story { font-size: 0.66rem; }
   .nc-root .wk18-meter { grid-template-columns: 92px 1fr 56px; }
 }
+
+/* ── Day 19 · returns ────────────────────────────────────────────────── */
+.nc-root .wk19-face { fill: #fff; stroke: #495057; stroke-width: 4; }
+.nc-root .wk19-sweep { fill: #d3f9d8; opacity: 0.9; }
+.nc-root .wk19-num { font-size: 10px; font-weight: 800; fill: var(--ink-2); }
+.nc-root .wk19-hand { stroke: #1a1033; stroke-width: 4; stroke-linecap: round; }
+.nc-root .wk19-track { stroke: #adb5bd; stroke-width: 3; stroke-linecap: round; }
+.nc-root .wk19-double { font-family: var(--font-display); font-size: 13px; font-weight: 800; fill: #2b8a3e; }
+.nc-root .wk19-mark { stroke: #2b8a3e; stroke-width: 2; stroke-dasharray: 3 3; }
+.nc-root .wk19-wait { fill: #b2f2bb; }
+.nc-root .wk19-wait.is-long { fill: #8ce99a; }
+.nc-root .wk19-wait-t { font-size: 8.5px; font-weight: 800; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.nc-root .wk19-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; perspective: 700px; }
+.nc-root .wk19-card { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 140px; padding: 10px; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface); text-align: left; font-family: inherit; cursor: pointer; }
+.nc-root .wk19-card strong { font-size: 0.8rem; color: var(--ink); }
+.nc-root .wk19-card > span { font-size: 0.72rem; font-weight: 700; color: var(--ink-2); }
+.nc-root .wk19-card-q { margin-top: auto; font-size: 0.72rem; font-weight: 800; color: var(--purple); }
+.nc-root .wk19-card-back { display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
+.nc-root .wk19-card-back small { font-size: 0.7rem; color: var(--ink-3); }
+.nc-root .wk19-card-back em { font-style: normal; font-family: var(--font-display); font-size: 0.95rem; font-weight: 800; color: #2b8a3e; }
+.nc-root .wk19-rate { position: relative; height: 10px; border-radius: 5px; background: #f1f3f5; overflow: hidden; }
+.nc-root .wk19-rate i { position: absolute; top: 0; bottom: 0; left: 0; display: block; border-radius: 5px; background: #51cf66; }
+.nc-root .wk19-rate i.is-infl { background: repeating-linear-gradient(45deg, #ced4da 0 4px, #e9ecef 4px 8px); border-radius: 0 5px 5px 0; }
+.nc-root .wk19-badge { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--purple); color: #fff; font-size: 0.82rem; }
+.nc-root .wk19-card.is-right { border-color: #40c057; background: #ebfbee; }
+.nc-root .wk19-card.is-wrong { border-color: #ff8787; background: #fff5f5; }
+.nc-root .wk19-verdict { position: absolute; bottom: 8px; right: 8px; display: inline-flex; font-size: 1.1rem; }
+.nc-root .wk19-card.is-right .wk19-verdict { color: #2b8a3e; }
+.nc-root .wk19-card.is-wrong .wk19-verdict { color: #e03131; }
+
+@media (max-width: 600px) {
+  .nc-root .wk19-cards { gap: 5px; }
+  .nc-root .wk19-card { min-height: 128px; padding: 7px; }
+  .nc-root .wk19-card strong { font-size: 0.72rem; }
+  .nc-root .wk19-card > span { font-size: 0.64rem; }
+}

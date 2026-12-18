@@ -52,6 +52,7 @@ import { WA15V2_CH1_RACE, WA15V2_CH2_SHEET, WA15V2_CH3_RIDE } from "./winterarcD
 import { WA16V2_CH1_CUP, WA16V2_CH2_MOAT, WA16V2_CH3_DEBT } from "./winterarcDay16v2Figures";
 import { WA17V2_CH1_PNL, WA17V2_CH2_BALANCE, WA17V2_CH3_CASH } from "./winterarcDay17v2Figures";
 import { WA18V2_CH1_EPS, WA18V2_CH2_PE, WA18V2_CH3_TRAP } from "./winterarcDay18v2Figures";
+import { WA19V2_CH1_CLOCK, WA19V2_CH2_SIP, WA19V2_CH3_FAIR } from "./winterarcDay19v2Figures";
 import { WA14V2_CH1_GOLD, WA14V2_CH2_LOCKS, WA14V2_CH3_BATTLE } from "./winterarcDay14v2Figures";
 import { WA13V2_CH1_LEND, WA13V2_CH2_SEESAW, WA13V2_CH3_THREE } from "./winterarcDay13v2Figures";
 import { WA12V2_CH1_SIP, WA12V2_CH2_STARS, WA12V2_CH3_COPY } from "./winterarcDay12v2Figures";
@@ -691,6 +692,24 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./TrapCards")),
     config: WA18V2_CH3_TRAP,
+  },
+  clock_wa19v2: {
+    label: "How long did it take: the doubling clock, the rule of 72, total vs per year — WinterArc Day 19 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./DoublingClock")),
+    config: WA19V2_CH1_CLOCK,
+  },
+  xirr_wa19v2: {
+    label: "The SIP puzzle: twelve payments and their waits, XIRR after the guess, monthly vs all on day 1 — WinterArc Day 19 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./SipCoins")),
+    config: WA19V2_CH2_SIP,
+  },
+  score_wa19v2: {
+    label: "A fair comparison: three scorecards, take away inflation, rank them yourself — WinterArc Day 19 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./ReturnCards")),
+    config: WA19V2_CH3_FAIR,
   },
   cup_wa16v2: {
     label: "What one cup earns: split ₹20, one outlet's month, the company's thin margin — WinterArc Day 16 v2 §1",
