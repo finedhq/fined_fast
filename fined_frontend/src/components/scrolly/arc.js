@@ -44,6 +44,7 @@ export const ARC_CHAPTERS = {
   wa16v2: { cup: "wa-d16-ch1-cup", moat: "wa-d16-ch2-moat", owe: "wa-d16-ch3-owe" },
   wa17v2: { pnl: "wa-d17-ch1-pnl", balance: "wa-d17-ch2-balance", cash: "wa-d17-ch3-cash" },
   wa18v2: { eps: "wa-d18-ch1-eps", pe: "wa-d18-ch2-pe", trap: "wa-d18-ch3-trap" },
+  wa19v2: { clock: "wa-d19-ch1-clock", sip: "wa-d19-ch2-sip", fair: "wa-d19-ch3-fair" },
   wa12: { sip: "wa-d12-ch1-sip", mgr: "wa-d12-ch2-pick-star" },
   wa13: { seesaw: "wa-d13-ch2-seesaw", lenders: "wa-d13-ch3-rate-rise" },
   wa14: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", battle: "wa-d14-ch3-card-battle" },
@@ -305,6 +306,19 @@ const STATS = {
       { label: "Tapri's EPS", value: call(ch.eps, "s1-3", "e25") },
       { label: "Cheaper per rupee", value: call(ch.pe, "s2-2", "tapri") },
       { label: "Your price", value: price ? `₹${price} (P/E ${(price / WA18V2_CH3_TRAP.eps).toFixed(1).replace(/\.0$/, "")})` : "Not set" },
+    ];
+  },
+  wa19v2(steps) {
+    const ch = ARC_CHAPTERS.wa19v2;
+    const call = (slug, id, right) => {
+      const g = guessed(steps, slug, id);
+      return g ? (g === right ? "Right" : "Wrong") : "No guess";
+    };
+    const fair = steps[ch.fair]?.fair || {};
+    return [
+      { label: "12-year double vs FD", value: call(ch.clock, "s1-1", "no") },
+      { label: "SIP yearly rate", value: call(ch.sip, "s2-2", "fourteen") },
+      { label: "Your ranking", value: fair.checked ? (fair.order?.join() === "sip,share,fd" ? "Spot on" : "Off") : "Not ranked" },
     ];
   },
   wa16v2(steps) {

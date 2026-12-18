@@ -64,3 +64,24 @@ export function growthNeeded({ price, shares, profit, target, years }) {
   const needed = (price * shares) / target;
   return ((needed / profit) ** (1 / years) - 1) * 100;
 }
+
+// ── Day 19 · returns ────────────────────────────────────────────────
+/** Steady yearly rate (%) from start to end over `years`. */
+export const cagr = (start, end, years) => ((end / start) ** (1 / years) - 1) * 100;
+/** Rule of 72: rough years to double at `rate` % a year. */
+export const ruleOf72 = (rate) => 72 / rate;
+/** Value after `months` of a SIP paid at the start of each month, monthly rate r. */
+export const sipValue = (amount, months, r) => Array.from({ length: months }, (_, k) => amount * (1 + r) ** (months - k)).reduce((a, b) => a + b, 0);
+/** XIRR (% a year) of a monthly SIP that ends at `end`, by bisection. */
+export function sipXirr(amount, months, end) {
+  let lo = -0.05;
+  let hi = 0.1;
+  for (let i = 0; i < 100; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (sipValue(amount, months, mid) < end) lo = mid;
+    else hi = mid;
+  }
+  return ((1 + lo) ** 12 - 1) * 100;
+}
+/** Real return (%) after inflation. */
+export const realReturn = (nominal, inflation) => ((1 + nominal / 100) / (1 + inflation / 100) - 1) * 100;
