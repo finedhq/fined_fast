@@ -21,6 +21,7 @@
 #     (weeks 1-4, any time before that week closes). A reset repairs one missed
 #     day's streak (since 2026-12-07 it no longer changes the day's points).
 import math
+import re
 from typing import Optional
 from datetime import datetime, timedelta
 
@@ -289,6 +290,7 @@ def hide_answer(card_data: dict) -> dict:
     d["items"] = [{k: v for k, v in i.items() if k != "zone"} for i in d.get("items") or []]
     d.pop("correct_order", None)
     d.pop("correct", None)
+    d.pop("accept", None)
     d.pop("explanation", None)
     return d
 
@@ -313,6 +315,10 @@ def answer_fits(cd: dict, answer: str) -> bool:
         zones = {z.get("id") for z in d.get("zones") or []}
         pairs = [p.split("=") for p in answer.split(";")]
         return len(pairs) == len(items) and all(len(p) == 2 and p[0] == items[k] and p[1] in zones for k, p in enumerate(pairs))
+    if f == "chart_pick":
+        if d.get("pick") == "band":
+            return answer in {b.get("id") for b in d.get("bands") or []}
+        return bool(re.match(r"^\d{4}-\d{2}-\d{2}$", answer))
     if f == "order_book":
         try:
             float(answer)

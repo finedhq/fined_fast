@@ -1,0 +1,103 @@
+.lc { position: relative; width: 100%; height: var(--lc-h, 520px); border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; background: #fff; }
+.lc-canvas { position: absolute; inset: 0; }
+.lc-legend {
+  position: absolute; top: 8px; left: 10px; z-index: 3; pointer-events: none;
+  font: 600 12px/1.5 Nunito, system-ui, sans-serif; color: #334155;
+  display: flex; flex-wrap: wrap; gap: 4px 10px; background: rgba(255,255,255,.85); padding: 2px 6px; border-radius: 6px;
+}
+.lc-legend b { font-weight: 800; }
+.lc-sym { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; color: #0f172a; }
+.lc-up b { color: #16a34a; }
+.lc-down b { color: #e11d48; }
+
+/* demo page */
+.lcd { min-height: 100vh; background: #f8fafc; font-family: Nunito, system-ui, sans-serif; color: #0f172a; }
+.lcd-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; border-bottom: 1px solid #e2e8f0; background: #fff; }
+.lcd-top h1 { font: 800 18px "Plus Jakarta Sans", sans-serif; margin: 0; }
+.lcd-top small { color: #64748b; }
+.lcd-body { display: grid; grid-template-columns: 360px 1fr; gap: 18px; padding: 18px 22px; }
+.lcd-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; align-self: start; position: sticky; top: 18px; }
+.lcd-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.lcd-panel h2 { font: 800 17px "Plus Jakarta Sans", sans-serif; margin: 4px 0 8px; }
+.lcd-panel p { font-size: 15px; line-height: 1.55; color: #334155; margin: 0 0 10px; }
+.lcd-btn {
+  font: 700 13px Manrope, system-ui, sans-serif; border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+  border-radius: 999px; padding: 6px 12px; cursor: pointer;
+}
+.lcd-btn:hover { border-color: #0f172a; }
+.lcd-btn.on { background: #0f172a; color: #fff; border-color: #0f172a; }
+.lcd-btn.go { background: #2563eb; border-color: #2563eb; color: #fff; }
+.lcd-btn.up { background: #16a34a; border-color: #16a34a; color: #fff; }
+.lcd-btn.down { background: #e11d48; border-color: #e11d48; color: #fff; }
+.lcd-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.lcd-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+.lcd-sep { width: 1px; height: 22px; background: #e2e8f0; margin: 0 4px; }
+.lcd-fb { border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.5; margin-top: 10px; }
+.lcd-fb.ok { background: #dcfce7; color: #14532d; }
+.lcd-fb.no { background: #ffe4e6; color: #881337; }
+.lcd-fb.hint { background: #eff6ff; color: #1e3a8a; }
+.lcd-note { font-size: 12px; color: #64748b; margin-top: 10px; }
+.lcd-steps { font-size: 12px; color: #64748b; margin-bottom: 4px; font-weight: 700; }
+
+@media (max-width: 960px) {
+  .lcd-top { padding: 10px 14px; }
+  .lcd-top h1 { font-size: 16px; }
+  .lcd-sub { display: none; }
+  .lcd-body { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px; }
+  .lcd-body > * { min-width: 0; }
+  /* Question first, so it stays in view while tapping the chart */
+  .lcd-panel { position: static; padding: 12px; }
+  .lcd-panel h2 { font-size: 16px; margin: 2px 0 4px; }
+  .lcd-panel p { font-size: 14px; margin-bottom: 6px; }
+  .lcd-panel .lcd-note { display: none; }
+  .lcd-tabs, .lcd-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px 10px; padding: 0 12px 2px; }
+  .lcd-tools { margin: 0 0 8px; padding: 0 0 2px; }
+  .lcd-tabs::-webkit-scrollbar, .lcd-tools::-webkit-scrollbar { display: none; }
+  .lcd-btn { flex: none; padding: 6px 11px; }
+  .lc { height: min(var(--lc-h, 520px), 64vh); }
+  .lc-legend { font-size: 11px; right: 58px; gap: 0 8px; }
+}
+
+/* A question answered on the chart (ChartTask) */
+.chart-task { margin: 6px 0 4px; text-align: left; }
+.chart-task + .checkpoint-options-grid, .checkpoint-section .chart-task { margin-bottom: 12px; }
+.chart-task-tools { margin-bottom: 8px; }
+.chart-task-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 10px; font: 600 14px/1.4 Nunito, system-ui, sans-serif; color: #334155; }
+.chart-task-pick .quiz-submit { margin: 0; }
+.chart-task-hint { color: #64748b; }
+.chart-task-miss { color: #be123c; }
+.nc-root .checkpoint-section.has-chart .checkpoint-container { max-width: 880px; }
+.lcf-note { display: flex; align-items: center; gap: 6px; font: 600 12px/1.4 Nunito, system-ui, sans-serif; color: #64748b; margin: 6px 2px 0; }
+.lcf-note.is-live { color: #1d4ed8; }
+.lcf-icon { display: inline-flex; font-size: 16px; }
+.chart-task-sel { display: inline-flex; align-items: center; gap: 6px; }
+.chart-task-nudge { width: 30px; height: 30px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font: 800 18px/1 Manrope, sans-serif; color: #0f172a; cursor: pointer; }
+.chart-task-nudge:active { transform: scale(0.95); }
+
+/* Zoom buttons (top right, left of the price scale) */
+.lc-zoom { position: absolute; bottom: 40px; right: 64px; z-index: 4; display: flex; gap: 4px; }
+.lc-zoom button {
+  min-width: 30px; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid #cbd5e1; background: rgba(255,255,255,.95);
+  font: 800 15px/1 Manrope, system-ui, sans-serif; color: #0f172a; cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.08);
+}
+.lc-zoom button:hover { border-color: #0f172a; }
+.lc-zoom button:active { transform: scale(0.96); }
+.lc-zoom .lc-zoom-fit { font-size: 12px; }
+
+/* Long legend: Open / High / Low / Close spelled out (Day 22) */
+.lc-long span { white-space: nowrap; }
+
+/* Arrow callouts that point at a part of the chart */
+.lc-callout { position: absolute; z-index: 4; pointer-events: none; display: flex; flex-direction: column; align-items: center; animation: lc-pop .5s ease-out both; }
+.lc-callout-text { background: #1d4ed8; color: #fff; font: 800 12px/1.3 Manrope, system-ui, sans-serif; padding: 5px 9px; border-radius: 8px; white-space: nowrap; box-shadow: 0 4px 10px rgba(29,78,216,.25); }
+.lc-callout-arrow { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid #1d4ed8; animation: lc-bob 1.2s ease-in-out infinite; }
+.lc-callout--volume { left: 30%; bottom: 62px; }
+.lc-callout--time { left: 42%; bottom: 30px; }
+.lc-callout--price { right: 66px; top: 45%; flex-direction: row; }
+.lc-callout--price .lc-callout-arrow { border: 7px solid transparent; border-left: 9px solid #1d4ed8; border-right: 0; }
+.lc-callout--legend { left: 12px; top: 74px; flex-direction: column-reverse; align-items: flex-start; }
+.lc-callout--legend .lc-callout-arrow { border-top: 0; border-bottom: 9px solid #1d4ed8; margin-left: 30px; }
+@keyframes lc-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+@keyframes lc-bob { 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .lc-callout, .lc-callout-arrow { animation: none; } }
+@media (max-width: 960px) { .lc-zoom { bottom: 40px; right: 58px; } .lc-callout--legend { top: 84px; } .lc-callout-text { font-size: 11px; } }

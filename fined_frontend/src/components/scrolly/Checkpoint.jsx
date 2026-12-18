@@ -28,6 +28,17 @@ import { getCardFinstars } from "../../utils/finstars";
 import { encodeLimit, encodeMulti, encodeOrder, encodeSort, isRightAnswer, quizBook, quizFormat, sortPlacements } from "./quizFormats";
 
 const OrderBook = lazy(() => import("./figures/OrderBook"));
+// WinterArc Days 22–24: questions answered on (or read off) the live chart
+const ChartTask = lazy(() => import("../livechart/ChartTask"));
+const chartLoading = <div className="quiz-book-loading">Loading the chart…</div>;
+
+function ChartPickAnswer(props) {
+  return (
+    <Suspense fallback={chartLoading}>
+      <ChartTask {...props} />
+    </Suspense>
+  );
+}
 const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
 const letter = (i) => String.fromCharCode(65 + i);
 
@@ -291,7 +302,7 @@ function challengeReward(c) {
 }
 
 
-const ANSWERS = { choice: ChoiceAnswer, multi: MultiAnswer, order: OrderAnswer, sort: SortAnswer, order_book: BookAnswer };
+const ANSWERS = { choice: ChoiceAnswer, multi: MultiAnswer, order: OrderAnswer, sort: SortAnswer, order_book: BookAnswer, chart_pick: ChartPickAnswer };
 
 export default function Checkpoint({ card, picked, onPick, challenge }) {
   const d = card.card_data || {};
@@ -303,7 +314,7 @@ export default function Checkpoint({ card, picked, onPick, challenge }) {
   const locked = waitSecs > 0;
 
   return (
-    <section className={`checkpoint-section checkpoint--${format}`} id={`checkpoint-${card.slug}`} data-part={card.slug}>
+    <section className={`checkpoint-section checkpoint--${format}${d.chart ? " has-chart" : ""}`} id={`checkpoint-${card.slug}`} data-part={card.slug}>
       <div className="checkpoint-container">
         <div className="checkpoint-badge">
           <span>{d.badge_label || "Quick check"}</span>
@@ -319,6 +330,11 @@ export default function Checkpoint({ card, picked, onPick, challenge }) {
             <span className="checkpoint-lock-time">{clock(waitSecs)}</span>
             Keep reading. This question opens when the timer ends.
           </p>
+        )}
+        {d.chart && format !== "chart_pick" && (
+          <Suspense fallback={chartLoading}>
+            <ChartTask d={d} readOnly />
+          </Suspense>
         )}
         <fieldset className={`checkpoint-fieldset${challenge?.busy ? " is-busy" : ""}${locked ? " is-locked" : ""}`} disabled={!!challenge?.busy || locked}>
           <Answer d={d} picked={answered ? picked : null} onPick={onPick} tried={challenge?.tried} pending={challenge?.busy ? challenge.pending : null} />
