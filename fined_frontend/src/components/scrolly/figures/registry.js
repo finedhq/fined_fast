@@ -53,6 +53,7 @@ import { WA16V2_CH1_CUP, WA16V2_CH2_MOAT, WA16V2_CH3_DEBT } from "./winterarcDay
 import { WA17V2_CH1_PNL, WA17V2_CH2_BALANCE, WA17V2_CH3_CASH } from "./winterarcDay17v2Figures";
 import { WA18V2_CH1_EPS, WA18V2_CH2_PE, WA18V2_CH3_TRAP } from "./winterarcDay18v2Figures";
 import { WA19V2_CH1_CLOCK, WA19V2_CH2_SIP, WA19V2_CH3_FAIR } from "./winterarcDay19v2Figures";
+import { WA20V2_CH1_CHAT, WA20V2_CH2_HERD, WA20V2_CH3_BIAS } from "./winterarcDay20v2Figures";
 import { WA14V2_CH1_GOLD, WA14V2_CH2_LOCKS, WA14V2_CH3_BATTLE } from "./winterarcDay14v2Figures";
 import { WA13V2_CH1_LEND, WA13V2_CH2_SEESAW, WA13V2_CH3_THREE } from "./winterarcDay13v2Figures";
 import { WA12V2_CH1_SIP, WA12V2_CH2_STARS, WA12V2_CH3_COPY } from "./winterarcDay12v2Figures";
@@ -710,6 +711,24 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./ReturnCards")),
     config: WA19V2_CH3_FAIR,
+  },
+  chat_wa20v2: {
+    label: "Panic: a group chat as the price drops, sold vs held over a month, the loss-aversion scale — WinterArc Day 20 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./GroupChat")),
+    config: WA20V2_CH1_CHAT,
+  },
+  herd_wa20v2: {
+    label: "FOMO and the herd: a meme stock's crowd, the crash, SEBI's 100 dots — WinterArc Day 20 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./HerdRun")),
+    config: WA20V2_CH2_HERD,
+  },
+  bias_wa20v2: {
+    label: "Your own brain: four bias cards, your rules card, bad days against your rules — WinterArc Day 20 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./BiasDeck")),
+    config: WA20V2_CH3_BIAS,
   },
   cup_wa16v2: {
     label: "What one cup earns: split ₹20, one outlet's month, the company's thin margin — WinterArc Day 16 v2 §1",

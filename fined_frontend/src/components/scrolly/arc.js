@@ -45,6 +45,7 @@ export const ARC_CHAPTERS = {
   wa17v2: { pnl: "wa-d17-ch1-pnl", balance: "wa-d17-ch2-balance", cash: "wa-d17-ch3-cash" },
   wa18v2: { eps: "wa-d18-ch1-eps", pe: "wa-d18-ch2-pe", trap: "wa-d18-ch3-trap" },
   wa19v2: { clock: "wa-d19-ch1-clock", sip: "wa-d19-ch2-sip", fair: "wa-d19-ch3-fair" },
+  wa20v2: { panic: "wa-d20-ch1-panic", herd: "wa-d20-ch2-herd", brain: "wa-d20-ch3-brain" },
   wa12: { sip: "wa-d12-ch1-sip", mgr: "wa-d12-ch2-pick-star" },
   wa13: { seesaw: "wa-d13-ch2-seesaw", lenders: "wa-d13-ch3-rate-rise" },
   wa14: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", battle: "wa-d14-ch3-card-battle" },
@@ -319,6 +320,17 @@ const STATS = {
       { label: "12-year double vs FD", value: call(ch.clock, "s1-1", "no") },
       { label: "SIP yearly rate", value: call(ch.sip, "s2-2", "fourteen") },
       { label: "Your ranking", value: fair.checked ? (fair.order?.join() === "sip,share,fd" ? "Spot on" : "Off") : "Not ranked" },
+    ];
+  },
+  wa20v2(steps) {
+    const ch = ARC_CHAPTERS.wa20v2;
+    const g = guessed(steps, ch.panic, "s1-1");
+    const herd = steps[ch.herd]?.herd || {};
+    const picks = steps[ch.brain]?.bias?.picks || [];
+    return [
+      { label: "First move", value: g ? (g === "check" ? "Checked first" : "Acted first") : "No guess" },
+      { label: "The rocket", value: herd.choice ? (herd.choice === "join" ? "Joined the crowd" : "Stayed out") : "Not chosen" },
+      { label: "Rules card", value: picks.length ? `${picks.length} rules written` : "Not written" },
     ];
   },
   wa16v2(steps) {

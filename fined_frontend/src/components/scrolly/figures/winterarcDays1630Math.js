@@ -85,3 +85,9 @@ export function sipXirr(amount, months, end) {
 }
 /** Real return (%) after inflation. */
 export const realReturn = (nominal, inflation) => ((1 + nominal / 100) / (1 + inflation / 100) - 1) * 100;
+
+// ── Day 20 · behaviour ──────────────────────────────────────────────
+/** Value of `shares` at each price. */
+export const holding = (shares, prices) => prices.map((p) => shares * p);
+/** Which of the reader's rules cover an event. */
+export const rulesFor = (picks, event) => picks.filter((p) => event.covers.includes(p));
