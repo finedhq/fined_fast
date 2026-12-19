@@ -91,3 +91,7 @@ export const realReturn = (nominal, inflation) => ((1 + nominal / 100) / (1 + in
 export const holding = (shares, prices) => prices.map((p) => shares * p);
 /** Which of the reader's rules cover an event. */
 export const rulesFor = (picks, event) => picks.filter((p) => event.covers.includes(p));
+
+// ── Day 21 · scams ──────────────────────────────────────────────────
+/** Monthly % compounded to a yearly %. */
+export const monthlyToYearly = (m, months = 12) => ((1 + m / 100) ** months - 1) * 100;

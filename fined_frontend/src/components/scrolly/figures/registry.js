@@ -54,6 +54,7 @@ import { WA17V2_CH1_PNL, WA17V2_CH2_BALANCE, WA17V2_CH3_CASH } from "./winterarc
 import { WA18V2_CH1_EPS, WA18V2_CH2_PE, WA18V2_CH3_TRAP } from "./winterarcDay18v2Figures";
 import { WA19V2_CH1_CLOCK, WA19V2_CH2_SIP, WA19V2_CH3_FAIR } from "./winterarcDay19v2Figures";
 import { WA20V2_CH1_CHAT, WA20V2_CH2_HERD, WA20V2_CH3_BIAS } from "./winterarcDay20v2Figures";
+import { WA21V2_CH1_PONZI, WA21V2_CH2_INBOX, WA21V2_CH3_VERIFY } from "./winterarcDay21v2Figures";
 import { WA14V2_CH1_GOLD, WA14V2_CH2_LOCKS, WA14V2_CH3_BATTLE } from "./winterarcDay14v2Figures";
 import { WA13V2_CH1_LEND, WA13V2_CH2_SEESAW, WA13V2_CH3_THREE } from "./winterarcDay13v2Figures";
 import { WA12V2_CH1_SIP, WA12V2_CH2_STARS, WA12V2_CH3_COPY } from "./winterarcDay12v2Figures";
@@ -729,6 +730,24 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./BiasDeck")),
     config: WA20V2_CH3_BIAS,
+  },
+  ponzi_wa21v2: {
+    label: "How a Ponzi runs: the tank's two pipes, six months of members, the tap slows — WinterArc Day 21 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./PonziTank")),
+    config: WA21V2_CH1_PONZI,
+  },
+  inbox_wa21v2: {
+    label: "Spot the flags: stamp six messages, the four tells, an edited screenshot — WinterArc Day 21 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./ScamInbox")),
+    config: WA21V2_CH2_INBOX,
+  },
+  verify_wa21v2: {
+    label: "Check before you pay: three gates for the mentor and the broker, report routes — WinterArc Day 21 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./VerifyDesk")),
+    config: WA21V2_CH3_VERIFY,
   },
   cup_wa16v2: {
     label: "What one cup earns: split ₹20, one outlet's month, the company's thin margin — WinterArc Day 16 v2 §1",
