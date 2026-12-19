@@ -171,3 +171,25 @@ describe("Day 19 v2 · returns", async () => {
     expect(Math.round(realReturn(7, 6))).toBe(1);
   });
 });
+
+describe("Day 20 v2 · behaviour", async () => {
+  const { WA20V2_CH1_CHAT: C, WA20V2_CH2_HERD: H, WA20V2_CH3_BIAS: B } = await import("./winterarcDay20v2Figures");
+  const { holding, rulesFor } = await import("./winterarcDays1630Math");
+  it("100 shares: ₹6,000 → ₹4,500 (−25%); held to ₹5,800", () => {
+    expect(C.shares * C.bought).toBe(6000);
+    expect(C.shares * C.low).toBe(4500);
+    expect((C.low - C.bought) / C.bought).toBe(-0.25);
+    expect(holding(C.shares, C.month).at(-1)).toBe(5800);
+    expect(C.month[0]).toBe(C.low);
+  });
+  it("Rocket Noodles rises to ₹180 and falls to ₹70; SEBI 87.7% ≈ 88 of 100", () => {
+    expect(H.rise.at(-1)).toBe(180);
+    expect(H.fall[0]).toBe(180);
+    expect(H.fall.at(-1)).toBe(70);
+    expect(Math.round(H.sebi.exact)).toBe(H.sebi.lost);
+  });
+  it("every event is covered by at least two rules; every rule helps somewhere", () => {
+    B.events.forEach((e) => expect(rulesFor(B.rules.map((r) => r.id), e).length).toBeGreaterThanOrEqual(2));
+    B.rules.forEach((r) => expect(B.events.some((e) => e.covers.includes(r.id))).toBe(true));
+  });
+});
