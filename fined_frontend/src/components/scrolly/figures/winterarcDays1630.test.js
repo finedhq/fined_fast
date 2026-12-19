@@ -193,3 +193,22 @@ describe("Day 20 v2 · behaviour", async () => {
     B.rules.forEach((r) => expect(B.events.some((e) => e.covers.includes(r.id))).toBe(true));
   });
 });
+
+describe("Day 21 v2 · scams", async () => {
+  const { WA21V2_CH1_PONZI: P, WA21V2_CH2_INBOX: I, WA21V2_CH3_VERIFY: V } = await import("./winterarcDay21v2Figures");
+  const { monthlyToYearly } = await import("./winterarcDays1630Math");
+  it("4% a month ≈ 60% a year; the last 16 joiners are the ones lost", () => {
+    expect(Math.round(monthlyToYearly(P.monthly))).toBe(60);
+    expect(P.members.at(-1) - P.members.at(-2)).toBe(16);
+  });
+  it("four scam messages, two routine; every tell is used", () => {
+    expect(I.messages.filter((m) => m.scam).length).toBe(4);
+    I.tells.forEach((t) => expect(I.messages.some((m) => m.tell === t.id)).toBe(true));
+  });
+  it("the mentor stops at gate 1, the broker passes all three with a @valid ID", () => {
+    expect(V.runners.mentor.passes).toBe(0);
+    expect(V.runners.broker.passes).toBe(V.gates.length);
+    expect(V.runners.broker.upi).toMatch(/\.brk@valid/);
+    expect(V.runners.mentor.upi).not.toMatch(/@valid/);
+  });
+});

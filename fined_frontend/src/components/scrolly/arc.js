@@ -46,6 +46,7 @@ export const ARC_CHAPTERS = {
   wa18v2: { eps: "wa-d18-ch1-eps", pe: "wa-d18-ch2-pe", trap: "wa-d18-ch3-trap" },
   wa19v2: { clock: "wa-d19-ch1-clock", sip: "wa-d19-ch2-sip", fair: "wa-d19-ch3-fair" },
   wa20v2: { panic: "wa-d20-ch1-panic", herd: "wa-d20-ch2-herd", brain: "wa-d20-ch3-brain" },
+  wa21v2: { ponzi: "wa-d21-ch1-ponzi", flags: "wa-d21-ch2-flags", check: "wa-d21-ch3-check" },
   wa12: { sip: "wa-d12-ch1-sip", mgr: "wa-d12-ch2-pick-star" },
   wa13: { seesaw: "wa-d13-ch2-seesaw", lenders: "wa-d13-ch3-rate-rise" },
   wa14: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", battle: "wa-d14-ch3-card-battle" },
@@ -331,6 +332,17 @@ const STATS = {
       { label: "First move", value: g ? (g === "check" ? "Checked first" : "Acted first") : "No guess" },
       { label: "The rocket", value: herd.choice ? (herd.choice === "join" ? "Joined the crowd" : "Stayed out") : "Not chosen" },
       { label: "Rules card", value: picks.length ? `${picks.length} rules written` : "Not written" },
+    ];
+  },
+  wa21v2(steps) {
+    const ch = ARC_CHAPTERS.wa21v2;
+    const g = guessed(steps, ch.ponzi, "s1-1");
+    const stamps = Object.values(steps[ch.flags]?.inbox?.stamps || {});
+    const v = steps[ch.check]?.verify || {};
+    return [
+      { label: "Where the 4% came from", value: g ? (g === "new" ? "Spotted it" : "Missed it") : "No guess" },
+      { label: "Inbox stamps", value: stamps.length ? `${stamps.filter((x) => x.right).length} of ${stamps.length} right` : "Not stamped" },
+      { label: "Gates run", value: v.ran && v.broker ? "Both" : v.ran || v.broker ? "One" : "None" },
     ];
   },
   wa16v2(steps) {

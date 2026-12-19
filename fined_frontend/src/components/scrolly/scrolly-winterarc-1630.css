@@ -319,3 +319,53 @@
   .nc-root .wk20-bias { min-height: 92px; padding: 8px; }
   .nc-root .wk20-rules { grid-template-columns: 1fr; }
 }
+
+/* ── Day 21 · scams ──────────────────────────────────────────────────── */
+.nc-root .wk21-pipe-t { font-size: 10px; font-weight: 800; fill: var(--ink-2); }
+.nc-root .wk21-closed { fill: #c92a2a; }
+.nc-root .wk21-closed-t { font-family: var(--font-display); font-size: 13px; font-weight: 800; letter-spacing: 0.12em; fill: #fff; }
+.nc-root .wk21-member { fill: #7048e8; }
+.nc-root .wk21-member.is-lost { fill: #fa5252; }
+.nc-root .wk21-inbox { max-width: 340px; display: flex; flex-direction: column; gap: 5px; }
+.nc-root .wk21-row { position: relative; display: flex; flex-direction: column; gap: 1px; min-height: 44px; padding: 6px 10px; border: 1.5px solid transparent; border-radius: 10px; background: #fff; text-align: left; font-family: inherit; cursor: pointer; overflow: hidden; }
+.nc-root .wk21-row.is-on { border-color: var(--purple); }
+.nc-root .wk21-row small { font-size: 0.62rem; font-weight: 800; color: #1971c2; }
+.nc-root .wk21-row span { font-size: 0.74rem; font-weight: 700; color: var(--ink); padding-right: 62px; }
+.nc-root .wk21-stamp { position: absolute; right: 8px; top: 50%; margin-top: -11px; padding: 2px 6px; border: 2px solid; border-radius: 5px; font-size: 0.62rem; letter-spacing: 0.06em; }
+.nc-root .wk21-stamp.is-red { color: #c92a2a; border-color: #c92a2a; background: #fff5f5; }
+.nc-root .wk21-stamp.is-ok { color: #2b8a3e; border-color: #2b8a3e; background: #ebfbee; }
+.nc-root .wk21-tells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.nc-root .wk21-tell { display: flex; flex-direction: column; gap: 3px; padding: 10px; border-radius: var(--radius-md); background: #f1f3f5; color: #adb5bd; }
+.nc-root .wk21-tell svg { font-size: 1.3rem; }
+.nc-root .wk21-tell strong { font-size: 0.82rem; color: var(--ink-3); }
+.nc-root .wk21-tell small { font-size: 0.7rem; font-weight: 700; }
+.nc-root .wk21-tell.is-on { background: #fff4e6; color: #e8590c; }
+.nc-root .wk21-tell.is-on strong { color: var(--ink); }
+.nc-root .wk21-tell.is-big { background: #ffe3e3; color: #c92a2a; box-shadow: inset 0 0 0 2px #fa5252; }
+.nc-root .wk21-shot { position: relative; display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 260px; margin: 0 auto; padding: 16px; border-radius: 16px; background: #1a1033; color: #fff; overflow: hidden; }
+.nc-root .wk21-shot small { font-size: 0.64rem; opacity: 0.6; }
+.nc-root .wk21-shot span { font-size: 0.8rem; font-weight: 700; }
+.nc-root .wk21-shot strong { font-family: var(--font-display); font-size: 1.8rem; color: #8ce99a; font-variant-numeric: tabular-nums; }
+.nc-root .wk21-pencil { position: absolute; left: 50%; top: 50%; font-size: 1.6rem; color: #ffd43b; }
+.nc-root .wk21-bar { fill: #adb5bd; }
+.nc-root .wk21-bar.is-shut { fill: #fa5252; }
+.nc-root .wk21-bar.is-pass { fill: #40c057; }
+.nc-root .wk21-no { color: #c92a2a; }
+.nc-root .wk21-yes { color: #2b8a3e; }
+.nc-root .wk21-token { stroke: #fff; stroke-width: 2.5; }
+.nc-root .wk21-token.is-mentor { fill: #e8590c; }
+.nc-root .wk21-token.is-broker { fill: #1971c2; }
+.nc-root .wk21-token-icon { color: #fff; }
+.nc-root .wk21-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.nc-root .wk21-route { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 88px; padding: 12px; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface); font-family: inherit; cursor: pointer; }
+.nc-root .wk21-route i { display: inline-flex; font-size: 1.8rem; color: #1971c2; }
+.nc-root .wk21-route strong { font-size: 0.86rem; color: var(--ink); }
+.nc-root .wk21-route.is-on { border-color: #1971c2; background: #e7f5ff; }
+.nc-root .wk21-when { padding: 10px 12px; border-radius: var(--radius-md); background: #fff; box-shadow: var(--shadow-sm); font-size: 0.84rem; font-weight: 700; color: var(--ink); line-height: 1.4; }
+
+@media (max-width: 600px) {
+  .nc-root .wk21-row span { font-size: 0.68rem; }
+  .nc-root .wk21-tell { padding: 8px; }
+}
+.nc-root .wk21-hows { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; font-size: 0.76rem; color: var(--ink-2); }
+.nc-root .wk21-hows strong { color: var(--ink); }
