@@ -85,6 +85,47 @@ def clear_cache():
     """Forget everything cached (tests; or after a bulk content change)."""
     with _cache_lock:
         _cache.clear()
+        _mine.clear()
+
+
+# --- What this server remembers about one person's day ------------------------
+# So a try at today's question costs one database trip (the write) instead of
+# two (read, then write). Opening a day reads the person's rows for it anyway;
+# they are kept here, with when the day was opened, and updated by each try.
+# Memory is only a guess: every write lands only if the row is still as
+# remembered (an update needs the same `tries`; a first try is an insert the
+# unique index refuses if a row exists). So a stale guess (another server
+# process, another tab) just fails the write, and the try reads afresh.
+# Only today's day is kept: an older day can have a reset spent on it, which
+# changes its points, so its tries always read.
+MINE_SECONDS = 15 * 60
+_mine: dict = {}  # (email, day) -> (expires, {"rows": {card_id: row|None}, "opened": datetime|None})
+
+
+def _remember_day(email: str, day: int, rows: dict, opened: Optional[datetime]):
+    with _cache_lock:
+        _mine[(email, day)] = (time.monotonic() + MINE_SECONDS, {"rows": dict(rows), "opened": opened})
+
+
+def _remember_row(email: str, day: int, card_id: str, row: Optional[dict]):
+    with _cache_lock:
+        hit = _mine.get((email, day))
+        if hit:
+            hit[1]["rows"][card_id] = row
+
+
+def _forget_row(email: str, day: int):
+    with _cache_lock:
+        _mine.pop((email, day), None)
+
+
+def _recall_day(email: str, day: int) -> Optional[dict]:
+    with _cache_lock:
+        hit = _mine.get((email, day))
+        if not hit or hit[0] <= time.monotonic():
+            _mine.pop((email, day), None)
+            return None
+        return hit[1]
 
 
 # --- Lookups ---------------------------------------------------------------
@@ -184,6 +225,14 @@ def _question_counts(module_ids: list) -> dict:
 
 def _my_answers(email: str) -> list:
     res = supabase.from_(ANSWERS).select("*").eq("email", email).execute()
+    return res.data or []
+
+
+def _my_marks(email: str) -> list:
+    """Only the points rows a try needs: when each day was opened, and the
+    resets spent (not every row this person has ever earned)."""
+    res = supabase.from_(POINTS).select("kind, day_no, ref, created_at").eq("email", email) \
+        .in_("kind", ["day_open", "reset_used"]).execute()
     return res.data or []
 
 
@@ -608,6 +657,8 @@ async def open_day(day: int, user: AuthUser = Depends(get_current_user)):
     # The reading clock starts at the first open of a day that is open
     # (an admin previewing a day before it opens starts nothing)
     opened_at = await asyncio.to_thread(_opened_at, email, day, now, extra) if _day_open(module, day, now) else None
+    if day == R.challenge_day(now) and _day_open(module, day, now):
+        _remember_day(email, day, {c["card_id"]: rows.get(c["card_id"]) for c in cards if R.is_quiz(c)}, opened_at)
     questions = {
         c["card_id"]: _question_state(rows.get(c["card_id"]), day, now, repaired, c.get("card_data"), opened_at)
         for c in cards if R.is_quiz(c)
@@ -895,8 +946,10 @@ async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depend
     """Mark one try at a question. A question finishes on a right answer or
     on its last try; only then are the answer key and explanation sent.
 
-    Kept to two database round trips so the answer shows quickly: this
-    person's points and their row for the question are read side by side,
+    Kept to as few database round trips as possible so the answer shows
+    quickly. On today's day, after the person opened it, the try is one
+    trip: their row is remembered (see _remember_day) and only written.
+    Otherwise their row and reading-clock marks are read side by side,
     then the try is written. Streak bonuses and extra resets are checked
     after the reply has gone (the hub checks them again on every visit)."""
     email = _email(user)
@@ -911,16 +964,22 @@ async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depend
     if not R.answer_fits(card.get("card_data") or {}, answer):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "That answer doesn't fit this question. Please try again.")
     right = quiz_is_right(card.get("card_data") or {}, answer)
-    points_rows, row = await asyncio.gather(
-        asyncio.to_thread(_my_points, email),
-        asyncio.to_thread(_get_row, email, card["card_id"]),
-    )
-    repaired = day in _repaired(points_rows)
-
     # Reading time: too early = refused, and no try is used up. Answering
     # without ever opening the day starts the clock now.
-    opened_at = await asyncio.to_thread(_opened_at, email, day, now, points_rows) \
-        if _day_open(module, day, now) and R.unlock_after_s(card.get("card_data")) else None
+    clock = _day_open(module, day, now) and R.unlock_after_s(card.get("card_data"))
+    today = day == R.challenge_day(now) and _day_open(module, day, now)
+    mem = _recall_day(email, day) if today else None
+    if mem is not None and card["card_id"] in mem["rows"] and (mem["opened"] or not clock):
+        # Remembered from opening the day: no read needed. Today's day can't
+        # have a reset spent on it yet (only missed days can).
+        row, repaired, opened_at = mem["rows"][card["card_id"]], False, mem["opened"] if clock else None
+    else:
+        marks, row = await asyncio.gather(
+            asyncio.to_thread(_my_marks, email),
+            asyncio.to_thread(_get_row, email, card["card_id"]),
+        )
+        repaired = day in _repaired(marks)
+        opened_at = await asyncio.to_thread(_opened_at, email, day, now, marks) if clock else None
     wait = R.seconds_until_unlock(card.get("card_data") or {}, opened_at, now)
     if wait and not (row and row.get("finished")):
         raise HTTPException(425, f"Keep reading: this question opens in {wait} seconds.")
@@ -929,6 +988,7 @@ async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depend
     # else changed the row since it was read; otherwise read again.
     for attempt in range(4):
         if attempt:
+            _forget_row(email, day)  # memory was stale: read from now on
             row = await asyncio.to_thread(_get_row, email, card["card_id"])
         if row and row.get("finished"):
             raise HTTPException(status.HTTP_409_CONFLICT, "This question is already finished.")
@@ -967,6 +1027,8 @@ async def answer_question(day: int, body: AnswerRequest, user: AuthUser = Depend
         if not (res and res.data):
             continue  # someone else's try landed first
         saved = res.data[0]
+        if today:
+            _remember_row(email, day, card["card_id"], saved)
         out = {"right": right, **_question_state(saved, day, now, repaired)}
         if finished:
             out["card_data"] = card.get("card_data")

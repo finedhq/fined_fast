@@ -55,6 +55,9 @@ import { WA18V2_CH1_EPS, WA18V2_CH2_PE, WA18V2_CH3_TRAP } from "./winterarcDay18
 import { WA19V2_CH1_CLOCK, WA19V2_CH2_SIP, WA19V2_CH3_FAIR } from "./winterarcDay19v2Figures";
 import { WA20V2_CH1_CHAT, WA20V2_CH2_HERD, WA20V2_CH3_BIAS } from "./winterarcDay20v2Figures";
 import { WA21V2_CH1_PONZI, WA21V2_CH2_INBOX, WA21V2_CH3_VERIFY } from "./winterarcDay21v2Figures";
+import { WA22V2_CH1_LENS } from "./winterarcDay22v2Figures";
+import { WA22V3_CH0_INTRO, WA22V3_CH2_LIVE, WA22V3_CH3_LIVE, WA23V3_CH2_WEEK, WA23V3_CH3_TREND, WA24V3_CH1_LEVELS, WA24V3_CH2_AVERAGE, WA24V3_CH3_PLAN } from "./liveChartConfigs";
+import { WA23V2_CH1_CANDLE } from "./winterarcDay23v2Figures";
 import { WA14V2_CH1_GOLD, WA14V2_CH2_LOCKS, WA14V2_CH3_BATTLE } from "./winterarcDay14v2Figures";
 import { WA13V2_CH1_LEND, WA13V2_CH2_SEESAW, WA13V2_CH3_THREE } from "./winterarcDay13v2Figures";
 import { WA12V2_CH1_SIP, WA12V2_CH2_STARS, WA12V2_CH3_COPY } from "./winterarcDay12v2Figures";
@@ -748,6 +751,66 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./VerifyDesk")),
     config: WA21V2_CH3_VERIFY,
+  },
+  lens_wa22v2: {
+    label: "Two ways to look: flip between the business and the chart, sort six questions, who leans on what — WinterArc Day 22 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./TwoLenses")),
+    config: WA22V2_CH1_LENS,
+  },
+  live0_wa22v3: {
+    label: "What is technical analysis: every price is a deal, three questions a chart answers, why shapes might repeat, on the live chart — WinterArc Day 22 §1",
+    steps: 3,
+    component: lazy(() => import("./LiveChartFigure")),
+    config: WA22V3_CH0_INTRO,
+  },
+  live_wa22v3: {
+    label: "Your first chart: a live Kulhad chart with arrows for price, time, the day's four prices and volume, then drag, zoom and tap it — WinterArc Day 22 §2",
+    steps: 4,
+    component: lazy(() => import("./LiveChartFigure")),
+    config: WA22V3_CH2_LIVE,
+  },
+  live3_wa22v3: {
+    label: "What charts can and can't do: the chart traders plan from, a mystery coin-flip chart, a one-day fall — WinterArc Day 22 §3",
+    steps: 3,
+    component: lazy(() => import("./LiveChartFigure")),
+    config: WA22V3_CH3_LIVE,
+  },
+  candle_wa23v2: {
+    label: "One candle: a day ticks into a live candle, colour it after the guess, set your own close — WinterArc Day 23 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./CandleBuilder")),
+    config: WA23V2_CH1_CANDLE,
+  },
+  live_wa23v3: {
+    label: "A few weeks of candles: tap any candle, the long upper wick, long bodies and a thin body, on the live chart — WinterArc Day 23 §2",
+    steps: 3,
+    component: lazy(() => import("./LiveChartFigure")),
+    config: WA23V3_CH2_WEEK,
+  },
+  live3_wa23v3: {
+    label: "Trends on the live chart: weekly climb, a sideways stretch between two prices, six weeks of fall then zoom out — WinterArc Day 23 §3",
+    steps: 3,
+    component: lazy(() => import("./LiveChartFigure")),
+    config: WA23V3_CH3_TREND,
+  },
+  live_wa24v3: {
+    label: "Support and resistance on the live chart: find the turns, three touches each, a breakout on heavy volume — WinterArc Day 24 §1",
+    steps: 3,
+    component: lazy(() => import("./LiveChartFigure")),
+    config: WA24V3_CH1_LEVELS,
+  },
+  live2_wa24v3: {
+    label: "The 20-day moving average on the live chart: what it is, price above and below it, how it lags — WinterArc Day 24 §2",
+    steps: 3,
+    component: lazy(() => import("./LiveChartFigure")),
+    config: WA24V3_CH2_AVERAGE,
+  },
+  live3_wa24v3: {
+    label: "RSI and a practice trade plan (buy, stop-loss, target) on the live chart, then a guess at the August peak — WinterArc Day 24 §3",
+    steps: 3,
+    component: lazy(() => import("./LiveChartFigure")),
+    config: WA24V3_CH3_PLAN,
   },
   cup_wa16v2: {
     label: "What one cup earns: split ₹20, one outlet's month, the company's thin margin — WinterArc Day 16 v2 §1",
