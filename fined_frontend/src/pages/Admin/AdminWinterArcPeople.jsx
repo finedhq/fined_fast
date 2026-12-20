@@ -6,6 +6,8 @@
 // `?id=` opens a person directly (links from the referral checks).
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useAuth0 } from "@auth0/auth0-react";
+import { ADMIN_ONLY, isOutreachUser } from "../../services/auth";
 import { PARTNERS, WINTERARC as W, partnerOf } from "../WinterArc/winterarcConfig";
 import { drawWinnerCard } from "../WinterArc/winnerCard";
 import {
@@ -67,6 +69,10 @@ function DayStrip({ done, missed }) {
 export function Person({ id, onChanged }) {
   const [p, setP] = useState(null);
   const [notice, setNotice] = useState(null);
+  const { user } = useAuth0();
+  // Outreach can look but not change anything: every action says so before any prompt
+  const locked = isOutreachUser(user);
+  const guard = (fn) => (...args) => (locked ? setNotice({ ok: false, message: ADMIN_ONLY }) : fn(...args));
 
   const load = useCallback(() => getPerson(id).then(setP).catch((e) => setNotice({ ok: false, message: e.message })), [id]);
   useEffect(() => {
@@ -85,43 +91,43 @@ export function Person({ id, onChanged }) {
     }
   };
 
-  const grant = () => {
+  const grant = guard(() => {
     const raw = window.prompt("Points to add (use a minus sign to take points back, e.g. -10):");
     const points = Number(raw);
     if (!raw || !Number.isInteger(points) || points === 0) return;
     const reason = window.prompt("Reason (kept with the points, at least 3 characters):");
     if (!reason || reason.trim().length < 3) return;
     run(() => grantPoints(id, points, reason), points > 0 ? `Added ${points} points.` : `Took back ${-points} points.`);
-  };
-  const gift = () => {
+  });
+  const gift = guard(() => {
     const reason = window.prompt("Why gift a reset?");
     if (!reason || reason.trim().length < 3) return;
     run(() => giftReset(id, reason), "Reset gifted.");
-  };
-  const dq = () => {
+  });
+  const dq = guard(() => {
     const reason = window.prompt("Why disqualify? They'll be removed from every leaderboard and the referral contest, and can't open the challenge.");
     if (!reason || reason.trim().length < 3) return;
     run(() => disqualifyPerson(id, reason), "Disqualified.");
-  };
-  const tell = async () => {
+  });
+  const tell = guard(async () => {
     try {
       const res = await tellWinners([id], "");
       if (res) setNotice(res);
     } catch (e) {
       setNotice({ ok: false, message: e.message });
     }
-  };
-  const reinstate = () => {
+  });
+  const reinstate = guard(() => {
     if (!window.confirm("Reinstate this person?")) return;
     run(() => reinstatePerson(id), "Reinstated.");
-  };
-  const togglePartner = (club, on) => {
+  });
+  const togglePartner = guard((club, on) => {
     const ask = on
       ? `Mark as a ${club.name} community member? Only do this if they're on ${club.list} member list.`
       : `Take away ${club.name} membership? Their "how did you hear" answer becomes "other".`;
     if (!window.confirm(ask)) return;
     run(() => markEcp(id, on, club.key), on ? `Marked as ${club.name}.` : `No longer ${club.name}.`);
-  };
+  });
 
   if (!p) return notice ? <Notice kind="bad">{notice.message}</Notice> : <p className="adm-empty">Loading…</p>;
   const person = p.person;
