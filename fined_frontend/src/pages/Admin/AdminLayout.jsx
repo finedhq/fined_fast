@@ -2,7 +2,9 @@
 // left (a "Menu" button on phones) and the page on the right. Plain on
 // purpose. Styles in admin-ui.css (.adm-shell, .adm-side).
 import { Suspense, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useAuth0 } from "@auth0/auth0-react";
+import { isOutreachUser, OUTREACH_HOME } from "../../services/auth";
 import "./admin-ui.css";
 
 const ADMIN_NAV = [
@@ -57,12 +59,19 @@ export default function AdminLayout() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { user } = useAuth0();
+  // Outreach people get the call list only (the backend refuses them everything else)
+  const outreach = isOutreachUser(user);
+  if (outreach && !pathname.startsWith(OUTREACH_HOME)) return <Navigate to={OUTREACH_HOME} replace />;
+  const nav = outreach
+    ? [{ title: null, links: [{ to: OUTREACH_HOME, label: "Call list" }] }]
+    : ADMIN_NAV;
 
   return (
     <div className="adm-shell">
       <aside className="adm-side" aria-label="Admin">
         <div className="adm-side-top">
-          <Link to="/admin" className="adm-side-brand" onClick={close}>FinEd admin</Link>
+          <Link to={outreach ? OUTREACH_HOME : "/admin"} className="adm-side-brand" onClick={close}>{outreach ? "FinEd outreach" : "FinEd admin"}</Link>
           <button
             type="button"
             className="adm-side-toggle"
@@ -74,7 +83,7 @@ export default function AdminLayout() {
           </button>
         </div>
         <nav id="adm-side-nav" className={open ? "adm-side-nav is-open" : "adm-side-nav"}>
-          {ADMIN_NAV.map((g, i) => (
+          {nav.map((g, i) => (
             <div key={g.title || i} className="adm-side-group">
               {g.title && <p className="adm-side-title">{g.title}</p>}
               {g.links.map((l) => (
