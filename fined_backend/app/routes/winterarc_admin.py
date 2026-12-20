@@ -344,7 +344,7 @@ async def coin_board(user: AuthUser = Depends(require_admin)):
 # --- People -----------------------------------------------------------------
 
 @router.get("/people")
-async def search_people(q: str = "", user: AuthUser = Depends(require_admin)):
+async def search_people(q: str = "", user: AuthUser = Depends(require_outreach)):
     term = re.sub(r"[^A-Za-z0-9@._+\- ]", "", q).strip()[:60]
     if len(term) < 2:
         return {"people": []}
@@ -356,7 +356,7 @@ async def search_people(q: str = "", user: AuthUser = Depends(require_admin)):
 
 
 @router.get("/people/{person_id}")
-async def person_detail(person_id: str, user: AuthUser = Depends(require_admin)):
+async def person_detail(person_id: str, user: AuthUser = Depends(require_outreach)):
     person = await asyncio.to_thread(_person, person_id)
     email = person["email"].lower()
     now = days_api._now()

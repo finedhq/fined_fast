@@ -2,9 +2,9 @@
 // left (a "Menu" button on phones) and the page on the right. Plain on
 // purpose. Styles in admin-ui.css (.adm-shell, .adm-side).
 import { Suspense, useState } from "react";
-import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
-import { isOutreachUser, OUTREACH_HOME } from "../../services/auth";
+import { ADMIN_ONLY, isOutreachUser, OUTREACH_HOME, OUTREACH_PAGES } from "../../services/auth";
 import "./admin-ui.css";
 
 const ADMIN_NAV = [
@@ -60,12 +60,11 @@ export default function AdminLayout() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const { user } = useAuth0();
-  // Outreach people get the call list only (the backend refuses them everything else)
+  // Outreach people see every tab but may open only the call list and player
+  // details; anything else shows "Admin access required" (the backend refuses it too)
   const outreach = isOutreachUser(user);
-  if (outreach && !pathname.startsWith(OUTREACH_HOME)) return <Navigate to={OUTREACH_HOME} replace />;
-  const nav = outreach
-    ? [{ title: null, links: [{ to: OUTREACH_HOME, label: "Call list" }] }]
-    : ADMIN_NAV;
+  const blocked = outreach && !OUTREACH_PAGES.some((p) => pathname.startsWith(p));
+  const nav = ADMIN_NAV;
 
   return (
     <div className="adm-shell">
@@ -100,7 +99,14 @@ export default function AdminLayout() {
       </aside>
       <div className="adm-shell-main">
         <Suspense fallback={<p className="adm-shell-loading">Loading…</p>}>
-          <Outlet />
+          {blocked ? (
+            <div className="adm-card" role="alert" style={{ margin: 24 }}>
+              <h2>{ADMIN_ONLY}</h2>
+              <p className="adm-note">Your account can use the call list and player details only.</p>
+            </div>
+          ) : (
+            <Outlet />
+          )}
         </Suspense>
       </div>
     </div>
