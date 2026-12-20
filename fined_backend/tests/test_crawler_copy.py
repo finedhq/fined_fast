@@ -120,7 +120,6 @@ def test_crawler_copy_is_still_on_the_page(name, files, lines, python_file):
 
 def test_author_titles_match_the_frontend():
     source = (FRONTEND / "lib" / "authorTitles.js").read_text(encoding="utf-8")
-    for slug, title in cp.AUTHOR_TITLES.items():
-        assert title in source and slug in source, f"{slug}: update AUTHOR_TITLES in crawler_pages.py"
+    assert f'"{cp.DEFAULT_AUTHOR_TITLE}"' in source, "update DEFAULT_AUTHOR_TITLE in crawler_pages.py"
     for slug in cp.FOUNDER_SLUGS:
         assert f'"{slug}"' in source, f"{slug}: update FOUNDER_SLUGS in crawler_pages.py"

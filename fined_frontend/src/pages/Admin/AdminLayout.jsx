@@ -21,6 +21,7 @@ const ADMIN_NAV = [
       { to: "/admin/courses", label: "Courses" },
       { to: "/admin/funnel", label: "Course funnel" },
       { to: "/admin/articles", label: "Articles" },
+      { to: "/admin/authors", label: "Authors" },
       { to: "/admin/newsletters", label: "Newsletter" },
       { to: "/admin/sources", label: "Content sources" },
     ],

@@ -6,12 +6,11 @@
 # change it here too: tests/test_crawler_copy.py fails until both match.
 
 from app.services.crawler_pages import (
-    AUTHOR_TITLES,
-    DEFAULT_AUTHOR_TITLE,
     FOUNDER_SLUGS,
     SITE,
     _safe_href,
     author_blurb,
+    author_title,
     esc,
 )
 
@@ -128,7 +127,7 @@ def about_page_body(authors: list) -> str:
     if experts:
         parts.append(f"<section><h2>The experts behind FinEd</h2><p>{esc(ABOUT_EXPERTS_SUB)}</p><ul>")
         for a in experts:
-            title = AUTHOR_TITLES.get(a["slug"], DEFAULT_AUTHOR_TITLE)
+            title = author_title(a)
             blurb = author_blurb(a, title)
             parts.append(
                 f"<li><h3>{_link('/authors/' + a['slug'], a['name'])}</h3><p>{esc(title)}</p>"
