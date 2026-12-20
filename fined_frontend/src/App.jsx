@@ -129,7 +129,7 @@ function App() {
                   <Route path="authors/:slug/:articleSlug" element={<AuthorPage />} />
 
                   {/* Admin: one layout (sidebar) around every admin page; AdminGuard once */}
-                  <Route path="admin" element={<AdminGuard><AdminLayout /></AdminGuard>}>
+                  <Route path="admin" element={<AdminGuard allowOutreach><AdminLayout /></AdminGuard>}>
                     <Route path="cards/add" element={<AddCardForm />} />
                     <Route path="courses/add" element={<AddCourseForm />} />
                     <Route path="courses" element={<AdminCourseList />} />
