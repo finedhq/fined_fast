@@ -405,6 +405,15 @@ export function fetchAuthors() {
   return request("/authors/");
 }
 
+// Admin: change an author's job title ("" clears it back to the default).
+export function editAuthorTitle(authorId, title) {
+  return request(`/authors/${authorId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title }),
+  });
+}
+
 export async function fetchAuthorDetails(slug, { limit = 12, offset = 0 } = {}) {
   const cacheKey = `author-${slug}-${limit}-${offset}`;
   if (authorProfileCache.has(cacheKey)) {

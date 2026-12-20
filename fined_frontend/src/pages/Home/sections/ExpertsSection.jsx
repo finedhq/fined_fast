@@ -6,7 +6,7 @@
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { PiArrowUpRightBold, PiLinkedinLogoFill } from "react-icons/pi";
-import { AUTHOR_TITLES, DEFAULT_AUTHOR_TITLE, FOUNDER_SLUGS, authorBlurb } from "../../../lib/authorTitles";
+import { FOUNDER_SLUGS, authorBlurb, authorTitle } from "../../../lib/authorTitles";
 import "./ExpertsSection.css";
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -42,7 +42,7 @@ export default function ExpertsSection({ authors }) {
           viewport={{ once: true, amount: 0.2 }}
         >
           {experts.map((a, i) => {
-            const title = AUTHOR_TITLES[a.slug] || DEFAULT_AUTHOR_TITLE;
+            const title = authorTitle(a);
             const text = authorBlurb(a, title);
             return (
               <motion.li

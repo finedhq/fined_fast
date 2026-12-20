@@ -4,16 +4,13 @@
 // The two co-founders: shown in their own section, never among the experts.
 export const FOUNDER_SLUGS = new Set(["anish-pujari", "shravan-mutha"]);
 
-// Titles as written for the old landing page's authors strip.
-export const AUTHOR_TITLES = {
-  "shishir-bhartia": "Directional Strategy Consultant, Ex Head Times Group Alliances and Brand Capital West",
-  "deepan-datta": "Investment Writer",
-  "dharsana-gandhi-r": "Finance Professional",
-  madhvendra: "Finance Writer",
-  "puja-tayal": "Financial Writer & Equity Analyst",
-};
-
 export const DEFAULT_AUTHOR_TITLE = "Writer at FinEd";
+
+// An author's job title: set by the admin at /admin/authors (authors.title,
+// migration 035), or the default when it's empty.
+export function authorTitle(author) {
+  return (author?.title || "").trim() || DEFAULT_AUTHOR_TITLE;
+}
 
 const clean = (s) => (s || "").replace(/\s+/g, " ").trim();
 const letters = (s) => clean(s).replace(/[^a-z]/gi, "").toLowerCase();
