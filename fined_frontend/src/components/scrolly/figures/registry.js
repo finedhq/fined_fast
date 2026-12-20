@@ -52,6 +52,9 @@ import { WA15V2_CH1_RACE, WA15V2_CH2_SHEET, WA15V2_CH3_RIDE } from "./winterarcD
 import { WA16V2_CH1_CUP, WA16V2_CH2_MOAT, WA16V2_CH3_DEBT } from "./winterarcDay16v2Figures";
 import { WA17V2_CH1_PNL, WA17V2_CH2_BALANCE, WA17V2_CH3_CASH } from "./winterarcDay17v2Figures";
 import { WA18V2_CH1_EPS, WA18V2_CH2_PE, WA18V2_CH3_TRAP } from "./winterarcDay18v2Figures";
+import { WA19V2_CH1_CLOCK, WA19V2_CH2_SIP, WA19V2_CH3_FAIR } from "./winterarcDay19v2Figures";
+import { WA20V2_CH1_CHAT, WA20V2_CH2_HERD, WA20V2_CH3_BIAS } from "./winterarcDay20v2Figures";
+import { WA21V2_CH1_PONZI, WA21V2_CH2_INBOX, WA21V2_CH3_VERIFY } from "./winterarcDay21v2Figures";
 import { WA22V2_CH1_LENS } from "./winterarcDay22v2Figures";
 import { WA22V3_CH0_INTRO, WA22V3_CH2_LIVE, WA22V3_CH3_LIVE, WA23V3_CH2_WEEK, WA23V3_CH3_TREND, WA24V3_CH1_LEVELS, WA24V3_CH2_AVERAGE, WA24V3_CH3_PLAN } from "./liveChartConfigs";
 import { WA23V2_CH1_CANDLE } from "./winterarcDay23v2Figures";
@@ -694,6 +697,60 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./TrapCards")),
     config: WA18V2_CH3_TRAP,
+  },
+  clock_wa19v2: {
+    label: "How long did it take: the doubling clock, the rule of 72, total vs per year — WinterArc Day 19 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./DoublingClock")),
+    config: WA19V2_CH1_CLOCK,
+  },
+  xirr_wa19v2: {
+    label: "The SIP puzzle: twelve payments and their waits, XIRR after the guess, monthly vs all on day 1 — WinterArc Day 19 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./SipCoins")),
+    config: WA19V2_CH2_SIP,
+  },
+  score_wa19v2: {
+    label: "A fair comparison: three scorecards, take away inflation, rank them yourself — WinterArc Day 19 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./ReturnCards")),
+    config: WA19V2_CH3_FAIR,
+  },
+  chat_wa20v2: {
+    label: "Panic: a group chat as the price drops, sold vs held over a month, the loss-aversion scale — WinterArc Day 20 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./GroupChat")),
+    config: WA20V2_CH1_CHAT,
+  },
+  herd_wa20v2: {
+    label: "FOMO and the herd: a meme stock's crowd, the crash, SEBI's 100 dots — WinterArc Day 20 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./HerdRun")),
+    config: WA20V2_CH2_HERD,
+  },
+  bias_wa20v2: {
+    label: "Your own brain: four bias cards, your rules card, bad days against your rules — WinterArc Day 20 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./BiasDeck")),
+    config: WA20V2_CH3_BIAS,
+  },
+  ponzi_wa21v2: {
+    label: "How a Ponzi runs: the tank's two pipes, six months of members, the tap slows — WinterArc Day 21 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./PonziTank")),
+    config: WA21V2_CH1_PONZI,
+  },
+  inbox_wa21v2: {
+    label: "Spot the flags: stamp six messages, the four tells, an edited screenshot — WinterArc Day 21 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./ScamInbox")),
+    config: WA21V2_CH2_INBOX,
+  },
+  verify_wa21v2: {
+    label: "Check before you pay: three gates for the mentor and the broker, report routes — WinterArc Day 21 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./VerifyDesk")),
+    config: WA21V2_CH3_VERIFY,
   },
   lens_wa22v2: {
     label: "Two ways to look: flip between the business and the chart, sort six questions, who leans on what — WinterArc Day 22 v2 §1",

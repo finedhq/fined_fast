@@ -404,7 +404,7 @@ class NextModuleTeaser(BaseModel):
 # WinterArc Days 5–7: the day's collectible "Arc card" on the completion
 # screen, filled from the reader's own games on the page (frontend arc.js).
 class ArcCard(BaseModel):
-    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa9v2", "wa10", "wa10v2", "wa11", "wa11v2", "wa12v2", "wa13v2", "wa14v2", "wa15v2", "wa16v2", "wa17v2", "wa18v2", "wa22v3", "wa23v2", "wa24v3", "wa12", "wa13", "wa14", "wa15"]
+    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa9v2", "wa10", "wa10v2", "wa11", "wa11v2", "wa12v2", "wa13v2", "wa14v2", "wa15v2", "wa16v2", "wa17v2", "wa18v2", "wa19v2", "wa20v2", "wa21v2", "wa22v3", "wa23v2", "wa24v3", "wa12", "wa13", "wa14", "wa15"]
     label: str = Field(max_length=40)
 
 class CompletionCardData(BaseModel):
@@ -484,6 +484,9 @@ FigureKind = Literal[
     "cup_wa16v2", "moat_wa16v2", "debt_wa16v2",  # WinterArc Day 16 v2
     "pnl_wa17v2", "balance_wa17v2", "cash_wa17v2",  # WinterArc Day 17 v2
     "eps_wa18v2", "pe_wa18v2", "trap_wa18v2",  # WinterArc Day 18 v2
+    "clock_wa19v2", "xirr_wa19v2", "score_wa19v2",  # WinterArc Day 19 v2
+    "chat_wa20v2", "herd_wa20v2", "bias_wa20v2",  # WinterArc Day 20 v2
+    "ponzi_wa21v2", "inbox_wa21v2", "verify_wa21v2",  # WinterArc Day 21 v2
     "lens_wa22v2",  # WinterArc Day 22 §2 (Two ways to look)
     "live0_wa22v3", "live_wa22v3", "live3_wa22v3", "live_wa23v3", "live3_wa23v3", "live_wa24v3", "live2_wa24v3", "live3_wa24v3",  # WinterArc Days 22–24: the live chart (LiveChartFigure)
     "candle_wa23v2",  # WinterArc Day 23 §1 (CandleBuilder)
@@ -598,6 +601,15 @@ FIGURE_STEP_COUNTS = {
     "eps_wa18v2": 3,
     "pe_wa18v2": 3,
     "trap_wa18v2": 3,
+    "clock_wa19v2": 3,
+    "xirr_wa19v2": 3,
+    "score_wa19v2": 3,
+    "chat_wa20v2": 3,
+    "herd_wa20v2": 3,
+    "bias_wa20v2": 3,
+    "ponzi_wa21v2": 3,
+    "inbox_wa21v2": 3,
+    "verify_wa21v2": 3,
     "lens_wa22v2": 3,
     "live0_wa22v3": 3,
     "live_wa22v3": 4,

@@ -143,3 +143,72 @@ describe("Day 18 v2 · EPS and P/E", async () => {
     expect(120 / 6).toBe(20);
   });
 });
+
+describe("Day 19 v2 · returns", async () => {
+  const { WA19V2_CH1_CLOCK: K, WA19V2_CH2_SIP: S, WA19V2_CH3_FAIR: F } = await import("./winterarcDay19v2Figures");
+  const { cagr, ruleOf72, sipXirr, realReturn } = await import("./winterarcDays1630Math");
+  it("doubling in 2 / 6 / 12 years ≈ 41.4 / 12.2 / 5.9% a year", () => {
+    expect(K.spans.map((n) => Number(cagr(K.start, K.end, n).toFixed(1)))).toEqual([41.4, 12.2, 5.9]);
+  });
+  it("rule of 72: 6 / 9 / 12% → 12 / 8 / 6 years; FD 7% × 6 years ≈ +50%", () => {
+    expect(K.rates.map(ruleOf72)).toEqual([12, 8, 6]);
+    expect(Math.round((1.07 ** 6 - 1) * 100)).toBe(50);
+  });
+  it("SIP ₹2,000 × 12 → ₹25,800: +7.5% total, ≈14.1% XIRR; Question 4 ≈ 9.4%", () => {
+    expect(((S.end - 24000) / 24000) * 100).toBe(7.5);
+    expect(sipXirr(S.amount, S.months, S.end)).toBeCloseTo(14.13, 1);
+    expect(sipXirr(1000, 12, 12600)).toBeCloseTo(9.36, 1);
+  });
+  it("scorecards: FD ≈ 7.0%, share 12.2%, SIP 14.1%; real at 6% ≈ 0.9 / 5.9 / 7.6%", () => {
+    const fd = cagr(100000, 140000, 5);
+    expect(fd).toBeCloseTo(6.96, 1);
+    expect([fd, 12.246, 14.13].map((r) => Number(realReturn(r, F.inflation).toFixed(1)))).toEqual([0.9, 5.9, 7.7]);
+  });
+  it("Question 3 order P, R, S, Q; Question 8 ≈ 1%", () => {
+    const q = { p: cagr(1, 2, 6), r: cagr(1, 1.21, 2), s: 8, q: cagr(1, 1.5, 10) };
+    expect(Object.keys(q).sort((a, b) => q[b] - q[a])).toEqual(["p", "r", "s", "q"]);
+    expect(q.r).toBeCloseTo(10);
+    expect(Math.round(realReturn(7, 6))).toBe(1);
+  });
+});
+
+describe("Day 20 v2 · behaviour", async () => {
+  const { WA20V2_CH1_CHAT: C, WA20V2_CH2_HERD: H, WA20V2_CH3_BIAS: B } = await import("./winterarcDay20v2Figures");
+  const { holding, rulesFor } = await import("./winterarcDays1630Math");
+  it("100 shares: ₹6,000 → ₹4,500 (−25%); held to ₹5,800", () => {
+    expect(C.shares * C.bought).toBe(6000);
+    expect(C.shares * C.low).toBe(4500);
+    expect((C.low - C.bought) / C.bought).toBe(-0.25);
+    expect(holding(C.shares, C.month).at(-1)).toBe(5800);
+    expect(C.month[0]).toBe(C.low);
+  });
+  it("Rocket Noodles rises to ₹180 and falls to ₹70; SEBI 87.7% ≈ 88 of 100", () => {
+    expect(H.rise.at(-1)).toBe(180);
+    expect(H.fall[0]).toBe(180);
+    expect(H.fall.at(-1)).toBe(70);
+    expect(Math.round(H.sebi.exact)).toBe(H.sebi.lost);
+  });
+  it("every event is covered by at least two rules; every rule helps somewhere", () => {
+    B.events.forEach((e) => expect(rulesFor(B.rules.map((r) => r.id), e).length).toBeGreaterThanOrEqual(2));
+    B.rules.forEach((r) => expect(B.events.some((e) => e.covers.includes(r.id))).toBe(true));
+  });
+});
+
+describe("Day 21 v2 · scams", async () => {
+  const { WA21V2_CH1_PONZI: P, WA21V2_CH2_INBOX: I, WA21V2_CH3_VERIFY: V } = await import("./winterarcDay21v2Figures");
+  const { monthlyToYearly } = await import("./winterarcDays1630Math");
+  it("4% a month ≈ 60% a year; the last 16 joiners are the ones lost", () => {
+    expect(Math.round(monthlyToYearly(P.monthly))).toBe(60);
+    expect(P.members.at(-1) - P.members.at(-2)).toBe(16);
+  });
+  it("four scam messages, two routine; every tell is used", () => {
+    expect(I.messages.filter((m) => m.scam).length).toBe(4);
+    I.tells.forEach((t) => expect(I.messages.some((m) => m.tell === t.id)).toBe(true));
+  });
+  it("the mentor stops at gate 1, the broker passes all three with a @valid ID", () => {
+    expect(V.runners.mentor.passes).toBe(0);
+    expect(V.runners.broker.passes).toBe(V.gates.length);
+    expect(V.runners.broker.upi).toMatch(/\.brk@valid/);
+    expect(V.runners.mentor.upi).not.toMatch(/@valid/);
+  });
+});
