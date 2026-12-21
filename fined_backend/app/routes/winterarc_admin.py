@@ -30,7 +30,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
-from app.dependencies import AuthUser, require_admin
+from app.dependencies import AuthUser, require_admin, require_outreach
 from app.integrations.supabase_client import supabase
 from app.routes import winterarc_days as days_api
 from app.routes.winterarc import canonical_email
@@ -344,7 +344,7 @@ async def coin_board(user: AuthUser = Depends(require_admin)):
 # --- People -----------------------------------------------------------------
 
 @router.get("/people")
-async def search_people(q: str = "", user: AuthUser = Depends(require_admin)):
+async def search_people(q: str = "", user: AuthUser = Depends(require_outreach)):
     term = re.sub(r"[^A-Za-z0-9@._+\- ]", "", q).strip()[:60]
     if len(term) < 2:
         return {"people": []}
@@ -356,7 +356,7 @@ async def search_people(q: str = "", user: AuthUser = Depends(require_admin)):
 
 
 @router.get("/people/{person_id}")
-async def person_detail(person_id: str, user: AuthUser = Depends(require_admin)):
+async def person_detail(person_id: str, user: AuthUser = Depends(require_outreach)):
     person = await asyncio.to_thread(_person, person_id)
     email = person["email"].lower()
     now = days_api._now()
@@ -711,7 +711,7 @@ def call_list_rows(people: list, answers: list, extra: list, calls: Optional[lis
 
 
 @router.get("/call-list")
-async def call_list(user: AuthUser = Depends(require_admin)):
+async def call_list(user: AuthUser = Depends(require_outreach)):
     now = days_api._now()
     people, activity, calls, open_days = await asyncio.gather(
         asyncio.to_thread(_all, WAITLIST, WAITLIST_COLUMNS),
@@ -736,13 +736,13 @@ async def call_list(user: AuthUser = Depends(require_admin)):
 
 
 @router.get("/people/{person_id}/calls")
-async def person_calls(person_id: str, user: AuthUser = Depends(require_admin)):
+async def person_calls(person_id: str, user: AuthUser = Depends(require_outreach)):
     calls = await asyncio.to_thread(_calls, person_id)
     return {"calls": calls or [], "calls_ready": calls is not None}
 
 
 @router.post("/people/{person_id}/calls")
-async def log_call(person_id: str, body: CallRequest, user: AuthUser = Depends(require_admin)):
+async def log_call(person_id: str, body: CallRequest, user: AuthUser = Depends(require_outreach)):
     await asyncio.to_thread(_person, person_id)
     row = {"person_id": person_id, "outcome": body.outcome, "note": (body.note or "").strip() or None,
            "created_by": user.email, "created_at": days_api._now().isoformat()}

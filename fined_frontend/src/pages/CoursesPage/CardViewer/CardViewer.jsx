@@ -7,8 +7,8 @@ import { trackCourseStart } from "../../../utils/analytics";
 import { useAuth0 } from "@auth0/auth0-react";
 import useDocumentTitle from "../../../hooks/useDocumentTitle";
 import "./CardViewer.css";
-// Fallback FinStar defaults per card type — mirrors the backend DEFAULT_FINSTARS map
-import { getCardFinstars } from "../../../utils/finstars";
+// Fallback FinCoin defaults per card type — mirrors the backend DEFAULT_FINCOINS map
+import { getCardFincoins } from "../../../utils/fincoins";
 import { isScrollyModule } from "../../../components/scrolly/templates";
 
 // New-course modules are drawn as one long page, like the prototype (loaded only when needed).
@@ -130,7 +130,7 @@ function CardViewer() {
           const prog = userAnswersMap[c.card_id] || { status: c.status, userAnswer: c.userAnswer };
           if (prog.status === "completed") {
             const cd = c.card_data || {};
-            let stars = getCardFinstars(cd, c.card_template);
+            let stars = getCardFincoins(cd, c.card_template);
             if (cd.card_type === "quiz") {
               const userAns = prog.userAnswer;
               const opts = cd.options || [];
@@ -140,22 +140,22 @@ function CardViewer() {
             totalStars += stars;
           }
         });
-        activeCard.card_data.total_finstars = totalStars;
+        activeCard.card_data.total_fincoins = totalStars;
       }
 
-      // Dynamic finstars teaser for CinematicCard — sum all non-completion cards
+      // Dynamic fincoins teaser for CinematicCard — sum all non-completion cards
       if (rawCard.card_template === "cinematic") {
         const moduleMaxStars = bundle.cards.reduce((sum, c) => {
           if (c.card_template === "completion") return sum;
-          return sum + getCardFinstars(c.card_data || {}, c.card_template);
+          return sum + getCardFincoins(c.card_data || {}, c.card_template);
         }, 0);
-        activeCard.card_data = { ...activeCard.card_data, finstars: moduleMaxStars };
+        activeCard.card_data = { ...activeCard.card_data, fincoins: moduleMaxStars };
       }
     }
   }
 
   // 3. Continue: fade out → swap URL → fade in
-  const handleContinue = (userAnswer = null, finStarsEarned = 0) => {
+  const handleContinue = (userAnswer = null, finCoinsEarned = 0) => {
     if (!activeCard || transitioning) return;
 
     const currentCardId = activeCard.card_id;
@@ -167,7 +167,7 @@ function CardViewer() {
       [currentCardId]: {
         status: "completed",
         userAnswer: userAnswer || null,
-        finStars: finStarsEarned || 0,
+        finCoins: finCoinsEarned || 0,
       },
     }));
 
@@ -194,7 +194,7 @@ function CardViewer() {
         const res = await updateCardBySlug(currentCardSlug, {
           status: "completed",
           email,
-          finStars: finStarsEarned || 0,
+          finCoins: finCoinsEarned || 0,
           userAnswer: userAnswer || null,
         });
         if (res?.first_in_course) trackCourseStart(res.course_slug);

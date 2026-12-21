@@ -29,6 +29,7 @@ const ModulePagePreview = lazy(() => import("./pages/Admin/ModulePagePreview"));
 const TryModule = lazy(() => import("./pages/TryModule/TryModule"));
 const MoneyLadder = lazy(() => import("./pages/Play/MoneyLadder"));
 const AdminSources = lazy(() => import("./pages/Admin/AdminSources"));
+const AdminAuthors = lazy(() => import("./pages/Admin/AdminAuthors"));
 const AddCardForm = lazy(() => import("./pages/Admin/AddCardForm"));
 const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
 const CourseOverview = lazy(() => import("./pages/Courses/CourseOverview"));
@@ -129,7 +130,7 @@ function App() {
                   <Route path="authors/:slug/:articleSlug" element={<AuthorPage />} />
 
                   {/* Admin: one layout (sidebar) around every admin page; AdminGuard once */}
-                  <Route path="admin" element={<AdminGuard><AdminLayout /></AdminGuard>}>
+                  <Route path="admin" element={<AdminGuard allowOutreach><AdminLayout /></AdminGuard>}>
                     <Route path="cards/add" element={<AddCardForm />} />
                     <Route path="courses/add" element={<AddCourseForm />} />
                     <Route path="courses" element={<AdminCourseList />} />
@@ -138,6 +139,7 @@ function App() {
                     <Route path="courses/:courseId/modules/:moduleId/cards" element={<AdminModuleCards />} />
                     <Route path="courses/:courseId/modules/:moduleId/cards/:cardId/edit" element={<EditCardForm />} />
                     <Route path="sources" element={<AdminSources />} />
+                    <Route path="authors" element={<AdminAuthors />} />
                     <Route path="winterarc" element={<AdminWinterArc />} />
                     <Route path="winterarc/metrics" element={<AdminWinterArcMetrics />} />
                     <Route path="winterarc/referrals" element={<AdminWinterArcReferrals />} />

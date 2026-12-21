@@ -171,3 +171,44 @@ describe("Day 19 v2 · returns", async () => {
     expect(Math.round(realReturn(7, 6))).toBe(1);
   });
 });
+
+describe("Day 20 v2 · behaviour", async () => {
+  const { WA20V2_CH1_CHAT: C, WA20V2_CH2_HERD: H, WA20V2_CH3_BIAS: B } = await import("./winterarcDay20v2Figures");
+  const { holding, rulesFor } = await import("./winterarcDays1630Math");
+  it("100 shares: ₹6,000 → ₹4,500 (−25%); held to ₹5,800", () => {
+    expect(C.shares * C.bought).toBe(6000);
+    expect(C.shares * C.low).toBe(4500);
+    expect((C.low - C.bought) / C.bought).toBe(-0.25);
+    expect(holding(C.shares, C.month).at(-1)).toBe(5800);
+    expect(C.month[0]).toBe(C.low);
+  });
+  it("Rocket Noodles rises to ₹180 and falls to ₹70; SEBI 87.7% ≈ 88 of 100", () => {
+    expect(H.rise.at(-1)).toBe(180);
+    expect(H.fall[0]).toBe(180);
+    expect(H.fall.at(-1)).toBe(70);
+    expect(Math.round(H.sebi.exact)).toBe(H.sebi.lost);
+  });
+  it("every event is covered by at least two rules; every rule helps somewhere", () => {
+    B.events.forEach((e) => expect(rulesFor(B.rules.map((r) => r.id), e).length).toBeGreaterThanOrEqual(2));
+    B.rules.forEach((r) => expect(B.events.some((e) => e.covers.includes(r.id))).toBe(true));
+  });
+});
+
+describe("Day 21 v2 · scams", async () => {
+  const { WA21V2_CH1_PONZI: P, WA21V2_CH2_INBOX: I, WA21V2_CH3_VERIFY: V } = await import("./winterarcDay21v2Figures");
+  const { monthlyToYearly } = await import("./winterarcDays1630Math");
+  it("4% a month ≈ 60% a year; the last 16 joiners are the ones lost", () => {
+    expect(Math.round(monthlyToYearly(P.monthly))).toBe(60);
+    expect(P.members.at(-1) - P.members.at(-2)).toBe(16);
+  });
+  it("four scam messages, two routine; every tell is used", () => {
+    expect(I.messages.filter((m) => m.scam).length).toBe(4);
+    I.tells.forEach((t) => expect(I.messages.some((m) => m.tell === t.id)).toBe(true));
+  });
+  it("the mentor stops at gate 1, the broker passes all three with a @valid ID", () => {
+    expect(V.runners.mentor.passes).toBe(0);
+    expect(V.runners.broker.passes).toBe(V.gates.length);
+    expect(V.runners.broker.upi).toMatch(/\.brk@valid/);
+    expect(V.runners.mentor.upi).not.toMatch(/@valid/);
+  });
+});

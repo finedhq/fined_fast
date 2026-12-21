@@ -1,6 +1,6 @@
 // The prototype's fixed top bar (index.html #topbar + module1-app.js
-// setupChapterNav / setupProgressAndFinStars): FinEd logo, module tag,
-// chapter bar that fills as you read, FinStars pill, reading-progress line.
+// setupChapterNav / setupProgressAndFinCoins): FinEd logo, module tag,
+// chapter bar that fills as you read, FinCoins pill, reading-progress line.
 // The only addition is the back arrow to the course page (decision 7b).
 // A module with no chapters (Module 12, the test) shows one segment per
 // question instead, filled once answered, with an "answered" count.
@@ -9,14 +9,14 @@ import { Link } from "react-router-dom";
 import { scrollToElement } from "./scroll";
 
 // `onHelp` adds a "?" button that replays the module tour (ModuleTour.jsx).
-export default function Topbar({ rootRef, moduleNumber, title, chapters, questions = [], stars, backTo, onHelp, unit = "FinStars" }) {
+export default function Topbar({ rootRef, moduleNumber, title, chapters, questions = [], stars, backTo, onHelp, unit = "FinCoins" }) {
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
   const [chapterProgress, setChapterProgress] = useState(() => chapters.map(() => 0));
   const [pulses, setPulses] = useState(0);
   const lastStars = useRef(stars);
 
-  // Pulse the FinStars pill whenever stars go up, like the prototype.
+  // Pulse the FinCoins pill whenever stars go up, like the prototype.
   useEffect(() => {
     if (stars > lastStars.current) setPulses((n) => n + 1);
     lastStars.current = stars;
@@ -142,8 +142,8 @@ export default function Topbar({ rootRef, moduleNumber, title, chapters, questio
         )}
         <div
           key={pulses}
-          className={`finstars-pill${pulses > 0 ? " pulse" : ""}`}
-          title={unit === "FinStars" ? "Earn FinStars from quick checks and the hands-on tool" : `Your ${unit} for today`}
+          className={`fincoins-pill${pulses > 0 ? " pulse" : ""}`}
+          title={unit === "FinCoins" ? "Earn FinCoins from the quick checks" : `Your ${unit} for today`}
         >
           <span className="nc-fs-display">{stars}</span>
           <span className="fs-label">{unit}</span>

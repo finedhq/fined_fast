@@ -11,7 +11,7 @@ class UserDashboard(BaseModel):
     """
     email: str
     streak_count: int = 0
-    fin_stars: int = 0
+    fin_coins: int = 0
     article_score: int = 0
     course_score: int = 0
     consistency_score: int = 0
@@ -87,8 +87,7 @@ class UserProfileResponse(BaseModel):
     location: Optional[str] = "Nagpur, IN"
     fin_score: int = 0
     finscore: Optional[int] = None
-    fin_stars: int = 0
-    finstars: Optional[int] = None
+    fin_coins: int = 0
     streak_count: int = 0
     streak: Optional[int] = None
     rank: int = 1

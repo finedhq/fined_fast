@@ -30,7 +30,7 @@ class CardOut(BaseModel):
     title: str
     card_template: str
     card_data: dict
-    allotted_finstars: Optional[int] = None
+    allotted_fincoins: Optional[int] = None
     order_index: int
 
 
@@ -38,7 +38,7 @@ class CardUpdate(BaseModel):
     """User completing a card — sent from frontend"""
     status: Literal["completed", "incompleted"]
     user_answer: Optional[str] = None
-    fin_stars: Optional[int] = Field(default=None, ge=0)
+    fin_coins: Optional[int] = Field(default=None, ge=0)
     user_index: Optional[int] = None
 
 

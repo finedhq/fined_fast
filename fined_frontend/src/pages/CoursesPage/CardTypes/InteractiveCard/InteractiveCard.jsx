@@ -9,7 +9,7 @@ function InteractiveCard({ card, onContinue }) {
     items = [],
     variant = "list",
     button_text = "",
-    allotted_finstars = 0,
+    allotted_fincoins = 0,
   } = card?.card_data || {};
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -70,7 +70,7 @@ function InteractiveCard({ card, onContinue }) {
         </div>
       )}
 
-      <button className="ie-continue-btn" onClick={() => onContinue(null, allotted_finstars)}>
+      <button className="ie-continue-btn" onClick={() => onContinue(null, allotted_fincoins)}>
         {button_text || "Continue"}
       </button>
     </div>

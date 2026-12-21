@@ -3,10 +3,10 @@ export const EMPTY_CONCEPT_DATA = {
   explanation: "",
   example: "",
   key_takeaway: "",
-  allotted_finstars: 2,
+  allotted_fincoins: 2,
 };
 function ConceptFields({ data, onChange }) {
-  const { title, explanation, example, key_takeaway, allotted_finstars = 2 } = data;
+  const { title, explanation, example, key_takeaway, allotted_fincoins = 2 } = data;
   return (
     <>
       <label>
@@ -49,12 +49,12 @@ function ConceptFields({ data, onChange }) {
         />
       </label>
       <label>
-        FinStars awarded on completion
+        FinCoins awarded on completion
         <input
           type="number"
           min={0}
-          value={allotted_finstars}
-          onChange={(e) => onChange({ ...data, allotted_finstars: Number(e.target.value) })}
+          value={allotted_fincoins}
+          onChange={(e) => onChange({ ...data, allotted_fincoins: Number(e.target.value) })}
         />
       </label>
     </>

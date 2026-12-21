@@ -3,6 +3,7 @@
 from app.integrations.supabase_client import supabase
 from app.services.course_visibility import course_status, is_released
 from app.services.public_names import own_name, public_name, winterarc_member
+from app.services.course_coins import is_coin_log
 
 # Runs the profile's independent reads side by side (get_profile)
 from concurrent.futures import ThreadPoolExecutor as _ThreadPoolExecutor
@@ -23,7 +24,7 @@ class UserRepository:
             "user_sub": user_sub,
             "email": email,
             "streak_count": 0,
-            "fin_stars": 0,
+            "fin_coins": 0,
             # Accounts created from here on go through /onboarding; older ones are only offered it
             "macro_profile": {"onboarding_required": True},
         }
@@ -46,7 +47,7 @@ class UserRepository:
         supabase.from_("users").update(fields).eq("email", email).execute()
 
     def get_all_for_leaderboard(self) -> list:
-        cols = "user_sub, email, username, article_score, course_score, consistency_score, fin_stars"
+        cols = "user_sub, email, username, article_score, course_score, consistency_score, fin_coins"
         try:
             res = supabase.from_("users").select(cols + ", full_name").execute()
         except Exception:
@@ -147,7 +148,7 @@ class UserRepository:
         # Build map of score changes for this timeframe
         timeframe_map = {}
         for l in timeframe_logs:
-            if "FinStars" not in (l.get("description") or ""):
+            if not is_coin_log(l.get("description")):
                 em = l.get("email")
                 if em:
                     timeframe_map[em] = timeframe_map.get(em, 0) + max(0, l.get("change") or 0)
@@ -215,9 +216,9 @@ class UserRepository:
             try:
                 user = self.create(user_sub or f"auth0|{email}", email, name=name)
             except Exception:
-                user = {"email": email, "user_sub": user_sub, "streak_count": 0, "fin_stars": 0}
+                user = {"email": email, "user_sub": user_sub, "streak_count": 0, "fin_coins": 0}
         if not user:
-            user = {"email": email, "user_sub": user_sub, "streak_count": 0, "fin_stars": 0}
+            user = {"email": email, "user_sub": user_sub, "streak_count": 0, "fin_coins": 0}
 
         # Check DB columns or fallback store
         store_data = self._PROFILE_STORE.get(email, {})
@@ -242,8 +243,8 @@ class UserRepository:
         # Read streak_count directly from users table
         streak_count = int(user.get("streak_count") or user.get("streak") or 0)
 
-        # Base fin_stars directly from users table
-        fin_stars = int(user.get("fin_stars") or user.get("finstars") or 0)
+        # The FinCoins balance, straight from the users table (migration 036)
+        fin_coins = int(user.get("fin_coins") or 0)
 
         # The reads below don't depend on each other: run them side by side
         # (one round trip instead of four on every page load).
@@ -274,12 +275,11 @@ class UserRepository:
             display_name = email.split("@")[0].replace(".", " ").title()
 
         # Query user activity dates from finScoreLogs and userCourses for the past 365 days,
-        # and trace total accrued FinStars across event logs and completed course modules.
+        # for the activity calendar.
         activity_map = {}
         now = datetime.now(timezone.utc)
         one_year_ago_iso = (now - timedelta(days=365)).isoformat()
 
-        stars_from_logs = 0
         try:
             logs_res = logs_f.result()
             for log in (logs_res.data or []):
@@ -287,62 +287,21 @@ class UserRepository:
                 if created_at and str(created_at) >= one_year_ago_iso:
                     date_str = str(created_at)[:10]
                     activity_map[date_str] = activity_map.get(date_str, 0) + 1
-                
-                desc = str(log.get("description") or "").lower()
-                if "finstar" in desc or "star" in desc:
-                    stars_from_logs += max(0, int(log.get("change") or 0))
+
         except Exception as e:
             print(f"Notice: finScoreLogs query: {e}")
 
-        stars_from_courses = 0
         completed_rows = []
         try:
             uc_res = uc_f.result()
             completed_rows = uc_res.data or []
-            completed_modules_set = set()
-            completed_cards_count = 0
             for row in completed_rows:
                 d = row.get("completion_date") or row.get("created_at")
                 if d and str(d) >= one_year_ago_iso:
                     date_str = str(d)[:10]
                     activity_map[date_str] = activity_map.get(date_str, 0) + 1
-
-                if row.get("module_id"):
-                    completed_modules_set.add(row["module_id"])
-                if row.get("progress_type") == "card" or row.get("card_id"):
-                    completed_cards_count += 1
-
-            # Check completed modules either from distinct module_ids or course_score (20 pts per module)
-            course_score = int(user.get("course_score") or 0)
-            estimated_modules_from_score = course_score // 20
-            total_completed_modules = max(len(completed_modules_set), estimated_modules_from_score)
-
-            # Reward rate: 10 FinStars per completed module (or 2 FinStars per completed card)
-            stars_from_courses = max(total_completed_modules * 10, completed_cards_count * 2)
         except Exception as e:
             print(f"Notice: userCourses query: {e}")
-
-        # Read fin_stars directly from users table
-        fin_stars = int(user.get("fin_stars") or user.get("finstars") or 0)
-
-        # If fin_stars is 0 or null, calculate total FinStars accrued from event logs and completed course modules
-        if fin_stars == 0:
-            total_accrued_stars = max(
-                stars_from_logs + stars_from_courses,
-                stars_from_logs,
-                stars_from_courses
-            )
-            fin_stars = total_accrued_stars
-
-            # Sync back to users table if accrued stars found
-            if fin_stars > 0:
-                try:
-                    self.update_fields(email, {"fin_stars": fin_stars})
-                    user["fin_stars"] = fin_stars
-                except Exception as e:
-                    print(f"Notice: syncing accrued fin_stars to users: {e}")
-        elif stars_from_logs > fin_stars:
-            fin_stars = stars_from_logs
 
         # Ongoing course calculation - Real course progress from userCourses / users
         if not ongoing_course_id:
@@ -425,8 +384,7 @@ class UserRepository:
             "location": location,
             "fin_score": fin_score,
             "finscore": fin_score,
-            "fin_stars": fin_stars,
-            "finstars": fin_stars,
+            "fin_coins": fin_coins,
             "streak_count": streak_count,
             "streak": streak_count,
             "rank": rank,

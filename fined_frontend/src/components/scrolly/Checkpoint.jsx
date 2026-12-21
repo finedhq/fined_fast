@@ -25,7 +25,7 @@ import { PiCaretDownBold, PiCaretUpBold } from "react-icons/pi";
 import SafeText, { NoteText } from "./SafeText";
 import { hasNote, NOTE_FOOT } from "./text";
 import { clock, useSecondsLeft } from "./useSecondsLeft";
-import { getCardFinstars } from "../../utils/finstars";
+import { getCardFincoins } from "../../utils/fincoins";
 import { encodeLimit, encodeMulti, encodeOrder, encodeSort, isRightAnswer, quizBook, quizFormat, sortPlacements } from "./quizFormats";
 
 const OrderBook = lazy(() => import("./figures/OrderBook"));
@@ -296,10 +296,14 @@ function BookAnswer({ d, picked, onPick }) {
   );
 }
 
+// A WinterArc day counts points; a graded course module (c.unit) FinCoins.
 function challengeReward(c) {
-  if (c.finished) return c.points ? `+${c.points} points` : "No points";
-  if (!c.on_offer) return "No points left";
-  return `Worth ${c.on_offer} points`;
+  const unit = c.unit || "points";
+  const earned = c.unit ? c.coins : c.points;
+  if (c.legacy) return "Answered";
+  if (c.finished) return earned ? `+${earned} ${unit}` : `No ${unit}`;
+  if (!c.on_offer) return `No ${unit} left`;
+  return `Worth ${c.on_offer} ${unit}`;
 }
 
 
@@ -332,7 +336,7 @@ export default function Checkpoint({ card, picked, onPick, challenge }) {
         )}
         <div className="checkpoint-badge">
           <span>{d.badge_label || "Quick check"}</span>
-          <span className="checkpoint-reward">{challenge ? challengeReward(challenge) : `+${getCardFinstars(d, "quiz")} FinStars`}</span>
+          <span className="checkpoint-reward">{challenge ? challengeReward(challenge) : `+${getCardFincoins(d, "quiz")} FinCoins`}</span>
         </div>
         <h2 className="checkpoint-question">
           <NoteText text={d.question} />

@@ -445,16 +445,14 @@ _HOME_QUOTES = [
      "Financial literacy shouldn't be a privilege.", "Priya", 24),
     ("The content is concise, engaging, and easy to revisit whenever I need a quick refresher.", "Ananya", 19),
 ]
-# fined_frontend/src/lib/authorTitles.js
+# Same as fined_frontend/src/lib/authorTitles.js
 FOUNDER_SLUGS = {"anish-pujari", "shravan-mutha"}
-AUTHOR_TITLES = {
-    "shishir-bhartia": "Directional Strategy Consultant, Ex Head Times Group Alliances and Brand Capital West",
-    "deepan-datta": "Investment Writer",
-    "dharsana-gandhi-r": "Finance Professional",
-    "madhvendra": "Finance Writer",
-    "puja-tayal": "Financial Writer & Equity Analyst",
-}
 DEFAULT_AUTHOR_TITLE = "Writer at FinEd"
+
+
+def author_title(author: dict) -> str:
+    """The title the admin set on the author (migration 035), or the default."""
+    return ((author or {}).get("title") or "").strip() or DEFAULT_AUTHOR_TITLE
 
 
 def author_blurb(author: dict, title: str) -> str:
@@ -525,7 +523,7 @@ def home_page_body(course: dict | None, articles: list, authors: list) -> str:
         parts.append("<section><h2>The experts behind FinEd</h2>")
         parts.append("<p>Learn from industry experts with years of experience in finance.</p><ul>")
         for a in experts:
-            title = AUTHOR_TITLES.get(a.get("slug"), DEFAULT_AUTHOR_TITLE)
+            title = author_title(a)
             blurb = author_blurb(a, title)
             parts.append(
                 f'<li><h3><a href="{SITE}/authors/{esc(a.get("slug"))}">{esc(a["name"])}</a></h3>'

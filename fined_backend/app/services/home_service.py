@@ -41,11 +41,11 @@ class HomeService:
                     user = user_repo.get_by_email(email)
                     if not user:
                         # Fallback if the concurrent transaction hasn't committed yet
-                        user = {"user_sub": user_sub, "email": email, "streak_count": 1, "fin_stars": 0}
+                        user = {"user_sub": user_sub, "email": email, "streak_count": 1, "fin_coins": 0}
         
         # Ensure user is absolutely never None
         if not user:
-            user = {"user_sub": user_sub, "email": email, "streak_count": 1, "fin_stars": 0}
+            user = {"user_sub": user_sub, "email": email, "streak_count": 1, "fin_coins": 0}
         
         #step 2
         streak    = user.get("streak_count") or 1
@@ -80,7 +80,7 @@ class HomeService:
         return {
             "email":             user.get("email"),
             "streak_count":      user.get("streak_count"),
-            "fin_stars":         user.get("fin_stars") or 0,
+            "fin_coins":         user.get("fin_coins") or 0,
             "article_score":     user.get("article_score") or 0,
             "course_score":      user.get("course_score") or 0,
             "consistency_score": user.get("consistency_score") or 0,
@@ -102,8 +102,8 @@ class HomeService:
         """Save user waitlist interest for reward drop"""
         user_repo.save_reward_notification(email)
 
-    def credit_finstars(self, email: str, action: str, amount: int) -> dict:
-        """Credit fin_stars to user and log transaction"""
+    def credit_fincoins(self, email: str, action: str, amount: int) -> dict:
+        """Credit FinCoins to user and log transaction"""
         user = user_repo.get_by_email(email)
         if not user:
             # Create user entry if not found
@@ -114,24 +114,24 @@ class HomeService:
             if not user:
                 return {"error": "User not found and could not be created"}
         
-        current_stars = user.get("fin_stars") or 0
-        new_stars = current_stars + max(0, amount)
-        user_repo.update_fields(email, {"fin_stars": new_stars})
+        current_coins = user.get("fin_coins") or 0
+        new_coins = current_coins + max(0, amount)
+        user_repo.update_fields(email, {"fin_coins": new_coins})
         
         try:
             user_repo.log_score_change(
                 email=email,
-                old=current_stars,
-                new=new_stars,
+                old=current_coins,
+                new=new_coins,
                 change=amount,
-                desc=f"Earned +{amount} FinStars for {action}"
+                desc=f"Earned +{amount} FinCoins for {action}"
             )
         except Exception as log_err:
             print(f"Score log warning: {log_err}")
 
         return {
             "email": email,
-            "fin_stars": new_stars,
+            "fin_coins": new_coins,
             "credited": amount,
             "action": action
         }

@@ -15,11 +15,11 @@ export const EMPTY_CINEMATIC_DATA = {
   ],
   tagline: "",
   cta_text: "Continue",
-  finstars: 0,
+  fincoins: 0,
 };
 
 function CinematicFields({ data, onChange }) {
-  const { lines, tagline, cta_text, finstars } = data;
+  const { lines, tagline, cta_text, fincoins } = data;
 
   const updateLine = (index, field, value) => {
     onChange({
@@ -105,12 +105,12 @@ function CinematicFields({ data, onChange }) {
       </label>
 
       <label>
-        FinStars teaser (0 to hide)
+        FinCoins teaser (0 to hide)
         <input
           type="number"
           min={0}
-          value={finstars}
-          onChange={(e) => onChange({ ...data, finstars: Number(e.target.value) })}
+          value={fincoins}
+          onChange={(e) => onChange({ ...data, fincoins: Number(e.target.value) })}
         />
       </label>
     </>

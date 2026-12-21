@@ -2,7 +2,7 @@
 import asyncio
 import traceback
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import AliasChoices, BaseModel, Field
 from typing import Optional, Dict, Any, List
 
 from app.services.home_service import home_service
@@ -16,6 +16,7 @@ from app.dependencies import get_current_user, get_optional_current_user, AuthUs
 from app.services.article_service import article_service
 from app.services.public_names import public_name, winterarc_names
 from app.routes.winterarc import canonical_email
+from app.services.course_coins import is_coin_log
 
 router = APIRouter(prefix="/home", tags=["Home"])
 
@@ -38,10 +39,10 @@ class WaitlistRequest(BaseModel):
 class RewardNotifyRequest(BaseModel):
     email: str
 
-class EarnStarsRequest(BaseModel):
+class EarnCoinsRequest(BaseModel):
     email: str
     action: str
-    stars: int
+    coins: int = Field(validation_alias=AliasChoices("coins", "stars"))  # "stars": browsers from before FinCoins
 
 
 # --- Route Endpoints ---
@@ -122,10 +123,10 @@ async def fetch_data(body: FetchDataRequest, user: AuthUser = Depends(get_curren
         current_fin_score = stats.get("fin_score", 0)
         score_delta = 0
         if log_data and isinstance(log_data, list):
-            # Filter specifically for FinScore logs (exclude FinStars transactions)
+            # Filter specifically for FinScore logs (exclude FinCoins transactions)
             fin_score_logs = [
                 l for l in log_data
-                if "FinStars" not in (l.get("description") or "")
+                if not is_coin_log(l.get("description"))
             ]
             if fin_score_logs:
                 latest_log = fin_score_logs[0]
@@ -138,7 +139,7 @@ async def fetch_data(body: FetchDataRequest, user: AuthUser = Depends(get_curren
                     score_delta = delta_val
 
         user_data = {
-            "fin_stars": stats.get("fin_stars", 0),
+            "fin_coins": stats.get("fin_coins", 0),
             "streak_count": stats.get("streak_count", 1),
             "rank": stats.get("rank"),
             "ongoing_course_id": ongoing_course_id,
@@ -226,7 +227,7 @@ async def fetch_leaderboard(timeframe: Optional[str] = "all_time", user: Optiona
         leaderboard_formatted = []
         for u in raw_leaderboard:
             fin_score = u.get("fin_score", 0)
-            fin_stars = u.get("fin_stars") or fin_score
+            fin_coins = u.get("fin_coins") or 0
             name = public_name(u, wa_names.get(canonical_email(u.get("email"))) or "")
             leaderboard_formatted.append({
                 "name": name,
@@ -240,7 +241,7 @@ async def fetch_leaderboard(timeframe: Optional[str] = "all_time", user: Optiona
                 "consistency_score": u.get("consistency_score") or 0,
                 "finScore": fin_score,
                 "fin_score": fin_score,
-                "fin_stars": fin_stars,
+                "fin_coins": fin_coins,
                 "rank": u.get("rank")
             })
         return leaderboard_formatted
@@ -264,18 +265,19 @@ async def notify_reward(body: RewardNotifyRequest, user: AuthUser = Depends(get_
         )
 
 
-@router.post("/earn-finstars")
-async def earn_finstars(body: EarnStarsRequest, user: AuthUser = Depends(get_optional_current_user)):
-    """Credit FinStars to user for completing a gamification task"""
+@router.post("/earn-fincoins")
+@router.post("/earn-finstars", include_in_schema=False)  # the old path, for open tabs from before FinCoins
+async def earn_fincoins(body: EarnCoinsRequest, user: AuthUser = Depends(get_optional_current_user)):
+    """Credit FinCoins to user for completing a gamification task"""
     try:
         user_email = (body.email or user.email or "").strip()
         if not user_email or user_email == "guest@fined.com":
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="A valid user email is required to credit FinStars"
+                detail="A valid user email is required to credit FinCoins"
             )
         updated = await asyncio.to_thread(
-            home_service.credit_finstars, user_email, body.action, body.stars
+            home_service.credit_fincoins, user_email, body.action, body.coins
         )
         return updated
     except HTTPException:
@@ -284,7 +286,7 @@ async def earn_finstars(body: EarnStarsRequest, user: AuthUser = Depends(get_opt
         traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to credit stars: {str(e)}"
+            detail=f"Failed to credit FinCoins: {str(e)}"
         )
 
 

@@ -17,9 +17,12 @@
 // "Up next" box asks them to sign up.
 // `challenge` (a WinterArc day, pages/WinterArc/WinterArcDay.jsx): questions
 // are marked by the server through challenge.onAnswer, nothing is saved
-// through the course endpoint, the page counts points instead of FinStars,
+// through the course endpoint, the page counts points instead of FinCoins,
 // and challenge.done replaces the completion screen.
-import { useEffect, useMemo, useRef, useState } from "react";
+// A graded course module (bundle.graded, useCourseMarking.js): the server marks
+// each try at a quick check (FinCoins 10 / 5 / 2); everything else is saved as
+// usual, and only the questions pay.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Topbar from "./Topbar";
 import Hero from "./Hero";
 import Chapter from "./Chapter";
@@ -33,6 +36,7 @@ import useStepObserver from "./useStepObserver";
 import { EMPTY_PAGE_STATE, clearPageState, loadPageState, savePageState } from "./pageState";
 import { mergePages, pageFromSaved } from "./savedAnswers";
 import useSaveProgress from "./useSaveProgress";
+import useCourseMarking, { COIN_UNIT } from "./useCourseMarking";
 import { earnedStars, maxStars as moduleMaxStars, openParts, partDone, testScore } from "./progress";
 import { retakeTest } from "../../services/api";
 import { scrollToElement } from "./scroll";
@@ -64,22 +68,44 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
     return () => document.documentElement.classList.remove("nc-snap-reels");
   }, [reels]);
 
-  const cards = useMemo(() => [...(bundle.cards || [])].sort((a, b) => a.order_index - b.order_index), [bundle.cards]);
+  // A graded module: once a question is finished, its answer goes into the
+  // page state like any other answer, so it's saved and shown the usual way.
+  const setPageRef = useRef(null);
+  const onFinished = useCallback(
+    (card, answer) => setPageRef.current?.((p) => ({ ...p, checks: { ...p.checks, [card.slug]: answer } })),
+    []
+  );
+  const marking = useCourseMarking(bundle, !preview && !challenge && !onSignup && !!email, onFinished);
+  const bundleCards = marking ? marking.cards : bundle.cards;
+  const cards = useMemo(() => [...(bundleCards || [])].sort((a, b) => a.order_index - b.order_index), [bundleCards]);
   const hero = cards.find((c) => c.card_template === "hero");
   const chapters = useMemo(() => cards.filter((c) => c.card_template === "narrative"), [cards]);
   // A module whose chapters use a large-chart figure (the TA course) gets the
   // large-chart layout everywhere, its tap-the-chart questions included.
   const bigCharts = useMemo(() => chapters.some((c) => FIGURES[c.card_data?.figure?.kind]?.big), [chapters]);
   const chapterLinks = useMemo(() => chapters.map((c) => ({ slug: c.slug, title: c.card_data?.title || c.title })), [chapters]);
-  const maxStars = challenge ? challenge.maxPoints : moduleMaxStars(cards);
-  const unit = challenge ? "points" : "FinStars";
+  const maxStars = challenge ? challenge.maxPoints : marking ? marking.maxCoins : moduleMaxStars(cards);
+  const unit = challenge ? "points" : COIN_UNIT;
 
   // The learner's saved answers, with this tab's in-progress state on top.
   // (A WinterArc day never restores quick-check picks from this tab: only
   // the server says which questions are finished.)
-  const [page, setPage] = useState(() =>
-    preview ? { ...EMPTY_PAGE_STATE } : mergePages(pageFromSaved(cards), challenge ? { ...loadPageState(moduleId), checks: {} } : loadPageState(moduleId))
-  );
+  // (A graded module's quick-check picks only come from the server too.)
+  const [page, setPage] = useState(() => {
+    const start = preview
+      ? { ...EMPTY_PAGE_STATE }
+      : mergePages(pageFromSaved(cards), challenge || marking ? { ...loadPageState(moduleId), checks: {} } : loadPageState(moduleId));
+    if (marking) {
+      // Finished on the server but not saved to the course yet (a save that
+      // failed): saved now through the usual route
+      cards.forEach((c) => {
+        const q = marking.questions[c.card_id];
+        if (q?.finished && q.answer != null && start.checks[c.slug] == null) start.checks = { ...start.checks, [c.slug]: q.answer };
+      });
+    }
+    return start;
+  });
+  setPageRef.current = setPage;
   useEffect(() => {
     if (!preview) savePageState(moduleId, page);
   }, [moduleId, page, preview]);
@@ -97,7 +123,7 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
   const heroSlug = heroByQuestion ? hero.slug : null;
   const reachedNow = useMemo(() => (heroSlug && !reached[heroSlug] ? { ...reached, [heroSlug]: true } : reached), [reached, heroSlug]);
   const saved = useSaveProgress({ cards, page, reached: reachedNow, email, enabled: !preview && !challenge });
-  const stars = challenge ? challenge.points : earnedStars(saved, page);
+  const stars = challenge ? challenge.points : marking ? marking.coins : earnedStars(saved, page);
   // WinterArc points for finishing a course module (not a WinterArc day, a
   // preview or a visitor's try): collected once the completion is reached
   const completionSlug = cards.find((c) => c.card_template === "completion")?.slug;
@@ -243,6 +269,18 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
               picked={card.status === "completed" ? card.userAnswer : null}
               onPick={(answer) => challenge.onAnswer(card, answer)}
               challenge={challenge.questions[card.card_id]}
+            />
+          );
+        }
+        if (marking && marking.questions[card.card_id]) {
+          const q = marking.questions[card.card_id];
+          return (
+            <Checkpoint
+              key={card.card_id}
+              card={card}
+              picked={q.finished ? card.userAnswer ?? page.checks[card.slug] ?? q.answer : null}
+              onPick={(answer) => marking.onAnswer(card, answer)}
+              challenge={{ ...q, unit: COIN_UNIT }}
             />
           );
         }

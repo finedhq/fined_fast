@@ -45,6 +45,8 @@ export const ARC_CHAPTERS = {
   wa17v2: { pnl: "wa-d17-ch1-pnl", balance: "wa-d17-ch2-balance", cash: "wa-d17-ch3-cash" },
   wa18v2: { eps: "wa-d18-ch1-eps", pe: "wa-d18-ch2-pe", trap: "wa-d18-ch3-trap" },
   wa19v2: { clock: "wa-d19-ch1-clock", sip: "wa-d19-ch2-sip", fair: "wa-d19-ch3-fair" },
+  wa20v2: { panic: "wa-d20-ch1-panic", herd: "wa-d20-ch2-herd", brain: "wa-d20-ch3-brain" },
+  wa21v2: { ponzi: "wa-d21-ch1-ponzi", flags: "wa-d21-ch2-flags", check: "wa-d21-ch3-check" },
   wa22v3: { lens: "wa-d22-ch1-lens", chart: "wa-d22v3-ch2-live", coin: "wa-d22v3-ch3-live" },
   wa23v2: { candle: "wa-d23-ch1-candle", week: "wa-d23-ch2-week", trend: "wa-d23-ch3-trend" },
   wa24v3: { levels: "wa-d24v3-ch1-levels", avg: "wa-d24v3-ch2-average", plan: "wa-d24v3-ch3-plan" },
@@ -311,6 +313,41 @@ const STATS = {
       { label: "Your price", value: price ? `₹${price} (P/E ${(price / WA18V2_CH3_TRAP.eps).toFixed(1).replace(/\.0$/, "")})` : "Not set" },
     ];
   },
+  wa19v2(steps) {
+    const ch = ARC_CHAPTERS.wa19v2;
+    const call = (slug, id, right) => {
+      const g = guessed(steps, slug, id);
+      return g ? (g === right ? "Right" : "Wrong") : "No guess";
+    };
+    const fair = steps[ch.fair]?.fair || {};
+    return [
+      { label: "12-year double vs FD", value: call(ch.clock, "s1-1", "no") },
+      { label: "SIP yearly rate", value: call(ch.sip, "s2-2", "fourteen") },
+      { label: "Your ranking", value: fair.checked ? (fair.order?.join() === "sip,share,fd" ? "Spot on" : "Off") : "Not ranked" },
+    ];
+  },
+  wa20v2(steps) {
+    const ch = ARC_CHAPTERS.wa20v2;
+    const g = guessed(steps, ch.panic, "s1-1");
+    const herd = steps[ch.herd]?.herd || {};
+    const picks = steps[ch.brain]?.bias?.picks || [];
+    return [
+      { label: "First move", value: g ? (g === "check" ? "Checked first" : "Acted first") : "No guess" },
+      { label: "The rocket", value: herd.choice ? (herd.choice === "join" ? "Joined the crowd" : "Stayed out") : "Not chosen" },
+      { label: "Rules card", value: picks.length ? `${picks.length} rules written` : "Not written" },
+    ];
+  },
+  wa21v2(steps) {
+    const ch = ARC_CHAPTERS.wa21v2;
+    const g = guessed(steps, ch.ponzi, "s1-1");
+    const stamps = Object.values(steps[ch.flags]?.inbox?.stamps || {});
+    const v = steps[ch.check]?.verify || {};
+    return [
+      { label: "Where the 4% came from", value: g ? (g === "new" ? "Spotted it" : "Missed it") : "No guess" },
+      { label: "Inbox stamps", value: stamps.length ? `${stamps.filter((x) => x.right).length} of ${stamps.length} right` : "Not stamped" },
+      { label: "Gates run", value: v.ran && v.broker ? "Both" : v.ran || v.broker ? "One" : "None" },
+    ];
+  },
   // Day 22 with the live chart: chapter 2 has no guess, its questions are on the chart
   wa22v3(steps) {
     const ch = ARC_CHAPTERS.wa22v3;
@@ -342,19 +379,6 @@ const STATS = {
       { label: "The 15 July break", value: brk ? (brk === "up" ? "Called it" : "Missed it") : "No guess" },
       { label: "Tools read", value: "Levels, volume, average, RSI" },
       { label: "RSI near 90", value: rsi ? (rsi === "either" ? "Didn't over-trust it" : "Took it as a sure thing") : "No guess" },
-    ];
-  },
-  wa19v2(steps) {
-    const ch = ARC_CHAPTERS.wa19v2;
-    const call = (slug, id, right) => {
-      const g = guessed(steps, slug, id);
-      return g ? (g === right ? "Right" : "Wrong") : "No guess";
-    };
-    const fair = steps[ch.fair]?.fair || {};
-    return [
-      { label: "12-year double vs FD", value: call(ch.clock, "s1-1", "no") },
-      { label: "SIP yearly rate", value: call(ch.sip, "s2-2", "fourteen") },
-      { label: "Your ranking", value: fair.checked ? (fair.order?.join() === "sip,share,fd" ? "Spot on" : "Off") : "Not ranked" },
     ];
   },
   wa16v2(steps) {

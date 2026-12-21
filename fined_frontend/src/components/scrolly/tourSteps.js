@@ -57,9 +57,9 @@ const DESKTOP_STEPS = [
     text: "These bars fill up as you read. Click any chapter to jump to it.",
   },
   {
-    target: ".nc-topbar .finstars-pill",
-    title: "Collect FinStars ⭐",
-    text: "Answer the quick checks and try the tools to earn stars. Lost? Click ? to see this again.",
+    target: ".nc-topbar .fincoins-pill",
+    title: "Collect FinCoins 🪙",
+    text: "Answer the quick checks to earn FinCoins: 10 for a right first try, 5 for the second, 2 for the third. Lost? Click ? to see this again.",
     next: "Let's start!",
   },
 ];
@@ -91,9 +91,9 @@ const PHONE_STEPS = [
     text: "It changes with every swipe. See a slider or a button? Go on, tap it.",
   },
   {
-    target: ".nc-topbar .finstars-pill",
-    title: "Collect FinStars ⭐",
-    text: "Answer the quick checks and try the tools to earn stars. Lost? Tap ? to see this again.",
+    target: ".nc-topbar .fincoins-pill",
+    title: "Collect FinCoins 🪙",
+    text: "Answer the quick checks to earn FinCoins: 10 for a right first try, 5 for the second, 2 for the third. Lost? Tap ? to see this again.",
     next: "Let's start!",
   },
 ];

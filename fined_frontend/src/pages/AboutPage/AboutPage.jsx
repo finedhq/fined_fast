@@ -27,7 +27,7 @@ import {
   PiToolboxBold,
 } from "react-icons/pi";
 import { fetchAuthors } from "../../services/api";
-import { AUTHOR_TITLES, DEFAULT_AUTHOR_TITLE, FOUNDER_SLUGS, authorBlurb } from "../../lib/authorTitles";
+import { FOUNDER_SLUGS, authorBlurb, authorTitle } from "../../lib/authorTitles";
 import CertificatePreview from "../../components/Certificate/CertificatePreview";
 import sceneImg from "../../assets/file_000000008f747208b046fb7821caefc9.webp";
 import imgCourses from "../../assets/wf-interactivelearning.webp";
@@ -461,7 +461,7 @@ function Experts({ experts, loading }) {
                 </li>
               ))
             : experts.map((a, i) => {
-                const title = AUTHOR_TITLES[a.slug] || DEFAULT_AUTHOR_TITLE;
+                const title = authorTitle(a);
                 const blurb = authorBlurb(a, title);
                 return (
                   <Reveal as="li" key={a.id || a.slug} delay={Math.min(i, 3) * 0.08} amount={0.2} className="ab-exp">

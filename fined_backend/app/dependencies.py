@@ -145,4 +145,17 @@ async def require_admin(user:AuthUser=Depends(get_current_user))->AuthUser:
     return user
 
 
+async def require_outreach(user: AuthUser = Depends(get_current_user)) -> AuthUser:
+    """The WinterArc call list only: admins, or people with the Auth0 role
+    "Outreach" (they see nothing else in the admin area)."""
+    if settings.ENVIRONMENT == "development":
+        return user
+    if "Admin" not in user.roles and "Outreach" not in user.roles:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Outreach access required"
+        )
+    return user
+
+
 

@@ -15,11 +15,11 @@ import {
   PiListBold,
   PiSignOutBold,
   PiSnowflakeBold,
-  PiStarFill,
+  PiCoinsFill,
   PiUserBold,
   PiXBold,
 } from "react-icons/pi";
-import { isAdminUser } from "../services/auth";
+import { isAdminUser, isOutreachUser, OUTREACH_HOME } from "../services/auth";
 import { useUserProfile } from "../context/UserProfileContext";
 import { getUserLevel } from "../utils/level";
 import "./Navbar.css";
@@ -147,6 +147,11 @@ export default function Navbar() {
                   Admin
                 </button>
               )}
+              {isOutreachUser(user) && (
+                <button type="button" className="fn-text-btn" onClick={() => navigate(OUTREACH_HOME)}>
+                  Call list
+                </button>
+              )}
               <button
                 type="button"
                 className="fn-profile"
@@ -189,9 +194,9 @@ export default function Navbar() {
                         <strong>{profile?.fin_score ?? profile?.finscore ?? 0}</strong>
                       </div>
                       <div>
-                        <span>FinStars</span>
+                        <span>FinCoins</span>
                         <strong className="fn-stars">
-                          <PiStarFill aria-hidden="true" /> {profile?.fin_stars ?? profile?.finstars ?? 0}
+                          <PiCoinsFill aria-hidden="true" /> {profile?.fin_coins ?? 0}
                         </strong>
                       </div>
                     </div>
@@ -267,7 +272,7 @@ export default function Navbar() {
               {[
                 ...links,
                 ...(isAuthenticated
-                  ? [{ to: "/profile", label: "My Profile" }, ...(isAdminUser(user) ? [{ to: "/admin", label: "Admin Dashboard" }] : [])]
+                  ? [{ to: "/profile", label: "My Profile" }, ...(isAdminUser(user) ? [{ to: "/admin", label: "Admin Dashboard" }] : []), ...(isOutreachUser(user) ? [{ to: OUTREACH_HOME, label: "Call list" }] : [])]
                   : []),
               ].map((l, i) => (
                 <motion.li

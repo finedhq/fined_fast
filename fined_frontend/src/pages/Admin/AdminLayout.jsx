@@ -3,6 +3,8 @@
 // purpose. Styles in admin-ui.css (.adm-shell, .adm-side).
 import { Suspense, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useAuth0 } from "@auth0/auth0-react";
+import { ADMIN_ONLY, isOutreachUser, OUTREACH_HOME, OUTREACH_PAGES } from "../../services/auth";
 import "./admin-ui.css";
 
 const ADMIN_NAV = [
@@ -19,6 +21,7 @@ const ADMIN_NAV = [
       { to: "/admin/courses", label: "Courses" },
       { to: "/admin/funnel", label: "Course funnel" },
       { to: "/admin/articles", label: "Articles" },
+      { to: "/admin/authors", label: "Authors" },
       { to: "/admin/newsletters", label: "Newsletter" },
       { to: "/admin/sources", label: "Content sources" },
     ],
@@ -57,12 +60,18 @@ export default function AdminLayout() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { user } = useAuth0();
+  // Outreach people see every tab but may open only the call list and player
+  // details; anything else shows "Admin access required" (the backend refuses it too)
+  const outreach = isOutreachUser(user);
+  const blocked = outreach && !OUTREACH_PAGES.some((p) => pathname.startsWith(p));
+  const nav = ADMIN_NAV;
 
   return (
     <div className="adm-shell">
       <aside className="adm-side" aria-label="Admin">
         <div className="adm-side-top">
-          <Link to="/admin" className="adm-side-brand" onClick={close}>FinEd admin</Link>
+          <Link to={outreach ? OUTREACH_HOME : "/admin"} className="adm-side-brand" onClick={close}>{outreach ? "FinEd outreach" : "FinEd admin"}</Link>
           <button
             type="button"
             className="adm-side-toggle"
@@ -74,7 +83,7 @@ export default function AdminLayout() {
           </button>
         </div>
         <nav id="adm-side-nav" className={open ? "adm-side-nav is-open" : "adm-side-nav"}>
-          {ADMIN_NAV.map((g, i) => (
+          {nav.map((g, i) => (
             <div key={g.title || i} className="adm-side-group">
               {g.title && <p className="adm-side-title">{g.title}</p>}
               {g.links.map((l) => (
@@ -91,7 +100,14 @@ export default function AdminLayout() {
       </aside>
       <div className="adm-shell-main">
         <Suspense fallback={<p className="adm-shell-loading">Loading…</p>}>
-          <Outlet />
+          {blocked ? (
+            <div className="adm-card" role="alert" style={{ margin: 24 }}>
+              <h2>{ADMIN_ONLY}</h2>
+              <p className="adm-note">Your account can use the call list and player details only.</p>
+            </div>
+          ) : (
+            <Outlet />
+          )}
         </Suspense>
       </div>
     </div>

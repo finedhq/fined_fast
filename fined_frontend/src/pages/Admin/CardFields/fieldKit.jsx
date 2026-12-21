@@ -84,7 +84,7 @@ export function Choice({ label, value, onChange, options, hint }) {
 export function Stars({ value, onChange, hint }) {
   return (
     <Num
-      label="FinStars awarded for this card"
+      label="FinCoins awarded for this card"
       value={value}
       min={0}
       step={1}

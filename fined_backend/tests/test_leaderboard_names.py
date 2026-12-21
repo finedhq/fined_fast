@@ -15,13 +15,13 @@ from app.services.home_service import home_service
 
 ROWS = [
     {"email": "anish.pujari@gmail.com", "user_sub": "g|1", "full_name": "Anish Pujari", "username": None,
-     "article_score": 10, "course_score": 90, "consistency_score": 0, "fin_stars": 5, "fin_score": 100, "rank": 1},
+     "article_score": 10, "course_score": 90, "consistency_score": 0, "fin_coins": 5, "fin_score": 100, "rank": 1},
     {"email": "Riya@Example.com", "user_sub": "g|2", "full_name": None, "username": "riya_k",
-     "article_score": 0, "course_score": 50, "consistency_score": 0, "fin_stars": 0, "fin_score": 50, "rank": 2},
+     "article_score": 0, "course_score": 50, "consistency_score": 0, "fin_coins": 0, "fin_score": 50, "rank": 2},
     {"email": "x.y@college.edu", "user_sub": "g|3",  # before migration 017: no full_name key at all
-     "article_score": 0, "course_score": 10, "consistency_score": 0, "fin_stars": 0, "fin_score": 10, "rank": 3},
+     "article_score": 0, "course_score": 10, "consistency_score": 0, "fin_coins": 0, "fin_score": 10, "rank": 3},
     {"email": "Meera.S+fined@gmail.com", "user_sub": "g|4", "full_name": None, "username": None,
-     "article_score": 0, "course_score": 5, "consistency_score": 0, "fin_stars": 0, "fin_score": 5, "rank": 4},
+     "article_score": 0, "course_score": 5, "consistency_score": 0, "fin_coins": 0, "fin_score": 5, "rank": 4},
 ]
 # WinterArc join names, keyed by canonical email (gmail dots/+tag dropped)
 WA_NAMES = {"meeras@gmail.com": "Meera Shah", "x.y@college.edu": ""}
