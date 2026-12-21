@@ -109,9 +109,10 @@ INSERT INTO public.courses (title, description, modules_count, duration, thumbna
 SELECT {lit(COURSE_TITLE)}, {lit(COURSE_DESCRIPTION)}, 0, {MINUTES_PER_MODULE * PLANNED_MODULES}, {lit(COURSE_THUMBNAIL)}, {lit(COURSE_SLUG)}, 'draft', {PLANNED_MODULES}
 WHERE NOT EXISTS (SELECT 1 FROM public.courses WHERE slug = {lit(COURSE_SLUG)});
 
--- Keep the course's details current on a re-run (its status is left alone).
+-- Keep the course's details current on a re-run. Its status is left alone, and
+-- a thumbnail already set (e.g. uploaded in Supabase) is kept.
 UPDATE public.courses SET title = {lit(COURSE_TITLE)}, description = {lit(COURSE_DESCRIPTION)},
-       duration = {MINUTES_PER_MODULE * PLANNED_MODULES}, thumbnail_url = {lit(COURSE_THUMBNAIL)}, planned_modules = {PLANNED_MODULES}
+       duration = {MINUTES_PER_MODULE * PLANNED_MODULES}, thumbnail_url = coalesce(nullif(thumbnail_url, ''), {lit(COURSE_THUMBNAIL)}), planned_modules = {PLANNED_MODULES}
 WHERE slug = {lit(COURSE_SLUG)};
 
 """

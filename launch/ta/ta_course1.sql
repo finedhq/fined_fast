@@ -16,9 +16,10 @@ INSERT INTO public.courses (title, description, modules_count, duration, thumbna
 SELECT 'Technical Analysis 1: Reading Charts', 'Learn what a price chart can and can''t tell you: line, bar and candle charts, the ideas behind technical analysis, and where it fails. Practice on made-up prices with Arjun.', 0, 120, '/thumbnails/ta-course-1.png', 'technical-analysis-1', 'draft', 8
 WHERE NOT EXISTS (SELECT 1 FROM public.courses WHERE slug = 'technical-analysis-1');
 
--- Keep the course's details current on a re-run (its status is left alone).
+-- Keep the course's details current on a re-run. Its status is left alone, and
+-- a thumbnail already set (e.g. uploaded in Supabase) is kept.
 UPDATE public.courses SET title = 'Technical Analysis 1: Reading Charts', description = 'Learn what a price chart can and can''t tell you: line, bar and candle charts, the ideas behind technical analysis, and where it fails. Practice on made-up prices with Arjun.',
-       duration = 120, thumbnail_url = '/thumbnails/ta-course-1.png', planned_modules = 8
+       duration = 120, thumbnail_url = coalesce(nullif(thumbnail_url, ''), '/thumbnails/ta-course-1.png'), planned_modules = 8
 WHERE slug = 'technical-analysis-1';
 
 -- ---------------- Module 1: 14 cards ----------------
