@@ -10,6 +10,7 @@ import { answerWinterArcQuestion, getWinterArcDay, getWinterArcMe, getWinterArcW
 import { FinaleNext, GoDeeper, ShareCard } from "./CrossSell";
 import WinterArcGate, { JoinFirst, WinterArcMessage } from "./WinterArcGate";
 import PhonePrompt from "./PhonePrompt";
+import NewCoursePopup from "./NewCoursePopup";
 import BonusArticle from "./BonusArticle";
 import ReadingDayBanner from "./ReadingDayBanner";
 
@@ -298,6 +299,7 @@ function Day() {
       </Suspense>
       {bundle.bonus && <BonusArticle key={bundle.module_id} day={n} bonus={bundle.bonus} />}
       <PhonePrompt delay={2500} />
+      <NewCoursePopup delay={4000} />
     </>
   );
 }
