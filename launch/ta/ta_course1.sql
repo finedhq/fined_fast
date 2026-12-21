@@ -13,20 +13,22 @@ BEGIN;
 ALTER TABLE public.courses ADD COLUMN IF NOT EXISTS planned_modules integer;
 
 INSERT INTO public.courses (title, description, modules_count, duration, thumbnail_url, slug, status, planned_modules)
-SELECT 'Technical Analysis 1: Reading Charts', 'Learn what a price chart can and can''t tell you: line, bar and candle charts, the ideas behind technical analysis, and where it fails. Practice on made-up prices with Arjun.', 0, 120, '/thumbnails/ta-course-1.png', 'technical-analysis-1', 'draft', 8
+SELECT 'Technical Analysis 1: Reading Charts', 'Learn what a price chart can and can''t tell you: line, bar and candle charts, the ideas behind technical analysis, and where it fails.', 0, 120, '/thumbnails/ta-course-1.png', 'technical-analysis-1', 'draft', 8
 WHERE NOT EXISTS (SELECT 1 FROM public.courses WHERE slug = 'technical-analysis-1');
 
 -- Keep the course's details current on a re-run. Its status is left alone, and
 -- a thumbnail already set (e.g. uploaded in Supabase) is kept.
-UPDATE public.courses SET title = 'Technical Analysis 1: Reading Charts', description = 'Learn what a price chart can and can''t tell you: line, bar and candle charts, the ideas behind technical analysis, and where it fails. Practice on made-up prices with Arjun.',
+UPDATE public.courses SET title = 'Technical Analysis 1: Reading Charts', description = 'Learn what a price chart can and can''t tell you: line, bar and candle charts, the ideas behind technical analysis, and where it fails.',
        duration = 120, thumbnail_url = coalesce(nullif(thumbnail_url, ''), '/thumbnails/ta-course-1.png'), planned_modules = 8
 WHERE slug = 'technical-analysis-1';
 
 -- ---------------- Module 1: 14 cards ----------------
 INSERT INTO public.modules (course_id, title, description, order_index, slug, status)
-SELECT c.id, 'What TA is, and isn''t', 'Arjun wants to read a price chart. First he needs to know what a chart can tell him, and what it can''t.', 1, 'ta-c1-m1', 'draft'
+SELECT c.id, 'What TA is, and isn''t', 'What a price chart can tell you, what it can''t, and what traders use it for.', 1, 'ta-c1-m1', 'draft'
 FROM public.courses c WHERE c.slug = 'technical-analysis-1'
   AND NOT EXISTS (SELECT 1 FROM public.modules m WHERE m.course_id = c.id AND m.order_index = 1);
+UPDATE public.modules m SET title = 'What TA is, and isn''t', description = 'What a price chart can tell you, what it can''t, and what traders use it for.' FROM public.courses c
+WHERE c.id = m.course_id AND c.slug = 'technical-analysis-1' AND m.order_index = 1;
 
 WITH m AS (
   SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
@@ -240,9 +242,11 @@ WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards 
 
 -- ---------------- Module 2: 14 cards ----------------
 INSERT INTO public.modules (course_id, title, description, order_index, slug, status)
-SELECT c.id, 'The four ideas TA stands on', 'Every method rests on a few beliefs. Arjun learns TA''s four, and how one busy day fits into four numbers.', 2, 'ta-c1-m2', 'draft'
+SELECT c.id, 'The four ideas TA stands on', 'The four ideas technical analysis rests on, and how a day''s trading sums up in four numbers.', 2, 'ta-c1-m2', 'draft'
 FROM public.courses c WHERE c.slug = 'technical-analysis-1'
   AND NOT EXISTS (SELECT 1 FROM public.modules m WHERE m.course_id = c.id AND m.order_index = 2);
+UPDATE public.modules m SET title = 'The four ideas TA stands on', description = 'The four ideas technical analysis rests on, and how a day''s trading sums up in four numbers.' FROM public.courses c
+WHERE c.id = m.course_id AND c.slug = 'technical-analysis-1' AND m.order_index = 2;
 
 WITH m AS (
   SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
@@ -456,9 +460,11 @@ WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards 
 
 -- ---------------- Module 3: 15 cards ----------------
 INSERT INTO public.modules (course_id, title, description, order_index, slug, status)
-SELECT c.id, 'Line, bar and candle', 'The same four numbers can be drawn three ways. Arjun finds out why most traders pick candles.', 3, 'ta-c1-m3', 'draft'
+SELECT c.id, 'Line, bar and candle', 'Line, bar and candle charts: the same four numbers drawn three ways.', 3, 'ta-c1-m3', 'draft'
 FROM public.courses c WHERE c.slug = 'technical-analysis-1'
   AND NOT EXISTS (SELECT 1 FROM public.modules m WHERE m.course_id = c.id AND m.order_index = 3);
+UPDATE public.modules m SET title = 'Line, bar and candle', description = 'Line, bar and candle charts: the same four numbers drawn three ways.' FROM public.courses c
+WHERE c.id = m.course_id AND c.slug = 'technical-analysis-1' AND m.order_index = 3;
 
 WITH m AS (
   SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
