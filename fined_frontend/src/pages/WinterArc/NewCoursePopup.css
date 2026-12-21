@@ -1,0 +1,114 @@
+/* New-course popup on the WinterArc hub: WinterArc tokens (purple #4100BC,
+   gold #FFB600, ink #171321), snow, chunky gold button. Phones: bottom sheet. */
+.ncp-backdrop {
+  position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 16px;
+  background: rgba(23, 19, 33, 0.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.ncp-card {
+  position: relative; overflow: hidden; width: 100%; max-width: 440px;
+  border-radius: 24px; border: 2px solid #171321;
+  background:
+    radial-gradient(90% 60% at 100% 0%, rgba(106, 60, 240, 0.12), transparent 60%),
+    linear-gradient(180deg, #FFFFFF, #F7F4FF);
+  box-shadow: 8px 8px 0 0 #171321, 0 30px 80px -24px rgba(65, 0, 188, 0.55);
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #171321;
+}
+.ncp-card .wa-snow { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.ncp-x {
+  position: absolute; top: 12px; right: 12px; z-index: 5; width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center; border: 2px solid #171321; background: #fff; color: #171321; cursor: pointer;
+}
+.ncp-x:hover { background: #FFB600; }
+
+.ncp-thumb {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 2px solid #171321;
+  background:
+    radial-gradient(60% 80% at 80% 10%, rgba(255, 182, 0, 0.35), transparent 60%),
+    linear-gradient(135deg, #2A0A7A, #4100BC 55%, #6A3CF0);
+}
+.ncp-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ncp-thumb::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 55%, rgba(23, 19, 33, 0.55));
+}
+.ncp-thumb.has-img::after { display: none; }
+.ncp-candles {
+  position: absolute; left: 16px; bottom: 14px; z-index: 2; display: flex; align-items: flex-end; gap: 6px;
+}
+.ncp-candles span {
+  position: relative; width: 9px; border-radius: 2px; transform-origin: bottom;
+  border: 1.5px solid #171321;
+}
+.ncp-candles span::before {
+  content: ""; position: absolute; left: 50%; top: -7px; bottom: -5px; width: 1.5px; margin-left: -0.75px;
+  background: rgba(255, 255, 255, 0.85); z-index: -1;
+}
+.ncp-candles .up { background: #2BD67B; }
+.ncp-candles .down { background: #FF5A6A; }
+
+.ncp-stamp {
+  position: absolute; right: 18px; bottom: 16px; z-index: 4;
+  display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%;
+  background: #FFB600; color: #171321; border: 2.5px solid #171321;
+  box-shadow: 3px 3px 0 0 #171321;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.35rem; line-height: 1;
+  letter-spacing: -0.02em; text-align: center; padding-top: 4px;
+}
+.ncp-stamp small {
+  display: block; margin-top: -10px; font-family: 'Manrope', sans-serif; font-size: 0.62rem;
+  font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+.ncp-body { position: relative; z-index: 2; padding: 20px 24px 18px; }
+.ncp-eyebrow {
+  display: inline-flex; align-items: center; gap: 7px; margin: 0 0 12px;
+  padding: 6px 12px; border-radius: 9999px; background: #fff; border: 1px solid #DCD3F7;
+  font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 0.8rem; color: #4100BC;
+}
+.ncp-eyebrow svg { color: #E6A200; }
+.ncp-body h2 {
+  margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;
+  font-size: clamp(1.45rem, 5.5vw, 1.8rem); line-height: 1.15; letter-spacing: -0.03em; color: #171321;
+}
+.ncp-hl {
+  color: #4100BC;
+  background: linear-gradient(180deg, transparent 70%, rgba(255, 182, 0, 0.6) 70%);
+}
+.ncp-desc { margin: 10px 0 0; font-size: 1rem; line-height: 1.55; color: #3E3A4A; }
+.ncp-chips { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.ncp-chips li {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 9999px;
+  background: #fff; border: 1px solid #DCD3F7; font-family: 'Manrope', sans-serif; font-weight: 800;
+  font-size: 0.8rem; color: #3E3A4A;
+}
+.ncp-chips svg { color: #4A3AFF; }
+.ncp-chips li:nth-child(2) svg { color: #E6A200; }
+
+.ncp-actions { display: grid; gap: 6px; margin-top: 18px; }
+.ncp-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 24px;
+  border-radius: 9999px; border: 2px solid #171321; cursor: pointer;
+  background: #FFB600; color: #171321; box-shadow: 4px 4px 0 0 #171321;
+  font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.05rem;
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+.ncp-cta svg { width: 18px; height: 18px; }
+.ncp-cta:hover { background: #E6A200; box-shadow: 6px 6px 0 0 #171321; transform: translate(-1px, -1px); }
+.ncp-cta:active { box-shadow: 1px 1px 0 0 #171321; transform: translate(3px, 3px); }
+.ncp-later {
+  border: 0; background: none; cursor: pointer; padding: 8px;
+  font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 0.9rem; color: #625D6D;
+}
+.ncp-later:hover { color: #4100BC; }
+.ncp-foot {
+  display: flex; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 0;
+  font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 0.75rem; color: #8A8497;
+}
+.ncp-card :focus-visible { outline: 3px solid #4A3AFF; outline-offset: 3px; }
+
+@media (max-width: 560px) {
+  .ncp-backdrop { place-items: end center; padding: 0; }
+  .ncp-card { max-width: none; border-radius: 24px 24px 0 0; box-shadow: 0 -10px 40px rgba(23, 19, 33, 0.35); border-bottom: 0; }
+  .ncp-body { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .ncp-cta { transition: none; } }
