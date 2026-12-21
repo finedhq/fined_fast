@@ -21,6 +21,7 @@
 // `pending` = the try on its way to the server: that option lights up at once
 // so the tap never feels ignored while the server marks it).
 import { Suspense, lazy, useState } from "react";
+import { PiCaretDownBold, PiCaretUpBold } from "react-icons/pi";
 import SafeText, { NoteText } from "./SafeText";
 import { hasNote, NOTE_FOOT } from "./text";
 import { clock, useSecondsLeft } from "./useSecondsLeft";
@@ -28,6 +29,17 @@ import { getCardFinstars } from "../../utils/finstars";
 import { encodeLimit, encodeMulti, encodeOrder, encodeSort, isRightAnswer, quizBook, quizFormat, sortPlacements } from "./quizFormats";
 
 const OrderBook = lazy(() => import("./figures/OrderBook"));
+// WinterArc Days 22–24: questions answered on (or read off) the live chart
+const ChartTask = lazy(() => import("../livechart/ChartTask"));
+const chartLoading = <div className="quiz-book-loading">Loading the chart…</div>;
+
+function ChartPickAnswer(props) {
+  return (
+    <Suspense fallback={chartLoading}>
+      <ChartTask {...props} />
+    </Suspense>
+  );
+}
 const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
 const letter = (i) => String.fromCharCode(65 + i);
 
@@ -291,7 +303,7 @@ function challengeReward(c) {
 }
 
 
-const ANSWERS = { choice: ChoiceAnswer, multi: MultiAnswer, order: OrderAnswer, sort: SortAnswer, order_book: BookAnswer };
+const ANSWERS = { choice: ChoiceAnswer, multi: MultiAnswer, order: OrderAnswer, sort: SortAnswer, order_book: BookAnswer, chart_pick: ChartPickAnswer };
 
 export default function Checkpoint({ card, picked, onPick, challenge }) {
   const d = card.card_data || {};
@@ -301,10 +313,23 @@ export default function Checkpoint({ card, picked, onPick, challenge }) {
   const isCorrect = answered && isRightAnswer(d, picked);
   const waitSecs = useSecondsLeft(answered ? null : challenge?.unlockAt);
   const locked = waitSecs > 0;
+  // A tap-the-chart question can hide its question text so the chart grows
+  // (the arrow only shows in the TA course's large-chart layout on phones).
+  const [textHidden, setTextHidden] = useState(false);
 
   return (
-    <section className={`checkpoint-section checkpoint--${format}`} id={`checkpoint-${card.slug}`} data-part={card.slug}>
+    <section
+      className={`checkpoint-section checkpoint--${format}${d.chart ? " has-chart" : ""}${textHidden ? " is-text-closed" : ""}`}
+      id={`checkpoint-${card.slug}`}
+      data-part={card.slug}
+    >
       <div className="checkpoint-container">
+        {format === "chart_pick" && (
+          <button type="button" className={`step-text-toggle checkpoint-text-toggle${textHidden ? " is-closed" : ""}`} aria-expanded={!textHidden} onClick={() => setTextHidden((h) => !h)}>
+            {textHidden ? <PiCaretUpBold aria-hidden="true" /> : <PiCaretDownBold aria-hidden="true" />}
+            <span>{textHidden ? "Show question" : "Hide question"}</span>
+          </button>
+        )}
         <div className="checkpoint-badge">
           <span>{d.badge_label || "Quick check"}</span>
           <span className="checkpoint-reward">{challenge ? challengeReward(challenge) : `+${getCardFinstars(d, "quiz")} FinStars`}</span>
@@ -319,6 +344,11 @@ export default function Checkpoint({ card, picked, onPick, challenge }) {
             <span className="checkpoint-lock-time">{clock(waitSecs)}</span>
             Keep reading. This question opens when the timer ends.
           </p>
+        )}
+        {d.chart && format !== "chart_pick" && (
+          <Suspense fallback={chartLoading}>
+            <ChartTask d={d} readOnly />
+          </Suspense>
         )}
         <fieldset className={`checkpoint-fieldset${challenge?.busy ? " is-busy" : ""}${locked ? " is-locked" : ""}`} disabled={!!challenge?.busy || locked}>
           <Answer d={d} picked={answered ? picked : null} onPick={onPick} tried={challenge?.tried} pending={challenge?.busy ? challenge.pending : null} />

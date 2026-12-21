@@ -258,3 +258,94 @@
   .nc-root .wk19-card strong { font-size: 0.72rem; }
   .nc-root .wk19-card > span { font-size: 0.64rem; }
 }
+
+/* ── Days 22–24 · shared chart + Day 22 ──────────────────────────────── */
+.nc-root .wk22-chart { display: block; width: 100%; max-height: 240px; overflow: visible; }
+.nc-root .wk22-grid { stroke: #f1f3f5; stroke-width: 1; }
+.nc-root .wk22-axis { font-size: 8.5px; font-weight: 700; fill: var(--ink-3); }
+.nc-root .wk22-line { fill: none; stroke: #5f3dc4; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.nc-root .wk22-wick { stroke-width: 1.2; }
+.nc-root .wk22-wick.is-up { stroke: #2b8a3e; }
+.nc-root .wk22-wick.is-down { stroke: #c92a2a; }
+.nc-root .wk22-body.is-up { fill: #40c057; }
+.nc-root .wk22-body.is-down { fill: #fa5252; }
+.nc-root .wk22-body.is-pick { stroke: #1a1033; stroke-width: 1.5; }
+.nc-root .wk22-vol { fill: #ced4da; }
+.nc-root .wk22-vol.is-pick { fill: #7048e8; }
+.nc-root .wk22-vol.is-pulse { fill: #fab005; animation: wk22-pulse 1s ease-in-out 3; }
+@keyframes wk22-pulse { 50% { opacity: 0.4; } }
+.nc-root .wk22-level { stroke-width: 2; stroke-dasharray: 6 4; }
+.nc-root .wk22-level.is-floor { stroke: #2b8a3e; }
+.nc-root .wk22-level.is-ceiling { stroke: #c92a2a; }
+.nc-root .wk22-level.is-neutral { stroke: #868e96; }
+.nc-root .wk22-level-t { font-size: 9px; font-weight: 800; }
+.nc-root .wk22-level-t.is-floor { fill: #2b8a3e; }
+.nc-root .wk22-level-t.is-ceiling { fill: #c92a2a; }
+.nc-root .wk22-level-t.is-neutral { fill: #495057; }
+.nc-root .wk22-ma { fill: none; stroke-width: 2; stroke-linecap: round; }
+.nc-root .wk22-ma.is-fast { stroke: #f08c00; }
+.nc-root .wk22-ma.is-slow { stroke: #1971c2; }
+.nc-root .wk22-mark { stroke: #fff; stroke-width: 1.5; }
+.nc-root .wk22-mark.is-gold { fill: #f59f00; }
+.nc-root .wk22-mark.is-up { fill: #2b8a3e; }
+.nc-root .wk22-mark.is-down { fill: #c92a2a; }
+.nc-root .wk22-mark.is-neutral { fill: #495057; }
+.nc-root .wk22-mark-t { font-size: 9px; font-weight: 800; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.nc-root .wk22-mark-t.is-gold { fill: #e67700; }
+.nc-root .wk22-mark-t.is-up { fill: #2b8a3e; }
+.nc-root .wk22-mark-t.is-down { fill: #c92a2a; }
+.nc-root .wk22-mark-t.is-neutral { fill: #495057; }
+.nc-root .wk22-cursor { stroke: #7048e8; stroke-width: 1.2; stroke-dasharray: 3 3; }
+.nc-root .wk22-hit { fill: transparent; cursor: pointer; }
+.nc-root .wk22-lens { position: relative; width: 100%; min-height: 236px; }
+.nc-root .wk22-face { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--radius-md); background: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.nc-root .wk22-face.is-back { transform: rotateY(180deg); }
+.nc-root .wk22-face strong { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: 0.95rem; color: var(--ink); }
+.nc-root .wk22-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; margin-bottom: auto; }
+.nc-root .wk22-tiles span { display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; border-radius: var(--radius-md); background: #1a1033; color: #fff; text-align: center; }
+.nc-root .wk22-tiles small { font-size: 0.66rem; opacity: 0.7; }
+.nc-root .wk22-tiles b { font-family: var(--font-display); font-size: 1.05rem; color: #ffd43b; }
+.nc-root .wk22-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.nc-root .wk22-col { display: flex; flex-direction: column; gap: 5px; min-height: 110px; padding: 8px; border: 1.5px dashed var(--border); border-radius: var(--radius-md); background: var(--surface); font-family: inherit; text-align: left; }
+.nc-root .wk22-col.is-ready { border-color: var(--purple); cursor: pointer; }
+.nc-root .wk22-col strong { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; color: var(--ink); }
+.nc-root .wk22-col span { padding: 4px 8px; border-radius: 8px; background: #f3f0ff; font-size: 0.72rem; font-weight: 700; color: var(--ink-2); }
+.nc-root .wk22-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.nc-root .wk22-person { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border-radius: var(--radius-md); background: #fff; text-align: center; }
+.nc-root .wk22-person i { display: inline-flex; font-size: 2rem; color: #7048e8; }
+.nc-root .wk22-person strong { font-size: 0.8rem; color: var(--ink); }
+.nc-root .wk22-badges { display: flex; gap: 6px; }
+.nc-root .wk22-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: var(--radius-pill); font-size: 0.7rem; font-weight: 800; }
+.nc-root .wk22-badge.is-biz { background: #fff4e6; color: #d9480f; }
+.nc-root .wk22-badge.is-chart { background: #f3f0ff; color: #5f3dc4; }
+.nc-root .wk22-coinrow { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; font-size: 0.78rem; font-weight: 800; color: var(--ink-2); }
+.nc-root .wk22-coin { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fab005; border: 2px solid #e67700; color: #7c3f00; font-size: 1.3rem; }
+.nc-root .wk22-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.nc-root .wk22-mini { display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: var(--radius-md); background: #fff; }
+.nc-root .wk22-mini strong { font-size: 0.8rem; color: var(--ink); }
+.nc-root .wk22-mini em { font-style: normal; font-size: 0.72rem; font-weight: 800; color: #5f3dc4; }
+.nc-root .wk22-stage .wk13v-col, .nc-root .wk22-stage.wk13v-col { gap: 10px; }
+
+@media (max-width: 600px) {
+  .nc-root .wk22-chart { max-height: 190px; }
+  .nc-root .wk22-col { min-height: 90px; }
+  .nc-root .wk22-tiles b { font-size: 0.9rem; }
+}
+
+/* ── Day 23 · candles ────────────────────────────────────────────────── */
+.nc-root .wk23-wick { stroke-width: 3; stroke-linecap: round; }
+.nc-root .wk23-wick.is-up { stroke: #2b8a3e; }
+.nc-root .wk23-wick.is-down { stroke: #c92a2a; }
+.nc-root .wk23-wick.is-flat, .nc-root .wk23-wick.is-grey { stroke: #868e96; }
+.nc-root .wk23-body { stroke-width: 2; }
+.nc-root .wk23-body.is-up { fill: #40c057; stroke: #2b8a3e; }
+.nc-root .wk23-body.is-down { fill: #fa5252; stroke: #c92a2a; }
+.nc-root .wk23-body.is-flat, .nc-root .wk23-body.is-grey { fill: #dee2e6; stroke: #868e96; }
+.nc-root .wk23-lab { font-size: 10px; font-weight: 800; fill: var(--ink-2); }
+.nc-root .wk23-ticks { fill: none; stroke: #b197fc; stroke-width: 2; stroke-linejoin: round; }
+.nc-root .wk23-dot { fill: #7048e8; stroke: #fff; stroke-width: 2; }
+.nc-root .wk23-ohlc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.nc-root .wk23-ohlc span { display: flex; flex-direction: column; padding: 6px 8px; border-radius: var(--radius-md); background: #1a1033; color: #ffd43b; font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.nc-root .wk23-ohlc small { font-family: var(--font-body, inherit); font-size: 0.62rem; color: #fff; opacity: 0.7; }
+.nc-root .wk23-cal { display: inline-flex; vertical-align: -2px; }
+

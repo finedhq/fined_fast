@@ -45,6 +45,9 @@ export const ARC_CHAPTERS = {
   wa17v2: { pnl: "wa-d17-ch1-pnl", balance: "wa-d17-ch2-balance", cash: "wa-d17-ch3-cash" },
   wa18v2: { eps: "wa-d18-ch1-eps", pe: "wa-d18-ch2-pe", trap: "wa-d18-ch3-trap" },
   wa19v2: { clock: "wa-d19-ch1-clock", sip: "wa-d19-ch2-sip", fair: "wa-d19-ch3-fair" },
+  wa22v3: { lens: "wa-d22-ch1-lens", chart: "wa-d22v3-ch2-live", coin: "wa-d22v3-ch3-live" },
+  wa23v2: { candle: "wa-d23-ch1-candle", week: "wa-d23-ch2-week", trend: "wa-d23-ch3-trend" },
+  wa24v3: { levels: "wa-d24v3-ch1-levels", avg: "wa-d24v3-ch2-average", plan: "wa-d24v3-ch3-plan" },
   wa12: { sip: "wa-d12-ch1-sip", mgr: "wa-d12-ch2-pick-star" },
   wa13: { seesaw: "wa-d13-ch2-seesaw", lenders: "wa-d13-ch3-rate-rise" },
   wa14: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", battle: "wa-d14-ch3-card-battle" },
@@ -306,6 +309,39 @@ const STATS = {
       { label: "Tapri's EPS", value: call(ch.eps, "s1-3", "e25") },
       { label: "Cheaper per rupee", value: call(ch.pe, "s2-2", "tapri") },
       { label: "Your price", value: price ? `₹${price} (P/E ${(price / WA18V2_CH3_TRAP.eps).toFixed(1).replace(/\.0$/, "")})` : "Not set" },
+    ];
+  },
+  // Day 22 with the live chart: chapter 2 has no guess, its questions are on the chart
+  wa22v3(steps) {
+    const ch = ARC_CHAPTERS.wa22v3;
+    const placed = Object.keys(steps[ch.lens]?.lens?.placed || {}).length;
+    const coin = guessed(steps, ch.coin, "s3-2");
+    return [
+      { label: "Questions sorted", value: `${placed} of 6` },
+      { label: "Chart read", value: "1 year, daily to monthly" },
+      { label: "Mystery chart", value: coin ? (coin === "coin" ? "Spotted the coin" : "Fooled by the coin") : "No guess" },
+    ];
+  },
+  wa23v2(steps) {
+    const ch = ARC_CHAPTERS.wa23v2;
+    const call = (slug, id, right) => {
+      const g = guessed(steps, slug, id);
+      return g ? (g === right ? "Right" : "Wrong") : "No guess";
+    };
+    return [
+      { label: "Candle colour", value: call(ch.candle, "s1-2", "green") },
+      { label: "Long wick", value: call(ch.week, "s2-2", "pushback") },
+      { label: "Zoom-out guess", value: call(ch.trend, "s3-3", "cant") },
+    ];
+  },
+  wa24v3(steps) {
+    const ch = ARC_CHAPTERS.wa24v3;
+    const brk = guessed(steps, ch.levels, "s1-3");
+    const rsi = guessed(steps, ch.plan, "s3-3");
+    return [
+      { label: "The 15 July break", value: brk ? (brk === "up" ? "Called it" : "Missed it") : "No guess" },
+      { label: "Tools read", value: "Levels, volume, average, RSI" },
+      { label: "RSI near 90", value: rsi ? (rsi === "either" ? "Didn't over-trust it" : "Took it as a sure thing") : "No guess" },
     ];
   },
   wa19v2(steps) {

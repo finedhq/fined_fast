@@ -37,6 +37,7 @@ import { earnedStars, maxStars as moduleMaxStars, openParts, partDone, testScore
 import { retakeTest } from "../../services/api";
 import { scrollToElement } from "./scroll";
 import { TOOLS } from "./tools/registry";
+import { FIGURES } from "./figures/registry";
 import useReelsLayout from "./useReelsLayout";
 import { BonusLine, BonusToast } from "../../pages/WinterArc/CrossSell";
 import { useContentBonus } from "../../pages/WinterArc/crossSellUtils";
@@ -48,6 +49,8 @@ import "./scrolly-winterarc-815.css";
 import "./scrolly-winterarc-1630.css";
 import "./scrolly-reels.css";
 import "./scrolly-tour.css";
+import "./scrolly-bigchart.css";
+import "./scrolly-ta.css";
 
 export default function ScrollyModulePage({ bundle, focusSlug, email, preview = false, embedded = false, backTo: backToOverride, onSignup, challenge }) {
   const rootRef = useRef(null);
@@ -64,6 +67,9 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
   const cards = useMemo(() => [...(bundle.cards || [])].sort((a, b) => a.order_index - b.order_index), [bundle.cards]);
   const hero = cards.find((c) => c.card_template === "hero");
   const chapters = useMemo(() => cards.filter((c) => c.card_template === "narrative"), [cards]);
+  // A module whose chapters use a large-chart figure (the TA course) gets the
+  // large-chart layout everywhere, its tap-the-chart questions included.
+  const bigCharts = useMemo(() => chapters.some((c) => FIGURES[c.card_data?.figure?.kind]?.big), [chapters]);
   const chapterLinks = useMemo(() => chapters.map((c) => ({ slug: c.slug, title: c.card_data?.title || c.title })), [chapters]);
   const maxStars = challenge ? challenge.maxPoints : moduleMaxStars(cards);
   const unit = challenge ? "points" : "FinStars";
@@ -305,7 +311,7 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
   };
 
   return (
-    <div className={`nc-root${reels ? " layout-reels" : ""}`} ref={rootRef}>
+    <div className={`nc-root${reels ? " layout-reels" : ""}${bigCharts ? " charts-big" : ""}`} ref={rootRef}>
       {!embedded && (
         <Topbar
           rootRef={rootRef}
