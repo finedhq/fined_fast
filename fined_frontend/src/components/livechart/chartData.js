@@ -74,7 +74,7 @@ export const DAILY = raw.map((b, i) => ({ time: days[i], open: b.o, high: b.h, l
 
 /** Groups daily bars into weeks or months. */
 export function aggregate(bars, tf) {
-  if (tf === "1D") return bars;
+  if (tf !== "1W" && tf !== "1M") return bars; // 1D, and intraday series as they are
   const key = (t) => {
     if (tf === "1M") return t.slice(0, 7);
     const d = new Date(`${t}T00:00:00Z`);
@@ -95,5 +95,68 @@ export function aggregate(bars, tf) {
   });
   return [...groups.values()];
 }
+
+// TA Course 1 · Module 2: Kulhad's* results day (15 Jul, DAILY[139]) as 75
+// five-minute bars, 9:15 to 3:30. Its open, high, low, close and volume add
+// up exactly to that day's daily bar. Times are seconds, written as clock
+// time (UTC is used as the clock, so the axis reads 09:15 … 15:25).
+function intradayDay(day, path) {
+  const start = Date.UTC(2025, 6, 15, 9, 15) / 1000;
+  const n = path.length - 1;
+  const w = Array.from({ length: n }, (_, i) => 1 + ((i * 37) % 11) / 10 + (i >= 33 && i <= 40 ? 3 : 0));
+  const total = w.reduce((a, b) => a + b, 0);
+  let left = day.volume;
+  return Array.from({ length: n }, (_, i) => {
+    const o = path[i];
+    const c = path[i + 1];
+    const v = i === n - 1 ? left : Math.round((day.volume * w[i]) / total / 100) * 100;
+    left -= v;
+    return { time: start + i * 300, open: o, high: round(Math.max(o, c) + ((i * 7) % 3) / 10), low: round(Math.min(o, c) - ((i * 5) % 3) / 10), close: c, volume: v };
+  });
+}
+// The path: a dip to the low before 10, a quiet morning, results at noon,
+// a jump, the high around 1:30, a slight fade into the close.
+const DAY_PATH = [65.1, ...legs([[65.1, 64.2, 9], [64.2, 65.4, 24], [65.4, 69.2, 8], [69.2, 70.2, 12], [70.2, 69.9, 22]], 91, 0.15)];
+const DAY_RAW = intradayDay(DAILY[139], DAY_PATH);
+// Pin the day's extremes to the daily bar: low ₹63.9* at 9:55, high ₹70.5* at 1:35.
+DAY_RAW[8].low = 63.9;
+DAY_RAW[52].high = 70.5;
+DAY_RAW.forEach((b, i) => {
+  if (i !== 8) b.low = Math.max(b.low, 64.0);
+  if (i !== 52) b.high = Math.min(b.high, 70.4);
+  b.low = Math.min(b.low, b.open, b.close);
+  b.high = Math.max(b.high, b.open, b.close);
+});
+DAY_RAW[DAY_RAW.length - 1].close = DAILY[139].close;
+export const KULHAD_DAY = DAY_RAW;
+export const DAY_LOW_AT = 8;
+export const DAY_HIGH_AT = 52;
+
+// TA Course 1 · Module 3: four weeks of Kulhad* candles from Nov 2024, a
+// fresh made-up month with five planted teaching candles. Each is the only
+// one of its kind in the month (checked in taC1M3.test.js).
+export const M3_CANDLES = { longGreen: 6, longRed: 11, small: 14, upperShadow: 3, lowerShadow: 17 };
+function weekdaysFrom(y, m, d, n) {
+  const out = [];
+  const t = new Date(Date.UTC(y, m, d));
+  while (out.length < n) {
+    if (t.getUTCDay() % 6) out.push(t.toISOString().slice(0, 10));
+    t.setUTCDate(t.getUTCDate() + 1);
+  }
+  return out;
+}
+// [open, high, low, close, volume in thousands], written by hand so each
+// day opens near the last close and only the planted days stand out.
+const M3_RAW = [
+  [44.5, 44.6, 44.0, 44.1, 92], [44.1, 45.2, 43.8, 44.9, 104], [44.9, 45.4, 44.6, 45.2, 98],
+  [45.1, 47.6, 44.9, 45.5, 131], [45.5, 45.9, 45.2, 45.8, 88], [45.8, 46.6, 45.5, 46.4, 101],
+  [46.3, 49.1, 46.1, 48.9, 162], [48.9, 49.5, 48.6, 49.3, 117], [49.3, 49.8, 48.9, 49.6, 96],
+  [49.6, 49.9, 48.9, 49.1, 93], [49.0, 49.4, 48.5, 48.7, 99], [48.7, 48.9, 46.1, 46.3, 171],
+  [46.3, 46.5, 45.8, 46.0, 108], [46.0, 46.7, 45.7, 46.5, 94], [46.5, 46.9, 46.0, 46.6, 77],
+  [46.6, 47.0, 46.0, 46.2, 89], [46.2, 46.8, 46.0, 46.7, 91], [46.6, 46.9, 44.3, 46.8, 128],
+  [46.8, 47.6, 46.6, 47.4, 102], [47.4, 47.9, 47.1, 47.7, 97],
+].map(([o, h, l, c, v]) => ({ o, h, l, c, v }));
+const M3_DATES = weekdaysFrom(2024, 10, 4, M3_RAW.length);
+export const KULHAD_M3 = M3_RAW.map((b, i) => ({ time: M3_DATES[i], open: b.o, high: b.h, low: b.l, close: b.c, volume: b.v * 1000 }));
 
 export { round };

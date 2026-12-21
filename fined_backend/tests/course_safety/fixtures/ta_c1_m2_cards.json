@@ -1,0 +1,572 @@
+[
+  {
+    "card_type": "hero",
+    "badge": "Course 1 · Module 2",
+    "short_title": "The four ideas TA stands on",
+    "headline": "The four ideas technical analysis stands on",
+    "subhead": "Every method rests on a few beliefs. Arjun learns TA's four, and how one busy day fits into four numbers.",
+    "read_time": "15 min",
+    "meta_chips": [
+      "4 chapters",
+      "8 questions",
+      "Live chart"
+    ],
+    "poll": {
+      "id": "m2_poll",
+      "prompt": "Does a share's price already include all the news about the company?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, the price knows everything"
+        },
+        {
+          "id": "most",
+          "label": "Most of it, not all"
+        },
+        {
+          "id": "no",
+          "label": "No, prices miss a lot"
+        },
+        {
+          "id": "dont_know",
+          "label": "Not sure"
+        }
+      ]
+    }
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 1",
+    "title": "One skill, many charts",
+    "figure": {
+      "kind": "live1_ta1m2",
+      "title": "One skill, many charts"
+    },
+    "steps": [
+      {
+        "step_id": "c1s1",
+        "badge_label": "The driver",
+        "heading": "Learn once, drive anything",
+        "body": "Arjun's cousin learnt to drive on an old hatchback. Last month she drove a borrowed SUV without a lesson. The pedals and the steering work the same way. TA is a bit like that. Once you can read one price chart, you can read another.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c1s2",
+        "badge_label": "Any price",
+        "heading": "Shares, gold, the rupee",
+        "body": "TA works on anything with a [[price history]]: a company's shares, gold, the rupee–dollar rate, even rice. The chart looks the same. Prices over time, plus how much traded. So the way you read it stays the same too.",
+        "glossary_terms": [
+          {
+            "term": "price history",
+            "definition": "A record of an asset's prices over time, usually with the volume traded each day."
+          }
+        ]
+      },
+      {
+        "step_id": "c1s3",
+        "badge_label": "The contrast",
+        "heading": "Studying the thing itself changes",
+        "body": "Fundamental analysis changes with the asset. For Kulhad*, you read its profits and debts. For a crop like coffee, you'd check rainfall and harvests. For gold, you'd look at interest rates and the rupee. Each needs new homework. A chart reader uses one skill on all of them.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c1s4",
+        "badge_label": "The catch",
+        "heading": "Same skill, different worlds",
+        "body": "One skill doesn't mean every chart behaves alike. Some prices swing wildly in a day, others barely move for weeks. And a chart never tells you what the asset is. Arjun still needs to know what he's looking at before he plans anything.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "multi",
+    "badge_label": "Question 1 of 8",
+    "title": "Can TA read it?",
+    "question": "Arjun wants to practise reading charts. Which of these could he use TA on?",
+    "instruction": "Select all that apply",
+    "options": [
+      {
+        "id": "a",
+        "text": "Kulhad's* share price over a year",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "The price of gold over five years",
+        "is_correct": true
+      },
+      {
+        "id": "c",
+        "text": "The rupee–dollar rate over six months",
+        "is_correct": true
+      },
+      {
+        "id": "d",
+        "text": "A company's yearly profit report, with no prices",
+        "is_correct": false
+      }
+    ],
+    "explanation": "TA needs a price history, and shares, gold and currency rates all have one. A profit report is the tempting pick because it's about the company, but it has no prices over time. Reading it is fundamental analysis, not TA.",
+    "unlock_after_s": 15
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 2",
+    "title": "The four ideas",
+    "figure": {
+      "kind": "live2_ta1m2",
+      "title": "The four ideas"
+    },
+    "steps": [
+      {
+        "step_id": "c2s1",
+        "badge_label": "Idea 1",
+        "heading": "The price takes in the news",
+        "body": "TA rests on four ideas. Each is an [[assumption]], not a fact. The first: the price already reflects what people know. Good news brings in buyers, bad news brings in sellers, and the price moves before most of us read about it.",
+        "glossary_terms": [
+          {
+            "term": "assumption",
+            "definition": "Something you treat as true so you can get started, without proof that it's always true."
+          }
+        ]
+      },
+      {
+        "step_id": "c2s2",
+        "badge_label": "Idea 2",
+        "heading": "How it moved, more than why",
+        "body": "The second follows from it. If the news is already in the price, a chart reader watches how the price moved rather than chasing why. On 15 Jul, Kulhad* jumped from ₹65.1* to ₹69.9* on huge volume. A chart reader notes the jump first. The reason comes later, if at all.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c2s3",
+        "badge_label": "Idea 3",
+        "heading": "Prices move in trends",
+        "body": "The third: prices tend to move in a [[trend]] for a while, rather than at random every day. Kulhad* climbed from about ₹48* in January to above ₹60* by April. The rise came in steps over months, not in one day.",
+        "glossary_terms": [
+          {
+            "term": "trend",
+            "definition": "The general direction a price has been moving over a stretch of time: up, down or sideways."
+          }
+        ]
+      },
+      {
+        "step_id": "c2s4",
+        "badge_label": "Idea 4",
+        "heading": "People repeat themselves",
+        "body": "The fourth: history tends to repeat, because people react to prices in similar ways. When a price runs up, many people rush in, afraid to miss out. When it drops, many rush out. Those habits can draw similar shapes on charts again and again. Can, not must.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "Which of the four ideas says \"watch the move, not the reason\"?",
+          "options": [
+            {
+              "id": "news",
+              "label": "The price takes in the news",
+              "feedback": "Close. That one says the news is already in the price. The idea about watching the move builds on it.",
+              "correct": false
+            },
+            {
+              "id": "how",
+              "label": "How it moved, more than why",
+              "feedback": "Yes. A chart reader focuses on how the price moved.",
+              "correct": true
+            },
+            {
+              "id": "repeat",
+              "label": "People repeat themselves",
+              "feedback": "That one is about habits drawing similar shapes again.",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "sort",
+    "badge_label": "Question 2 of 8",
+    "title": "Match the idea",
+    "question": "Arjun hears four things people say about charts. Put each under the idea it comes from.",
+    "zones": [
+      {
+        "id": "news",
+        "label": "Price takes in the news"
+      },
+      {
+        "id": "how",
+        "label": "How, more than why"
+      },
+      {
+        "id": "trend",
+        "label": "Prices move in trends"
+      },
+      {
+        "id": "repeat",
+        "label": "People repeat themselves"
+      }
+    ],
+    "items": [
+      {
+        "id": "i1",
+        "label": "\"By the time it was in the paper, the price had already moved.\"",
+        "zone": "news"
+      },
+      {
+        "id": "i2",
+        "label": "\"I don't know why it jumped. I just saw it jump on heavy volume.\"",
+        "zone": "how"
+      },
+      {
+        "id": "i3",
+        "label": "\"It's been climbing in steps for months.\"",
+        "zone": "trend"
+      },
+      {
+        "id": "i4",
+        "label": "\"Every time it ran up this fast, people piled in late.\"",
+        "zone": "repeat"
+      }
+    ],
+    "explanation": "News arriving after the move is idea 1. Watching the jump without the reason is idea 2. Months of steady climbing is idea 3. The same crowd behaviour coming back is idea 4. Ideas 1 and 2 are easy to mix up: 1 is about the price knowing, 2 is about what you choose to watch.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 3 of 8",
+    "title": "What kind of claim?",
+    "question": "Arjun's friend says: \"Prices move in trends. That's a fact, so this rise will keep going.\" What's wrong with that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing, trends always continue",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "Nothing, as long as volume keeps rising",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "It's an assumption, not a guarantee",
+        "is_correct": true
+      },
+      {
+        "id": "d",
+        "text": "Prices never move in trends",
+        "is_correct": false
+      }
+    ],
+    "explanation": "\"Prices move in trends\" is one of TA's assumptions. It's useful, but it isn't a promise that any one rise keeps going. Kulhad* rose for months and then fell about 18%. B leans on volume, but busy days don't promise a trend keeps going. D swings too far the other way: trends do happen, they just end.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 3",
+    "title": "One day in four numbers",
+    "figure": {
+      "kind": "live3_ta1m2",
+      "title": "Kulhad Co.*, 15 Jul, every 5 minutes"
+    },
+    "steps": [
+      {
+        "step_id": "c3s1",
+        "badge_label": "The session",
+        "heading": "Thousands of trades",
+        "body": "Indian shares trade from 9:15 in the morning to 3:30 in the afternoon. On a busy day a share can trade thousands of times. Here's Kulhad's* results day, with one point every five minutes. That's 75 points already. Nobody wants to track them all.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c3s2",
+        "badge_label": "First and last",
+        "heading": "Open and close",
+        "body": "So traders sum a day up in four numbers. The open is the first price of the day: ₹65.1* here. The close is the day's final price: ₹69.9*. Many traders watch the close most, because it's where buyers and sellers left things for the night.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c3s3",
+        "badge_label": "Your guess",
+        "heading": "The top and the bottom",
+        "body": "The other two numbers are the highest and the lowest price of the day. Before you look closely, guess when Kulhad* hit its lowest price.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "When did Kulhad* hit its lowest price that day?",
+          "options": [
+            {
+              "id": "open",
+              "label": "Right at 9:15",
+              "feedback": "Close, but it kept dipping for about 40 minutes after the open.",
+              "correct": false
+            },
+            {
+              "id": "early",
+              "label": "Before 10 in the morning",
+              "feedback": "Yes. It touched ₹63.9* at 9:55, then spent the rest of the day above it.",
+              "correct": true
+            },
+            {
+              "id": "late",
+              "label": "Near the close",
+              "feedback": "No. By the close it was near the top of the day.",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "step_id": "c3s4",
+        "badge_label": "The summary",
+        "heading": "OHLC",
+        "body": "Together they're the [[OHLC]]: open ₹65.1*, high ₹70.5*, low ₹63.9*, close ₹69.9*. Four numbers, and you know where the day started, how far it swung and where it ended. Next module, you'll see how charts draw these four numbers as one shape.",
+        "glossary_terms": [
+          {
+            "term": "OHLC",
+            "definition": "Open, high, low, close: the first price, the highest, the lowest and the final price of a day (or any stretch of time).",
+            "example": "Kulhad* on 15 Jul: O ₹65.1, H ₹70.5, L ₹63.9, C ₹69.9."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "chart_pick",
+    "badge_label": "Question 4 of 8",
+    "title": "Find the day's high",
+    "question": "Tap the price zone where Kulhad's* highest price of the day was.",
+    "instruction": "Tap the chart at a price, check your pick, then lock it in.",
+    "chart": {
+      "series": "kulhad_day",
+      "tf": "5m",
+      "type": "candles",
+      "show": {
+        "volume": false
+      }
+    },
+    "pick": "band",
+    "bands": [
+      {
+        "id": "z1",
+        "lo": 63.5,
+        "hi": 65.5,
+        "label": "₹63.5–65.5"
+      },
+      {
+        "id": "z2",
+        "lo": 65.5,
+        "hi": 68,
+        "label": "₹65.5–68"
+      },
+      {
+        "id": "z3",
+        "lo": 68,
+        "hi": 69.4,
+        "label": "₹68–69.4"
+      },
+      {
+        "id": "z4",
+        "lo": 69.4,
+        "hi": 70.2,
+        "label": "₹69.4–70.2"
+      },
+      {
+        "id": "hi",
+        "lo": 70.2,
+        "hi": 71,
+        "label": "₹70.2–71"
+      }
+    ],
+    "accept": [
+      "hi"
+    ],
+    "explanation": "The high was ₹70.5*, at 1:35 in the afternoon. The tempting zone is ₹69.4*–70.2*, where the day closed at ₹69.9*. The high is the top of the whole day, which isn't always where it ends.",
+    "unlock_after_s": 15
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 5 of 8",
+    "title": "Read the four numbers",
+    "question": "Another day: open ₹52*, high ₹55*, low ₹50*, close ₹51*. What does it tell Arjun?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It closed higher than it opened",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "It swung ₹5* from low to high, and closed below where it opened",
+        "is_correct": true
+      },
+      {
+        "id": "c",
+        "text": "It never went below ₹52*",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Its final price was ₹55*",
+        "is_correct": false
+      }
+    ],
+    "explanation": "From ₹50* to ₹55* is a ₹5* swing, and the close (₹51*) is below the open (₹52*), so it ended lower than it started. D mixes up the high with the close: it touched ₹55* but didn't stay there.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 4",
+    "title": "Where the four ideas break",
+    "figure": {
+      "kind": "live4_ta1m2",
+      "title": "Where the ideas break"
+    },
+    "steps": [
+      {
+        "step_id": "c4s1",
+        "badge_label": "Idea 1 breaks",
+        "heading": "News nobody knew yet",
+        "body": "The price can only take in news people have. Before results day, Kulhad* drifted quietly. Then the numbers came out around noon* and the price jumped within the hour. Up to then, the morning chart had no clue. Surprises show up in the price only after they happen.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c4s2",
+        "badge_label": "Idea 2 breaks",
+        "heading": "Not knowing why can hurt",
+        "body": "Ignoring the why saves time, but it can hide danger. A price can jump on a rumour that turns out false, then fall back. Someone who only watched the jump would miss that. Many careful traders still check the news before they act on a chart.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c4s3",
+        "badge_label": "Idea 3 breaks",
+        "heading": "Trends end",
+        "body": "Trends don't last forever. Kulhad* climbed to ₹81.6* on 21 Aug, then slid to ₹67.1* by 1 Oct. A rule like \"it's rising, so it'll keep rising\" would have hurt near the top. You only know a trend has ended after it has.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c4s4",
+        "badge_label": "Idea 4 breaks",
+        "heading": "History rhymes, at best",
+        "body": "People's habits repeat, but never exactly. A shape that led to a rise last year might lead to a fall this year. Remember the coin-flip chart from Module 1: it drew shapes that looked like patterns, with nothing behind them. Sometimes the shape repeats. Often it doesn't.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "order",
+    "badge_label": "Question 6 of 8",
+    "title": "Results day, in order",
+    "question": "Put Kulhad's* results day in the order it happened.",
+    "items": [
+      {
+        "id": "close",
+        "label": "Closes at ₹69.9*"
+      },
+      {
+        "id": "low",
+        "label": "Dips to its low of ₹63.9*"
+      },
+      {
+        "id": "open",
+        "label": "Opens at ₹65.1*"
+      },
+      {
+        "id": "high",
+        "label": "Hits its high of ₹70.5*"
+      }
+    ],
+    "correct_order": [
+      "open",
+      "low",
+      "high",
+      "close"
+    ],
+    "explanation": "It opened at ₹65.1*, dipped to ₹63.9* at 9:55, hit ₹70.5* at 1:35 after the results, and closed at ₹69.9*. On another day the high might come before the low. OHLC tells you the four prices, not always their order.",
+    "unlock_after_s": 15
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 7 of 8",
+    "title": "Before the news",
+    "question": "At 11 a.m. on results day, Kulhad's* chart had been quiet all morning. What does idea 1 (the price takes in the news) miss here?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing, the chart already showed the results",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "Prices never react to news",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "It only works on days with high volume",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "The results weren't out yet, so the price couldn't reflect them",
+        "is_correct": true
+      }
+    ],
+    "explanation": "A price can only reflect what people know. The results came out around noon*, so the quiet morning chart couldn't show them. A is the tempting one, because it's what idea 1 sounds like it promises. B goes too far: the price did react, just after the news came out.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 8 of 8",
+    "title": "A familiar shape",
+    "question": "Arjun spots a shape on a chart that came before a big rise last year. What's the most sensible thought?",
+    "options": [
+      {
+        "id": "a",
+        "text": "\"People may react the same way again, but it might not repeat\"",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "\"It will rise again, history always repeats\"",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "\"Shapes on charts never mean anything\"",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "\"It must fall this time, because everyone expects a rise\"",
+        "is_correct": false
+      }
+    ],
+    "explanation": "History tends to repeat because people's habits repeat, but it's a tendency, not a rule. B treats it as certain. C throws the idea out completely. D guesses the opposite with just as little reason.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "completion",
+    "title": "Module 2 done",
+    "subtitle": "You know the four ideas TA stands on, and how to sum up a day.",
+    "badge_icon": "📈",
+    "learnings": [
+      "TA works on anything with a price history: shares, gold, currencies.",
+      "It rests on four assumptions: price takes in the news, how over why, prices move in trends, history tends to repeat.",
+      "Each assumption breaks sometimes: surprise news, false rumours, trends ending, patterns failing.",
+      "A day sums up in four numbers: open, high, low, close (OHLC). Many traders watch the close most."
+    ],
+    "poll_replay_by_choice": {
+      "yes": "At the start you said the price knows everything. That's idea 1, and it's an assumption. On results day the price didn't know until noon*.",
+      "most": "At the start you said the price includes most of the news, not all. That's a fair way to hold idea 1: useful, not perfect.",
+      "no": "At the start you said prices miss a lot. Sometimes they do, like the quiet morning before results. But Kulhad* reacted within the hour once the news was out.",
+      "dont_know": "At the start you weren't sure. Now you know it's TA's first assumption: useful, but it breaks when news is a surprise."
+    }
+  }
+]

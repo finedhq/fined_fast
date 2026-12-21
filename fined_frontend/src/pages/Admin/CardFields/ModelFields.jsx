@@ -54,7 +54,7 @@ export const EMPTY_MODEL_DATA = {
   as_of: "",
   rate_source: "",
   cta_text: "Continue",
-  allotted_finstars: 10,
+  allotted_fincoins: 10,
 };
 
 function RangeEditor({ title, unit, range, onChange }) {
@@ -131,8 +131,8 @@ function SliceFields({ data, onChange, kindChoice }) {
         <JsonBox key={data.model_kind} label="Settings" value={data.config} onChange={(v) => setField("config", v)} />
       </Section>
       <Section title="Finish">
-        <Text label="How to earn the stars (optional)" value={data.reward_rule} onChange={(v) => setField("reward_rule", v || undefined)} placeholder="Move at least two controls." />
-        <Stars value={data.allotted_finstars} onChange={(v) => setField("allotted_finstars", v)} hint="The server always awards exactly this number for this card." />
+        <Text label="How to earn the FinCoins (optional)" value={data.reward_rule} onChange={(v) => setField("reward_rule", v || undefined)} placeholder="Move at least two controls." />
+        <Stars value={data.allotted_fincoins} onChange={(v) => setField("allotted_fincoins", v)} hint="The server always awards exactly this number for this card." />
       </Section>
     </>
   );
@@ -228,13 +228,13 @@ function ModelFields({ data, onChange }) {
           onChange={(v) => setConfig("min_controls_to_complete", v)}
         />
         <Text
-          label="How to earn the stars (optional)"
+          label="How to earn the FinCoins (optional)"
           value={data.reward_rule}
           onChange={(v) => setField("reward_rule", v || undefined)}
           placeholder="Move at least two controls."
-          hint="Shown under the FinStars badge on the tool."
+          hint="Shown under the FinCoins badge on the tool."
         />
-        <Stars value={data.allotted_finstars} onChange={(v) => setField("allotted_finstars", v)} hint="The server always awards exactly this number for this card." />
+        <Stars value={data.allotted_fincoins} onChange={(v) => setField("allotted_fincoins", v)} hint="The server always awards exactly this number for this card." />
       </Section>
     </>
   );

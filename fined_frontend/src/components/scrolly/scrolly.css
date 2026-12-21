@@ -312,7 +312,7 @@
   justify-content: flex-end;
 }
 
-.nc-root .finstars-pill {
+.nc-root .fincoins-pill {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
@@ -337,7 +337,7 @@
   font-weight: 700;
 }
 
-.nc-root .finstars-pill.pulse {
+.nc-root .fincoins-pill.pulse {
   animation: nc-starPulse 0.6s var(--ease);
 }
 
@@ -2439,7 +2439,7 @@
 }
 
 .nc-root .completion-replay-card,
-.nc-root .total-finstars-card,
+.nc-root .total-fincoins-card,
 .nc-root .key-takeaways {
   padding: 22px 24px;
   background: var(--surface);
@@ -2463,12 +2463,12 @@
   color: var(--ink-2);
 }
 
-.nc-root .total-finstars-card {
+.nc-root .total-fincoins-card {
   background: var(--amber-surface);
   border-color: var(--amber-border);
 }
 
-.nc-root .total-finstars-num {
+.nc-root .total-fincoins-num {
   font-family: var(--font-display);
   font-weight: 800;
   line-height: 1;
@@ -2481,20 +2481,20 @@
   color: var(--ink);
 }
 
-.nc-root .total-finstars-of {
+.nc-root .total-fincoins-of {
   font-size: 1.1rem;
   color: var(--amber-dark);
   margin-left: 6px;
 }
 
-.nc-root .finstars-meter {
+.nc-root .fincoins-meter {
   height: 6px;
   border-radius: var(--radius-pill);
   background: rgba(245, 166, 35, 0.2);
   overflow: hidden;
 }
 
-.nc-root .finstars-meter-fill {
+.nc-root .fincoins-meter-fill {
   height: 100%;
   width: 0;
   background: var(--gold);

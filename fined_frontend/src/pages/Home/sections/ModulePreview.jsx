@@ -1,14 +1,14 @@
 // Hero visual: Module 1 playing itself in about six seconds, built from the
 // module's real content (sample module from the API). The three chapters fill
-// in, the hands-on tool and the quick checks pay their real FinStars, the
+// in, the hands-on tool and the quick checks pay their real FinCoins, the
 // first quick check pops up and gets answered (without showing which option
 // is right, so the module isn't spoiled), and the module ends complete.
 // Plays once when it comes into view; "Watch again" replays it. With reduced
 // motion it shows the finished state straight away.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "motion/react";
-import { PiArrowCounterClockwiseBold, PiCheckBold, PiFlaskBold, PiStarFill } from "react-icons/pi";
-import { getCardFinstars } from "../../../utils/finstars";
+import { PiArrowCounterClockwiseBold, PiCheckBold, PiFlaskBold, PiCoinsFill } from "react-icons/pi";
+import { getCardFincoins } from "../../../utils/fincoins";
 import "./ModulePreview.css";
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -57,7 +57,7 @@ function moduleFrom(bundle) {
   const tool = cards.find((c) => c.card_template === "model");
   const quizzes = cards.filter((c) => c.card_template === "quiz");
   if (chapters.length < 3 || !tool || quizzes.length < 2) return null;
-  const stars = (c) => getCardFinstars(c.card_data || {}, c.card_template);
+  const stars = (c) => getCardFincoins(c.card_data || {}, c.card_template);
   return {
     badge: hero.badge || bundle.module_title,
     title: hero.short_title || bundle.module_title,
@@ -87,9 +87,9 @@ function StarsPill({ value, max, bump }) {
         animate={{ scale: 1 }}
         transition={{ type: "spring", stiffness: 380, damping: 14 }}
       >
-        <PiStarFill aria-hidden="true" />
+        <PiCoinsFill aria-hidden="true" />
         <motion.span>{shown}</motion.span>
-        <span className="lp-mp-stars-of">/ {max} FinStars</span>
+        <span className="lp-mp-stars-of">/ {max} FinCoins</span>
       </motion.span>
       <AnimatePresence>
         {bump > 0 && (

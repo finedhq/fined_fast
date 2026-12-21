@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { addCard, deleteCard, editCard, getAdminCourses, getCourseModules, getModuleCards } from "../../services/api";
-import { getCardFinstars } from "../../utils/finstars";
+import { getCardFincoins } from "../../utils/fincoins";
 import { NEW_CARD_TYPES, cardTypeInfo } from "./CardFields/registry";
 import CardPreview from "./CardPreview";
 import { isScrollyModule } from "../../components/scrolly/templates";
@@ -35,10 +35,10 @@ function moduleChecks(cards) {
   const unknown = cards.filter((c) => !cardTypeInfo(c.card_template));
   if (unknown.length) problems.push(`Unknown card type(s): ${unknown.map((c) => c.card_template).join(", ")}.`);
 
-  const missingStars = cards.filter((c) => c.card_template !== "completion" && (c.card_data?.allotted_finstars ?? null) === null);
+  const missingStars = cards.filter((c) => c.card_template !== "completion" && (c.card_data?.allotted_fincoins ?? null) === null);
   if (missingStars.length) problems.push(`Stars not set explicitly on: ${missingStars.map((c) => c.title).join(", ")} (the site would fall back to a default).`);
 
-  const stars = cards.reduce((sum, c) => sum + (c.card_template === "completion" ? 0 : getCardFinstars(c.card_data, c.card_template)), 0);
+  const stars = cards.reduce((sum, c) => sum + (c.card_template === "completion" ? 0 : getCardFincoins(c.card_data, c.card_template)), 0);
   return { problems, stars };
 }
 
@@ -226,10 +226,10 @@ export default function AdminModuleCards() {
       {!loading && (
         <div className={problems.length ? "af-warn" : "af-ok"}>
           <strong>
-            {cards.length} card(s) · {stars} FinStars in this module
+            {cards.length} card(s) · {stars} FinCoins in this module
           </strong>
           {problems.length === 0 ? (
-            <div>Checks passed: order runs 1–{cards.length}, one completion card at the end, stars set on every card.</div>
+            <div>Checks passed: order runs 1–{cards.length}, one completion card at the end, FinCoins set on every card.</div>
           ) : (
             <ul style={{ margin: "6px 0 0 18px" }}>
               {problems.map((p) => (
@@ -270,7 +270,7 @@ export default function AdminModuleCards() {
                 <td>
                   <code>{card.slug}</code>
                 </td>
-                <td>{card.card_template === "completion" ? "—" : getCardFinstars(card.card_data, card.card_template)}</td>
+                <td>{card.card_template === "completion" ? "—" : getCardFincoins(card.card_data, card.card_template)}</td>
                 <td>
                   <div className="af-table-actions">
                     <button type="button" className="af-btn" onClick={() => (onePage ? navigate(pagePreview(card.slug)) : setPreview(card))}>

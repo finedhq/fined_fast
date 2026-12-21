@@ -4,11 +4,13 @@
 // the other. The figure itself is a plug-in from figures/registry.js.
 // On phones (`reels`) the same markup is laid out by scrolly-reels.css, with
 // the figure sized for each step by useReelsFit.
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useMemo, useRef, useState } from "react";
+import { PiCaretDownBold, PiCaretUpBold } from "react-icons/pi";
 import { NoteText, Term, Tokens } from "./SafeText";
 import { annotationText, hasNote, linkText, NOTE_FOOT, stepBody } from "./text";
 import { FIGURES } from "./figures/registry";
 import useReelsFit from "./useReelsFit";
+import useLandscapePhone from "./useLandscapePhone";
 
 // The prototype's tap-to-guess (engine.js _renderTapGuess): once answered,
 // every option locks, the chosen one is marked, the right one is revealed and
@@ -41,12 +43,33 @@ function TapGuess({ interaction, picked, onPick }) {
   );
 }
 
-function Step({ step, index, chapterNum, chapterSlug, active, figureNote, guess, onGuess }) {
+// Large-chart chapters (TA course) on a phone: one arrow per step. Upright,
+// it hides the text so the chart can grow (the step's heading stays as a
+// one-line strip). Sideways, the text is a drawer over a full-screen chart
+// and the arrow pulls it up or lets it down. Steps with a guess start with
+// their text showing, so the options are never hidden. The choice lasts one
+// step: scrolling on resets it.
+function TextToggle({ open, landscape, onToggle }) {
+  return (
+    <button type="button" className={`step-text-toggle${open ? "" : " is-closed"}${landscape ? " is-drawer" : ""}`} aria-expanded={open} onClick={onToggle}>
+      {open ? <PiCaretDownBold aria-hidden="true" /> : <PiCaretUpBold aria-hidden="true" />}
+      <span>{open ? "Hide text" : "Show text"}</span>
+    </button>
+  );
+}
+
+function Step({ step, index, chapterNum, chapterSlug, active, figureNote, guess, onGuess, toggle }) {
   const { paragraphs, keyWords } = useMemo(() => stepBody(step.body, step.glossary_terms), [step.body, step.glossary_terms]);
   const note = step.annotation ? annotationText(step.annotation.text) : null;
 
   return (
-    <div className={`scrolly-step${active ? " is-active" : ""}`} data-step-id={step.step_id} data-chapter={chapterSlug} data-step={index}>
+    <div
+      className={`scrolly-step${active ? " is-active" : ""}${toggle && !toggle.open ? " is-text-closed" : ""}`}
+      data-step-id={step.step_id}
+      data-chapter={chapterSlug}
+      data-step={index}
+    >
+      {toggle && <TextToggle open={toggle.open} landscape={toggle.landscape} onToggle={toggle.onToggle} />}
       <div className="step-badge">
         <span className="step-num">
           {chapterNum}.{index + 1}
@@ -97,10 +120,24 @@ function Step({ step, index, chapterNum, chapterSlug, active, figureNote, guess,
 
 export default function Chapter({ card, chapterNum, chapterCount, activeStep, direction, figureState, onFigureState, reels = false, hero, tools, pageSteps, graded }) {
   const sectionRef = useRef(null);
-  useReelsFit(sectionRef, reels, activeStep);
   const d = card.card_data || {};
   const steps = d.steps || [];
   const figure = FIGURES[d.figure?.kind];
+  const bigFigure = !!figure?.big;
+  const big = reels && bigFigure;
+  const landscape = useLandscapePhone(big);
+  // Sideways, the chart fills the screen from CSS, so the per-step fit is off.
+  useReelsFit(sectionRef, reels && !(big && landscape), activeStep);
+  // The step whose text the reader toggled; any other step is at its default.
+  // It is kept with the step being read and the phone's way up, and counts
+  // only while both still match, so scrolling on (or turning) resets it.
+  const [flip, setFlip] = useState(null);
+  const toggled = flip && flip.at === activeStep && flip.landscape === landscape ? flip.step : null;
+  const setToggled = (i) => setFlip(toggled === i ? null : { step: i, at: activeStep, landscape });
+  const textOpen = (i) => {
+    const byDefault = landscape ? !!steps[i]?.interaction : true;
+    return toggled === i ? !byDefault : byDefault;
+  };
   const Figure = figure?.component;
   const state = figureState || {};
   const notes = figure?.stepNotes ? figure.stepNotes(state) : {};
@@ -108,7 +145,7 @@ export default function Chapter({ card, chapterNum, chapterCount, activeStep, di
   const onGuess = (stepId, optionId) => onFigureState((current) => ({ guesses: { ...(current.guesses || {}), [stepId]: optionId } }));
 
   return (
-    <section className="scrolly-section" id={`section-${card.slug}`} data-part={card.slug} ref={sectionRef}>
+    <section className={`scrolly-section${bigFigure ? " is-bigchart" : ""}${big && landscape ? " is-landscape" : ""}${big && !landscape && toggled !== null && !textOpen(toggled) ? " has-text-closed" : ""}`} id={`section-${card.slug}`} data-part={card.slug} ref={sectionRef}>
       <header className="chapter-header">
         <div className="chapter-count">
           Chapter {chapterNum} <span>of {chapterCount}</span>
@@ -134,6 +171,7 @@ export default function Chapter({ card, chapterNum, chapterCount, activeStep, di
               figureNote={notes[i]}
               guess={guesses[step.step_id]}
               onGuess={onGuess}
+              toggle={big ? { open: textOpen(i), landscape, onToggle: () => setToggled(i) } : undefined}
             />
           ))}
         </article>

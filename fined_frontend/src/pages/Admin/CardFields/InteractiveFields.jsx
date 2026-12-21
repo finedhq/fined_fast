@@ -5,7 +5,7 @@ export const EMPTY_INTERACTIVE_DATA = {
     { label: "Item 1", title: "", content: "", icon: "📌" },
     { label: "Item 2", title: "", content: "", icon: "📌" }
   ],
-  allotted_finstars: 2,
+  allotted_fincoins: 2,
 };
 function InteractiveFields({ data, onChange }) {
   const { title, intro_text, items = [] } = data;
@@ -107,12 +107,12 @@ function InteractiveFields({ data, onChange }) {
       </fieldset>
 
       <label>
-        FinStars awarded on completion
+        FinCoins awarded on completion
         <input
           type="number"
           min={0}
-          value={data.allotted_finstars ?? 2}
-          onChange={(e) => onChange({ ...data, allotted_finstars: Number(e.target.value) })}
+          value={data.allotted_fincoins ?? 2}
+          onChange={(e) => onChange({ ...data, allotted_fincoins: Number(e.target.value) })}
         />
       </label>
     </>

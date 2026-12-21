@@ -9,7 +9,7 @@ function QuizCard({ card, onContinue }) {
     options = [],
     explanation = "",
     cta_text = "Continue",
-    allotted_finstars = 0,
+    allotted_fincoins = 0,
   } = card?.card_data || {};
 
   const [selectedOptionId, setSelectedOptionId] = useState(null);
@@ -32,7 +32,7 @@ function QuizCard({ card, onContinue }) {
     return selectedOpt?.is_correct || false;
   };
 
-  const starsEarned = isAnsweredCorrectly() ? allotted_finstars : 0;
+  const starsEarned = isAnsweredCorrectly() ? allotted_fincoins : 0;
 
   return (
     <div className="quiz-root">
@@ -62,7 +62,7 @@ function QuizCard({ card, onContinue }) {
           </div>
           <p dangerouslySetInnerHTML={{ __html: parseBoldText(explanation) }}></p>
           {starsEarned > 0 && (
-            <div className="quiz-finstars-reward">⭐ +{starsEarned} FinStar{starsEarned !== 1 ? "s" : ""} earned</div>
+            <div className="quiz-fincoins-reward">🪙 +{starsEarned} FinCoin{starsEarned !== 1 ? "s" : ""} earned</div>
           )}
           
           <button className="quiz-btn-primary" onClick={() => onContinue(selectedOptionId, starsEarned)} style={{ marginTop: "16px" }}>

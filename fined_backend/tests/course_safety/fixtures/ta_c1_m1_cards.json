@@ -1,0 +1,594 @@
+[
+  {
+    "card_type": "hero",
+    "badge": "Course 1 · Module 1",
+    "short_title": "What TA is, and isn't",
+    "headline": "What technical analysis is, and what it isn't",
+    "subhead": "Arjun wants to read a price chart. First he needs to know what a chart can tell him, and what it can't.",
+    "read_time": "15 min",
+    "meta_chips": [
+      "4 chapters",
+      "8 questions",
+      "Live chart"
+    ],
+    "poll": {
+      "id": "m1_poll",
+      "prompt": "A price has gone up for three months straight. What does that tell you?",
+      "options": [
+        {
+          "id": "keep",
+          "label": "It will keep going up"
+        },
+        {
+          "id": "fall",
+          "label": "It's due to fall soon"
+        },
+        {
+          "id": "past",
+          "label": "What happened, not what's next"
+        },
+        {
+          "id": "dont_know",
+          "label": "Not sure"
+        }
+      ],
+      "ack": "Noted. We'll come back to this at the end."
+    }
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 1",
+    "title": "Two ways to pick a chai stall",
+    "figure": {
+      "kind": "live1_ta1m1",
+      "title": "A lane of chai stalls"
+    },
+    "steps": [
+      {
+        "step_id": "c1s1",
+        "badge_label": "The street",
+        "heading": "Forty stalls, twenty minutes",
+        "body": "Arjun gets off a bus in a new town. His next bus leaves in twenty minutes. In front of him is a lane with forty chai stalls. He wants the best cup on the street. He can't ask anyone, and he can't try them all. How does he choose?",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c1s2",
+        "badge_label": "Way 1",
+        "heading": "Taste and check",
+        "body": "He could walk up to a few stalls, check the milk, smell the leaves and take a sip. He'd know exactly what he's drinking. But in twenty minutes he'd manage four or five stalls. The best one might be stall thirty. Studying the thing itself like this is called [[fundamental analysis]].",
+        "glossary_terms": [
+          {
+            "term": "fundamental analysis",
+            "definition": "Studying the business itself: its sales, profits, debts and future, to judge what it's worth.",
+            "example": "Reading Kulhad's* yearly report to see if it earns more each year."
+          }
+        ]
+      },
+      {
+        "step_id": "c1s3",
+        "badge_label": "Way 2",
+        "heading": "Watch the crowd",
+        "body": "Or he could stand in a corner and watch. One stall has a long queue. He guesses: so many people can't all be wrong. It's quick and covers all forty stalls. But a crowd can be wrong. Watching what buyers and sellers do, mostly through a price chart, is called [[technical analysis]], or TA. Over time, shapes form on these charts, and traders read each one as a message.",
+        "glossary_terms": [
+          {
+            "term": "technical analysis",
+            "definition": "Studying what buyers and sellers did, mainly from a price chart, to plan when to buy or sell.",
+            "example": "Arjun looks at how Kulhad's* price moved this year before he makes a plan."
+          }
+        ]
+      },
+      {
+        "step_id": "c1s4",
+        "badge_label": "Back home",
+        "heading": "Meet Kulhad Co.*",
+        "body": "Back home, Arjun follows a company called Kulhad Co.*, which makes clay chai cups. The chart on screen is a year of its share price. Neither way is \"the best\". The first asks: is Kulhad a good business? The second asks: what have buyers and sellers been doing? Many people use both.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "sort",
+    "badge_label": "Question 1 of 8",
+    "title": "Which way is this?",
+    "question": "Arjun's friends are all looking at Kulhad*. Put each thing they do under the way it belongs to.",
+    "zones": [
+      {
+        "id": "fa",
+        "label": "Studying the business"
+      },
+      {
+        "id": "ta",
+        "label": "Studying the price chart"
+      }
+    ],
+    "items": [
+      {
+        "id": "profit",
+        "label": "Checks if Kulhad's profit grew this year",
+        "zone": "fa"
+      },
+      {
+        "id": "move",
+        "label": "Looks at how the price moved over 3 months",
+        "zone": "ta"
+      },
+      {
+        "id": "debt",
+        "label": "Checks how much money Kulhad owes",
+        "zone": "fa"
+      },
+      {
+        "id": "turn",
+        "label": "Notes where the price turned back before",
+        "zone": "ta"
+      },
+      {
+        "id": "future",
+        "label": "Asks if people will still want clay cups in 5 years",
+        "zone": "fa"
+      },
+      {
+        "id": "compare",
+        "label": "Compares today's price with last month's",
+        "zone": "ta"
+      }
+    ],
+    "explanation": "Profit, debt and future demand are about the business, so they're fundamental analysis. Price moves and turning points come from the chart, so they're technical analysis. \"Today's price vs last month's\" can feel like a business question, but it's only reading the chart.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 2 of 8",
+    "title": "Watching the queue",
+    "question": "On the chai street, Arjun picks the stall with the longest queue. What is the risk in choosing this way?",
+    "options": [
+      {
+        "id": "a",
+        "text": "He'll have to taste every stall first",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "It only works if he has a lot of time",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "The queue might be there for a reason other than taste",
+        "is_correct": true
+      },
+      {
+        "id": "d",
+        "text": "There's no risk, because a big crowd is always right about chai",
+        "is_correct": false
+      }
+    ],
+    "explanation": "Watching the crowd is fast, but crowds can be wrong. The stall may just sit next to the bus stop. That's the weak spot of technical analysis too. \"A big crowd is always right\" is tempting, but it's exactly the mistake this way of choosing can lead to.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 2",
+    "title": "What a price chart shows",
+    "figure": {
+      "kind": "live2_ta1m1",
+      "title": "Kulhad Co.*, one year"
+    },
+    "steps": [
+      {
+        "step_id": "c2s1",
+        "badge_label": "The line",
+        "heading": "One price a day",
+        "body": "Every share that's sold is also bought. Each trade is a price a buyer and a seller agreed on. A [[price chart]] takes each day's final price and joins them into a line. Time runs left to right. Price runs bottom to top. Kulhad's* line starts the year at ₹48.5*.",
+        "glossary_terms": [
+          {
+            "term": "price chart",
+            "definition": "A picture of a price over time. Time runs left to right, price runs bottom to top."
+          }
+        ]
+      },
+      {
+        "step_id": "c2s2",
+        "badge_label": "Your guess",
+        "heading": "January to August",
+        "body": "Kulhad's* final price went from ₹48.5* on 1 Jan to ₹81.6* on 21 Aug, its highest of the year. Every share sold was also bought, so the shares bought and the shares sold always matched. So what changed?",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "What changed between January and August?",
+          "options": [
+            {
+              "id": "more",
+              "label": "More shares were bought than sold",
+              "feedback": "Every share sold was bought, so the shares bought and sold always match. Look at the price instead.",
+              "correct": false
+            },
+            {
+              "id": "paid",
+              "label": "Buyers kept agreeing to pay higher prices",
+              "feedback": "Yes. Buyers were willing to pay more, and sellers held out for more. The line records that.",
+              "correct": true
+            },
+            {
+              "id": "nothing",
+              "label": "Nothing, a chart is just a line",
+              "feedback": "The line is a record of real deals. It shows buyers paying more and more.",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "step_id": "c2s3",
+        "badge_label": "The bars",
+        "heading": "How busy was each day?",
+        "body": "The bars at the bottom show [[volume]]: how many shares changed hands that day. On a usual day about 99,000* Kulhad shares traded. On 15 Jul it was 4,64,000*, more than four times a usual day. The price jumped from ₹65.1* to ₹69.9* that day.",
+        "glossary_terms": [
+          {
+            "term": "volume",
+            "definition": "How many shares changed hands in a day. A taller volume bar means a busier day."
+          }
+        ]
+      },
+      {
+        "step_id": "c2s4",
+        "badge_label": "Try it",
+        "heading": "What, not why",
+        "body": "Drag the chart and tap any day. You'll see what happened: the price, and how busy it was. You won't see why. The chart doesn't say 15 Jul was Kulhad's* results day, when it shared its yearly numbers. Arjun found that in the news. A chart shows what people did, never their reasons.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "chart_pick",
+    "badge_label": "Question 3 of 8",
+    "title": "Find the busiest day",
+    "question": "Tap the day when the most Kulhad* shares changed hands.",
+    "instruction": "Tap a day, check your pick, then lock it in.",
+    "chart": {
+      "series": "kulhad",
+      "from": 120,
+      "until": 180,
+      "type": "line",
+      "show": {
+        "volume": true
+      }
+    },
+    "pick": "bar",
+    "accept": [
+      "2025-07-15"
+    ],
+    "explanation": "15 Jul has the tallest volume bar: 4,64,000* shares. 22 Aug is tempting because the price fell hard that day, but its bar is shorter, at 3,41,000*. A big price move and a busy day are two different things. Volume is the bars, not the line.",
+    "unlock_after_s": 15
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 4 of 8",
+    "title": "A red day",
+    "question": "On 22 Aug, Kulhad's* final price fell from ₹81.6* to ₹77*, on more than three times its usual volume. What does the chart alone tell Arjun?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Many shares traded, and buyers would only pay lower prices that day",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "Kulhad shared bad news that day",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "The price will keep falling next week",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Kulhad is a bad business",
+        "is_correct": false
+      }
+    ],
+    "explanation": "The chart shows what happened: a busy day and a lower price. \"Bad news\" is the tempting pick, but the chart never shows why. Arjun would have to check the news. And one red day says nothing certain about next week, or about the business.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 3",
+    "title": "What people use TA for",
+    "figure": {
+      "kind": "live3_ta1m1",
+      "title": "Arjun's trade plan"
+    },
+    "steps": [
+      {
+        "step_id": "c3s1",
+        "badge_label": "The plan",
+        "heading": "Four questions before buying",
+        "body": "People who trade with TA try to answer four questions before they buy. At what price do I buy? Where do I get out if I'm wrong? What am I hoping for? How long will I hold? Written down, that's a [[trade plan]]. TA is mostly a way to answer these.",
+        "glossary_terms": [
+          {
+            "term": "trade plan",
+            "definition": "Your answers, written down before you buy: buy price, where you'll get out if wrong, what you hope for, and how long you'll hold."
+          }
+        ]
+      },
+      {
+        "step_id": "c3s2",
+        "badge_label": "How long",
+        "heading": "Days and weeks, not years",
+        "body": "TA trades usually last from a few minutes to a few weeks. That's a short [[holding period]]. The aim is usually small, frequent gains, not one big win. For money you'll leave for years, most people study the business first. Some people do both: they pick a company by its business, then use the chart to choose when to buy.",
+        "glossary_terms": [
+          {
+            "term": "holding period",
+            "definition": "How long you keep a trade or investment before you sell it."
+          }
+        ]
+      },
+      {
+        "step_id": "c3s3",
+        "badge_label": "Practice",
+        "heading": "Arjun's practice plan",
+        "body": "On Kulhad*, Arjun writes a practice plan on 16 Jul. Buy near ₹70*. Get out if it falls to ₹66*: a loss of ₹4* a share, about 5.7%. Hope for ₹78*: a gain of ₹8*, about 11.4%. The chart stops here. It can't tell him which one comes first.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "A week later, say Kulhad* falls to ₹66*. Arjun hopes it'll bounce back. What does his plan say?",
+          "options": [
+            {
+              "id": "wait",
+              "label": "Wait, it'll come back",
+              "feedback": "That's the hope the plan was written to protect him from. It might not come back.",
+              "correct": false
+            },
+            {
+              "id": "out",
+              "label": "Get out and take the ₹4* loss",
+              "feedback": "Right. He chose ₹66* before any feelings kicked in. A small, planned loss is part of the deal.",
+              "correct": true
+            },
+            {
+              "id": "more",
+              "label": "Buy more while it's cheap",
+              "feedback": "That adds more money to a trade that's already going wrong.",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "step_id": "c3s4",
+        "badge_label": "The hard part",
+        "heading": "Sticking to it",
+        "body": "Many people break their plan right here. The trade goes wrong, and they hold on, hoping to get back to even. Small losses grow into big ones. The plan's job is to make the hard choice early, while Arjun is calm. A plan doesn't make a trade win. It decides in advance how much he can lose.",
+        "glossary_terms": [],
+        "annotation": {
+          "accent_type": "warning",
+          "text": "Practice on made-up data only. Nothing here is a tip to buy or sell."
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "order",
+    "badge_label": "Question 5 of 8",
+    "title": "Arjun's order of steps",
+    "question": "Put Arjun's practice steps in a sensible order.",
+    "items": [
+      {
+        "id": "exit",
+        "label": "Sell if the price hits his exit"
+      },
+      {
+        "id": "study",
+        "label": "Study the chart"
+      },
+      {
+        "id": "buy",
+        "label": "Buy"
+      },
+      {
+        "id": "write",
+        "label": "Write down buy price, exit and hoped-for price"
+      }
+    ],
+    "correct_order": [
+      "study",
+      "write",
+      "buy",
+      "exit"
+    ],
+    "explanation": "He studies first, then writes the plan, and only then buys. The plan has to come before the money goes in, because after he buys, hope and fear make it harder to think. Buying first and planning later is the common mistake.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 6 of 8",
+    "title": "Fifteen years",
+    "question": "Arjun's cousin wants to buy shares and keep them for 15 years. Which approach fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only look for a chart pattern, since TA works for any holding period",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "Holding period doesn't matter, any method works the same",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "Buy whatever a friend says is rising",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Study the business first, maybe use a chart for timing",
+        "is_correct": true
+      }
+    ],
+    "explanation": "For 15 years, what matters most is whether the business keeps doing well. That's fundamental analysis. TA usually looks at days and weeks, so a chart pattern alone is a weak reason to hold for years. Some people still use the chart to pick an entry point, which is why D includes it.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 4",
+    "title": "Where TA fails",
+    "figure": {
+      "kind": "live4_ta1m1",
+      "title": "Two charts*"
+    },
+    "steps": [
+      {
+        "step_id": "c4s1",
+        "badge_label": "The crowd",
+        "heading": "Crowds can be wrong",
+        "body": "After 15 Jul, buyers kept paying more. Kulhad* reached ₹81.6* on 21 Aug. Then it slid to ₹67.1* by 1 Oct, about 18% lower. Anyone who joined the crowd near the top saw a big loss. A rising line shows that people were keen. It doesn't promise they'll stay keen.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c4s2",
+        "badge_label": "Your guess",
+        "heading": "A mystery chart",
+        "body": "Here's another chart*. It rises, falls, and seems to turn at the same levels. Before you read on, guess what drew it.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "What drew this chart?",
+          "options": [
+            {
+              "id": "cups",
+              "label": "A company like Kulhad*",
+              "feedback": "It looks like one, doesn't it? But no company is behind it.",
+              "correct": false
+            },
+            {
+              "id": "coin",
+              "label": "A coin flip: heads up, tails down",
+              "feedback": "Yes. Each day a coin moved it up or down. The \"patterns\" are luck.",
+              "correct": true
+            },
+            {
+              "id": "index",
+              "label": "A whole market index",
+              "feedback": "Good guess, but no business or market is behind it at all.",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "step_id": "c4s3",
+        "badge_label": "Hindsight",
+        "heading": "Easy to see afterwards",
+        "body": "Look back at 14 Jul. Kulhad* closed at ₹65.1*, a quiet day like the ones before it. Nobody looking at that chart knew 15 Jul would jump. Today the jump looks obvious, because we know how it ended. That's hindsight. Charts always look clearer looking back than they did at the time.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c4s4",
+        "badge_label": "The risk",
+        "heading": "What the numbers say",
+        "body": "Trading often, especially with borrowed money, carries real risk. SEBI studied individual traders in futures and options (F&O), contracts that bet on where a price will go, for FY26. It found that 87.7% of them made net losses: over the year, they lost more than they made. TA can help you plan and limit risk. It can't promise the next move.",
+        "glossary_terms": [],
+        "annotation": {
+          "accent_type": "info",
+          "text": "Source: SEBI, Trading Behaviour of Individual Traders in the Equity Derivatives Segment (FY25–FY26), August 2026, Table 3."
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "multi",
+    "badge_label": "Question 7 of 8",
+    "title": "Real limits",
+    "question": "Which of these are real limits of technical analysis?",
+    "instruction": "Select all that apply",
+    "options": [
+      {
+        "id": "a",
+        "text": "A chart shows what happened, not why",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "It tells you exactly what happens next",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "Random prices can form patterns that look real",
+        "is_correct": true
+      },
+      {
+        "id": "d",
+        "text": "Patterns look clearer afterwards than they did at the time",
+        "is_correct": true
+      },
+      {
+        "id": "e",
+        "text": "It only works on big companies",
+        "is_correct": false
+      }
+    ],
+    "explanation": "A, C and D are real limits: no reasons on the chart, patterns from pure chance, and hindsight. B is the tempting one, but it's the opposite of a limit, and it isn't true. TA can't tell you what happens next. E is a common guess, but size doesn't decide it: any price history can be charted.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 8 of 8",
+    "title": "Five green days",
+    "question": "Arjun's friend says: \"This price went up five days in a row. Tomorrow it's sure to go up again.\" What's the best reply?",
+    "options": [
+      {
+        "id": "a",
+        "text": "\"Yes, a rising price always keeps rising\"",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "\"Five up days can happen by chance\"",
+        "is_correct": true
+      },
+      {
+        "id": "c",
+        "text": "\"No, after five up days it has to fall\"",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "\"Only the volume bars can tell us\"",
+        "is_correct": false
+      }
+    ],
+    "explanation": "Even the coin-flip chart had runs of up days. A run tells you what happened, not what's next. C is the tempting opposite mistake: the price doesn't \"owe\" anyone a fall either. Volume shows how busy days were. It can't promise tomorrow.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "completion",
+    "title": "Module 1 done",
+    "subtitle": "You know what a chart can show, and where it stops.",
+    "badge_icon": "📈",
+    "learnings": [
+      "Fundamental analysis studies the business. Technical analysis studies what buyers and sellers did, through the price chart.",
+      "A price chart joins each day's final price. Volume bars show how busy each day was.",
+      "A chart shows what happened, never why.",
+      "People use TA to write a trade plan: buy price, exit if wrong, hoped-for price, and how long to hold.",
+      "TA fails too: crowds can be wrong, random data makes patterns, and hindsight makes everything look obvious."
+    ],
+    "poll_replay_by_choice": {
+      "keep": "At the start you said it would keep going up. Kulhad* went up for months, then fell about 18%. A rise tells you what happened, not what's next.",
+      "fall": "At the start you said it was due to fall. Prices don't owe anyone a fall. The coin-flip chart had long runs too.",
+      "past": "At the start you said it shows what happened, not what's next. That's the heart of this module.",
+      "dont_know": "At the start you weren't sure. Now you know: a chart is a record of the past. It helps you plan, not predict."
+    },
+    "cta_text": "Continue"
+  }
+]

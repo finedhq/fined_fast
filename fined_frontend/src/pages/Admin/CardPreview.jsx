@@ -59,7 +59,7 @@ export default function CardPreview({ template, title, data, onClose }) {
         </div>
         {continued && (
           <div className="af-ok">
-            Continue pressed — answer: {String(continued.answer ?? "none")}, FinStars the card reports: {continued.stars ?? 0}
+            Continue pressed — answer: {String(continued.answer ?? "none")}, FinCoins the card reports: {continued.stars ?? 0}
           </div>
         )}
         {isNew ? (

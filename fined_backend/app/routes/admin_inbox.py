@@ -177,7 +177,7 @@ def _first(table: str, columns: str, column: str, values: list) -> Optional[dict
 
 def _person(email: str) -> dict:
     lower = email.strip().lower()
-    account = _first("users", "email, username, full_name, created_at, last_active_date, streak_count, fin_stars, "
+    account = _first("users", "email, username, full_name, created_at, last_active_date, streak_count, fin_coins, "
                               "course_count, ongoing_course_id", "email", [email.strip(), lower])
     out: dict = {"email": lower, "account": None, "winterarc": None}
     if account:
@@ -194,7 +194,7 @@ def _person(email: str) -> dict:
             "joined": account.get("created_at"),
             "last_active": account.get("last_active_date"),
             "streak": account.get("streak_count") or 0,
-            "fin_stars": account.get("fin_stars") or 0,
+            "fin_coins": account.get("fin_coins") or 0,
             "learning_now": (course or {}).get("title"),
             "certificates": len(certs),
         }

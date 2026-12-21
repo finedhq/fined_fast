@@ -54,6 +54,8 @@ export default function LiveChart({
 
   const closes = useMemo(() => bars.map((b) => b.close), [bars]);
   const indexOf = useMemo(() => new Map(bars.map((b, i) => [b.time, i])), [bars]);
+  // Intraday bars carry a time of day (seconds), so the axis shows hours.
+  const intraday = typeof bars[0]?.time === "number";
 
   // Create the chart once.
   useEffect(() => {
@@ -177,6 +179,10 @@ export default function LiveChart({
       mainRef.current = null;
     };
   }, [bars, closes, indexOf, type, show, levels, trendlines, markers]);
+
+  useEffect(() => {
+    chartRef.current?.applyOptions({ timeScale: { timeVisible: intraday, secondsVisible: false } });
+  }, [intraday]);
 
   // Fit the whole series when asked (new timeframe, replay start, etc.).
   // `range` = [first, last] bar index to show; otherwise the whole series.

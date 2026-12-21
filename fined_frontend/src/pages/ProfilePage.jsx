@@ -320,7 +320,7 @@ export default function ProfilePage() {
 
   // Real metrics directly from backend
   const finScore = profile?.fin_score ?? profile?.finscore ?? 0;
-  const finStars = profile?.fin_stars ?? profile?.finstars ?? 0;
+  const finCoins = profile?.fin_coins ?? profile?.fincoins ?? 0;
   const streak = profile?.streak_count ?? profile?.streak ?? 0;
   const rank = profile?.rank ?? 1;
   const personalBest = profile?.personal_best ?? profile?.best_streak ?? streak;
@@ -467,16 +467,16 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* Card 2: FinStars Balance */}
+            {/* Card 2: FinCoins Balance */}
             <div className="px-0 lg:px-6 first:lg:pl-0 last:lg:pr-0 flex flex-col justify-between">
               <div>
                 <div className="text-xs font-semibold text-slate-500 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <img src="/dash-finstar.svg" alt="FinStar Icon" className="w-[18px] h-[18px] object-contain" />
-                    <span>FinStars Balance</span>
+                    <img src="/dash-fincoin.svg" alt="FinCoin Icon" className="w-[18px] h-[18px] object-contain" />
+                    <span>FinCoins Balance</span>
                   </div>
                   <MetricTooltip
-                    metricKey="finstars"
+                    metricKey="fincoins"
                     position="col2"
                     activeKey={activeTooltip}
                     hoveredKey={hoveredTooltip}
@@ -486,11 +486,11 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="mt-3 mb-1">
-                  <span className="text-3xl font-black text-slate-900 tracking-tight">{finStars}</span>
+                  <span className="text-3xl font-black text-slate-900 tracking-tight">{finCoins}</span>
                 </div>
 
                 <p className="hidden sm:block text-xs text-slate-500 leading-relaxed mt-1 mb-4">
-                  Exchange your FinStars for rewards and coupons.
+                  Exchange your FinCoins for rewards and coupons.
                 </p>
               </div>
 

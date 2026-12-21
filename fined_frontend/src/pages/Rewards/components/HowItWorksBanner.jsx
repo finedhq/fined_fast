@@ -1,7 +1,7 @@
 const STEPS = [
   'Choose a reward you like',
   'Click on Redeem Now',
-  'Confirm & exchange FinStars',
+  'Confirm & exchange FinCoins',
   'Get your voucher instantly!',
 ];
 

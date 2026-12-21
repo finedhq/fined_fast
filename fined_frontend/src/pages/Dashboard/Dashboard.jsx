@@ -23,7 +23,7 @@ import {
   PiSnowflakeBold,
   PiInfoBold,
   PiSparkleFill,
-  PiStarFill,
+  PiCoinsFill,
   PiTrophyFill,
   PiWarningCircleBold,
 } from "react-icons/pi";
@@ -292,7 +292,7 @@ const Dashboard = () => {
   }
 
   const firstName = user?.name?.split(" ")[0] || userData?.name?.split(" ")[0] || "User";
-  const finStars = userData?.fin_stars || 0;
+  const finCoins = userData?.fin_coins || 0;
   const finScore = userData?.fin_score || 0;
   const streak = userData?.streak_count || 0;
   const levelInfo = getUserLevel(userData);
@@ -502,12 +502,12 @@ const Dashboard = () => {
               title="View Rewards & Streaks"
             />
             <StatRow
-              icon={<PiStarFill />}
+              icon={<PiCoinsFill />}
               tone="stars"
-              label="FinStars"
-              value={finStars}
+              label="FinCoins"
+              value={finCoins}
               onClick={goToRewards}
-              title="View Rewards & FinStars"
+              title="View Rewards & FinCoins"
             />
             <StatRow
               icon={<PiTrophyFill />}

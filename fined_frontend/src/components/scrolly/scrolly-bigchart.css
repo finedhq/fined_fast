@@ -1,0 +1,125 @@
+/* The large-chart layout of the Technical Analysis course. It is on only
+   when a module's chapters use a figure registered with `big: true`
+   (ScrollyModulePage adds .charts-big; Chapter adds .is-bigchart). Other
+   courses never get any of this.
+     Desktop:  same page width and margins as other modules; the chart
+               column is a little wider and the chart fills its box
+               (400 to 600px tall). Tap-the-chart questions grow too.
+     Phone:    a bigger chart by default; a "Hide text" arrow on each step
+               shrinks the text to a one-line strip and the chart grows to
+               ~80% of the screen (resets on the next step). Held sideways,
+               the chart fills the screen and the text is a pull-up drawer. */
+
+/* ── Desktop ─────────────────────────────────────────────────────────── */
+.nc-root.charts-big:not(.layout-reels) .scrolly-section.is-bigchart .scrolly-container {
+  grid-template-columns: minmax(320px, 0.75fr) minmax(0, 1.25fr);
+  gap: 48px;
+}
+.nc-root.charts-big:not(.layout-reels) .is-bigchart .scrolly-figure {
+  height: calc(100vh - var(--header-height) - 48px);
+  max-height: 760px;
+}
+.nc-root.charts-big:not(.layout-reels) .is-bigchart .lc {
+  height: clamp(400px, calc(100vh - var(--header-height) - 210px), 600px);
+}
+.nc-root.charts-big:not(.layout-reels) .checkpoint-section.has-chart .checkpoint-container { max-width: 1040px; }
+.nc-root.charts-big:not(.layout-reels) .chart-task .lc { height: clamp(420px, 58vh, 600px); }
+
+/* The arrows are phone-only. */
+.nc-root .step-text-toggle { display: none; }
+
+/* ── Phone, upright ──────────────────────────────────────────────────── */
+.nc-root.charts-big.layout-reels .is-bigchart .lc {
+  height: clamp(300px, calc(var(--reel-h) * 0.55), 560px);
+  transition: height 0.35s var(--ease);
+}
+/* Never scale a big chart's drawing down: taps must land where they look. */
+.nc-root.charts-big.layout-reels .is-bigchart .viz-content { transform: none; }
+
+.nc-root.charts-big.layout-reels .step-text-toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 6px;
+  min-height: 44px;
+  margin: -10px -8px 0 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--purple);
+  font: 800 0.8rem/1 var(--font-display);
+  cursor: pointer;
+}
+.nc-root.charts-big.layout-reels .step-text-toggle:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+/* Text hidden: only the heading stays, in one row with the arrow. */
+.nc-root.charts-big.layout-reels .scrolly-step.is-text-closed {
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  align-content: flex-start;
+}
+.nc-root.charts-big.layout-reels .scrolly-step.is-text-closed > :not(.step-text-toggle):not(.step-title) { display: none; }
+.nc-root.charts-big.layout-reels .scrolly-step.is-text-closed .step-text-toggle { margin: 0 -8px 0 0; }
+.nc-root.charts-big.layout-reels .scrolly-step.is-text-closed .step-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nc-root.charts-big.layout-reels .scrolly-step.is-text-closed::after { display: none; }
+.nc-root.charts-big.layout-reels .is-bigchart.has-text-closed .chart-header,
+.nc-root.charts-big.layout-reels .is-bigchart.has-text-closed .lcf-note { display: none; }
+.nc-root.charts-big.layout-reels .is-bigchart.has-text-closed .lc { height: calc(var(--reel-h) - 150px); }
+
+/* Tap-the-chart question: hide the question so the chart grows. */
+.nc-root.charts-big.layout-reels .checkpoint--chart_pick .checkpoint-container { display: flex; flex-direction: column; }
+.nc-root.charts-big.layout-reels .checkpoint-text-toggle { align-self: flex-end; margin: 0 -8px 4px 0; }
+.nc-root.charts-big.layout-reels .checkpoint-section.is-text-closed :is(.checkpoint-question, .checkpoint-footnote, .checkpoint-instruction, .chart-task-hint) { display: none; }
+.nc-root.charts-big.layout-reels .checkpoint--chart_pick .chart-task .lc { height: calc(var(--reel-h) * 0.5); }
+.nc-root.charts-big.layout-reels .checkpoint--chart_pick.is-text-closed .chart-task .lc { height: calc(var(--reel-h) - 230px); }
+
+/* ── Phone, sideways ─────────────────────────────────────────────────── */
+/* The chart fills the screen; each step's text is a drawer at the bottom,
+   over the chart. Closed it shows the heading; open it covers ~60%. The
+   step lets taps through to the chart wherever it has no text. */
+.nc-root.charts-big.layout-reels .is-bigchart.is-landscape .scrolly-figure {
+  height: var(--reel-h);
+  padding: 6px 12px 8px;
+  border-bottom: 0;
+  box-shadow: none;
+}
+.nc-root.charts-big.layout-reels .is-bigchart.is-landscape :is(.chart-header, .lcf-note) { display: none; }
+.nc-root.charts-big.layout-reels .is-bigchart.is-landscape .viz-content { margin-block: 0; }
+.nc-root.charts-big.layout-reels .is-bigchart.is-landscape .lc { height: calc(var(--reel-h) - 62px); }
+.nc-root.charts-big.layout-reels .is-bigchart.is-landscape .scrolly-step {
+  z-index: 23;
+  min-height: var(--reel-h);
+  padding: calc(var(--reel-h) * 0.4) 20px 12px;
+  background: var(--bg);
+  background-clip: content-box;
+  pointer-events: none;
+  transition: padding-top 0.35s var(--ease);
+}
+.nc-root.charts-big.layout-reels .is-bigchart.is-landscape .scrolly-step > * { pointer-events: auto; }
+.nc-root.charts-big.layout-reels .is-bigchart.is-landscape .scrolly-step.is-text-closed { padding-top: calc(var(--reel-h) - 46px); }
+.nc-root.charts-big.layout-reels .is-bigchart.is-landscape .scrolly-step::after { display: none; }
+.nc-root.charts-big.layout-reels .is-bigchart.is-landscape .step-text-toggle.is-drawer {
+  align-self: stretch;
+  justify-content: center;
+  margin: 0;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -8px 18px -12px rgba(23, 19, 33, 0.4);
+  background: var(--bg);
+}
+.nc-root.charts-big.layout-reels .is-bigchart.is-landscape .scrolly-step.is-text-closed { flex-direction: column; flex-wrap: nowrap; }
+.nc-root.charts-big.layout-reels .is-bigchart.is-landscape .scrolly-step.is-text-closed .step-title { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-root.charts-big .lc,
+  .nc-root.charts-big .scrolly-step { transition: none; }
+}

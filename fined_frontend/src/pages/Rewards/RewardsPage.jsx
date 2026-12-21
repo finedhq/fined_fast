@@ -4,7 +4,7 @@ import { useAuth0 } from '@auth0/auth0-react';
 import instance, { setAuthToken } from '../../lib/axios';
 import { getLeaderboard } from '../../services/api';
 import StatsBanner from './components/StatsBanner';
-import EarnFinStars from './components/EarnFinStars';
+import EarnFinCoins from './components/EarnFinCoins';
 import RedeemSection from './components/RedeemSection';
 import LeaderboardSection from './components/LeaderboardSection';
 import './RewardsPage.css';
@@ -35,7 +35,7 @@ function getInitialRewardsData(email) {
     const dUser = dash?.userData || {};
     return {
       fin_score: dUser.fin_score ?? profile?.fin_score ?? 0,
-      fin_stars: dUser.fin_stars ?? profile?.fin_stars ?? 0,
+      fin_coins: dUser.fin_coins ?? profile?.fin_coins ?? 0,
       rank: dUser.rank ?? profile?.rank ?? 1,
       streak_count: dUser.streak_count ?? profile?.streak_count ?? 1,
       best_streak: dUser.best_streak ?? dUser.streak_count ?? profile?.streak_count ?? 1,
@@ -46,7 +46,7 @@ function getInitialRewardsData(email) {
   } catch {
     return {
       fin_score: 0,
-      fin_stars: 0,
+      fin_coins: 0,
       rank: 1,
       streak_count: 1,
       best_streak: 1,
@@ -172,32 +172,32 @@ const RewardsPage = () => {
     fetchLeaderboardData(timeframe);
   }, [timeframe, fetchLeaderboardData]);
 
-  // 3. Listen for live finstars-updated events
+  // 3. Listen for live fincoins-updated events
   useEffect(() => {
     const handleStarsUpdated = (e) => {
       const added = e.detail?.added || 0;
       if (added > 0) {
         setUserData(prev => {
-          const updatedStars = (prev.fin_stars || 0) + added;
+          const updatedStars = (prev.fin_coins || 0) + added;
           try {
             const rawDash = localStorage.getItem(LAST_DASHBOARD_KEY);
             if (rawDash) {
               const dashObj = JSON.parse(rawDash);
               if (dashObj.userData) {
-                dashObj.userData.fin_stars = updatedStars;
+                dashObj.userData.fin_coins = updatedStars;
                 localStorage.setItem(LAST_DASHBOARD_KEY, JSON.stringify(dashObj));
               }
             }
           } catch {}
           return {
             ...prev,
-            fin_stars: updatedStars
+            fin_coins: updatedStars
           };
         });
       }
     };
-    window.addEventListener('finstars-updated', handleStarsUpdated);
-    return () => window.removeEventListener('finstars-updated', handleStarsUpdated);
+    window.addEventListener('fincoins-updated', handleStarsUpdated);
+    return () => window.removeEventListener('fincoins-updated', handleStarsUpdated);
   }, []);
 
   const handleTimeframeChange = (newTimeframe) => {
@@ -242,7 +242,7 @@ const RewardsPage = () => {
           <span className="rw-message-icon" aria-hidden="true"><PiGiftFill /></span>
           <h2>Sign In to Access Rewards &amp; Leaderboard</h2>
           <p>
-            Earn FinStars by taking courses, building streaks, and competing on the global leaderboard. Log in to track your score and unlock exclusive rewards.
+            Earn FinCoins by taking courses, building streaks, and competing on the global leaderboard. Log in to track your score and unlock exclusive rewards.
           </p>
           <button
             className="rw-btn"
@@ -278,10 +278,10 @@ const RewardsPage = () => {
       <div className="rw-container">
         <header className="rw-header">
           <h1 className="rw-title">Rewards</h1>
-          <p className="rw-subtitle">Learn, earn and grow. Redeem FinStars for exciting rewards and offers.</p>
+          <p className="rw-subtitle">Learn, earn and grow. Redeem FinCoins for exciting rewards and offers.</p>
         </header>
 
-        {/* 1. FinStars wallet + FinScore, rank and streak */}
+        {/* 1. FinCoins wallet + FinScore, rank and streak */}
         <StatsBanner
           userData={userData}
           onRedeemClick={scrollToRedeem}
@@ -290,9 +290,9 @@ const RewardsPage = () => {
 
         {/* 2 + 3. Ways to earn beside redeeming */}
         <div className="rw-split">
-          <EarnFinStars userEmail={user?.email} />
+          <EarnFinCoins userEmail={user?.email} />
           <RedeemSection
-            userStars={userData?.fin_stars ?? 0}
+            userStars={userData?.fin_coins ?? 0}
             userEmail={user?.email}
           />
         </div>

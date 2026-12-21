@@ -401,6 +401,16 @@ export function retakeTest(moduleSlugOrId) {
   return request(`/courses/module/${moduleSlugOrId}/retake-test`, { method: "POST" });
 }
 
+// One try at a quick check in a graded course module (FinCoins 10 / 5 / 2).
+// The answer key and explanation come back once the question is finished.
+export function answerCourseQuestion(moduleSlugOrId, cardId, answer) {
+  return request(`/courses/module/${moduleSlugOrId}/answer`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ card_id: cardId, answer }),
+  });
+}
+
 export function fetchAuthors() {
   return request("/authors/");
 }
@@ -497,11 +507,11 @@ export function notifyRewardInterest(email) {
   });
 }
 
-export function claimEarnStars(action, stars, email) {
-  return request("/home/earn-finstars", {
+export function claimEarnCoins(action, coins, email) {
+  return request("/home/earn-fincoins", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action, stars, email }),
+    body: JSON.stringify({ action, coins, email }),
   });
 }
 

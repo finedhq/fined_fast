@@ -5,7 +5,7 @@ import {
   PiFireFill,
   PiInfoBold,
   PiLightningFill,
-  PiStarFill,
+  PiCoinsFill,
   PiTrendDownBold,
   PiTrendUpBold,
   PiTrophyFill,
@@ -27,23 +27,22 @@ const STAT_INFO = {
     ],
     footer: 'Keep reading and testing your knowledge daily to maximize your FinScore!'
   },
-  finstars: {
-    title: 'FinStars Balance',
+  fincoins: {
+    title: 'FinCoins Balance',
     badge: 'Reward Currency',
     description: 'The official reward currency of FinEd that you earn through active learning and engagement.',
     bullets: [
-      { label: 'Daily Learning', text: 'Earn +10 to +50 FinStars for every article read and lesson completed.' },
-      { label: 'Streak Milestones', text: 'Claim weekly milestone bonuses (+25 to +100 FinStars).' },
-      { label: 'Invites & Shares', text: 'Get +100 FinStars for every friend who joins with your referral.' }
+      { label: 'Quick checks', text: 'Get a question right on your 1st try for 10 FinCoins, your 2nd for 5, your 3rd for 2. Each question pays once.' },
+      { label: 'Shares', text: 'Get +20 FinCoins when you share an article.' }
     ],
-    footer: 'Click "Redeem Now" to exchange stars for real-world gift cards & coupons.'
+    footer: 'Click "Redeem Now" to exchange FinCoins for real-world gift cards & coupons.'
   },
   rank: {
     title: 'Global Rank',
     badge: 'Community Standing',
     description: 'Your real-time rank on the FinEd leaderboard among all active financial learners.',
     bullets: [
-      { label: 'Ranking Basis', text: 'Calculated dynamically from your cumulative FinScore & FinStars.' },
+      { label: 'Ranking Basis', text: 'Calculated dynamically from your cumulative FinScore & FinCoins.' },
       { label: 'Leaderboards', text: 'Compete across All-Time, Monthly, and Weekly leaderboards.' },
       { label: 'Prizes', text: 'Top 3 learners each month receive verified badges and special perks!' }
     ],
@@ -55,7 +54,7 @@ const STAT_INFO = {
     description: 'The number of consecutive days you have engaged in active financial learning on FinEd.',
     bullets: [
       { label: 'Daily Goal', text: 'Read at least 1 article or complete 1 module every 24 hours.' },
-      { label: 'Multiplier', text: 'Longer streaks multiply your daily FinStars and score bonuses.' },
+      { label: 'Multiplier', text: 'Longer streaks multiply your daily FinCoins and score bonuses.' },
       { label: 'Streak Alert', text: 'Missing a 24h window resets your active streak back to 1 Day.' }
     ],
     footer: 'Build a 7+ day streak to unlock massive milestone rewards!'
@@ -107,14 +106,14 @@ const StatsBanner = ({ userData = {}, onRedeemClick, onLeaderboardClick }) => {
 
   const finScore = userData?.fin_score ?? 0;
   const scoreDelta = userData?.score_delta ?? 0;
-  const finStars = userData?.fin_stars ?? 0;
+  const finCoins = userData?.fin_coins ?? 0;
   const rank = userData?.rank ?? 1;
   const streak = userData?.streak_count ?? 1;
   const bestStreak = Math.max(streak, userData?.best_streak ?? 1);
   const levelInfo = getUserLevel(userData);
 
-  const starsToRedeem = Math.max(0, REDEEM_MIN_STARS - finStars);
-  const redeemProgress = Math.min(100, (finStars / REDEEM_MIN_STARS) * 100);
+  const starsToRedeem = Math.max(0, REDEEM_MIN_STARS - finCoins);
+  const redeemProgress = Math.min(100, (finCoins / REDEEM_MIN_STARS) * 100);
 
   const infoProps = (id) => ({
     id,
@@ -125,16 +124,16 @@ const StatsBanner = ({ userData = {}, onRedeemClick, onLeaderboardClick }) => {
 
   return (
     <section className="rw-stats" aria-label="Your rewards summary">
-      {/* FinStars wallet */}
+      {/* FinCoins wallet */}
       <div className="rw-wallet">
         <div className="rw-wallet-top">
           <span className="rw-wallet-label">
-            <PiStarFill aria-hidden="true" /> FinStars balance
+            <PiCoinsFill aria-hidden="true" /> FinCoins balance
           </span>
-          <StatInfo {...infoProps('finstars')} tone="dark" />
+          <StatInfo {...infoProps('fincoins')} tone="dark" />
         </div>
-        <span className="rw-wallet-value">{finStars}</span>
-        <span className="rw-wallet-sub">Exchange your FinStars for rewards and coupons.</span>
+        <span className="rw-wallet-value">{finCoins}</span>
+        <span className="rw-wallet-sub">Exchange your FinCoins for rewards and coupons.</span>
 
         <div className="rw-wallet-meter">
           <div className="rw-wallet-track" aria-hidden="true">
@@ -143,7 +142,7 @@ const StatsBanner = ({ userData = {}, onRedeemClick, onLeaderboardClick }) => {
           <span className="rw-wallet-meter-text">
             {starsToRedeem > 0
               ? `${starsToRedeem} more to reach ${REDEEM_MIN_STARS}, where redemptions start`
-              : `You have enough for rewards starting at ${REDEEM_MIN_STARS} FinStars`}
+              : `You have enough for rewards starting at ${REDEEM_MIN_STARS} FinCoins`}
           </span>
         </div>
 

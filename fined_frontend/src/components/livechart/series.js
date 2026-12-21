@@ -2,7 +2,7 @@
 // (WinterArc Days 22–24). Every one is seeded, so a card's accepted
 // answers (candle dates) stay right on every load. Nothing is a real stock.
 import { coinWalk } from "../scrolly/figures/kulhadPrices";
-import { aggregate, DAILY } from "./chartData";
+import { aggregate, DAILY, KULHAD_DAY, KULHAD_M3 } from "./chartData";
 
 /** Coin-flip closes turned into candles on the same dates as Kulhad*. */
 function coinBars(seed, start, n = DAILY.length) {
@@ -18,6 +18,8 @@ function coinBars(seed, start, n = DAILY.length) {
 
 const SERIES = {
   kulhad: DAILY,
+  kulhad_day: KULHAD_DAY,
+  kulhad_m3: KULHAD_M3,
   coin: coinBars(29, 57),
 };
 

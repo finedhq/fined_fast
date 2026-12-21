@@ -6,11 +6,11 @@ export const EMPTY_SCENARIO_DATA = {
   ],
   reflection_question: "",
   reflection_options: ["", ""],
-  allotted_finstars: 3,
+  allotted_fincoins: 3,
 };
 
 function ScenarioFields({ data, onChange }) {
-  const { intro_text, stages, reflection_question, reflection_options, allotted_finstars = 3 } = data;
+  const { intro_text, stages, reflection_question, reflection_options, allotted_fincoins = 3 } = data;
 
   const updateStage = (stageIdx, field, value) => {
     onChange({
@@ -212,12 +212,12 @@ function ScenarioFields({ data, onChange }) {
       </fieldset>
 
       <label>
-        FinStars awarded on completion
+        FinCoins awarded on completion
         <input
           type="number"
           min={0}
-          value={allotted_finstars}
-          onChange={(e) => onChange({ ...data, allotted_finstars: Number(e.target.value) })}
+          value={allotted_fincoins}
+          onChange={(e) => onChange({ ...data, allotted_fincoins: Number(e.target.value) })}
         />
       </label>
     </>

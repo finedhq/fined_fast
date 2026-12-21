@@ -58,6 +58,9 @@ import { WA21V2_CH1_PONZI, WA21V2_CH2_INBOX, WA21V2_CH3_VERIFY } from "./wintera
 import { WA22V2_CH1_LENS } from "./winterarcDay22v2Figures";
 import { WA22V3_CH0_INTRO, WA22V3_CH2_LIVE, WA22V3_CH3_LIVE, WA23V3_CH2_WEEK, WA23V3_CH3_TREND, WA24V3_CH1_LEVELS, WA24V3_CH2_AVERAGE, WA24V3_CH3_PLAN } from "./liveChartConfigs";
 import { WA23V2_CH1_CANDLE } from "./winterarcDay23v2Figures";
+import { TA1M1_CH1, TA1M1_CH2, TA1M1_CH3, TA1M1_CH4 } from "./taC1M1Figures";
+import { TA1M2_CH1, TA1M2_CH2, TA1M2_CH3, TA1M2_CH4 } from "./taC1M2Figures";
+import { TA1M3_CH1, TA1M3_CH2, TA1M3_CH3, TA1M3_CH4, TA1M3_CH5 } from "./taC1M3Figures";
 import { WA14V2_CH1_GOLD, WA14V2_CH2_LOCKS, WA14V2_CH3_BATTLE } from "./winterarcDay14v2Figures";
 import { WA13V2_CH1_LEND, WA13V2_CH2_SEESAW, WA13V2_CH3_THREE } from "./winterarcDay13v2Figures";
 import { WA12V2_CH1_SIP, WA12V2_CH2_STARS, WA12V2_CH3_COPY } from "./winterarcDay12v2Figures";
@@ -757,6 +760,100 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./TwoLenses")),
     config: WA22V2_CH1_LENS,
+  },
+  // Technical Analysis course. `big: true` turns on the course's large-chart
+  // layout (bigger chart on desktop, hide-text arrow and sideways layout on
+  // phones; see scrolly-bigchart.css).
+  live1_ta1m1: {
+    label: "Two ways to pick a chai stall: a year of Kulhad, what each way asks — TA Course 1 · Module 1 §1",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M1_CH1,
+  },
+  live2_ta1m1: {
+    label: "What a price chart shows: price and time, January to August, volume, then drag and tap — TA Course 1 · Module 1 §2",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M1_CH2,
+  },
+  live3_ta1m1: {
+    label: "What people use TA for: a practice plan with buy, exit and hoped-for lines, cut before the outcome — TA Course 1 · Module 1 §3",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M1_CH3,
+  },
+  live4_ta1m1: {
+    label: "Where TA fails: the slide from the peak, a coin-flip chart, hindsight, the risk — TA Course 1 · Module 1 §4",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M1_CH4,
+  },
+  live1_ta1m2: {
+    label: "One skill, many charts: any price history, same reading skill — TA Course 1 · Module 2 §1",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M2_CH1,
+  },
+  live2_ta1m2: {
+    label: "The four ideas: news, how over why, trends, repeating habits — TA Course 1 · Module 2 §2",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M2_CH2,
+  },
+  live3_ta1m2: {
+    label: "One day in four numbers: results day in 5-minute bars, open, close, low, high — TA Course 1 · Module 2 §3",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M2_CH3,
+  },
+  live4_ta1m2: {
+    label: "Where the four ideas break: surprise news, rumours, trends ending, the coin-flip chart — TA Course 1 · Module 2 §4",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M2_CH4,
+  },
+  live1_ta1m3: {
+    label: "The line chart: closes only, what it hides on 19 Nov — TA Course 1 · Module 3 §1",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M3_CH1,
+  },
+  live2_ta1m3: {
+    label: "The bar chart: ticks for open and close, the range — TA Course 1 · Module 3 §2",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M3_CH2,
+  },
+  live3_ta1m3: {
+    label: "The candle: body, shadows, green and red, a long wick — TA Course 1 · Module 3 §3",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M3_CH3,
+  },
+  live4_ta1m3: {
+    label: "Long and short bodies, a short history, tap any candle — TA Course 1 · Module 3 §4",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M3_CH4,
+  },
+  live5_ta1m3: {
+    label: "Build a candle, then the limits: colour isn't a forecast — TA Course 1 · Module 3 §5",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M3_CH5,
   },
   live0_wa22v3: {
     label: "What is technical analysis: every price is a deal, three questions a chart answers, why shapes might repeat, on the live chart — WinterArc Day 22 §1",

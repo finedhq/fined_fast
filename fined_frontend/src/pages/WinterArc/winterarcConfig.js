@@ -272,7 +272,7 @@ export const PHASE2 = {
   // Day 15's on-time window closes: the Phase 1 final board is frozen
   phase1FrozenAt: "2026-12-16T12:00:00+05:30",
   coinName: "FinCoins",
-  storeName: "FinCoins Store", // not "FinEd Rewards": /rewards is the FinStars page
+  storeName: "FinCoins Store", // not "FinEd Rewards": /rewards is the FinCoins page
   // The store's rewards (prices match migration 030's winterarc_store_items)
   rewards: [
     { key: "shoutout", name: "A LinkedIn shout-out or recommendation from our founders", cost: 300 },

@@ -9,7 +9,7 @@
 //   model       the tool's settings as JSON               when it is finished (e.g. 2 controls moved)
 //   quiz        the answer as plain text (quizFormats.js)  when answered
 //   completion  nothing                                   when the completion screen is reached
-import { getCardFinstars } from "../../utils/finstars";
+import { getCardFincoins } from "../../utils/fincoins";
 import { isCorrectOption } from "./progress";
 import { decodeQuiz } from "./quizFormats";
 import { TOOL_SAVED_KEYS, toolDone } from "./tools/toolRules";
@@ -129,8 +129,8 @@ export function isFinished(card, page, reached) {
 /** Stars the browser reports (the server decides for hero/narrative/model). */
 export function reportedStars(card, answer) {
   const d = card.card_data || {};
-  if (card.card_template === "quiz") return isCorrectOption(d, answer) ? getCardFinstars(d, "quiz") : 0;
-  return getCardFinstars(d, card.card_template);
+  if (card.card_template === "quiz") return isCorrectOption(d, answer) ? getCardFincoins(d, "quiz") : 0;
+  return getCardFincoins(d, card.card_template);
 }
 
 /**
@@ -144,7 +144,7 @@ export function pendingSaves(cards, page, reached) {
     const answer = encodeAnswer(c, page);
     const done = c.status === "completed";
     if (done && (c.card_template === "quiz" || c.card_template === "completion" || answer === (c.userAnswer ?? null))) return;
-    out.push({ card: c, answer, finStars: reportedStars(c, answer), resave: done });
+    out.push({ card: c, answer, finCoins: reportedStars(c, answer), resave: done });
   });
   return out;
 }
