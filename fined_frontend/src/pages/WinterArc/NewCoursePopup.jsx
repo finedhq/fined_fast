@@ -1,4 +1,4 @@
-// "New course launched" popup on the WinterArc hub (owner 2026-12-21): the
+// "New course launched" popup on the WinterArc hub and day pages (owner 2026-12-21): the
 // Technical Analysis 1: Reading Charts course, with its thumbnail and
 // description from the courses list, free for a limited time. WinterArc look
 // (purple + gold, snow, chunky gold button). Shows once a day (IST) until the
@@ -44,10 +44,15 @@ export default function NewCoursePopup({ delay = 1500, hold = false }) {
         const c = (Array.isArray(list) ? list : list?.courses || []).find((x) => x.slug === COURSE_SLUG);
         if (!alive || !c) return;
         setCourse(c);
-        t = setTimeout(() => {
+        // wait while another popup (e.g. the phone prompt) is open, so they never stack
+        const show = () => {
+          if (!alive) return;
+          if (document.querySelector('[role="dialog"][aria-modal="true"]')) { t = setTimeout(show, 1500); return; }
+          if (read(KEY_CLOSED) === todayIST() || read(KEY_OPENED)) return;
           setOpen(true);
           trackEvent("new_course_popup_view", { course: COURSE_SLUG });
-        }, delay);
+        };
+        t = setTimeout(show, delay);
       })
       .catch(() => {});
     return () => { alive = false; clearTimeout(t); };
