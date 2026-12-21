@@ -8,11 +8,11 @@ import {
   PiCopyBold,
   PiLightningFill,
   PiShareNetworkFill,
-  PiStarFill,
+  PiCoinsFill,
   PiUsersThreeFill,
 } from 'react-icons/pi';
 
-const EarnFinStars = ({ userEmail }) => {
+const EarnFinCoins = ({ userEmail }) => {
   const navigate = useNavigate();
   const [copiedInvite, setCopiedInvite] = useState(false);
 
@@ -31,8 +31,8 @@ Hey! I'm learning smart money habits, budgeting, and investing on FinEd. Use my 
 👉 Join here: ${inviteLink}
 
 🎁 Welcome Bonus & Rewards:
-• Sign up and complete your 1st interactive lesson to earn +100 FinStars instantly!
-• Redeem your FinStars for exclusive vouchers, rewards & brand discounts on the Rewards store! ⭐
+• Sign up and complete your 1st interactive lesson to earn +100 FinCoins instantly!
+• Redeem your FinCoins for exclusive vouchers, rewards & brand discounts on the Rewards store! 🪙
 
 Start your financial freedom journey:
 🔗 ${inviteLink}`;
@@ -46,8 +46,8 @@ Start your financial freedom journey:
   <p>Hey! I'm learning smart money habits, budgeting, and investing on FinEd. Use my exclusive invite link to get started:</p>
   <p>👉 <a href="${inviteLink}" style="color: #4338CA; font-weight: bold; text-decoration: underline;">${inviteLink}</a></p>
   <p><strong>🎁 Welcome Bonus & Rewards:</strong><br/>
-  ✨ Sign up and complete your 1st interactive lesson to receive <strong>+100 FinStars</strong>!<br/>
-  ⭐ Redeem your FinStars for exclusive vouchers, rewards & brand discounts on the Rewards store!</p>
+  ✨ Sign up and complete your 1st interactive lesson to receive <strong>+100 FinCoins</strong>!<br/>
+  🪙 Redeem your FinCoins for exclusive vouchers, rewards & brand discounts on the Rewards store!</p>
 </div>`;
 
     const triggerCopiedFeedback = () => {
@@ -136,23 +136,23 @@ Start your financial freedom journey:
     {
       key: 'refer',
       icon: <PiUsersThreeFill />,
-      stars: 100,
+      coins: 100,
       title: 'Refer a Friend',
-      desc: 'Invite friends to FinEd. When they join and complete their first lesson, you both receive 100 FinStars!',
+      desc: 'Invite friends to FinEd. When they join and complete their first lesson, you both receive 100 FinCoins!',
     },
     {
       key: 'share',
       icon: <PiShareNetworkFill />,
-      stars: 20,
+      coins: 20,
       title: 'Share an Article',
-      desc: 'Share interesting financial articles and insights with friends or on LinkedIn to earn FinStars daily.',
+      desc: 'Share interesting financial articles and insights with friends or on LinkedIn to earn FinCoins daily.',
       action: 'Browse Articles',
       to: '/articles',
     },
     {
       key: 'streak',
       icon: <PiLightningFill />,
-      stars: 50,
+      coins: 50,
       title: '7-Day Streak Bonus',
       desc: 'Build the habit of daily financial awareness. Maintain a 7-day learning streak to unlock a bonus reward.',
       action: 'Continue Streak',
@@ -161,9 +161,9 @@ Start your financial freedom journey:
     {
       key: 'lessons',
       icon: <PiBookOpenTextFill />,
-      stars: 30,
-      title: 'Finish Course Lessons',
-      desc: 'Master interactive micro-lessons and pass module checkpoints to earn stars while boosting your FinScore.',
+      coins: 10,
+      title: 'Answer Quick Checks',
+      desc: 'Every quick-check question in a course pays 10 FinCoins for a right first try, 5 for the second and 2 for the third. Your FinScore grows as you finish modules.',
       action: 'Explore Courses',
       to: '/courses',
     },
@@ -171,8 +171,8 @@ Start your financial freedom journey:
 
   return (
     <section className="rw-section rw-earn" aria-labelledby="rw-earn-title">
-      <h2 id="rw-earn-title" className="rw-section-title">Earn FinStars</h2>
-      <p className="rw-section-sub">Complete daily learning activities and invite peers to stack up your FinStars balance.</p>
+      <h2 id="rw-earn-title" className="rw-section-title">Earn FinCoins</h2>
+      <p className="rw-section-sub">Complete daily learning activities and invite peers to stack up your FinCoins balance.</p>
 
       <ul className="rw-panel rw-ways">
         {WAYS.map((way) => (
@@ -181,7 +181,7 @@ Start your financial freedom journey:
             <div className="rw-way-body">
               <div className="rw-way-head">
                 <h3>{way.title}</h3>
-                <span className="rw-stars-pill"><PiStarFill aria-hidden="true" /> +{way.stars}</span>
+                <span className="rw-coins-pill"><PiCoinsFill aria-hidden="true" /> +{way.coins}</span>
               </div>
               <p>{way.desc}</p>
               {way.key === 'refer' ? (
@@ -207,4 +207,4 @@ Start your financial freedom journey:
   );
 };
 
-export default EarnFinStars;
+export default EarnFinCoins;

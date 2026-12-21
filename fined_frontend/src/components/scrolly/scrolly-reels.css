@@ -192,7 +192,7 @@ html.nc-snap-reels {
 /* Hands-on tool. On a phone the card's own frame and side padding, plus the
    results panel inside it, left the innermost numbers about 240px wide, so
    the tool fills the screen as one white surface (20px sides). It is also
-   kept short: the "+N FinStars" reward is a small pill at the top right
+   kept short: the "+N FinCoins" reward is a small pill at the top right
    (its rule is one line under the description) and the spacing is tight. */
 .nc-root.layout-reels .tool-section { padding: 0; }
 

@@ -15,7 +15,7 @@ export const EMPTY_PILL_SELECTOR_DATA = {
     }
   ],
   cta_text: "Continue",
-  allotted_finstars: 3,
+  allotted_fincoins: 3,
 };
 
 function PillSelectorFields({ data, onChange }) {
@@ -197,12 +197,12 @@ function PillSelectorFields({ data, onChange }) {
       </label>
 
       <label>
-        FinStars awarded on completion
+        FinCoins awarded on completion
         <input
           type="number"
           min={0}
-          value={data.allotted_finstars ?? 3}
-          onChange={(e) => handleChange("allotted_finstars", Number(e.target.value))}
+          value={data.allotted_fincoins ?? 3}
+          onChange={(e) => handleChange("allotted_fincoins", Number(e.target.value))}
         />
       </label>
     </>

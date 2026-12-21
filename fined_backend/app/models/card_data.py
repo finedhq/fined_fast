@@ -3,8 +3,13 @@
 # Add a new class here + one line in CARD_DATA_SCHEMAS for each new card type.
 
 import re
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AliasChoices, BaseModel, Field, model_validator
 from typing import Literal, Optional
+
+# The FinCoins a card pays when completed. Cards saved before FinCoins replaced
+# FinStars carry "allotted_finstars": still read, and saved back under the new name.
+def allotted_fincoins_field():
+    return Field(ge=0, default=0, validation_alias=AliasChoices("allotted_fincoins", "allotted_finstars"))
 
 
 class CinematicLine(BaseModel):
@@ -31,8 +36,8 @@ class CinematicCardData(BaseModel):
     lines: list[CinematicLine] = Field(min_length=2, max_length=5)
     tagline: str
     cta_text: str = "Continue"
-    finstars: int = Field(ge=0, default=0)          # module-start teaser (cosmetic)
-    allotted_finstars: int = Field(ge=0, default=0)  # actual stars awarded on completion
+    fincoins: int = Field(ge=0, default=0, validation_alias=AliasChoices("fincoins", "finstars"))  # module-start teaser (cosmetic)
+    allotted_fincoins: int = allotted_fincoins_field()  # actual FinCoins awarded on completion
 
 class ScenarioCardData(BaseModel):
     card_type: Literal["scenario"] = "scenario"
@@ -44,7 +49,7 @@ class ScenarioCardData(BaseModel):
     reflection_label: Optional[str] = None
     reflection_options: list[str] = Field(min_length=2, max_length=5, default_factory=list)
     callouts: list["Callout"] = Field(default_factory=list)
-    allotted_finstars: int = Field(ge=0, default=0)
+    allotted_fincoins: int = allotted_fincoins_field()
 
 class RiskSpectrumDot(BaseModel):
     id: str  # internal identifier
@@ -64,7 +69,7 @@ class RiskSpectrumCardData(BaseModel):
     dots: list[RiskSpectrumDot] = Field(min_length=2, max_length=7)
     highlight_line: Optional[str] = None
     cta_text: str = "Continue"
-    allotted_finstars: int = Field(ge=0, default=0)
+    allotted_fincoins: int = allotted_fincoins_field()
 
 class SliderCalculatorCardData(BaseModel):
     card_type: Literal["slider_calculator"] = "slider_calculator"
@@ -78,7 +83,7 @@ class SliderCalculatorCardData(BaseModel):
     comparison_rate: Optional[float] = None
     highlight_line: Optional[str] = None
     cta_text: str = "Continue"
-    allotted_finstars: int = Field(ge=0, default=0)
+    allotted_fincoins: int = allotted_fincoins_field()
 
 class OutputCategory(BaseModel):
     id: str
@@ -112,7 +117,7 @@ class PillSelectorCardData(BaseModel):
     base_allocation: dict[str, int]
     groups: list[PillGroup]
     cta_text: str = "Continue"
-    allotted_finstars: int = Field(ge=0, default=0)
+    allotted_fincoins: int = allotted_fincoins_field()
 
 class QuizOption(BaseModel):
     id: str
@@ -168,7 +173,7 @@ class QuizCardData(BaseModel):
     accept: list[str] = Field(default_factory=list, max_length=12)
     explanation: str
     cta_text: str = "Continue"
-    allotted_finstars: int = Field(ge=0, default=0)
+    allotted_fincoins: int = allotted_fincoins_field()
     # WinterArc: seconds after the day is first opened before this question
     # takes an answer (reading time, checked by the server); 0 = at once
     unlock_after_s: int = Field(ge=0, le=3600, default=0)
@@ -280,7 +285,7 @@ class ChartCardData(BaseModel):
     value_suffix: Optional[str] = None
     glossary_terms: list[ScenarioGlossaryTerm] = Field(default_factory=list)
     cta_text: str = "Continue"
-    allotted_finstars: int = Field(ge=0, default=0)
+    allotted_fincoins: int = allotted_fincoins_field()
 
 class ConceptReason(BaseModel):
     icon: str
@@ -376,7 +381,7 @@ class ConceptCardData(BaseModel):
     callouts: list[Callout] = Field(default_factory=list)
     glossary_terms: list[ScenarioGlossaryTerm] = Field(default_factory=list)
     cta_text: str = "Continue"
-    allotted_finstars: int = Field(ge=0, default=0)
+    allotted_fincoins: int = allotted_fincoins_field()
 
 class ExplorerItem(BaseModel):
     label: str
@@ -394,7 +399,7 @@ class InteractiveCardData(BaseModel):
     variant: Literal["list", "grid"] = "list"
     items: list[ExplorerItem] = Field(min_length=2, max_length=6)
     button_text: str = "Continue"
-    allotted_finstars: int = Field(ge=0, default=0)
+    allotted_fincoins: int = allotted_fincoins_field()
 
 class NextModuleTeaser(BaseModel):
     label: str = "Up next"
@@ -418,7 +423,7 @@ class CompletionCardData(BaseModel):
     # A test module (Module 12): the course certificate needs at least this many
     # of the module's quiz questions right; below it the learner can retake.
     pass_mark: Optional[int] = Field(default=None, ge=1)
-    total_finstars: Optional[int] = None
+    total_fincoins: Optional[int] = Field(default=None, validation_alias=AliasChoices("total_fincoins", "total_finstars"))
     next_module_teaser: Optional[NextModuleTeaser] = None
     # Optional line replaying the learner's warm-up poll answer; "{choice}" is
     # replaced with the option they picked. Omitted when they skipped the poll.
@@ -699,7 +704,7 @@ class NarrativeCardData(BaseModel):
     figure: NarrativeFigure
     steps: list[NarrativeStep] = Field(min_length=2, max_length=7)
     cta_text: str = "Continue"
-    allotted_finstars: int = Field(ge=0, default=0)
+    allotted_fincoins: int = allotted_fincoins_field()
 
     @model_validator(mode="after")
     def _check_steps(self):
@@ -1123,7 +1128,7 @@ class ModelCardData(BaseModel):
     rate_source: Optional[str] = None
     reward_rule: Optional[str] = None  # e.g. "Move at least two controls." (shown next to the stars)
     cta_text: str = "Continue"
-    allotted_finstars: int = Field(ge=0, default=0)
+    allotted_fincoins: int = allotted_fincoins_field()
 
     @model_validator(mode="before")
     @classmethod
@@ -1204,7 +1209,7 @@ class HeroCardData(BaseModel):
     month: Optional[HeroMonth] = None
     note: Optional[str] = "No right answers here. Tap whatever feels true."
     scroll_cta: str = "Scroll to begin"
-    allotted_finstars: int = Field(ge=0, default=0)
+    allotted_fincoins: int = allotted_fincoins_field()
 
 # Registry — used by the route/service to validate the right shape
 # for whatever card_type the admin selects.

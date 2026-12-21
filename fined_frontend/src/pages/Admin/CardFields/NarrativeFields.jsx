@@ -30,7 +30,7 @@ export const EMPTY_NARRATIVE_DATA = {
   figure: { kind: FIGURE_OPTIONS[0].value, title: "" },
   steps: [newStep(0), newStep(1)],
   cta_text: "Continue",
-  allotted_finstars: 0,
+  allotted_fincoins: 0,
 };
 
 function TapGuessEditor({ guess, onChange }) {
@@ -155,7 +155,7 @@ function NarrativeFields({ data, onChange }) {
 
       <Section title="Finish">
         <Text label="Button text" value={data.cta_text} onChange={(v) => setField("cta_text", v)} required />
-        <Stars value={data.allotted_finstars} onChange={(v) => setField("allotted_finstars", v)} hint="Story cards are usually 0 — stars come from the tool and the checkpoints." />
+        <Stars value={data.allotted_fincoins} onChange={(v) => setField("allotted_fincoins", v)} hint="Story cards are usually 0 — FinCoins come from the tool and the checkpoints." />
       </Section>
     </>
   );

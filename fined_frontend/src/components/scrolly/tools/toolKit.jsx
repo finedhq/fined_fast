@@ -1,13 +1,13 @@
 // Pieces every hands-on tool shares, so each tool looks the same at the top
 // (the Leak Lab's markup, unchanged). The "controls moved" setter is in toolRules.js.
 import SafeText from "../SafeText";
-import { getCardFinstars } from "../../../utils/finstars";
+import { getCardFincoins } from "../../../utils/fincoins";
 
-/** Eyebrow, title, one-line concept and the "+N FinStars" reward box. */
-// A tool worth 0 FinStars (a WinterArc day: tools earn nothing) shows no
+/** Eyebrow, title, one-line concept and the "+N FinCoins" reward box. */
+// A tool worth 0 FinCoins (a WinterArc day: tools earn nothing) shows no
 // reward box; `card_label` (optional) replaces "Hands-on tool".
 export function ToolHead({ data }) {
-  const stars = getCardFinstars(data, "model");
+  const stars = getCardFincoins(data, "model");
   return (
     <div className="tool-head">
       <div>
@@ -19,7 +19,7 @@ export function ToolHead({ data }) {
       </div>
       {stars > 0 && (
         <div className="tool-reward">
-          <strong>+{stars} FinStars</strong>
+          <strong>+{stars} FinCoins</strong>
           <span>{data.reward_rule}</span>
         </div>
       )}

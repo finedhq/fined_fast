@@ -107,7 +107,7 @@ export default function WinterArcRules() {
                 <li>A day's own board (its daily prize) counts only answers within {W.lateFullHours} hours of the day opening (for Sunday's day, until the cut-off that night). Days done later earn full points but never change a day's board.</li>
                 <li>Points for a day done after its leaderboard week has closed count in the week you earn them, never in a week that has already closed.</li>
                 <li>The finale quiz is worth {W.finalePoints} points.</li>
-                <li>{W.name} points are kept separately and added to your FinStars only after results are verified.</li>
+                <li>{W.name} points are kept separately from the FinCoins you earn in courses.</li>
                 <li>There is no daily or weekly cap on points.</li>
 
               </ul>

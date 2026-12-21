@@ -57,7 +57,7 @@ class CourseService:
         module_id: str,
         status: str,
         user_answer: str | None,
-        fin_stars: int,
+        fin_coins: int,
         user_index: int | None
     ) -> dict:
         """
@@ -66,7 +66,7 @@ class CourseService:
         1. Mark card completed in userCourses
         2. Check if full module is done → +20 course score
         3. Check if full course is done → quiz bonus/penalty
-        4. Award fin_stars if applicable
+        4. Award FinCoins if applicable
         """
         progress = progress_repo.get_course_progress(email, course_id)
         completed_cards = list(progress.get("completed_cards", [])) if progress else []
@@ -108,9 +108,9 @@ class CourseService:
             score_updates.update(quiz_result.get("updates", {}))
             reasons.extend(quiz_result.get("reasons", []))
             progress_repo.upsert_progress(email, course_id, {"completed": True})
-        if fin_stars and fin_stars > 0:
-            current_stars = user.get("fin_stars") or 0
-            score_updates["fin_stars"] = current_stars + fin_stars
+        if fin_coins and fin_coins > 0:
+            current_coins = user.get("fin_coins") or 0
+            score_updates["fin_coins"] = current_coins + fin_coins
         if score_updates:
             score_service.apply_and_log(user, score_updates, reasons)
         return {

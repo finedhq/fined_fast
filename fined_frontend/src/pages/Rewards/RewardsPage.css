@@ -475,7 +475,7 @@
 
 .rw-board .rw-section-head { margin-bottom: 16px; }
 
-/* ───── Earn FinStars ───── */
+/* ───── Earn FinCoins ───── */
 .rw-ways {
   margin: 0;
   padding: 8px;
@@ -535,7 +535,7 @@
   color: var(--rw-muted);
 }
 
-.rw-stars-pill,
+.rw-coins-pill,
 .rw-balance-chip {
   display: inline-flex;
   align-items: center;
@@ -549,7 +549,7 @@
   white-space: nowrap;
 }
 
-.rw-stars-pill svg,
+.rw-coins-pill svg,
 .rw-balance-chip svg { color: var(--rw-amber-600); }
 
 .rw-balance-chip { padding: 6px 12px; font-size: 14px; }

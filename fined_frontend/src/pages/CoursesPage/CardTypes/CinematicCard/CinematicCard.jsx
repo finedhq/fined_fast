@@ -7,13 +7,13 @@ import { parseBoldText } from "../../../../utils/textFormatters";
 //   lines: [{ text: string, emphasis: "" | "em" | "em2" }],  // 2-5 lines
 //   tagline: string,
 //   cta_text: string,
-//   finstars: number
+//   fincoins: number
 // }
 
 const LINE_STAGGER_MS = 700;
 
 function CinematicCard({ card, onContinue }) {
-  const { lines = [], tagline = "", cta_text = "Continue", finstars = 0, allotted_finstars = 0 } = card?.card_data || {};
+  const { lines = [], tagline = "", cta_text = "Continue", fincoins = 0, allotted_fincoins = 0 } = card?.card_data || {};
 
   const [visibleCount, setVisibleCount] = useState(0);
   const [showTagline, setShowTagline] = useState(false);
@@ -61,15 +61,15 @@ function CinematicCard({ card, onContinue }) {
 
       <button
         className={`cc-cta ${showCta ? "cc-cta--visible" : ""}`}
-        onClick={() => onContinue(null, allotted_finstars)}
+        onClick={() => onContinue(null, allotted_fincoins)}
         disabled={!showCta}
       >
         {cta_text} →
       </button>
 
-      {finstars > 0 && (
-        <p className={`cc-finstars ${showCta ? "cc-finstars--visible" : ""}`}>
-          Earn up to <span>{finstars} FinStars</span> in this module
+      {fincoins > 0 && (
+        <p className={`cc-fincoins ${showCta ? "cc-fincoins--visible" : ""}`}>
+          Earn up to <span>{fincoins} FinCoins</span> in this module
         </p>
       )}
     </div>

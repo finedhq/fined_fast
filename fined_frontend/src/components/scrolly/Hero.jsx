@@ -1,6 +1,6 @@
 // The prototype's hero (module1-app.js renderHero + setupHero), drawn from the
 // module's `hero` card: badge, headline, subhead, read time + info chips,
-// "Earn up to N FinStars", the warm-up poll and savings chips, "Scroll to begin".
+// "Earn up to N FinCoins", the warm-up poll and savings chips, "Scroll to begin".
 import SafeText from "./SafeText";
 import { scrollToElement } from "./scroll";
 
@@ -93,7 +93,7 @@ function MonthInputs({ m, num, answers, onAnswer }) {
   );
 }
 
-export default function Hero({ card, maxStars, answers, onAnswer, firstSectionSelector, rootRef, unit = "FinStars" }) {
+export default function Hero({ card, maxStars, answers, onAnswer, firstSectionSelector, rootRef, unit = "FinCoins" }) {
   const d = card.card_data || {};
   const meta = [d.read_time ? `${String(d.read_time).replace(/^~/, "")} read` : null, ...(d.meta_chips || [])].filter(Boolean);
   const chip = d.chip;

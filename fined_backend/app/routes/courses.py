@@ -13,6 +13,7 @@ from app.integrations.supabase_client import supabase
 from app.dependencies import get_current_user, get_optional_current_user, require_admin, AuthUser
 from app.models.card_data import quiz_answer_key, quiz_is_right, validate_card_data
 from app.services.course_test import RETAKE, test_score
+from app.services import course_coins as CC
 from app.repositories.course_repo import course_repo
 from app.services.course_visibility import (
     COURSE_STATUSES, can_view_course, can_view_module, course_can_complete, course_status, is_listed,
@@ -65,8 +66,14 @@ class UpdateCardRequest(BaseModel):
     status: str
     userAnswer: Optional[str] = None
     email: str
-    finStars: Optional[int] = None
+    finCoins: Optional[int] = None
+    finStars: Optional[int] = None  # the name browsers sent before FinCoins; still read
     userIndex: Optional[int] = None
+
+
+class CourseAnswerRequest(BaseModel):
+    card_id: str
+    answer: str = Field(min_length=1, max_length=2000)
 
 
 # --- Route Endpoints ---
@@ -323,33 +330,29 @@ async def get_a_course(course_slug: str, body: GetCourseRequest, user: AuthUser 
         )
 
 
-# ── FinStar defaults per card type (used when admin omits allotted_finstars) ──
-DEFAULT_FINSTARS: dict[str, int] = {
-    "cinematic": 0,
-    "concept": 2,
-    "chart": 2,
-    "scenario": 3,
-    "risk_spectrum": 2,
-    "slider_calculator": 2,
-    "pill_selector": 3,
-    "interactive": 2,
-    "quiz": 10,
-    "completion": 0,
-    "narrative": 0,
-    "hero": 0,
-    "model": 10,
-}
+# For these card types the server decides the FinCoins (from the card itself)
+# and ignores the amount the browser sends. In older card types the browser's
+# amount is capped at what the card is worth.
+SERVER_COINS_TEMPLATES = {"narrative", "hero", "model"}
 
-# For these card types the server decides the stars (from the card itself) and
-# ignores the amount the browser sends. Older types keep today's behaviour.
-SERVER_STARS_TEMPLATES = {"narrative", "hero", "model"}
 
-def get_card_finstars(card_data: dict, card_template: str) -> int:
-    """Return allotted_finstars for a card, falling back to the template default."""
-    val = card_data.get("allotted_finstars")
-    if val is None:
-        return DEFAULT_FINSTARS.get(card_template, 2)
-    return int(val)
+def get_card_fincoins(card_data: dict, card_template: str) -> int:
+    """What a card pays when completed, in a module that isn't graded."""
+    return CC.card_fincoins(card_data, card_template)
+
+
+async def _graded_states(email: str, all_cards: list, progress_map: dict) -> Optional[dict]:
+    """card_id -> question state for every quiz card of a graded module, or
+    None when the module isn't graded (see services/course_coins.py)."""
+    if not CC.is_graded_module(all_cards):
+        return None
+    quiz_ids = [c["card_id"] for c in all_cards if CC.is_quiz(c)]
+    rows_res = await asyncio.to_thread(lambda: supabase.from_(CC.ANSWERS).select("*").eq("email", email).in_("card_id", quiz_ids).execute())
+    rows = {r["card_id"]: r for r in (rows_res.data or [])}
+    return {
+        cid: CC.question_state(rows.get(cid), legacy_done=(progress_map.get(cid) or {}).get("status") in ("completed", RETAKE) and cid not in rows)
+        for cid in quiz_ids
+    }
 
 
 async def _noop():
@@ -399,6 +402,8 @@ async def _build_bundle_response(course_id: str, course_title: str, course_slug:
 
     all_cards = cards_res.data or []
     progress_map = {row["card_id"]: row for row in (progress_res.data or [])}
+    # Graded FinCoins: quiz answers stay hidden until each question is finished
+    questions = await _graded_states(user_email, all_cards, progress_map)
 
     # 2. Adjacent modules navigation lookup (a module not released yet is never
     #    "Up next" for learners; admins previewing it still get their bearings)
@@ -421,6 +426,8 @@ async def _build_bundle_response(course_id: str, course_title: str, course_slug:
     cards_packaged = []
     for idx, c in enumerate(all_cards):
         c_prog = progress_map.get(c["card_id"], {})
+        if questions is not None:
+            c = CC.package_card(c, questions.get(c["card_id"]))
         cards_packaged.append({
             **c,
             "status": c_prog.get("status", "incompleted"),
@@ -445,6 +452,8 @@ async def _build_bundle_response(course_id: str, course_title: str, course_slug:
         "prevModuleFirstCard": prev_module_first_card,
         "nextModuleFirstCard": next_module_first_card,
         "is_final_module": is_final_module,
+        "graded": questions is not None,
+        "questions": questions or {},
     }
 
 
@@ -625,32 +634,43 @@ async def get_a_card(course_slug: str, module_slug: str, card_slug: str, body: G
             if next_cards:
                 next_module_first_card = {"moduleId": next_module["id"], "moduleSlug": next_module.get("slug"), "cardId": next_cards[0]["card_id"], "cardSlug": None}
                 
-        # For completion cards: compute the user's actual earned FinStars for this module
+        # For completion cards: compute the user's actual earned FinCoins for this
+        # module. A quiz card of a graded module comes without its answer key
+        # until the question is finished.
         card_data_dict = current_card.get("card_data") or {}
+        graded = CC.is_graded_module(all_cards)
+        if graded and CC.is_quiz(current_card):
+            progress_map = {card_id: user_progress} if user_progress else {}
+            states = await _graded_states(user.email, all_cards, progress_map)
+            if not (states or {}).get(card_id, {}).get("finished"):
+                card_data_dict = CC.hide_answer(card_data_dict)
         if current_card.get("card_template") == "completion":
             try:
-                # Fetch completed cards in this module for the user
-                completed_res = await asyncio.to_thread(lambda: supabase.from_("userCourses")
-                    .select("card_id, user_answer")
-                    .match({"email": user.email, "module_id": module_id, "progress_type": "card", "status": "completed"})
-                    .execute())
-                completed_map = {row["card_id"]: row.get("user_answer") for row in (completed_res.data or [])}
+                if graded:
+                    # Only the questions pay, as the server marked them
+                    rows_res = await asyncio.to_thread(lambda: supabase.from_(CC.ANSWERS).select("coins")
+                        .match({"email": user.email, "module_id": module_id}).execute())
+                    earned = sum(r.get("coins") or 0 for r in (rows_res.data or []))
+                else:
+                    # Fetch completed cards in this module for the user
+                    completed_res = await asyncio.to_thread(lambda: supabase.from_("userCourses")
+                        .select("card_id, user_answer")
+                        .match({"email": user.email, "module_id": module_id, "progress_type": "card", "status": "completed"})
+                        .execute())
+                    completed_map = {row["card_id"]: row.get("user_answer") for row in (completed_res.data or [])}
 
-                # Sum allotted_finstars from card_data for those completed cards
-                earned = 0
-                for c in all_cards:
-                    if c["card_id"] in completed_map:
-                        cd = c.get("card_data") or {}
-                        finstars = get_card_finstars(cd, c.get("card_template", ""))
-                        
-                        if cd.get("card_type") == "quiz":
-                            if not quiz_is_right(cd, completed_map[c["card_id"]]):
-                                finstars = 0
-                                
-                        earned += finstars
+                    # Sum each completed card's FinCoins (a wrong quiz answer pays none)
+                    earned = 0
+                    for c in all_cards:
+                        if c["card_id"] in completed_map:
+                            cd = c.get("card_data") or {}
+                            coins = get_card_fincoins(cd, c.get("card_template", ""))
+                            if cd.get("card_type") == "quiz" and not quiz_is_right(cd, completed_map[c["card_id"]]):
+                                coins = 0
+                            earned += coins
 
                 # Inject real total into card_data (overrides the admin-set static value)
-                card_data_dict = {**card_data_dict, "total_finstars": earned}
+                card_data_dict = {**card_data_dict, "total_fincoins": earned}
             except Exception:
                 pass  # Silently fall back to whatever is stored in card_data
 
@@ -720,8 +740,8 @@ async def update_a_card(course_id: str, module_id: str, card_id: str, body: Upda
 
         # 1. Fetch card details and user scoring metrics concurrently
         card_res = await asyncio.to_thread(lambda: supabase.from_("cards").select("*").eq("card_id", card_id).single().execute())
-        user_res = await asyncio.to_thread(lambda: supabase.from_("users").select("fin_stars, course_count, course_score, consistency_score, article_score").eq("email", user.email).limit(1).execute())
-        # "status" is needed so a card completed before never pays stars/bonuses again
+        user_res = await asyncio.to_thread(lambda: supabase.from_("users").select("fin_coins, course_count, course_score, consistency_score, article_score").eq("email", user.email).limit(1).execute())
+        # "status" is needed so a card completed before never pays FinCoins/bonuses again
         existing_res = await asyncio.to_thread(lambda: supabase.from_("userCourses").select("id, status").match({
             "email": user.email,
             "module_id": module_id,
@@ -732,6 +752,19 @@ async def update_a_card(course_id: str, module_id: str, card_id: str, body: Upda
         card_data = card_res.data
         db_user = user_res.data[0] if user_res and user_res.data else {}
         existing_progress = existing_res.data[0] if existing_res and existing_res.data else None
+
+        # A question in a graded module is saved only once the server has
+        # finished marking it, and with the answer it marked (see answer_question)
+        module_cards_res = await asyncio.to_thread(lambda: supabase.from_("cards").select("card_id, card_template, card_data").eq("module_id", module_id).execute())
+        graded = CC.is_graded_module(module_cards_res.data or [])
+        if graded and CC.is_quiz(card_data) and body.status == "completed":
+            marked_res = await asyncio.to_thread(lambda: supabase.from_(CC.ANSWERS).select("finished, last_answer")
+                .match({"email": user.email, "card_id": card_id}).limit(1).execute())
+            marked = marked_res.data[0] if marked_res and marked_res.data else None
+            if marked and marked.get("finished"):
+                body.userAnswer = marked.get("last_answer")
+            elif not (existing_progress and existing_progress.get("status") in ("completed", RETAKE)):
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Answer this question first.")
 
         # Parse answer tag if a valid option index is provided
         options_tags = []
@@ -775,16 +808,23 @@ async def update_a_card(course_id: str, module_id: str, card_id: str, body: Upda
             }
             await asyncio.to_thread(lambda: supabase.from_("userCourses").insert([payload_insert]).execute())
             
-        # 3. Update stars if earned (and only if first time completing)
+        # 3. Pay FinCoins (only the first time a card is completed). In a graded
+        #    module only the questions pay, and the answer route has already
+        #    paid them; elsewhere the server's amount is used, or the browser's,
+        #    never more than the card is worth.
         was_already_completed = existing_progress and existing_progress.get("status") in ("completed", RETAKE)
-        stars_earned = body.finStars
-        if card_data.get("card_template") in SERVER_STARS_TEMPLATES:
-            stars_earned = get_card_finstars(card_data.get("card_data") or {}, card_data["card_template"])
-        if stars_earned and body.status == "completed" and not was_already_completed:
-            current_stars = db_user.get("fin_stars") or 0
-            current_stars += stars_earned
-            await asyncio.to_thread(lambda: supabase.from_("users").update({"fin_stars": current_stars}).eq("email", user.email).execute())
-            
+        template = card_data.get("card_template") or ""
+        worth = get_card_fincoins(card_data.get("card_data") or {}, template)
+        if graded:
+            coins_earned = 0
+        elif template in SERVER_COINS_TEMPLATES:
+            coins_earned = worth
+        else:
+            sent = body.finCoins if body.finCoins is not None else body.finStars
+            coins_earned = max(0, min(int(sent or 0), worth))
+        if coins_earned and body.status == "completed" and not was_already_completed:
+            await asyncio.to_thread(lambda: supabase.rpc("course_add_coins", {"p_email": user.email, "p_coins": coins_earned}).execute())
+
         # 4. Fetch module details to calculate module completion progress
         all_cards_res = await asyncio.to_thread(lambda: supabase.from_("cards").select("card_id").eq("module_id", module_id).order("order_index").execute())
         completed_cards_res = await asyncio.to_thread(lambda: supabase.from_("userCourses").select("card_id").match({
@@ -932,12 +972,98 @@ async def update_a_card(course_id: str, module_id: str, card_id: str, body: Upda
         )
 
 
+@router.post("/module/{module_slug}/answer")
+async def answer_question(module_slug: str, body: CourseAnswerRequest, user: AuthUser = Depends(get_current_user)):
+    """Mark one try at a quick-check question in a graded module (see
+    services/course_coins.py). A question finishes on a right answer or on
+    its 3rd try; only then are the answer key and explanation sent, and the
+    FinCoins it earned (10 / 5 / 2) added to the learner's balance, once."""
+    module_res = await asyncio.to_thread(lambda: supabase.from_("modules").select("id").eq("slug", module_slug).execute())
+    if not module_res.data and _is_valid_uuid(module_slug):
+        module_res = await asyncio.to_thread(lambda: supabase.from_("modules").select("id").eq("id", module_slug).execute())
+    if not module_res.data or await _hidden_module_from(module_res.data[0]["id"], user):
+        raise HTTPException(status_code=404, detail="Module not found")
+    module_id = module_res.data[0]["id"]
+
+    cards = (await asyncio.to_thread(lambda: supabase.from_("cards").select("card_id, card_template, card_data").eq("module_id", module_id).execute())).data or []
+    if not CC.is_graded_module(cards):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This module's questions aren't marked one try at a time.")
+    card = next((c for c in cards if c["card_id"] == body.card_id and CC.is_quiz(c)), None)
+    if not card:
+        raise HTTPException(status_code=404, detail="Question not found.")
+    cd = card.get("card_data") or {}
+    answer = body.answer.strip()
+    if not CC.answer_fits(cd, answer):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="That answer doesn't fit this question. Please try again.")
+    right = quiz_is_right(cd, answer)
+    email = user.email
+
+    def get_row():
+        res = supabase.from_(CC.ANSWERS).select("*").match({"email": email, "card_id": card["card_id"]}).limit(1).execute()
+        return res.data[0] if res and res.data else None
+
+    row, legacy_res = await asyncio.gather(
+        asyncio.to_thread(get_row),
+        asyncio.to_thread(lambda: supabase.from_("userCourses").select("status").match({
+            "email": email, "card_id": card["card_id"], "progress_type": "card"}).limit(1).execute()),
+    )
+    legacy = legacy_res.data[0] if legacy_res and legacy_res.data else None
+    if row is None and legacy and legacy.get("status") in ("completed", RETAKE):
+        # Answered before questions were marked here: already finished, never paid again
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This question is already finished.")
+
+    # Two taps at once must not both count: a try only lands if nobody else
+    # changed the row since it was read; otherwise read it again.
+    for attempt in range(4):
+        if attempt:
+            row = await asyncio.to_thread(get_row)
+        if row and row.get("finished"):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This question is already finished.")
+        tries = (row or {}).get("tries", 0) + 1
+        finished = CC.is_finished(tries, right)
+        coins = CC.coins_for(tries, right) if finished else 0
+        stamp = datetime.utcnow().isoformat() + "Z"
+        change = {
+            "tries": tries,
+            "last_answer": answer,
+            "is_correct": right,
+            "finished": finished,
+            "coins": coins,
+            "finished_at": stamp if finished else None,
+            "updated_at": stamp,
+        }
+        try:
+            if row is None:
+                res = await asyncio.to_thread(lambda: supabase.from_(CC.ANSWERS).insert([{
+                    "email": email, "card_id": card["card_id"], "module_id": module_id, "first_try_at": stamp, **change,
+                }]).execute())
+            else:
+                res = await asyncio.to_thread(lambda: supabase.from_(CC.ANSWERS).update(change)
+                                              .eq("id", row["id"]).eq("tries", row["tries"]).execute())
+        except Exception:
+            continue  # someone else's first try landed first
+        if not (res and res.data):
+            continue  # someone else's try landed first
+        saved = res.data[0]
+        balance = None
+        if finished and coins:
+            paid = await asyncio.to_thread(lambda: supabase.rpc("course_add_coins", {"p_email": email, "p_coins": coins}).execute())
+            balance = paid.data if paid is not None else None
+        out = {"right": right, **CC.question_state(saved)}
+        if finished:
+            out["card_data"] = cd
+            out["answer"] = answer
+            out["fin_coins"] = balance
+        return out
+    raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Please try again.")
+
+
 @router.post("/module/{module_slug}/retake-test")
 async def retake_test(module_slug: str, user: AuthUser = Depends(get_current_user)):
     """Clear the learner's answers to a test module (Module 12) so they can take
     it again, when they finished it below its pass mark. The rows are marked
     "retake", which updateCard treats as already completed: answering again
-    never pays FinStars or bonuses twice."""
+    never pays FinCoins or bonuses twice."""
     module_res = await asyncio.to_thread(lambda: supabase.from_("modules").select("id").eq("slug", module_slug).execute())
     if not module_res.data and _is_valid_uuid(module_slug):
         module_res = await asyncio.to_thread(lambda: supabase.from_("modules").select("id").eq("id", module_slug).execute())

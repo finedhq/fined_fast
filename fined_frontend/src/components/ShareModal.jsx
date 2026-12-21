@@ -16,13 +16,13 @@ import {
 } from "react-icons/fa6";
 import { useAuth0 } from "@auth0/auth0-react";
 import toast from "react-hot-toast";
-import { claimEarnStars } from "../services/api";
+import { claimEarnCoins } from "../services/api";
 import { trackArticleShare } from "../utils/analytics";
 
 /**
  * ShareModal
  * Displays a live preview card with article thumbnail, title, and description,
- * along with 1-click sharing buttons for all major platforms and FinStars rewards.
+ * along with 1-click sharing buttons for all major platforms and FinCoins rewards.
  */
 export default function ShareModal({ isOpen, onClose, article, description }) {
   const [copied, setCopied] = useState(false);
@@ -43,9 +43,9 @@ export default function ShareModal({ isOpen, onClose, article, description }) {
     `📈 ${articleTitle}\n\n${articleExcerpt.length > 140 ? articleExcerpt.substring(0, 137) + "..." : articleExcerpt}\n\nRead more on FinEd:`
   );
 
-  const awardShareStars = async () => {
+  const awardShareCoins = async () => {
     if (!isAuthenticated || !user?.email) {
-      toast("Tip: Log in to earn +20 FinStars whenever you share articles! 🌟", {
+      toast("Tip: Log in to earn +20 FinCoins whenever you share articles! 🪙", {
         icon: "💡",
         duration: 3500,
         position: "bottom-center",
@@ -70,12 +70,12 @@ export default function ShareModal({ isOpen, onClose, article, description }) {
 
     try {
       sessionStorage.setItem(sessionKey, "true");
-      await claimEarnStars("Share an Article", 20, user.email);
+      await claimEarnCoins("Share an Article", 20, user.email);
       
       // Dispatch custom event in case components want to refresh live stats
-      window.dispatchEvent(new CustomEvent("finstars-updated", { detail: { added: 20 } }));
+      window.dispatchEvent(new CustomEvent("fincoins-updated", { detail: { added: 20 } }));
 
-      toast.success(`🎉 +20 FinStars earned for sharing this article!`, {
+      toast.success(`🎉 +20 FinCoins earned for sharing this article!`, {
         duration: 4500,
         position: "bottom-center",
         style: {
@@ -87,10 +87,10 @@ export default function ShareModal({ isOpen, onClose, article, description }) {
           fontWeight: "600",
           boxShadow: "0 10px 25px -5px rgba(99, 102, 241, 0.4)",
         },
-        icon: "⭐"
+        icon: "🪙"
       });
     } catch (err) {
-      console.warn("Could not award share FinStars:", err);
+      console.warn("Could not award share FinCoins:", err);
     }
   };
 
@@ -166,7 +166,7 @@ export default function ShareModal({ isOpen, onClose, article, description }) {
           fontWeight: "500",
         },
       });
-      awardShareStars();
+      awardShareCoins();
       trackArticleShare("copy_link", articleTitle);
       setTimeout(() => setCopied(false), 2500);
     } catch {
@@ -182,7 +182,7 @@ export default function ShareModal({ isOpen, onClose, article, description }) {
           text: `${articleTitle} — ${articleExcerpt}`,
           url: currentUrl,
         });
-        awardShareStars();
+        awardShareCoins();
         trackArticleShare("native", articleTitle);
       } catch (err) {
         if (err.name !== "AbortError") {
@@ -270,7 +270,7 @@ export default function ShareModal({ isOpen, onClose, article, description }) {
                   gap: "4px",
                   border: "1px solid #FDE68A"
                 }}>
-                  ⭐ +20 FinStars
+                  🪙 +20 FinCoins
                 </span>
               </div>
               <p style={{ margin: "2px 0 0 0", fontSize: "12px", color: "#64748B" }}>
@@ -404,7 +404,7 @@ export default function ShareModal({ isOpen, onClose, article, description }) {
               alignItems: "center"
             }}>
               <span>Share to</span>
-              <span style={{ fontSize: "11px", color: "#10B981", fontWeight: "600" }}>Earn +20 stars</span>
+              <span style={{ fontSize: "11px", color: "#10B981", fontWeight: "600" }}>Earn +20 FinCoins</span>
             </div>
             <div style={{
               display: "grid",
@@ -418,7 +418,7 @@ export default function ShareModal({ isOpen, onClose, article, description }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => {
-                    awardShareStars();
+                    awardShareCoins();
                     trackArticleShare(item.name.toLowerCase(), articleTitle);
                   }}
                   style={{

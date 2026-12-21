@@ -80,7 +80,7 @@ function Sender({ sender }) {
           <dt>Last active</dt><dd>{day(a.last_active) || "–"}</dd>
           <dt>Learning now</dt><dd>{a.learning_now || "Nothing"}</dd>
           <dt>Certificates</dt><dd>{a.certificates}</dd>
-          <dt>Streak · FinStars</dt><dd>{a.streak} days · {a.fin_stars}</dd>
+          <dt>Streak · FinCoins</dt><dd>{a.streak} days · {a.fin_coins}</dd>
         </dl>
       ) : <p className="adm-note">No FinEd account with this email.</p>}
       {w ? (

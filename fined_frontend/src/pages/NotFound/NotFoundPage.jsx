@@ -50,7 +50,7 @@ export default function NotFoundPage() {
         <h1 id="notfound-title">This page went off-budget</h1>
         <p className="notfound-copy">
           We couldn’t find <code className="notfound-path">{pathname}</code>. It may have
-          moved, or the link might have a typo. Your progress and FinStars are safe.
+          moved, or the link might have a typo. Your progress and FinCoins are safe.
         </p>
 
         <div className="notfound-actions">

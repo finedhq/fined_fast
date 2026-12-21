@@ -1,7 +1,7 @@
 // Saves the module page's parts to the learner's account through the existing
 // progress endpoint, at the moments set in savedAnswers.js (pendingSaves).
 // Returns the module's cards with what has been saved in this visit applied,
-// so the FinStars count and the "skipped" line follow the account.
+// so the FinCoins count and the "skipped" line follow the account.
 //
 // - A first save goes out at once; a changed answer on a part already saved
 //   waits a moment (slider moves), since it never pays again anyway.
@@ -39,11 +39,11 @@ export default function useSaveProgress({ cards, page, reached, email, enabled }
 
     const timer = setTimeout(
       () => {
-        todo.forEach(({ card, answer, finStars }) => {
+        todo.forEach(({ card, answer, finCoins }) => {
           const id = card.card_id;
           delete failed.current[id];
           setSaved((m) => ({ ...m, [id]: { status: "completed", userAnswer: answer } }));
-          send(card.slug, { status: "completed", email, finStars, userAnswer: answer })
+          send(card.slug, { status: "completed", email, finCoins, userAnswer: answer })
             .then((res) => {
               if (res?.first_in_course) trackCourseStart(res.course_slug);
             })
