@@ -25,6 +25,7 @@ import { ShareCard } from "./CrossSell";
 import PresentedBy from "./PresentedBy";
 import ReadingDayBanner from "./ReadingDayBanner";
 import PhonePrompt from "./PhonePrompt";
+import NewCoursePopup from "./NewCoursePopup";
 import WhatsAppGroup from "./WhatsAppGroup";
 import { trackEvent } from "../../utils/analytics";
 import { WinnersBanner } from "./WinnersWall";
@@ -519,6 +520,8 @@ function Hub() {
         {!welcome && <WhatsAppGroup strip placement="hub" />}
 
         <PhonePrompt strip missing={!!data.phone_missing} />
+
+        <NewCoursePopup hold={!!welcome} />
 
         {welcome && (
           <Welcome
