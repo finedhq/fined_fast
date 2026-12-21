@@ -105,7 +105,9 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
     }
     return start;
   });
-  setPageRef.current = setPage;
+  useEffect(() => {
+    setPageRef.current = setPage;
+  }, []);
   useEffect(() => {
     if (!preview) savePageState(moduleId, page);
   }, [moduleId, page, preview]);

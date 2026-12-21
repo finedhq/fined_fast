@@ -10,9 +10,16 @@
 
 BEGIN;
 
-INSERT INTO public.courses (title, description, modules_count, duration, thumbnail_url, slug, status)
-SELECT 'Technical Analysis 1: Reading Charts', 'Learn what a price chart can and can''t tell you, with Arjun and a made-up company, Kulhad Co.*', 3, 45, '', 'technical-analysis-1', 'draft'
+ALTER TABLE public.courses ADD COLUMN IF NOT EXISTS planned_modules integer;
+
+INSERT INTO public.courses (title, description, modules_count, duration, thumbnail_url, slug, status, planned_modules)
+SELECT 'Technical Analysis 1: Reading Charts', 'Learn what a price chart can and can''t tell you: line, bar and candle charts, the ideas behind technical analysis, and where it fails. Practice on made-up prices with Arjun.', 0, 120, '/thumbnails/ta-course-1.png', 'technical-analysis-1', 'draft', 8
 WHERE NOT EXISTS (SELECT 1 FROM public.courses WHERE slug = 'technical-analysis-1');
+
+-- Keep the course's details current on a re-run (its status is left alone).
+UPDATE public.courses SET title = 'Technical Analysis 1: Reading Charts', description = 'Learn what a price chart can and can''t tell you: line, bar and candle charts, the ideas behind technical analysis, and where it fails. Practice on made-up prices with Arjun.',
+       duration = 120, thumbnail_url = '/thumbnails/ta-course-1.png', planned_modules = 8
+WHERE slug = 'technical-analysis-1';
 
 -- ---------------- Module 1: 14 cards ----------------
 INSERT INTO public.modules (course_id, title, description, order_index, slug, status)
