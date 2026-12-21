@@ -577,14 +577,13 @@ function Hub() {
               />
             )}
             {/* one card on phones, two on wider screens */}
-            {/* Phase 2: no ranks, streak bonuses or resets (FinCoins replace them) */}
-            {!phase2 && (
-              <div className="wa-stats">
-                <RankCard s={standing} />
-                <Streak streak={data.streak} />
-                <Resets resets={data.resets} busy={busy} msg={resetMsg} onRepair={repair} />
-              </div>
-            )}
+            {/* Phase 2: no ranks or streak bonuses (FinCoins replace them), but
+                resets stay so people can still repair missed days */}
+            <div className="wa-stats">
+              {!phase2 && <RankCard s={standing} />}
+              {!phase2 && <Streak streak={data.streak} />}
+              {data.resets && <Resets resets={data.resets} busy={busy} msg={resetMsg} onRepair={repair} />}
+            </div>
             <Invite r={data.referrals} />
             <WhatsAppGroup placement="hub_side" />
             <p className="wa-app-rules">
