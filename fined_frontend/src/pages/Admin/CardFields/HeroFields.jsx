@@ -25,7 +25,7 @@ export const EMPTY_HERO_DATA = {
   },
   note: "No right answers here. Tap whatever feels true.",
   scroll_cta: "Scroll to begin",
-  allotted_finstars: 0,
+  allotted_fincoins: 0,
 };
 
 const NEW_CHIP = {
@@ -46,7 +46,7 @@ function HeroFields({ data, onChange }) {
 
   return (
     <>
-      <Section title="Top of the page" hint="The first thing learners see. “Earn up to N FinStars” is added automatically from the module's cards.">
+      <Section title="Top of the page" hint="The first thing learners see. “Earn up to N FinCoins” is added automatically from the module's cards.">
         <Text label="Badge" value={data.badge} onChange={(v) => setField("badge", v)} placeholder="Module 1 · Basics of the Stock Market" required />
         <Text
           label="Short title for the top bar (optional)"
@@ -132,7 +132,7 @@ function HeroFields({ data, onChange }) {
       <Section title="Finish">
         <Text label="Small note under the warm-up (optional)" value={data.note} onChange={(v) => setField("note", v || undefined)} />
         <Text label="Scroll prompt" value={data.scroll_cta} onChange={(v) => setField("scroll_cta", v)} required />
-        <Stars value={data.allotted_finstars} onChange={(v) => setField("allotted_finstars", v)} hint="Usually 0." />
+        <Stars value={data.allotted_fincoins} onChange={(v) => setField("allotted_fincoins", v)} hint="Usually 0." />
       </Section>
     </>
   );

@@ -3,7 +3,7 @@
 //   - what they did on the page this session (page state: checks, tools).
 // A part the server already has as completed is counted by the server's
 // record only, so nothing is counted twice.
-import { getCardFinstars } from "../../utils/finstars";
+import { getCardFincoins } from "../../utils/fincoins";
 import { toolDone } from "./tools/toolRules";
 import { isRightAnswer } from "./quizFormats";
 
@@ -18,10 +18,10 @@ function pageStars(card, page) {
   const cd = card.card_data || {};
   if (card.card_template === "quiz") {
     const picked = page.checks?.[card.slug];
-    return picked != null && isCorrectOption(cd, picked) ? getCardFinstars(cd, "quiz") : 0;
+    return picked != null && isCorrectOption(cd, picked) ? getCardFincoins(cd, "quiz") : 0;
   }
   if (card.card_template === "model") {
-    return toolDone(cd, page.tools?.[card.slug]) ? getCardFinstars(cd, "model") : 0;
+    return toolDone(cd, page.tools?.[card.slug]) ? getCardFincoins(cd, "model") : 0;
   }
   return 0; // hero / chapters: saved and scored with the server in 6e
 }
@@ -29,8 +29,8 @@ function pageStars(card, page) {
 // Stars from saved progress (same rule as the card player).
 function savedStars(card) {
   const cd = card.card_data || {};
-  if (card.card_template === "quiz") return isCorrectOption(cd, card.userAnswer) ? getCardFinstars(cd, "quiz") : 0;
-  return getCardFinstars(cd, card.card_template);
+  if (card.card_template === "quiz") return isCorrectOption(cd, card.userAnswer) ? getCardFincoins(cd, "quiz") : 0;
+  return getCardFincoins(cd, card.card_template);
 }
 
 export function earnedStars(cards, page = {}) {
@@ -41,7 +41,7 @@ export function earnedStars(cards, page = {}) {
 }
 
 export function maxStars(cards) {
-  return cards.reduce((sum, c) => (c.card_template === "completion" ? sum : sum + getCardFinstars(c.card_data, c.card_template)), 0);
+  return cards.reduce((sum, c) => (c.card_template === "completion" ? sum : sum + getCardFincoins(c.card_data, c.card_template)), 0);
 }
 
 /** Has the reader done this quick check / tool (saved, or on the page)? */

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { PiBellRingingBold, PiCheckCircleBold, PiRocketLaunchFill, PiStarFill } from 'react-icons/pi';
+import { PiBellRingingBold, PiCheckCircleBold, PiRocketLaunchFill, PiCoinsFill } from 'react-icons/pi';
 import { notifyRewardInterest } from '../../../services/api';
 import HowItWorksBanner from './HowItWorksBanner';
 import { REDEEM_MIN_STARS } from './StatsBanner';
@@ -34,22 +34,22 @@ const RedeemSection = ({ userStars = 0, userEmail = "" }) => {
     <section className="rw-section rw-redeem" id="redeem-rewards-section" aria-labelledby="rw-redeem-title">
       <div className="rw-section-head">
         <h2 id="rw-redeem-title" className="rw-section-title">Redeem Rewards</h2>
-        <span className="rw-balance-chip"><PiStarFill aria-hidden="true" /> {userStars} FinStars</span>
+        <span className="rw-balance-chip"><PiCoinsFill aria-hidden="true" /> {userStars} FinCoins</span>
       </div>
-      <p className="rw-section-sub">Use your FinStars to get exciting vouchers, coupons and exclusive merchandise.</p>
+      <p className="rw-section-sub">Use your FinCoins to get exciting vouchers, coupons and exclusive merchandise.</p>
 
       <div className="rw-panel rw-soon">
         <span className="rw-soon-badge"><PiRocketLaunchFill aria-hidden="true" /> Coming soon</span>
         <h3 className="rw-soon-title">Top Brand Vouchers &amp; Subscriptions</h3>
         <p className="rw-soon-desc">
-          We are partnering with your favorite brands for instant gift cards, shopping discounts, streaming subscriptions, and dining rewards. Keep learning and stacking up your FinStars!
+          We are partnering with your favorite brands for instant gift cards, shopping discounts, streaming subscriptions, and dining rewards. Keep learning and stacking up your FinCoins!
         </p>
 
         <ul className="rw-brands" aria-label="Partner brands">
           {BRANDS.map((brand) => <li key={brand}>{brand}</li>)}
         </ul>
 
-        <p className="rw-soon-min"><PiStarFill aria-hidden="true" /> Redemptions starting from {REDEEM_MIN_STARS} FinStars</p>
+        <p className="rw-soon-min"><PiCoinsFill aria-hidden="true" /> Redemptions starting from {REDEEM_MIN_STARS} FinCoins</p>
 
         <button
           className={`rw-btn${notified ? ' is-done' : ''}`}

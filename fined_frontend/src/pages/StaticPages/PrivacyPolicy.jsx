@@ -80,7 +80,7 @@ export default function PrivacyPolicy() {
         <Bullets
           items={[
             'Course and module progress, completed lessons and quiz results.',
-            'Your FinScore, FinStars, streaks, level and leaderboard position.',
+            'Your FinScore, FinCoins, streaks, level and leaderboard position.',
             'Certificates you earn.',
           ]}
         />
@@ -101,7 +101,7 @@ export default function PrivacyPolicy() {
           items={[
             'To create and run your account and keep you signed in.',
             'To save your learning progress and show it back to you across devices.',
-            'To calculate FinScore, FinStars, streaks and leaderboard standings.',
+            'To calculate FinScore, FinCoins, streaks and leaderboard standings.',
             'To send you service messages, and newsletters if you asked for them.',
             'To answer your questions and act on your feedback.',
             'To understand which content is useful, so we can improve it.',

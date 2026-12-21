@@ -85,16 +85,16 @@ export default function TermsOfService() {
             'Copy, scrape, resell or republish our content without written permission.',
             'Attempt to gain unauthorised access to any part of the platform or another person’s account.',
             'Interfere with the service, overload it, or try to disrupt it for others.',
-            'Manipulate FinScore, FinStars, streaks or the leaderboard by automated or dishonest means.',
+            'Manipulate FinScore, FinCoins, streaks or the leaderboard by automated or dishonest means.',
             'Submit content through our forms that is unlawful, abusive, misleading or infringes someone else’s rights.',
           ]}
         />
         <p>We may suspend or close accounts that break these rules.</p>
       </Section>
 
-      <Section heading="6. FinScore, FinStars and rewards">
+      <Section heading="6. FinScore, FinCoins and rewards">
         <p>
-          FinScore, FinStars, streaks, levels, badges and leaderboard positions exist to make learning
+          FinScore, FinCoins, streaks, levels, badges and leaderboard positions exist to make learning
           more engaging. They have <strong>no monetary value</strong>, are not currency, cannot be
           exchanged for cash, and cannot be transferred between accounts.
         </p>

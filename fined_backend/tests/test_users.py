@@ -35,9 +35,7 @@ def test_get_user_profile(client):
     assert "fin_score" in data
     assert "finscore" in data
     assert data["finscore"] == data["fin_score"]
-    assert "fin_stars" in data
-    assert "finstars" in data
-    assert data["finstars"] == data["fin_stars"]
+    assert "fin_coins" in data
     assert "streak_count" in data
     assert "streak" in data
     assert data["streak"] == data["streak_count"]
@@ -109,7 +107,7 @@ def test_fin_score_ignores_retired_expense_score(monkeypatch):
         "expense_score": 80,
         "course_score": 150,
         "consistency_score": 50,
-        "fin_stars": 25,
+        "fin_coins": 25,
         "streak_count": 9,
     }
 
@@ -118,8 +116,7 @@ def test_fin_score_ignores_retired_expense_score(monkeypatch):
     profile = user_repo.get_profile("math_test@fined.org", user_sub="auth0|mockmath123")
     assert profile["fin_score"] == 320
     assert profile["finscore"] == 320
-    assert profile["fin_stars"] == 25
-    assert profile["finstars"] == 25
+    assert profile["fin_coins"] == 25
     assert profile["streak_count"] == 9
     assert profile["streak"] == 9
 
@@ -135,7 +132,7 @@ def test_fin_score_handles_null_columns(monkeypatch):
         "expense_score": None,
         "course_score": None,
         "consistency_score": None,
-        "fin_stars": None,
+        "fin_coins": None,
         "streak_count": None,
     }
 
@@ -144,51 +141,50 @@ def test_fin_score_handles_null_columns(monkeypatch):
     profile = user_repo.get_profile("nulls_test@fined.org", user_sub="auth0|nulls123")
     assert profile["fin_score"] == 0
     assert profile["finscore"] == 0
-    assert profile["fin_stars"] == 0
-    assert profile["finstars"] == 0
+    assert profile["fin_coins"] == 0
     assert profile["streak_count"] == 0
     assert profile["streak"] == 0
 
 
-def test_fin_stars_accrued_from_course_completion(monkeypatch):
+def test_fin_coins_come_from_the_balance_only(monkeypatch):
+    """The FinCoins balance is users.fin_coins as it stands: nothing is
+    estimated from finished cards or score logs any more (FinCoins can be
+    spent, so they're only ever added by the server when earned)."""
     from app.repositories.user_repo import user_repo
 
     mock_user = {
-        "id": "mock-uuid-stars1",
-        "email": "stars_test@fined.org",
-        "user_sub": "auth0|stars1",
+        "id": "mock-uuid-coins1",
+        "email": "coins_test@fined.org",
+        "user_sub": "auth0|coins1",
         "course_score": 40,
-        "fin_stars": 0,
+        "fin_coins": 0,
         "streak_count": 2,
     }
+    writes = []
 
-    monkeypatch.setattr(user_repo, "get_by_email", lambda em: mock_user if em == "stars_test@fined.org" else None)
-    monkeypatch.setattr(user_repo, "update_fields", lambda em, fields: None)
+    monkeypatch.setattr(user_repo, "get_by_email", lambda em: mock_user if em == "coins_test@fined.org" else None)
+    monkeypatch.setattr(user_repo, "update_fields", lambda em, fields: writes.append(fields))
 
-    profile = user_repo.get_profile("stars_test@fined.org", user_sub="auth0|stars1")
-    # 40 course_score = 2 modules * 10 stars = 20 fin_stars
-    assert profile["fin_stars"] >= 20
-    assert profile["finstars"] >= 20
+    profile = user_repo.get_profile("coins_test@fined.org", user_sub="auth0|coins1")
+    assert profile["fin_coins"] == 0
+    assert not any("fin_coins" in w for w in writes)
 
 
-def test_fin_stars_never_decreases(monkeypatch):
+def test_fin_coins_balance_is_shown_as_is(monkeypatch):
     from app.repositories.user_repo import user_repo
 
     mock_user = {
-        "id": "mock-uuid-stars2",
-        "email": "highstars@fined.org",
-        "user_sub": "auth0|stars2",
+        "id": "mock-uuid-coins2",
+        "email": "highcoins@fined.org",
+        "user_sub": "auth0|coins2",
         "course_score": 0,
-        "fin_stars": 75,
+        "fin_coins": 75,
         "streak_count": 5,
     }
 
-    monkeypatch.setattr(user_repo, "get_by_email", lambda em: mock_user if em == "highstars@fined.org" else None)
+    monkeypatch.setattr(user_repo, "get_by_email", lambda em: mock_user if em == "highcoins@fined.org" else None)
     monkeypatch.setattr(user_repo, "update_fields", lambda em, fields: None)
 
-    profile = user_repo.get_profile("highstars@fined.org", user_sub="auth0|stars2")
-    assert profile["fin_stars"] == 75
-    assert profile["finstars"] == 75
-
-
-
+    profile = user_repo.get_profile("highcoins@fined.org", user_sub="auth0|coins2")
+    assert profile["fin_coins"] == 75
+    assert "fin_stars" not in profile

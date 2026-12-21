@@ -9,11 +9,11 @@ export const EMPTY_QUIZ_DATA = {
   ],
   explanation: "",
   cta_text: "Continue",
-  allotted_finstars: 10,
+  allotted_fincoins: 10,
 };
 
 function QuizFields({ data, onChange }) {
-  const { title, question, options = [], explanation, cta_text, allotted_finstars = 10 } = data;
+  const { title, question, options = [], explanation, cta_text, allotted_fincoins = 10 } = data;
   // Module 12 formats: "multi" has several right options; order / sort /
   // order_book keep their answer in the card's own fields (items, zones,
   // correct_order, book), which this form leaves untouched.
@@ -160,12 +160,12 @@ function QuizFields({ data, onChange }) {
       </label>
 
       <label>
-        FinStars awarded (correct answer only)
+        FinCoins awarded (correct answer only)
         <input
           type="number"
           min={0}
-          value={allotted_finstars}
-          onChange={(e) => handleChange("allotted_finstars", Number(e.target.value))}
+          value={allotted_fincoins}
+          onChange={(e) => handleChange("allotted_fincoins", Number(e.target.value))}
         />
       </label>
     </>

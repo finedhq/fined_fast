@@ -1,7 +1,7 @@
 // The end of the module page, drawn from the `completion` card — a port of
 // the prototype's renderCompletion / fillCompletion / confetti
 // (module1-app.js): eyebrow + badge, heading, "your first answer, revisited"
-// (only if the hero poll was answered), FinStars earned with a meter, the
+// (only if the hero poll was answered), FinCoins earned with a meter, the
 // takeaways, the "Up next" box and "Review from the top". Confetti falls once,
 // when a quarter of the section is on screen (not with reduced motion).
 //
@@ -65,10 +65,10 @@ function SkippedLine({ open, onGoTo }) {
 // "Up next" box becomes the course certificate (the window checks the whole
 // course is done before issuing it).
 // WinterArc days (owner, 2026-11-15): the same screen, counting `unit`
-// ("points") instead of FinStars, with the warm-up chip's line under the poll
+// ("points") instead of FinCoins, with the warm-up chip's line under the poll
 // replay (`chipAmount`, completion `chip_replay`) and the day's own end
 // (`children`: progress, the day's action, back links) in place of "Up next".
-export default function Completion({ card, moduleNumber, heroPoll, pollChoice, stars, maxStars, open, nextHref, comingSoon, certificate, onSignup, test, onRetake, retakeError, onGoTo, onReviewTop, onReached, unit = "FinStars", chipAmount, arc, children }) {
+export default function Completion({ card, moduleNumber, heroPoll, pollChoice, stars, maxStars, open, nextHref, comingSoon, certificate, onSignup, test, onRetake, retakeError, onGoTo, onReviewTop, onReached, unit = "FinCoins", chipAmount, arc, children }) {
   const d = card.card_data || {};
   const sectionRef = useRef(null);
   const [revealed, setRevealed] = useState(false);
@@ -152,14 +152,14 @@ export default function Completion({ card, moduleNumber, heroPoll, pollChoice, s
               {replay && <p className="completion-replay">{replay}</p>}
               {chipLine && <p className="completion-replay completion-chip-line">{chipLine}</p>}
             </div>
-            <div className="total-finstars-card">
+            <div className="total-fincoins-card">
               <div className="card-label">{unit} earned</div>
-              <div className="total-finstars-num">
+              <div className="total-fincoins-num">
                 <span className="nc-final-fs-display">{stars}</span>
-                <span className="total-finstars-of">/ {maxStars}</span>
+                <span className="total-fincoins-of">/ {maxStars}</span>
               </div>
-              <div className="finstars-meter">
-                <div className="finstars-meter-fill" style={{ width: `${maxStars > 0 ? Math.min(100, (stars / maxStars) * 100) : 0}%` }}></div>
+              <div className="fincoins-meter">
+                <div className="fincoins-meter-fill" style={{ width: `${maxStars > 0 ? Math.min(100, (stars / maxStars) * 100) : 0}%` }}></div>
               </div>
             </div>
           </div>
@@ -190,7 +190,7 @@ export default function Completion({ card, moduleNumber, heroPoll, pollChoice, s
               </div>
               <div className="next-module-desc">
                 You need at least {test.passMark} right to get your certificate. Look back at the explanations above, then try
-                the whole test again. The FinStars you've earned stay in your account, and a retake doesn't add more.
+                the whole test again. The FinCoins you've earned stay in your account, and a retake doesn't add more.
               </div>
               {onRetake && (
                 <button type="button" className="nc-signup-pill nc-cert-pill" onClick={onRetake}>

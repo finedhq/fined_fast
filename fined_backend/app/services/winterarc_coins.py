@@ -10,7 +10,7 @@ from typing import Optional
 IST = timezone(timedelta(hours=5, minutes=30))
 
 NAME = "FinCoins"
-STORE_NAME = "FinCoins Store"  # not "FinEd Rewards": /rewards is the FinStars page
+STORE_NAME = "FinCoins Store"  # not "FinEd Rewards": /rewards is the course FinCoins page
 
 # A friend who joins with someone's link gets this many coins when our team
 # approves the referral (the referrer gets the usual +10 referral points)

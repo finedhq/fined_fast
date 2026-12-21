@@ -6,7 +6,7 @@ function CompletionCard({ card, onContinue }) {
     badge_icon = "🔔",
     title = "Module Completed",
     subtitle = "You have successfully finished all topics in this module.",
-    total_finstars,
+    total_fincoins,
     learnings = [],
     next_module_teaser,
     cta_text = "Continue",
@@ -18,10 +18,10 @@ function CompletionCard({ card, onContinue }) {
       <h2 className="comp-title" dangerouslySetInnerHTML={{ __html: parseBoldText(title) }}></h2>
       <p className="comp-sub" dangerouslySetInnerHTML={{ __html: parseBoldText(subtitle) }}></p>
 
-      {total_finstars != null && (
-        <div className="comp-finstars-total">
-          <div className="comp-fs-num">{total_finstars}</div>
-          <div className="comp-fs-label">FinStars earned ⭐</div>
+      {total_fincoins != null && (
+        <div className="comp-fincoins-total">
+          <div className="comp-fs-num">{total_fincoins}</div>
+          <div className="comp-fs-label">FinCoins earned 🪙</div>
         </div>
       )}
 

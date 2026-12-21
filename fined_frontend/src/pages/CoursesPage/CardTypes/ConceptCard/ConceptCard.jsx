@@ -32,7 +32,7 @@ function ConceptCard({ card, onContinue }) {
     callouts = [],
     glossary_terms = [],
     cta_text = "Continue",
-    allotted_finstars = 0,
+    allotted_fincoins = 0,
   } = card?.card_data || {};
 
   const actualBodyText1 = body_text_1 || explanation;
@@ -286,7 +286,7 @@ function ConceptCard({ card, onContinue }) {
         </div>
       )}
 
-      <button className="conc-continue-btn" onClick={() => onContinue(null, allotted_finstars)}>
+      <button className="conc-continue-btn" onClick={() => onContinue(null, allotted_fincoins)}>
         {cta_text}
       </button>
     </div>

@@ -9,7 +9,7 @@ export const EMPTY_SLIDER_CALCULATOR_DATA = {
   default_expected_return: 12.0,
   highlight_line: "",
   cta_text: "Continue",
-  allotted_finstars: 2,
+  allotted_fincoins: 2,
 };
 
 function SliderCalculatorFields({ data, onChange }) {
@@ -164,12 +164,12 @@ function SliderCalculatorFields({ data, onChange }) {
       </label>
 
       <label>
-        FinStars awarded on completion
+        FinCoins awarded on completion
         <input
           type="number"
           min={0}
-          value={data.allotted_finstars ?? 2}
-          onChange={(e) => onChange({ ...data, allotted_finstars: Number(e.target.value) })}
+          value={data.allotted_fincoins ?? 2}
+          onChange={(e) => onChange({ ...data, allotted_fincoins: Number(e.target.value) })}
         />
       </label>
     </>

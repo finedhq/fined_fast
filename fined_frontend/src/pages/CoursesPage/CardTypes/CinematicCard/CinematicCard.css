@@ -128,7 +128,7 @@
   cursor: default;
 }
 
-.cc-finstars {
+.cc-fincoins {
   position: relative;
   z-index: 1;
   margin-top: 18px;
@@ -138,11 +138,11 @@
   transition: opacity 0.5s ease;
 }
 
-.cc-finstars--visible {
+.cc-fincoins--visible {
   opacity: 1;
 }
 
-.cc-finstars span {
+.cc-fincoins span {
   color: #F5A623;
   font-weight: 600;
 }
@@ -159,7 +159,7 @@
   .cc-line,
   .cc-tagline,
   .cc-cta,
-  .cc-finstars {
+  .cc-fincoins {
     transition: none;
     transform: none;
   }

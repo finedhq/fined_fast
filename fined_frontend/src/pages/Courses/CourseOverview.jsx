@@ -20,7 +20,7 @@ import {
   PiInfoBold,
   PiLockSimpleBold,
   PiSparkleFill,
-  PiStarFill,
+  PiCoinsFill,
   PiTrophyFill,
   PiXBold,
 } from "react-icons/pi";
@@ -643,7 +643,7 @@ export default function CourseOverview() {
                       <ul className="dh-panel dh-stats">
                         {[
                           { icon: <PiFireFill />, tone: "streak", label: "Streak", value: `${userData?.streak_count || 0} ${(userData?.streak_count || 0) === 1 ? "day" : "days"}`, title: "View Rewards & Streaks" },
-                          { icon: <PiStarFill />, tone: "stars", label: "FinStars", value: userData?.fin_stars || 0, title: "View Rewards & FinStars" },
+                          { icon: <PiCoinsFill />, tone: "stars", label: "FinCoins", value: userData?.fin_coins || 0, title: "View Rewards & FinCoins" },
                           { icon: <PiTrophyFill />, tone: "rank", label: "Rank", value: `#${userData?.rank || '-'}`, title: "View Leaderboard & Rankings" },
                         ].map((row) => (
                           <li key={row.tone}>

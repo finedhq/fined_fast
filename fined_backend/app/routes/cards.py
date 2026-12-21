@@ -55,7 +55,7 @@ async def add_card(
     content_text: Optional[str] = Form(None),
     question_type: Optional[str] = Form(None),
     correct_answer: Optional[str] = Form(None),
-    allotted_finstars: str = Form(...),
+    allotted_fincoins: str = Form(...),
     order_index: str = Form(...),
     answer_compulsory: Optional[str] = Form(None),
     feedback_type: Optional[str] = Form(None),
@@ -107,7 +107,7 @@ async def add_card(
             "content_type": content_type,
             "content_text": content_text or "",
             "order_index": int(order_index),
-            "allotted_finstars": int(allotted_finstars),
+            "allotted_fincoins": int(allotted_fincoins),
             **media_urls
         }
 
@@ -120,7 +120,7 @@ async def add_card(
                 "answer_compulsory": answer_compulsory in ["true", True],
                 "feedback_type": feedback_type,
                 "correct_answer_exists": bool(correct_answer),
-                "finstars_involved": True,
+                "fincoins_involved": True,
             })
         else:
             card_data.update({
@@ -131,7 +131,7 @@ async def add_card(
                 "answer_compulsory": None,
                 "feedback_type": None,
                 "correct_answer_exists": None,
-                "finstars_involved": None,
+                "fincoins_involved": None,
             })
 
         return course_service.add_card(moduleId, card_data)

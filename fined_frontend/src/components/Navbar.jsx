@@ -15,7 +15,7 @@ import {
   PiListBold,
   PiSignOutBold,
   PiSnowflakeBold,
-  PiStarFill,
+  PiCoinsFill,
   PiUserBold,
   PiXBold,
 } from "react-icons/pi";
@@ -194,9 +194,9 @@ export default function Navbar() {
                         <strong>{profile?.fin_score ?? profile?.finscore ?? 0}</strong>
                       </div>
                       <div>
-                        <span>FinStars</span>
+                        <span>FinCoins</span>
                         <strong className="fn-stars">
-                          <PiStarFill aria-hidden="true" /> {profile?.fin_stars ?? profile?.finstars ?? 0}
+                          <PiCoinsFill aria-hidden="true" /> {profile?.fin_coins ?? 0}
                         </strong>
                       </div>
                     </div>
