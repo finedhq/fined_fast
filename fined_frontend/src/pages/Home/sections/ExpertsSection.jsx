@@ -1,4 +1,5 @@
-// The experts: every author on the site except the two co-founders, straight
+// The experts: every author on the site except the two co-founders (and anyone
+// who hasn't written yet, see isExpert), straight
 // from the authors list (so a new author appears here by themselves). Photos
 // wipe in as they scroll into view; each card opens that author's page.
 // Always one row: four fit on desktop, and the row swipes sideways when there
@@ -6,7 +7,7 @@
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { PiArrowUpRightBold, PiLinkedinLogoFill } from "react-icons/pi";
-import { FOUNDER_SLUGS, authorBlurb, authorTitle } from "../../../lib/authorTitles";
+import { authorBlurb, authorTitle, isExpert } from "../../../lib/authorTitles";
 import "./ExpertsSection.css";
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -14,7 +15,7 @@ const EASE = [0.16, 1, 0.3, 1];
 export default function ExpertsSection({ authors }) {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
-  const experts = (authors || []).filter((a) => a?.name && !FOUNDER_SLUGS.has(a.slug));
+  const experts = (authors || []).filter(isExpert);
   if (!experts.length) return null;
 
   return (
