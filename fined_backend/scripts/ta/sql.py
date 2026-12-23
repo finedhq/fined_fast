@@ -41,6 +41,11 @@ MODULES = [
     (1, "ta-c1-m1", "ta_c1_m1_cards.json", "What a price chart can tell you, what it can't, and what traders use it for."),
     (2, "ta-c1-m2", "ta_c1_m2_cards.json", "The four ideas technical analysis rests on, and how a day's trading sums up in four numbers."),
     (3, "ta-c1-m3", "ta_c1_m3_cards.json", "Line, bar and candle charts: the same four numbers drawn three ways."),
+    (4, "ta-c1-m4", "ta_c1_m4_cards.json", "Timeframes: why the same share can rise on one chart and fall on another, and how to choose a zoom."),
+    (5, "ta-c1-m5", "ta_c1_m5_cards.json", "Uptrends, downtrends and sideways stretches, and the three rules traders use before they trust a candle."),
+    (6, "ta-c1-m6", "ta_c1_m6_cards.json", "A candle with almost no wicks, what it says about the day, and how traders plan an exit before they enter."),
+    (7, "ta-c1-m7", "ta_c1_m7_cards.json", "Candles with hardly any body: what a day nobody won can tell you, and what it can't."),
+    (8, "ta-c1-m8", "ta_c1_m8_cards.json", "One candle shape with a long wick that gets a different name depending on where it shows up, and a checklist for all of them."),
 ]
 TAG = "$ta_json$"
 

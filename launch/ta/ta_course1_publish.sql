@@ -7,7 +7,7 @@ BEGIN;
 UPDATE public.courses SET status = 'published', published_at = coalesce(published_at, now())
 WHERE slug = 'technical-analysis-1';
 UPDATE public.modules m SET status = 'published', published_at = coalesce(m.published_at, now())
-FROM public.courses c WHERE c.id = m.course_id AND c.slug = 'technical-analysis-1' AND m.slug IN ('ta-c1-m1', 'ta-c1-m2', 'ta-c1-m3');
+FROM public.courses c WHERE c.id = m.course_id AND c.slug = 'technical-analysis-1' AND m.slug IN ('ta-c1-m1', 'ta-c1-m2', 'ta-c1-m3', 'ta-c1-m4', 'ta-c1-m5', 'ta-c1-m6', 'ta-c1-m7', 'ta-c1-m8');
 COMMIT;
 SELECT c.title, c.status, c.planned_modules, count(m.*) FILTER (WHERE m.status = 'published') AS live_modules
 FROM public.courses c LEFT JOIN public.modules m ON m.course_id = c.id

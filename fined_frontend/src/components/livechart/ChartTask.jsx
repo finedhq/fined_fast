@@ -5,7 +5,7 @@
 // Also used read-only (`readOnly`) to show a chart above a normal question.
 import { useMemo, useState } from "react";
 import LiveChart from "./LiveChart";
-import { barsFor } from "./series";
+import { barsFor, symbolFor } from "./series";
 
 const fmtDate = (t) =>
   new Date(`${t}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -98,6 +98,7 @@ export default function ChartTask({ d, picked = null, onPick, tried = [], pendin
       )}
       <LiveChart
         bars={bars}
+        symbol={symbolFor(c.series)}
         type={type}
         show={ind}
         levels={levels}

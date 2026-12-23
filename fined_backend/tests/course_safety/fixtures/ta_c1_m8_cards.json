@@ -1,0 +1,560 @@
+[
+  {
+    "card_type": "hero",
+    "badge": "Course 1 · Module 8",
+    "short_title": "Hammer, hanging man, shooting star",
+    "headline": "One long wick, three names",
+    "subhead": "The last module of this course. Arjun meets a candle that changes its name depending on where it shows up.",
+    "read_time": "18 min",
+    "meta_chips": [
+      "5 chapters",
+      "8 questions",
+      "Live chart"
+    ],
+    "poll": {
+      "id": "m8_poll",
+      "prompt": "A price crashes in the morning and recovers fully by the close. What would you think?",
+      "options": [
+        {
+          "id": "buyers",
+          "label": "Buyers came back strongly"
+        },
+        {
+          "id": "nothing",
+          "label": "Nothing changed, it ended where it began"
+        },
+        {
+          "id": "trouble",
+          "label": "The crash is a warning"
+        },
+        {
+          "id": "dont_know",
+          "label": "Not sure"
+        }
+      ]
+    }
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 1",
+    "title": "The umbrella day",
+    "figure": {
+      "kind": "live1_ta1m8",
+      "title": "Down and back"
+    },
+    "steps": [
+      {
+        "step_id": "c1s1",
+        "badge_label": "The day",
+        "heading": "A crash that got undone",
+        "body": "The price opens at ₹60*. Sellers push it all the way down to ₹56.4*. Then buyers step in, and by the close it's at ₹60.9*. What does the candle look like? A small body on top with a long wick below. Turn it into a drawing and you get an open umbrella. So traders call it a [[paper umbrella]].",
+        "glossary_terms": [
+          {
+            "term": "paper umbrella",
+            "definition": "A candle with a small body at the top, a long lower wick, and almost no upper wick."
+          }
+        ]
+      },
+      {
+        "step_id": "c1s2",
+        "badge_label": "Measure",
+        "heading": "How long is a long wick?",
+        "body": "Rule 2 again: measure it. A common rule of thumb is that the lower wick should be at least twice as long as the body. Here the wick is ₹3.6*. Make the body bigger and see how many bodies fit into the wick. Once fewer than two fit, it stops counting. Arjun also wants almost no wick on top: at most a tenth of the height.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 1 of 8",
+    "title": "Do the sum",
+    "question": "A candle opened at ₹80*, closed at ₹81*, touched a low of ₹77.5* and a high of ₹81.1*. Is the lower wick at least twice the body?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No, the wick is ₹1* and the body is ₹2.5*",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "No, both of them are the same length",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "Yes, it's two and a half times as long",
+        "is_correct": true
+      },
+      {
+        "id": "d",
+        "text": "You can't tell without the volume figure",
+        "is_correct": false
+      }
+    ],
+    "explanation": "The body is ₹81* − ₹80* = ₹1*. The lower wick runs from the bottom of the body, ₹80*, down to ₹77.5*, so it's ₹2.5*. That's 2.5 times the body. A swaps the two. The volume matters too, but it can't change the lengths.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "sort",
+    "badge_label": "Question 2 of 8",
+    "title": "Umbrella or not?",
+    "question": "Arjun's limits for a paper umbrella: lower wick at least twice the body, and upper wick at most a tenth of the height. Sort these candles.",
+    "zones": [
+      {
+        "id": "yes",
+        "label": "Paper umbrella"
+      },
+      {
+        "id": "short",
+        "label": "Lower wick too short"
+      },
+      {
+        "id": "top",
+        "label": "Upper wick too long"
+      },
+      {
+        "id": "both",
+        "label": "Fails both limits"
+      }
+    ],
+    "items": [
+      {
+        "id": "a",
+        "label": "Body ₹1*, lower wick ₹3*, upper ₹0.1*",
+        "zone": "yes"
+      },
+      {
+        "id": "b",
+        "label": "Body ₹2*, lower wick ₹3*, upper ₹0.2*",
+        "zone": "short"
+      },
+      {
+        "id": "c",
+        "label": "Body ₹1*, lower wick ₹3*, upper ₹2*",
+        "zone": "top"
+      },
+      {
+        "id": "d",
+        "label": "Body ₹2*, lower wick ₹1*, upper ₹2*",
+        "zone": "both"
+      },
+      {
+        "id": "e",
+        "label": "Body ₹0.5*, lower wick ₹2*, upper ₹0*",
+        "zone": "yes"
+      }
+    ],
+    "explanation": "₹3* is three times ₹1*, and ₹2* is four times ₹0.5*, so both pass. ₹3* is only one and a half times ₹2*. In the third candle the lower wick is fine, but ₹2* of a ₹6* candle sits on top. That's closer to a spinning top.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 2",
+    "title": "After a fall: the hammer",
+    "figure": {
+      "kind": "live2_ta1m8",
+      "title": "The hammer"
+    },
+    "steps": [
+      {
+        "step_id": "c2s1",
+        "badge_label": "The name",
+        "heading": "When it follows a fall",
+        "body": "Tiffin House* slid from ₹90* to about ₹78* in 16 days. Then, on 28 April*, came an umbrella. After a fall, traders call it a [[hammer]]. The story they read: sellers pushed hard, as they had for weeks, but this time buyers took it all back in a day. Is the fall ending? Maybe. The colour matters less here than the long wick.",
+        "glossary_terms": [
+          {
+            "term": "hammer",
+            "definition": "A paper umbrella that appears after a fall. Traders watch it as a hint that buyers may be coming back."
+          }
+        ]
+      },
+      {
+        "step_id": "c2s2",
+        "badge_label": "The plan",
+        "heading": "Where would he be wrong?",
+        "body": "Arjun writes a practice plan the way he learned in Module 6. Entry near the close, ₹78.2*. Stop-loss at the hammer's low, ₹74.2*. Why the low? The whole story is \"buyers defended this level\". If the price goes below it, the story is over. That's ₹4* at risk on each share, and the long wick is why it's so much.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c2s3",
+        "badge_label": "Your guess",
+        "heading": "Did it work?",
+        "body": "The fall was there. The shape passed his limits. The next day's candle is about to open. After your guess, you can compare this hammer with a second one.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "What do you think happened after 28 April?",
+          "options": [
+            {
+              "id": "rise",
+              "label": "It climbed, the hammer was clear",
+              "feedback": "It fell to ₹73.7* in two days and hit the stop-loss. A clear shape can still fail.",
+              "correct": false
+            },
+            {
+              "id": "fall",
+              "label": "It kept falling",
+              "feedback": "Right. The stop-loss was hit within two days. Now look at 12 May*: same shape, and that one climbed.",
+              "correct": true
+            },
+            {
+              "id": "flat",
+              "label": "It went sideways",
+              "feedback": "It kept moving: down to ₹73.7* in two days.",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "chart_pick",
+    "badge_label": "Question 3 of 8",
+    "title": "Find the hammer",
+    "question": "Two candles here have the umbrella shape. Only one of them is a hammer. Tap it.",
+    "instruction": "Look at what came before each one. Tap a day, then lock it in.",
+    "chart": {
+      "series": "tiffin_q",
+      "type": "candles",
+      "show": {
+        "volume": false
+      }
+    },
+    "pick": "bar",
+    "accept": [
+      "2026-05-06"
+    ],
+    "explanation": "6 May* came after a fall from about ₹67* to ₹57*, so it's a hammer. 17 April* has the same shape, but it came after a climb. Same candle, different place, and as you're about to see, a different name.",
+    "unlock_after_s": 15
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 3",
+    "title": "After a climb: the hanging man",
+    "figure": {
+      "kind": "live3_ta1m8",
+      "title": "Same shape, new name"
+    },
+    "steps": [
+      {
+        "step_id": "c3s1",
+        "badge_label": "Two places",
+        "heading": "It moved, so it's renamed",
+        "body": "Slide the umbrella from the valley to the hilltop. Nothing about the candle changed. But after a climb, traders give it a grimmer name: the [[hanging man]]. Up here, the question is about sellers. Buyers have been in charge for weeks, and suddenly there was a deep fall during the day. It recovered, but someone was selling hard.",
+        "glossary_terms": [
+          {
+            "term": "hanging man",
+            "definition": "A paper umbrella that appears after a climb. Traders watch it as a hint that sellers may be getting stronger."
+          }
+        ]
+      },
+      {
+        "step_id": "c3s2",
+        "badge_label": "Your guess",
+        "heading": "On the chart",
+        "body": "Tiffin House* climbed from ₹68* to about ₹80* in three weeks. On 2 June* a hanging man appeared.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "What do you think came next?",
+          "options": [
+            {
+              "id": "fall",
+              "label": "A fall, because it's a warning sign",
+              "feedback": "The price climbed to ₹83.8* over the next six days. The warning came to nothing this time.",
+              "correct": false
+            },
+            {
+              "id": "climb",
+              "label": "The climb carried on",
+              "feedback": "Yes, up to ₹83.8* in six days. Buyers had pulled the price back up that day, and they kept going.",
+              "correct": true
+            },
+            {
+              "id": "same",
+              "label": "It stayed at ₹80*",
+              "feedback": "It kept climbing, to ₹83.8* in six days.",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 4 of 8",
+    "title": "Two umbrellas",
+    "question": "Arjun spots the same umbrella candle on two charts. One came after a month of falling, the other after a month of climbing. What should he do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Treat both as a sign of a coming rise",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "Ignore both, since the shapes are the same",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "Trust only the one that closed green",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Ask a different question about each one",
+        "is_correct": true
+      }
+    ],
+    "explanation": "After the fall he'd ask whether buyers are back. After the climb he'd ask whether sellers are getting stronger. A is tempting because buyers did pull the price back up on both days. But what that means depends on who was in charge before.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 4",
+    "title": "Upside down: the shooting star",
+    "figure": {
+      "kind": "live4_ta1m8",
+      "title": "The shooting star"
+    },
+    "steps": [
+      {
+        "step_id": "c4s1",
+        "badge_label": "The flip",
+        "heading": "Turn the umbrella over",
+        "body": "Now flip the day. The price climbs hard, then sellers push it back to where it began. The body is small and at the bottom, and the long wick points up. After a climb, traders call this a [[shooting star]]. Buyers reached for something higher and couldn't hold it. The same limit applies: the long wick is at least twice the body.",
+        "glossary_terms": [
+          {
+            "term": "shooting star",
+            "definition": "A candle with a small body at the bottom and a long upper wick, seen after a climb. Traders watch it as a hint that buyers are running out of push."
+          }
+        ]
+      },
+      {
+        "step_id": "c4s2",
+        "badge_label": "The chart",
+        "heading": "One that did come before a fall",
+        "body": "On 11 June* Tiffin House* shot up to ₹88.6* and closed back at ₹84*. Over the next nine days it slid to ₹74.9*. It looks so obvious now. But remember the hanging man on 2 June*: that warning failed. On the day, nobody could tell which of the two would matter.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c4s3",
+        "badge_label": "Two people",
+        "heading": "Who cares about a star?",
+        "body": "It depends on who's looking. Someone who already owns the share may check their stop-loss. Someone who wants to sell first and buy back later would put a stop-loss above the high, ₹88.6*. And in India's share market, that trade usually has to be closed the same day. So a plan that needs many days of falling doesn't fit it.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "order",
+    "badge_label": "Question 5 of 8",
+    "title": "Replay the day",
+    "question": "A shooting star formed today. Put the day's story in order, from the morning to the close.",
+    "items": [
+      {
+        "id": "sell",
+        "label": "Sellers push it back down"
+      },
+      {
+        "id": "open",
+        "label": "It opens near yesterday's close"
+      },
+      {
+        "id": "close",
+        "label": "It closes near the day's low"
+      },
+      {
+        "id": "push",
+        "label": "Buyers push it to the day's high"
+      }
+    ],
+    "correct_order": [
+      "open",
+      "push",
+      "sell",
+      "close"
+    ],
+    "explanation": "The long upper wick is the trip up and back. It opened low, buyers took it to the high, sellers brought it back, and it closed near the low. If sellers had gone first and buyers later, the long wick would be at the bottom: a paper umbrella.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 6 of 8",
+    "title": "Where does the line go?",
+    "question": "In a practice plan, Arjun imagines selling first after a shooting star. Its high was ₹62*, its low ₹58*, its close ₹58.5*. Where would many traders put the stop-loss?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Just above ₹62*, the high",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "Just below ₹58*, the low",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "At ₹58.5*, the close",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Nowhere, since stars always fall",
+        "is_correct": false
+      }
+    ],
+    "explanation": "Someone who sells first loses if the price rises. The star's story is \"buyers couldn't hold ₹62*\", so a move above it proves the story wrong. B is where the line goes for a hammer, when the plan hopes for a rise. No candle always works.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 5",
+    "title": "Where it all fails, and what to keep",
+    "figure": {
+      "kind": "live5_ta1m8",
+      "title": "The full checklist"
+    },
+    "steps": [
+      {
+        "step_id": "c5s1",
+        "badge_label": "Your guess",
+        "heading": "Right shape, wrong place?",
+        "body": "Tiffin House* has been drifting around ₹75* for two weeks, with no climb and no fall. On 8 July* there's a perfect umbrella.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "What would you call it?",
+          "options": [
+            {
+              "id": "hammer",
+              "label": "A hammer, the shape is perfect",
+              "feedback": "A hammer needs a fall before it. Here there was no fall to end.",
+              "correct": false
+            },
+            {
+              "id": "hanging",
+              "label": "A hanging man, it's near the top",
+              "feedback": "It isn't after a climb either. The price has been going sideways.",
+              "correct": false
+            },
+            {
+              "id": "neither",
+              "label": "Neither, there was no trend before it",
+              "feedback": "Right. And afterwards it just kept drifting around ₹75*.",
+              "correct": true
+            }
+          ]
+        }
+      },
+      {
+        "step_id": "c5s2",
+        "badge_label": "The list",
+        "heading": "Six questions, every time",
+        "body": "Here's everything Arjun has collected in this course, on one card. Tick them off. Notice that a pattern's name isn't on the list. A name is easy to learn. These questions are slower, and they're the part that stops him from jumping at every candle he recognises. Even with all six ticked, a plan can fail.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c5s3",
+        "badge_label": "The family",
+        "heading": "What one candle can do",
+        "body": "Tap through the five shapes you've met. Each one sums up a day, and gives you a question to ask. None of them tells you tomorrow's price. They fail often, and they look clearer on old charts than they ever do live. In the next course, candles come in pairs and threes.",
+        "glossary_terms": [],
+        "annotation": {
+          "accent_type": "warning",
+          "text": "Practice on made-up data only. Nothing here is a tip to buy or sell."
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 7 of 8",
+    "title": "The perfect shape",
+    "question": "Arjun finds a perfect umbrella on a chart that has gone sideways for a month. His friend shouts \"Hammer!\" What's the best reply?",
+    "options": [
+      {
+        "id": "a",
+        "text": "\"Yes, look at that long lower wick.\"",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "\"Yes, but only if it closed green.\"",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "\"No, there was no fall before it.\"",
+        "is_correct": true
+      },
+      {
+        "id": "d",
+        "text": "\"No, it needs a longer upper wick.\"",
+        "is_correct": false
+      }
+    ],
+    "explanation": "A hammer is the umbrella shape plus a fall before it. Sideways, there's nothing to turn around. A is the most common mistake: matching the shape and skipping the place. D describes a shooting star.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 8 of 8",
+    "title": "The best record",
+    "question": "A video shows five hammers, and all five were followed by big rises. What should Arjun ask first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "How many hammers were left out of it",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "Which shares those five charts were of",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "How to find hammers faster than others",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Whether all five closed green",
+        "is_correct": false
+      }
+    ],
+    "explanation": "On Arjun's own chart one hammer failed and one worked. Five wins shown one after another probably means the failures were cut. C is what the video wants him to ask. Without the full count, five wins say very little.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "completion",
+    "title": "Module 8 done",
+    "subtitle": "You've finished Reading Charts.",
+    "badge_icon": "☂️",
+    "learnings": [
+      "A paper umbrella has a small body on top and a lower wick at least twice as long.",
+      "After a fall it's called a hammer. After a climb, a hanging man. In a sideways stretch, neither.",
+      "A shooting star is the shape upside down, after a climb: buyers couldn't hold the high.",
+      "Every one of these fails often. The checklist matters more than the names."
+    ],
+    "poll_replay_by_choice": {
+      "buyers": "At the start you'd have thought buyers came back strongly. That's the story behind a hammer, if there was a fall before it.",
+      "nothing": "At the start you'd have said nothing changed. The body agrees with you, but the long wick shows a fight.",
+      "trouble": "At the start you'd have seen the crash as a warning. After a climb, that's how traders read a hanging man.",
+      "dont_know": "At the start you weren't sure. Now you know what to ask first: what was the price doing before that day?"
+    }
+  }
+]

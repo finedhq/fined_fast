@@ -495,7 +495,7 @@ FigureKind = Literal[
     "lens_wa22v2",  # WinterArc Day 22 §2 (Two ways to look)
     "live0_wa22v3", "live_wa22v3", "live3_wa22v3", "live_wa23v3", "live3_wa23v3", "live_wa24v3", "live2_wa24v3", "live3_wa24v3",  # WinterArc Days 22–24: the live chart (LiveChartFigure)
     "candle_wa23v2",  # WinterArc Day 23 §1 (CandleBuilder)
-    "live1_ta1m1", "live2_ta1m1", "live3_ta1m1", "live4_ta1m1", "live1_ta1m2", "live2_ta1m2", "live3_ta1m2", "live4_ta1m2", "live1_ta1m3", "live2_ta1m3", "live3_ta1m3", "live4_ta1m3", "live5_ta1m3",  # TA Course 1 · Modules 1–3 (LiveChartFigure, large-chart layout)
+    "live1_ta1m1", "live2_ta1m1", "live3_ta1m1", "live4_ta1m1", "live1_ta1m2", "live2_ta1m2", "live3_ta1m2", "live4_ta1m2", "live1_ta1m3", "live2_ta1m3", "live3_ta1m3", "live4_ta1m3", "live5_ta1m3", "live1_ta1m4", "live2_ta1m4", "live3_ta1m4", "live4_ta1m4", "live1_ta1m5", "live2_ta1m5", "live3_ta1m5", "live4_ta1m5", "live5_ta1m5", "live1_ta1m6", "live2_ta1m6", "live3_ta1m6", "live4_ta1m6", "live5_ta1m6", "live1_ta1m7", "live2_ta1m7", "live3_ta1m7", "live4_ta1m7", "live5_ta1m7", "live1_ta1m8", "live2_ta1m8", "live3_ta1m8", "live4_ta1m8", "live5_ta1m8",  # TA Course 1 · Modules 1–8 (LiveChartFigure, large-chart layout)
     "sip_sim_wa12", "manager_pick_wa12", "index_fund_wa12",  # WinterArc Day 12
     "bond_card_wa13", "bond_seesaw_wa13", "three_lenders_wa13",  # WinterArc Day 13
     "gold_counter_wa14", "lock_timeline_wa14", "card_battle_wa14",  # WinterArc Day 14
@@ -639,6 +639,30 @@ FIGURE_STEP_COUNTS = {
     "live3_ta1m3": 4,
     "live4_ta1m3": 4,
     "live5_ta1m3": 4,
+    "live1_ta1m4": 4,
+    "live2_ta1m4": 4,
+    "live3_ta1m4": 4,
+    "live4_ta1m4": 4,
+    "live1_ta1m5": 4,
+    "live2_ta1m5": 4,
+    "live3_ta1m5": 3,
+    "live4_ta1m5": 3,
+    "live5_ta1m5": 3,
+    "live1_ta1m6": 4,
+    "live2_ta1m6": 3,
+    "live3_ta1m6": 4,
+    "live4_ta1m6": 2,
+    "live5_ta1m6": 3,
+    "live1_ta1m7": 3,
+    "live2_ta1m7": 3,
+    "live3_ta1m7": 2,
+    "live4_ta1m7": 3,
+    "live5_ta1m7": 3,
+    "live1_ta1m8": 2,
+    "live2_ta1m8": 3,
+    "live3_ta1m8": 2,
+    "live4_ta1m8": 3,
+    "live5_ta1m8": 3,
     "sip_sim_wa12": 4,
     "manager_pick_wa12": 4,
     "index_fund_wa12": 3,

@@ -1,0 +1,567 @@
+[
+  {
+    "card_type": "hero",
+    "badge": "Course 1 · Module 7",
+    "short_title": "Spinning tops and doji",
+    "headline": "The days nobody won",
+    "subhead": "Some candles have hardly any body at all. Arjun wants to know if they're trying to tell him something.",
+    "read_time": "18 min",
+    "meta_chips": [
+      "5 chapters",
+      "8 questions",
+      "Live chart"
+    ],
+    "poll": {
+      "id": "m7_poll",
+      "prompt": "A price rises and falls all day, then closes almost where it opened. What does that tell you?",
+      "options": [
+        {
+          "id": "nothing",
+          "label": "Nothing, the day didn't matter"
+        },
+        {
+          "id": "stuck",
+          "label": "Buyers and sellers were evenly matched"
+        },
+        {
+          "id": "turn",
+          "label": "The price is about to turn"
+        },
+        {
+          "id": "dont_know",
+          "label": "Not sure"
+        }
+      ]
+    }
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 1",
+    "title": "A fight with no winner",
+    "figure": {
+      "kind": "live1_ta1m7",
+      "title": "Who won the day?"
+    },
+    "steps": [
+      {
+        "step_id": "c1s1",
+        "badge_label": "The kites",
+        "heading": "Up, down, and back again",
+        "body": "Two kites, one sky. Buyers pull the price up to ₹66.1*. Sellers drag it down to ₹61.9*. Back and forth, all day. It opened at ₹64* and closed at ₹64.3*. Play it and watch the candle beside the kites. After all that pulling, the body is tiny. A long body tells you who won. This one tells you nobody did.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c1s2",
+        "badge_label": "The parts",
+        "heading": "Small body, wicks both ways",
+        "body": "This shape is called a [[spinning top]], after the toy. Tap each part. The upper wick is where buyers got to and couldn't stay. The lower wick is where sellers got to and couldn't stay. The small body is the progress that was left at the end. Traders read it as [[indecision]].",
+        "glossary_terms": [
+          {
+            "term": "spinning top",
+            "definition": "A candle with a small body in the middle and wicks of similar length above and below."
+          },
+          {
+            "term": "indecision",
+            "definition": "When neither buyers nor sellers clearly win, so the price ends near where it started."
+          }
+        ]
+      },
+      {
+        "step_id": "c1s3",
+        "badge_label": "Your guess",
+        "heading": "Green top, red top",
+        "body": "Here are two spinning tops. Both opened at ₹64*, with the same high and low. One closed at ₹64.3*, so it's green. The other closed at ₹63.7*, so it's red.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "How much should the colour matter here?",
+          "options": [
+            {
+              "id": "lot",
+              "label": "A lot, green means buyers won",
+              "feedback": "Buyers \"won\" by ₹0.3*, on a day when the price moved ₹4.2*. That's hardly a win.",
+              "correct": false
+            },
+            {
+              "id": "little",
+              "label": "Very little, both days ended near the start",
+              "feedback": "Right. The closes are ₹0.6* apart. Both days say the same thing: nobody won.",
+              "correct": true
+            },
+            {
+              "id": "red",
+              "label": "Only the red one matters",
+              "feedback": "The red one fell by just ₹0.3*. It's as undecided as the green one.",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 1 of 8",
+    "title": "Read the day",
+    "question": "A candle opened at ₹50*, touched ₹53* and ₹47*, and closed at ₹50.4*. What's the fairest note Arjun can write?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Buyers won clearly, since it closed higher",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "Both sides pushed hard and neither won",
+        "is_correct": true
+      },
+      {
+        "id": "c",
+        "text": "Nothing happened, the price stayed at ₹50*",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Sellers won, since it touched ₹47*",
+        "is_correct": false
+      }
+    ],
+    "explanation": "The price moved ₹6* from low to high but ended only ₹0.4* from its open. A is tempting because the candle is green, but ₹0.4* is tiny next to ₹6*. C misses the point: a lot happened, and it cancelled out.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 2",
+    "title": "After a fall",
+    "figure": {
+      "kind": "live2_ta1m7",
+      "title": "A pause on the way down"
+    },
+    "steps": [
+      {
+        "step_id": "c2s1",
+        "badge_label": "The bench",
+        "heading": "A runner stops",
+        "body": "Someone runs downhill for a long time, then stops at a bench. Why? Maybe they're catching their breath and will run on. Maybe they've had enough and will turn back. From the bench alone, you can't tell. A spinning top after a long fall is like that stop. Sellers were in charge for weeks, and today they couldn't push further.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c2s2",
+        "badge_label": "The chart",
+        "heading": "Three in a row",
+        "body": "Patang Kites* fell from ₹74* to about ₹60* in 17 days. Then came three spinning tops in a row. Three days of nobody winning. Something may be changing, because sellers aren't pushing the price down as easily. But buyers haven't taken over either. That's all these candles say.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c2s3",
+        "badge_label": "Your guess",
+        "heading": "What came next?",
+        "body": "Same chart, same three candles. After you guess, you'll be able to switch between two endings.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "What do three spinning tops after a fall tell you about the next move?",
+          "options": [
+            {
+              "id": "up",
+              "label": "It'll rise, the fall is over",
+              "feedback": "In one ending it did. In the other, the same candles came before another ₹9* fall.",
+              "correct": false
+            },
+            {
+              "id": "down",
+              "label": "It'll keep falling, that's the trend",
+              "feedback": "In one ending it did. In the other, the price climbed to ₹70.2*.",
+              "correct": false
+            },
+            {
+              "id": "either",
+              "label": "It could go either way",
+              "feedback": "Yes. Both endings start with exactly the same 20 days. Only later days differ.",
+              "correct": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 2 of 8",
+    "title": "A friend's message",
+    "question": "A share has fallen for weeks and today made a spinning top. Arjun's friend says, \"That's the bottom!\" What's the best reply?",
+    "options": [
+      {
+        "id": "a",
+        "text": "\"Yes, sellers are finished now.\"",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "\"No, it always falls again after this.\"",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "\"No, a spinning top only works on green days.\"",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "\"It might be, or it could just be a pause.\"",
+        "is_correct": true
+      }
+    ],
+    "explanation": "One undecided day after a fall shows sellers didn't make progress that day. It doesn't show buyers have taken over. A and B both claim to know the next move. C is a mix-up: colour hardly matters when the body is this small.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "multi",
+    "badge_label": "Question 3 of 8",
+    "title": "Fair or not?",
+    "question": "Arjun sees three spinning tops after a long fall. Which notes are fair?",
+    "instruction": "Select all that apply",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sellers didn't get far on these days",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "The price will rise this week",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "I'll wait to see which side takes over",
+        "is_correct": true
+      },
+      {
+        "id": "d",
+        "text": "What came before these candles was a fall",
+        "is_correct": true
+      },
+      {
+        "id": "e",
+        "text": "Three in a row makes a rise certain",
+        "is_correct": false
+      }
+    ],
+    "explanation": "The fair notes describe what happened, or say what he'll wait for. The other two promise a rise. Three candles are a stronger pause than one, but the same three came before a climb in one ending and a fall in the other.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 3",
+    "title": "After a climb",
+    "figure": {
+      "kind": "live3_ta1m7",
+      "title": "A pause on the way up"
+    },
+    "steps": [
+      {
+        "step_id": "c3s1",
+        "badge_label": "Your guess",
+        "heading": "Now flip it",
+        "body": "This time Patang Kites* has climbed from ₹58* to ₹73* in 17 days. Then the same three spinning tops. Say someone already owns the share and is sitting on a gain.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "What do these candles tell that person?",
+          "options": [
+            {
+              "id": "sell",
+              "label": "The climb is over, everyone will sell",
+              "feedback": "It fell in one ending. In the other it climbed to ₹83*.",
+              "correct": false
+            },
+            {
+              "id": "pause",
+              "label": "Buyers have slowed down, for now",
+              "feedback": "Right. That's a reason to pay attention. It isn't a reason to be sure.",
+              "correct": true
+            },
+            {
+              "id": "more",
+              "label": "The climb is safe, it's just resting",
+              "feedback": "In one ending it did carry on. In the other it fell to ₹63*.",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "step_id": "c3s2",
+        "badge_label": "Unsure",
+        "heading": "Smaller, when unsure",
+        "body": "What do traders do when a chart won't decide? Some wait. Some act with fewer shares than usual. Slide it. With 100 shares, a ₹3* fall costs ₹300*. With 50, it costs ₹150*. But look at the green bar too: the possible gain halves as well. Going smaller doesn't improve the guess. It makes a wrong guess cheaper.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 4 of 8",
+    "title": "Half the shares",
+    "question": "Arjun's practice plan was 80 shares. He sees spinning tops, feels unsure and cuts it to 40. What has changed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Both the possible loss and gain are halved",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "His chance of being right has doubled",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "The loss is halved, the gain stays the same",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "The price is now less likely to fall",
+        "is_correct": false
+      }
+    ],
+    "explanation": "Half the shares means half of whatever happens, good or bad. C is what people hope for, and it's the most common mix-up. The number of shares he holds in a practice plan has no effect on where the price goes.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 4",
+    "title": "The thinnest body",
+    "figure": {
+      "kind": "live4_ta1m7",
+      "title": "Open equals close"
+    },
+    "steps": [
+      {
+        "step_id": "c4s1",
+        "badge_label": "The door",
+        "heading": "Back where you started",
+        "body": "Arjun leaves home, walks to the market and the park, and comes back to the same door. A full day, and he ends exactly where he began. A price can do that too. It opens at ₹64*, wanders, and closes at ₹64*. The body becomes a thin line. That candle is called a [[doji]].",
+        "glossary_terms": [
+          {
+            "term": "doji",
+            "definition": "A candle whose open and close are the same or almost the same, so its body is just a thin line."
+          }
+        ]
+      },
+      {
+        "step_id": "c4s2",
+        "badge_label": "Measure",
+        "heading": "How thin is thin?",
+        "body": "A perfect doji, with open and close exactly equal, is rare. So traders allow a little body. How much? There's no official number. Arjun sets his own: up to a quarter of the candle's height is a spinning top, and up to a tenth is a doji. Slide the body thinner and watch the name change.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c4s3",
+        "badge_label": "The chart",
+        "heading": "One on the chart",
+        "body": "On 6 April* Patang Kites* opened at ₹64.2*, went up to ₹66.1*, down to ₹62.3*, and closed at ₹64.2*. A doji, after a two-week fall. This time the price climbed afterwards. Traders read a doji much like a spinning top: nobody won. Many treat it as a slightly stronger sign of the same thing.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "sort",
+    "badge_label": "Question 5 of 8",
+    "title": "Name that candle",
+    "question": "Use Arjun's limits. Body up to a tenth of the height: doji. Up to a quarter: spinning top. Wicks up to a tenth in all: marubozu. Where does each candle go?",
+    "zones": [
+      {
+        "id": "doji",
+        "label": "Doji"
+      },
+      {
+        "id": "top",
+        "label": "Spinning top"
+      },
+      {
+        "id": "maru",
+        "label": "Marubozu"
+      },
+      {
+        "id": "none",
+        "label": "None of these"
+      }
+    ],
+    "items": [
+      {
+        "id": "a",
+        "label": "₹5* tall, body ₹0.2* in the middle",
+        "zone": "doji"
+      },
+      {
+        "id": "b",
+        "label": "₹5* tall, body ₹1* in the middle",
+        "zone": "top"
+      },
+      {
+        "id": "c",
+        "label": "₹5* tall, body ₹4.8*",
+        "zone": "maru"
+      },
+      {
+        "id": "d",
+        "label": "₹5* tall, body ₹2.5* in the middle",
+        "zone": "none"
+      },
+      {
+        "id": "e",
+        "label": "₹10* tall, body ₹2* in the middle",
+        "zone": "top"
+      }
+    ],
+    "explanation": "₹0.2* of ₹5* is 4%. ₹1* of ₹5* and ₹2* of ₹10* are both 20%, so size in rupees doesn't decide it. ₹4.8* leaves just 4% for wicks. ₹2.5* is half the height, an ordinary candle, and most candles are ordinary.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "chart_pick",
+    "badge_label": "Question 6 of 8",
+    "title": "Find the doji",
+    "question": "One day here is a clear doji. It opened and closed at almost the same price, with long wicks both ways. Tap it.",
+    "instruction": "Tap a day, check your pick, then lock it in.",
+    "chart": {
+      "series": "patang",
+      "type": "candles",
+      "show": {
+        "volume": false
+      },
+      "from": 33,
+      "until": 48
+    },
+    "pick": "bar",
+    "accept": [
+      "2026-04-28"
+    ],
+    "explanation": "On 28 April* it opened at ₹75.8* and closed at ₹75.9*, after touching ₹77.9* and ₹73.9*. The body is about 3% of the height. 6 May* also has a small body, but it's about 16% of the height, so by Arjun's limits it's a spinning top.",
+    "unlock_after_s": 15
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 5",
+    "title": "Where they mislead",
+    "figure": {
+      "kind": "live5_ta1m7",
+      "title": "Not every pause means something"
+    },
+    "steps": [
+      {
+        "step_id": "c5s1",
+        "badge_label": "Two days",
+        "heading": "A crowd, or an empty street",
+        "body": "Switch between these two days. The candles are the same. On the busy day, 90,000* shares changed hands, so lots of people argued and nobody won. On the sleepy day only 6,000* did. The body is small there because hardly anyone turned up. That's why traders check the volume before reading much into a small body.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c5s2",
+        "badge_label": "The count",
+        "heading": "Count all of them",
+        "body": "Here are 64 days of Patang Kites*. By Arjun's limits, 13 of them have a small body with wicks on both sides. How many were right next to a big turn? Switch and see: 4. The other 9 came and went, and the price carried on. Small bodies are common. If each one meant a turn, prices would never go anywhere.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c5s3",
+        "badge_label": "The card",
+        "heading": "What he writes down",
+        "body": "So are these candles useless? Arjun doesn't think so. They're a nudge to look closer. He fills in a card for the three spinning tops after the fall: what came before, the body, the volume, what he knows. Then the last line, the one most people leave out: what he doesn't know.",
+        "glossary_terms": [],
+        "annotation": {
+          "accent_type": "warning",
+          "text": "Practice on made-up data only. Nothing here is a tip to buy or sell."
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 7 of 8",
+    "title": "The quiet day",
+    "question": "A share usually sees 80,000* shares traded a day. Today only 5,000* were, and the candle is a doji. How should Arjun read it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "As a strong sign that the trend will turn",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "As proof that buyers and sellers fought hard",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "With care, since few people traded",
+        "is_correct": true
+      },
+      {
+        "id": "d",
+        "text": "As a marubozu, because the day was quiet",
+        "is_correct": false
+      }
+    ],
+    "explanation": "With so few shares traded, a thin body may only mean nobody was around. B is the usual reading of a doji, and it's tempting, but it needs a crowd to be true. A small body on a quiet day is weak evidence of anything.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 8 of 8",
+    "title": "13 and 4",
+    "question": "On one chart, 13 candles had small bodies and 4 of them were next to a big turn. What should Arjun take from this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A small body means a turn is coming",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "Most small bodies weren't near a turn",
+        "is_correct": true
+      },
+      {
+        "id": "c",
+        "text": "Small bodies stop a price from turning",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "The other 9 candles were read wrongly",
+        "is_correct": false
+      }
+    ],
+    "explanation": "4 of 13 were near a turn, so 9 weren't. People remember the 4 because the turn makes them stand out later. D is tempting if you believe the pattern must work. Those 9 were real small bodies. They just didn't lead to a turn.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "completion",
+    "title": "Module 7 done",
+    "subtitle": "You can read a day nobody won.",
+    "badge_icon": "🪁",
+    "learnings": [
+      "A spinning top has a small body and wicks both ways: both sides pushed, neither won.",
+      "A doji is thinner still. The open and close are almost the same.",
+      "After a fall or a climb, these candles show a pause. The price can go either way from there.",
+      "Small bodies are common, and quiet days make them too. Check the volume and wait."
+    ],
+    "poll_replay_by_choice": {
+      "nothing": "At the start you said the day didn't matter. It's a small clue: both sides pushed and neither won.",
+      "stuck": "At the start you said buyers and sellers were evenly matched. That's how traders read it, as long as enough people were trading.",
+      "turn": "At the start you said the price is about to turn. Sometimes it does. On this chart it was 4 times out of 13*.",
+      "dont_know": "At the start you weren't sure. A small body means nobody won that day, and it leaves the next move open."
+    }
+  }
+]

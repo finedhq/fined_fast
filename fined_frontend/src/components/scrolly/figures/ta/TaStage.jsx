@@ -23,13 +23,13 @@ export default function TaStage({ step = 0, config, state = {}, onState }) {
   const View = s.view === "chart" ? TaChart : VIEWS[s.view];
   return (
     <div className="ta-stage">
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="wait">
         <motion.div
           key={`${s.view}-${i}`}
           className="ta-view"
           initial={reduce ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? undefined : { opacity: 0, y: -6 }}
+          exit={reduce ? undefined : { opacity: 0, y: -6, transition: { duration: 0.15 } }}
           transition={reduce ? NONE : SOFT}
         >
           {View ? <View s={s} step={i} revealed={revealed} done={done} save={save} guesses={guesses} /> : null}

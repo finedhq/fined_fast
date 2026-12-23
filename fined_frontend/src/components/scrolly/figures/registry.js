@@ -61,6 +61,11 @@ import { WA23V2_CH1_CANDLE } from "./winterarcDay23v2Figures";
 import { TA1M1_CH1, TA1M1_CH2, TA1M1_CH3, TA1M1_CH4 } from "./taC1M1Figures";
 import { TA1M2_CH1, TA1M2_CH2, TA1M2_CH3, TA1M2_CH4 } from "./taC1M2Figures";
 import { TA1M3_CH1, TA1M3_CH2, TA1M3_CH3, TA1M3_CH4, TA1M3_CH5 } from "./taC1M3Figures";
+import { TA1M4_CH1, TA1M4_CH2, TA1M4_CH3, TA1M4_CH4 } from "./taC1M4Figures";
+import { TA1M5_CH1, TA1M5_CH2, TA1M5_CH3, TA1M5_CH4, TA1M5_CH5 } from "./taC1M5Figures";
+import { TA1M6_CH1, TA1M6_CH2, TA1M6_CH3, TA1M6_CH4, TA1M6_CH5 } from "./taC1M6Figures";
+import { TA1M7_CH1, TA1M7_CH2, TA1M7_CH3, TA1M7_CH4, TA1M7_CH5 } from "./taC1M7Figures";
+import { TA1M8_CH1, TA1M8_CH2, TA1M8_CH3, TA1M8_CH4, TA1M8_CH5 } from "./taC1M8Figures";
 import { WA14V2_CH1_GOLD, WA14V2_CH2_LOCKS, WA14V2_CH3_BATTLE } from "./winterarcDay14v2Figures";
 import { WA13V2_CH1_LEND, WA13V2_CH2_SEESAW, WA13V2_CH3_THREE } from "./winterarcDay13v2Figures";
 import { WA12V2_CH1_SIP, WA12V2_CH2_STARS, WA12V2_CH3_COPY } from "./winterarcDay12v2Figures";
@@ -854,6 +859,174 @@ export const FIGURES = {
     big: true,
     component: lazy(() => import("./ta/TaStage")),
     config: TA1M3_CH5,
+  },
+  live1_ta1m4: {
+    label: "Two phones, one share: the timeframe setting, folding a week, daily to monthly — TA Course 1 · Module 4 §1",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M4_CH1,
+  },
+  live2_ta1m4: {
+    label: "How many candles: a year in a tray, a day on the clock, results day three ways, a wall of candles — TA Course 1 · Module 4 §2",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M4_CH2,
+  },
+  live3_ta1m4: {
+    label: "Information or noise: mood swings, a radio dial, who uses what, a map — TA Course 1 · Module 4 §3",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M4_CH3,
+  },
+  live4_ta1m4: {
+    label: "Where timeframes mislead: a good day in a long fall, shopping for a yes, a seesaw — TA Course 1 · Module 4 §4",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M4_CH4,
+  },
+  live1_ta1m5: {
+    label: "Up, down or nowhere: walk a trend, lower peaks, a floor and a ceiling — TA Course 1 · Module 5 §1",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M5_CH1,
+  },
+  live2_ta1m5: {
+    label: "Same candle, different story: a busy stall, three things to check, hilltop or valley, ten runs — TA Course 1 · Module 5 §2",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M5_CH2,
+  },
+  live3_ta1m5: {
+    label: "The pattern deck: two piles, the one-candle family, dark clouds — TA Course 1 · Module 5 §3",
+    steps: 3,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M5_CH3,
+  },
+  live4_ta1m5: {
+    label: "Three rules: a colour gate, a wick to measure, the days before — TA Course 1 · Module 5 §4",
+    steps: 3,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M5_CH4,
+  },
+  live5_ta1m5: {
+    label: "Where trends fool people: fog, rubbed-out circles, coin tosses — TA Course 1 · Module 5 §5",
+    steps: 3,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M5_CH5,
+  },
+  live1_ta1m6: {
+    label: "A day with no wicks: a tug of war, its red twin, measuring wicks, the chart — TA Course 1 · Module 6 §1",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M6_CH1,
+  },
+  live2_ta1m6: {
+    label: "Now or tomorrow: the 3:20 pm check, same day or next day, one that fails — TA Course 1 · Module 6 §2",
+    steps: 3,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M6_CH2,
+  },
+  live3_ta1m6: {
+    label: "Plan the exit first: a stop-loss, a risk jar, a borrowed book, a gap — TA Course 1 · Module 6 §3",
+    steps: 4,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M6_CH3,
+  },
+  live4_ta1m6: {
+    label: "Too small, too big: a size gauge and two candles to skip — TA Course 1 · Module 6 §4",
+    steps: 2,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M6_CH4,
+  },
+  live5_ta1m6: {
+    label: "Where it lets people down: stopped out, no distance, twelve notes — TA Course 1 · Module 6 §5",
+    steps: 3,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M6_CH5,
+  },
+  live1_ta1m7: {
+    label: "A fight with no winner: kites, the three parts, two colours — TA Course 1 · Module 7 §1",
+    steps: 3,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M7_CH1,
+  },
+  live2_ta1m7: {
+    label: "After a fall: a runner's stop, three small bodies, two endings — TA Course 1 · Module 7 §2",
+    steps: 3,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M7_CH2,
+  },
+  live3_ta1m7: {
+    label: "After a climb: two endings and a smaller position — TA Course 1 · Module 7 §3",
+    steps: 2,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M7_CH3,
+  },
+  live4_ta1m7: {
+    label: "The thinnest body: the same door, a body to slide, a doji — TA Course 1 · Module 7 §4",
+    steps: 3,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M7_CH4,
+  },
+  live5_ta1m7: {
+    label: "Where they mislead: a sleepy day, counting them all, a note card — TA Course 1 · Module 7 §5",
+    steps: 3,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M7_CH5,
+  },
+  live1_ta1m8: {
+    label: "The umbrella day: down and back, a wick to measure — TA Course 1 · Module 8 §1",
+    steps: 2,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M8_CH1,
+  },
+  live2_ta1m8: {
+    label: "The hammer: after a fall, a plan, one that fails and one that works — TA Course 1 · Module 8 §2",
+    steps: 3,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M8_CH2,
+  },
+  live3_ta1m8: {
+    label: "The hanging man: the same shape on a hilltop, a warning that failed — TA Course 1 · Module 8 §3",
+    steps: 2,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M8_CH3,
+  },
+  live4_ta1m8: {
+    label: "The shooting star: flipped over, on the chart, for two people — TA Course 1 · Module 8 §4",
+    steps: 3,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M8_CH4,
+  },
+  live5_ta1m8: {
+    label: "Where it fails: no trend, six questions, the whole family — TA Course 1 · Module 8 §5",
+    steps: 3,
+    big: true,
+    component: lazy(() => import("./ta/TaStage")),
+    config: TA1M8_CH5,
   },
   live0_wa22v3: {
     label: "What is technical analysis: every price is a deal, three questions a chart answers, why shapes might repeat, on the live chart — WinterArc Day 22 §1",

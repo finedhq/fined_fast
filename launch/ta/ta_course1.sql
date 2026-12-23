@@ -691,6 +691,1156 @@ INSERT INTO public.cards (module_id, order_index, card_template, title, slug, ca
 SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
 WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
 
+-- ---------------- Module 4: 14 cards ----------------
+INSERT INTO public.modules (course_id, title, description, order_index, slug, status)
+SELECT c.id, 'Timeframes', 'Timeframes: why the same share can rise on one chart and fall on another, and how to choose a zoom.', 4, 'ta-c1-m4', 'draft'
+FROM public.courses c WHERE c.slug = 'technical-analysis-1'
+  AND NOT EXISTS (SELECT 1 FROM public.modules m WHERE m.course_id = c.id AND m.order_index = 4);
+UPDATE public.modules m SET title = 'Timeframes', description = 'Timeframes: why the same share can rise on one chart and fall on another, and how to choose a zoom.' FROM public.courses c
+WHERE c.id = m.course_id AND c.slug = 'technical-analysis-1' AND m.order_index = 4;
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-01-hero'::text AS slug, 1::int AS order_index, 'hero'::text AS card_template,
+         'Timeframes'::text AS title, $ta_json${"card_type": "hero", "badge": "Course 1 · Module 4", "short_title": "Timeframes", "headline": "Timeframes: same share, different zoom", "subhead": "Arjun's phone says a share is climbing. His cousin's phone says it's falling. Both are right.", "read_time": "18 min", "meta_chips": ["4 chapters", "8 questions", "Live chart"], "warmup_label": "Before you start", "poll": {"id": "m4_poll", "prompt": "Two people open the same share. One sees it rising, the other sees it falling. What's going on?", "options": [{"id": "broken", "label": "One of the apps is wrong"}, {"id": "zoom", "label": "They're looking at different lengths of time"}, {"id": "other", "label": "They're looking at different shares"}, {"id": "dont_know", "label": "Not sure"}], "ack": "Noted. We'll come back to this at the end."}, "chip": null, "month": null, "note": "No right answers here. Tap whatever feels true.", "scroll_cta": "Scroll to begin", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-02-narrative'::text AS slug, 2::int AS order_index, 'narrative'::text AS card_template,
+         'Two phones, one share'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Two phones, one share", "chapter_label": "Chapter 1", "figure": {"kind": "live1_ta1m4", "title": "Kulhad Co.* on two phones"}, "steps": [{"step_id": "c1s1", "badge_label": "The argument", "heading": "Climbing or falling?", "body": "It's Thursday afternoon, 4 September*. Arjun shows his cousin the Kulhad* chart. \"Look, it's climbing.\" His cousin holds up the same share on another phone. \"It's been falling for weeks.\" Arjun isn't buying anything. He keeps a practice notebook, and he wants to write down what this share is doing. So whose phone should he believe?", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c1s2", "badge_label": "The setting", "heading": "Look at the small button", "body": "Both. Look at the small button on each screen. Arjun's says 15m, so each candle covers 15 minutes of trading. His cousin's says 1W, so each candle covers a whole week. This setting is called the [[timeframe]]. Change either phone and watch. When the buttons match, the pictures match too.", "stat": null, "annotation": null, "glossary_terms": [{"term": "timeframe", "definition": "How much time each candle covers: 15 minutes, a day, a week and so on. Also called the candle's interval.", "example": null}], "interaction": null}, {"step_id": "c1s3", "badge_label": "Folding", "heading": "Five days in one candle", "body": "How can one candle hold a whole week? The same way a daily candle holds a day. Take 1 to 5 September*. Monday's open, ₹75.8*, is the week's open. Friday's close, ₹74.9*, is the week's close. The highest and lowest prices from all five days become the tips of the wicks. Five candles fold into one.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c1s4", "badge_label": "On the chart", "heading": "Daily, weekly, monthly", "body": "Now switch between the three yourself. These are the same four months each time, folded differently. On the daily chart, the drop on 22 August* is hard to miss. On the monthly chart, August is a green candle. It opened at ₹73.4* and closed at ₹76.1*. The climb to ₹82.1* and the drop after it are packed into one long upper wick.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-03-quiz'::text AS slug, 3::int AS order_index, 'quiz'::text AS card_template,
+         'One week, one candle'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 1 of 8", "title": "One week, one candle", "question": "Kulhad* opens on Monday at ₹70*, touches ₹76* on Wednesday, slips to ₹68* on Thursday and closes on Friday at ₹73*. What does its weekly candle look like?", "instruction": null, "options": [{"id": "a", "text": "Opens at ₹70*, closes at ₹76*, wick down to ₹68*", "is_correct": false}, {"id": "b", "text": "Opens at ₹70*, closes at ₹73*, wicks to ₹68* and ₹76*", "is_correct": true}, {"id": "c", "text": "Opens at ₹68*, closes at ₹76*, with no wicks on either side", "is_correct": false}, {"id": "d", "text": "Opens at ₹70*, closes at ₹73*, with no wicks on either side", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "A weekly candle takes Monday's open and Friday's close, so the body runs from ₹70* to ₹73*. The week's highest and lowest prices become the wicks. A is tempting because ₹76* was the best price of the week, but the price didn't finish there.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-04-narrative'::text AS slug, 4::int AS order_index, 'narrative'::text AS card_template,
+         'How many candles?'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "How many candles?", "chapter_label": "Chapter 2", "figure": {"kind": "live2_ta1m4", "title": "Counting candles"}, "steps": [{"step_id": "c2s1", "badge_label": "One year", "heading": "Pour a year into a tray", "body": "A longer timeframe gives you fewer candles. Pour one year into the tray and count. Monthly candles: 12. Weekly candles: 52. Daily candles: about 250, because the market is shut on weekends and holidays. The trades are the same in all three trays. Each candle just covers a different stretch of time.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c2s2", "badge_label": "Your guess", "heading": "Now slice up a day", "body": "A day can be cut into smaller candles too. Charts with candles shorter than a day are called [[intraday]] charts. On a normal day, shares trade from 9:15 am to 3:30 pm. That's 375 minutes.", "stat": null, "annotation": null, "glossary_terms": [{"term": "intraday", "definition": "Within one trading day. An intraday chart uses candles shorter than a day, such as 5 or 15 minutes.", "example": null}], "interaction": {"kind": "tap_guess", "prompt": "About how many 15-minute candles fit in one trading day?", "options": [{"id": "six", "label": "About 6", "feedback": "That's close to one candle an hour. Each hour holds four 15-minute candles.", "correct": false}, {"id": "tf25", "label": "About 25", "feedback": "Yes. 375 minutes ÷ 15 = 25 candles.", "correct": true}, {"id": "sf75", "label": "About 75", "feedback": "That's how many 5-minute candles fit: 375 ÷ 5 = 75.", "correct": false}]}}, {"step_id": "c2s3", "badge_label": "Same day", "heading": "Results day, three ways", "body": "Here's Kulhad's* results day again, 15 July*. With 5-minute candles it takes 75 of them to draw the day. With 15-minute candles it takes 25. The shorter candles show every small turn. The longer ones hide some turns, but the jump after noon is easier to spot.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c2s4", "badge_label": "The catch", "heading": "Why not always the shortest?", "body": "Shorter candles show more detail, so why not always use them? Draw a whole year in 5-minute candles and see. That's about 18,750 of them. Nobody can read that wall. More candles give Arjun more to look at, and he still has to work out which ones matter.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-05-quiz'::text AS slug, 5::int AS order_index, 'quiz'::text AS card_template,
+         'Switching candles'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 2 of 8", "title": "Switching candles", "question": "Arjun switches one day's chart from 5-minute candles to 15-minute candles. What changes?", "instruction": null, "options": [{"id": "a", "text": "The day's highest price gets lower", "is_correct": false}, {"id": "b", "text": "There are three times as many candles", "is_correct": false}, {"id": "c", "text": "Fewer candles, each covering more time", "is_correct": true}, {"id": "d", "text": "The chart now includes the day before", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "Three 5-minute candles fold into each 15-minute one, so 75 candles become 25. B has it backwards. The day's high stays the same, because folding keeps the highest price inside a wick.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-06-quiz'::text AS slug, 6::int AS order_index, 'quiz'::text AS card_template,
+         'Find the peak week'::text AS title, $ta_json${"card_type": "quiz", "format": "chart_pick", "card_label": null, "badge_label": "Question 3 of 8", "title": "Find the peak week", "question": "Arjun wants the week in which Kulhad* touched its highest price. Switch the chart to weekly candles, then tap that week.", "instruction": "Press 1W first. Tap a candle, check your pick, then lock it in.", "options": [], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": {"series": "kulhad", "type": "candles", "from": 129, "until": 217, "show": {"volume": false}, "tools": ["tf"]}, "pick": "bar", "bands": [], "accept": ["2025-08-18", "2025-08-20"], "explanation": "The week of 18 August* touched ₹82.1*, the highest wick on the chart. The week before is tempting because it closed higher, at ₹80.2* against ₹77*. But the highest price of a week is the tip of its wick, wherever the week closed.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 15, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-07-narrative'::text AS slug, 7::int AS order_index, 'narrative'::text AS card_template,
+         'Information or noise?'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Information or noise?", "chapter_label": "Chapter 3", "figure": {"kind": "live3_ta1m4", "title": "What each zoom shows"}, "steps": [{"step_id": "c3s1", "badge_label": "Every wiggle", "heading": "Two hours of feelings", "body": "It's 1 pm on results day and the big jump is over. Arjun keeps watching the 5-minute candles. One goes up and he grins. One goes down and he groans. The price changes direction 13 times. By 3 pm it has gone from ₹69.6* to ₹69.8*. That's 20 paise*. Small moves like these, which tell you very little, are called [[noise]].", "stat": null, "annotation": null, "glossary_terms": [{"term": "noise", "definition": "Small price moves that come and go without telling you much. Shorter candles show more of it.", "example": null}], "interaction": null}, {"step_id": "c3s2", "badge_label": "Turn the dial", "heading": "Less crackle", "body": "Think of an old radio. Turn the dial and the crackle fades until you can hear the song. Longer candles do something similar. Over results day*, the 5-minute closes change direction 28 times. The 15-minute closes do it 6 times. The 30-minute closes, twice. You see fewer small moves, so the day's big one stands out.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c3s3", "badge_label": "Who uses what", "heading": "How long will you hold?", "body": "So which timeframe do people use? Traders often match it to how long they plan to hold. Someone in and out on the same day often looks at 5 or 15-minute candles. Someone holding for a few weeks often uses daily ones. Someone holding for years may only check weekly or monthly. These are common habits, and people do mix them.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c3s4", "badge_label": "Zoom out first", "heading": "City, area, lane", "body": "Many traders check one zoom higher before they start. It works like a map. You find the city, then the area, then the lane. Start in the lane and you can walk quickly the wrong way. So before reading a daily chart, they look at the weekly one to see which way the bigger move is going.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-08-quiz'::text AS slug, 8::int AS order_index, 'quiz'::text AS card_template,
+         'Pick the zoom'::text AS title, $ta_json${"card_type": "quiz", "format": "sort", "card_label": null, "badge_label": "Question 4 of 8", "title": "Pick the zoom", "question": "Match each person to the candles that fit what they're doing.", "instruction": null, "options": [], "items": [{"id": "a", "label": "Plans to buy and sell before 3:30 today", "zone": "min"}, {"id": "b", "label": "Plans to hold for about three weeks", "zone": "day"}, {"id": "c", "label": "Checks a ten-year holding twice a year", "zone": "long"}, {"id": "d", "label": "Wants to know why a company's profit fell", "zone": "none"}, {"id": "e", "label": "Wants the direction over the last five years", "zone": "long"}], "zones": [{"id": "min", "label": "5 to 15-minute"}, {"id": "day", "label": "Daily"}, {"id": "long", "label": "Weekly or monthly"}, {"id": "none", "label": "No price chart"}], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "The longer the plan, the longer the candle people usually choose. Five years of daily candles would be more than 1,200 of them, so weekly or monthly is easier to read. The question about profit needs the company's results. No timeframe shows why.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-09-quiz'::text AS slug, 9::int AS order_index, 'quiz'::text AS card_template,
+         'An hour of watching'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 5 of 8", "title": "An hour of watching", "question": "Arjun is practising a plan that lasts weeks. He watches 5-minute candles for an hour: ₹64.7*, ₹64.9*, ₹64.6*, ₹64.8*. What is he mostly looking at?", "instruction": null, "options": [{"id": "a", "text": "Noise, for a plan that lasts weeks", "is_correct": true}, {"id": "b", "text": "The start of a steady rise", "is_correct": false}, {"id": "c", "text": "A sign that sellers are giving up", "is_correct": false}, {"id": "d", "text": "The shape of the final weekly candle", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "The price moved a few paise each way and ended close to where it began. For a plan that lasts weeks, that says very little. B is tempting because the last price is above the first, but only by 10 paise*. Someone trading within the hour might care more.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-10-narrative'::text AS slug, 10::int AS order_index, 'narrative'::text AS card_template,
+         'Where timeframes mislead'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Where timeframes mislead", "chapter_label": "Chapter 4", "figure": {"kind": "live4_ta1m4", "title": "Zoom out and check"}, "steps": [{"step_id": "c4s1", "badge_label": "Your guess", "heading": "A good-looking day", "body": "It's 12 September*. On Arjun's 15-minute chart, Kulhad* dips to ₹71.8* before 10 am. Then it climbs for most of the day and closes at ₹73.3*. He's about to write \"going up\" in his notebook.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": {"kind": "tap_guess", "prompt": "What do the weekly candles show right now?", "options": [{"id": "up", "label": "Rising, because today rose", "feedback": "One day is only a part of the week. It can rise while the weeks around it fall.", "correct": false}, {"id": "cant", "label": "You can't tell from this chart", "feedback": "Right. This chart shows a single day. To know about the weeks, he has to look at them.", "correct": true}, {"id": "down", "label": "Falling, because the day began with a dip", "feedback": "A dip before 10 am tells you about that morning. It can't tell you about the weeks.", "correct": false}]}}, {"step_id": "c4s2", "badge_label": "Zoom out", "heading": "A good day in a long fall", "body": "Now the weekly chart. Four red candles in a row. That good day was a small climb inside a longer fall, and three more red weeks followed. But the bigger picture makes no promises either. After that, Kulhad* turned, and by the end of October* it was back at ₹75.1*. The weekly chart showed him where he was. It couldn't show what came next.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c4s3", "badge_label": "The trap", "heading": "Shopping for a yes", "body": "Arjun was hoping for \"up\". The weekly chart says down, so he flips. The daily chart says down, so he flips again. The 15-minute chart says up. \"Found it!\" But he chose that chart only because it agreed with him. One simple habit helps: decide your timeframe before you open the chart, then write it next to your note.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c4s4", "badge_label": "No best one", "heading": "Early and jumpy, or calm and late", "body": "Is there a best timeframe? No. Look at the climb from 15 July* to 21 August*. The daily chart showed 8 red candles on the way up, and none of them was the turn. The monthly chart stayed calm. But its first red candle after the peak was only complete on 30 September*, when the price was already down to ₹67.3*. Each one costs you something.", "stat": null, "annotation": {"accent_type": "warning", "text": "Practice on made-up data only. Nothing here is a tip to buy or sell."}, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-11-quiz'::text AS slug, 11::int AS order_index, 'quiz'::text AS card_template,
+         'Two charts disagree'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 6 of 8", "title": "Two charts disagree", "question": "Kulhad's* 15-minute chart rose all day. Its weekly chart has been falling for a month. Arjun's friend says one of them must be wrong. What's the best reply?", "instruction": null, "options": [{"id": "a", "text": "\"The weekly one is wrong, because it's out of date\"", "is_correct": false}, {"id": "b", "text": "\"The 15-minute one is wrong, because it's too short\"", "is_correct": false}, {"id": "c", "text": "\"Average the two, so the share is moving sideways\"", "is_correct": false}, {"id": "d", "text": "\"Both are right. It's a good day in a bad month\"", "is_correct": true}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "Both charts use the same trades and cover different lengths of time. A share can rise for a day while the month falls. B is tempting because short candles carry more noise, but the rise that day really happened.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-12-quiz'::text AS slug, 12::int AS order_index, 'quiz'::text AS card_template,
+         'Honest habits'::text AS title, $ta_json${"card_type": "quiz", "format": "multi", "card_label": null, "badge_label": "Question 7 of 8", "title": "Honest habits", "question": "Arjun wants to stop picking whichever chart agrees with him. Which habits help?", "instruction": "Select all that apply", "options": [{"id": "a", "text": "Choosing the timeframe before opening the chart", "is_correct": true}, {"id": "b", "text": "Checking one longer timeframe first", "is_correct": true}, {"id": "c", "text": "Flipping timeframes until one looks right", "is_correct": false}, {"id": "d", "text": "Writing the timeframe next to each note", "is_correct": true}, {"id": "e", "text": "Using the shortest candles so he misses nothing", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "Deciding first, zooming out and writing it down all make it harder to fool yourself. Flipping until one looks right is the trap itself. The shortest candles feel thorough, but they mostly add noise.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-13-quiz'::text AS slug, 13::int AS order_index, 'quiz'::text AS card_template,
+         'The calm chart'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 8 of 8", "title": "The calm chart", "question": "Arjun's cousin uses only monthly candles, because they're calm. What does his cousin give up?", "instruction": null, "options": [{"id": "a", "text": "The month's highest and lowest prices", "is_correct": false}, {"id": "b", "text": "Seeing a turn early", "is_correct": true}, {"id": "c", "text": "The price at the end of each month", "is_correct": false}, {"id": "d", "text": "Any sign of months when the price fell", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "A monthly candle isn't complete until the month ends, so a turn can be weeks old before it shows clearly. A is tempting, but the wicks still carry the month's high and low. The calm view has a cost, and the cost is time.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 4 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m4-14-completion'::text AS slug, 14::int AS order_index, 'completion'::text AS card_template,
+         'Module 4 done'::text AS title, $ta_json${"card_type": "completion", "card_label": null, "title": "Module 4 done", "subtitle": "You can choose a zoom and say why.", "badge_icon": "🔎", "learnings": ["The timeframe is how much time each candle covers. The same share can rise on one and fall on another.", "Longer candles are shorter ones folded together: first open, last close, highest high, lowest low.", "Short timeframes show turns early but carry more noise. Long ones are calmer and later.", "Pick your timeframe before you look, and check one zoom higher. Neither tells you what comes next."], "learnings_title": null, "pass_mark": null, "total_fincoins": null, "next_module_teaser": null, "poll_replay": null, "poll_replay_by_choice": {"broken": "At the start you thought one app was wrong. Now you know both can be right: each one covers a different length of time.", "zoom": "At the start you said they were looking at different lengths of time. Spot on. That's the timeframe.", "other": "At the start you thought they were different shares. It can be the same share, seen on two timeframes.", "dont_know": "At the start you weren't sure. Now you know: the same share can rise on one timeframe and fall on another."}, "winterarc_action": null, "chip_replay": null, "arc": null, "cta_text": "Continue"}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+-- ---------------- Module 5: 15 cards ----------------
+INSERT INTO public.modules (course_id, title, description, order_index, slug, status)
+SELECT c.id, 'Trends and the candle rulebook', 'Uptrends, downtrends and sideways stretches, and the three rules traders use before they trust a candle.', 5, 'ta-c1-m5', 'draft'
+FROM public.courses c WHERE c.slug = 'technical-analysis-1'
+  AND NOT EXISTS (SELECT 1 FROM public.modules m WHERE m.course_id = c.id AND m.order_index = 5);
+UPDATE public.modules m SET title = 'Trends and the candle rulebook', description = 'Uptrends, downtrends and sideways stretches, and the three rules traders use before they trust a candle.' FROM public.courses c
+WHERE c.id = m.course_id AND c.slug = 'technical-analysis-1' AND m.order_index = 5;
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-01-hero'::text AS slug, 1::int AS order_index, 'hero'::text AS card_template,
+         'Trends and the candle rulebook'::text AS title, $ta_json${"card_type": "hero", "badge": "Course 1 · Module 5", "short_title": "Trends and the candle rulebook", "headline": "Trends: what came before the candle", "subhead": "Arjun spots a big green candle and gets excited. First he has to learn what to check around it.", "read_time": "18 min", "meta_chips": ["5 chapters", "8 questions", "Live chart"], "warmup_label": "Before you start", "poll": {"id": "m5_poll", "prompt": "You see one big green candle on a chart. What would you want to know first?", "options": [{"id": "next", "label": "How high it'll go next"}, {"id": "before", "label": "What the price was doing before it"}, {"id": "who", "label": "Who was buying that day"}, {"id": "dont_know", "label": "Not sure"}], "ack": "Noted. We'll come back to this at the end."}, "chip": null, "month": null, "note": "No right answers here. Tap whatever feels true.", "scroll_cta": "Scroll to begin", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-02-narrative'::text AS slug, 2::int AS order_index, 'narrative'::text AS card_template,
+         'Up, down, or going nowhere'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Up, down, or going nowhere", "chapter_label": "Chapter 1", "figure": {"kind": "live1_ta1m5", "title": "Which way is it going?"}, "steps": [{"step_id": "c1s1", "badge_label": "The walk", "heading": "Peaks and dips", "body": "Prices rarely move in a straight line. They climb a bit, slip a bit, then climb again. So how do you tell the direction? Look at the peaks and the dips. If both keep getting higher, traders call it an [[uptrend]]. If both keep getting lower, it's a [[downtrend]]. If they stay near the same levels, the price is moving [[sideways]].", "stat": null, "annotation": null, "glossary_terms": [{"term": "uptrend", "definition": "A stretch where the price keeps making higher peaks and higher dips.", "example": null}, {"term": "downtrend", "definition": "A stretch where the price keeps making lower peaks and lower dips.", "example": null}, {"term": "sideways", "definition": "A stretch where the price moves back and forth between similar levels, with no clear direction.", "example": null}], "interaction": null}, {"step_id": "c1s2", "badge_label": "Down", "heading": "Nine weeks at Dabba Foods*", "body": "Arjun opens a new practice chart: Dabba Foods*. Switch between its peaks and its dips. The peaks go ₹91.9*, ₹86.4*, ₹78.8*. The dips go ₹87.3*, ₹80.9*, ₹74.5*. Both keep getting lower, so this stretch is a downtrend. There were plenty of green days inside it too. A downtrend doesn't mean every day is red.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c1s3", "badge_label": "Sideways", "heading": "Then it goes nowhere", "body": "For the next seven weeks the price bounces between about ₹69* and ₹75*. Each time it nears the top, it slips back. Each time it nears the bottom, it recovers. The peaks and dips stay at similar levels, so nobody can call this up or down. Prices can spend long stretches like this.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c1s4", "badge_label": "Your guess", "heading": "And the last stretch?", "body": "Here are the last eight weeks. There are two clear slips along the way, and the last few days drift down.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": {"kind": "tap_guess", "prompt": "What would you call this stretch?", "options": [{"id": "down", "label": "A downtrend, because the last days fell", "feedback": "A few weak days aren't enough. The dips are still getting higher: ₹69.7*, ₹73.6*, ₹79.5*.", "correct": false}, {"id": "side", "label": "Sideways, because it slipped twice", "feedback": "It slipped, but each dip stopped higher than the one before.", "correct": false}, {"id": "up", "label": "An uptrend, with slips along the way", "feedback": "Yes. The dips go ₹69.7*, ₹73.6*, ₹79.5*, and the peaks rise too.", "correct": true}]}}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-03-quiz'::text AS slug, 3::int AS order_index, 'quiz'::text AS card_template,
+         'Find the falling stretch'::text AS title, $ta_json${"card_type": "quiz", "format": "chart_pick", "card_label": null, "badge_label": "Question 1 of 8", "title": "Find the falling stretch", "question": "Each candle here is one week of Dabba Foods*. Tap any week that belongs to the downtrend, where peaks and dips keep getting lower.", "instruction": "Tap a candle, check your pick, then lock it in.", "options": [], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": {"series": "dabba", "type": "candles", "tf": "1W", "show": {"volume": false}}, "pick": "bar", "bands": [], "accept": ["2026-02-09", "2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26", "2026-02-02", "2026-02-16", "2026-02-23", "2026-03-02"], "explanation": "The first nine weeks, up to the week of 2 March*, make lower peaks and lower dips. Even the green weeks in there belong to the downtrend. A red week later on is a tempting pick, but the price around it was moving sideways or climbing.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 15, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-04-narrative'::text AS slug, 4::int AS order_index, 'narrative'::text AS card_template,
+         'Same candle, different story'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Same candle, different story", "chapter_label": "Chapter 2", "figure": {"kind": "live2_ta1m5", "title": "What surrounds a candle"}, "steps": [{"step_id": "c2s1", "badge_label": "The stall", "heading": "Why was it so busy?", "body": "The chai stall near Arjun's college has a huge line today. Why? It's raining. Exams just ended. The stall next door is shut. Add each one and watch the line grow. A busy day usually has several reasons. If you noticed only the line, you'd miss most of the story.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c2s2", "badge_label": "The candle", "heading": "Three things to check", "body": "A candle works the same way. Its shape is just the line outside the stall. Traders look at what's around it too. What was the price doing before? Is this candle bigger than the usual ones? Was the [[volume]] higher than on a normal day? Add each one to the candle and see how much more it tells you.", "stat": null, "annotation": null, "glossary_terms": [{"term": "volume", "definition": "How many shares changed hands in a period, such as a day.", "example": null}], "interaction": null}, {"step_id": "c2s3", "badge_label": "Your guess", "heading": "Hilltop or valley", "body": "Take one big green candle. Put it in a valley, after weeks of falling. Now put the same candle on a hilltop, after weeks of climbing.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": {"kind": "tap_guess", "prompt": "Does it tell the same story in both places?", "options": [{"id": "same", "label": "Yes, a green candle is a green candle", "feedback": "The shape is the same. But the people trading that day are in very different spots.", "correct": false}, {"id": "diff", "label": "No, what came before changes the story", "feedback": "Right. After a fall it hints that buyers are back. After a climb it's one more strong day, at a higher price.", "correct": true}, {"id": "bigger", "label": "Only if one of them is bigger", "feedback": "Size matters, but here the two candles are identical. The place is what changed.", "correct": false}]}}, {"step_id": "c2s4", "badge_label": "Ten times", "heading": "Same setup, mixed results", "body": "Say Arjun finds the same setup ten times: a fall, then a big green candle. Play all ten. In this example the price rose afterwards 6 times* and fell 4 times*. The setup was identical. So even a pattern that works more often than not will be wrong often. Nobody knows in advance which kind this one is.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-05-quiz'::text AS slug, 5::int AS order_index, 'quiz'::text AS card_template,
+         'Two green candles'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 2 of 8", "title": "Two green candles", "question": "Arjun finds two green candles of the same size. One follows a three-month fall. The other follows a three-month climb. How should he read them?", "instruction": null, "options": [{"id": "a", "text": "The same way, because their shapes match", "is_correct": false}, {"id": "b", "text": "Only the one with the brighter green counts", "is_correct": false}, {"id": "c", "text": "Each one along with what came before it", "is_correct": true}, {"id": "d", "text": "Both as a sign that prices will rise", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "The candle is one day. What came before tells him who was winning until then. A is tempting because the shapes really do match, but after a fall that candle is a change, and after a climb it's more of the same. D turns one day into a promise.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-06-quiz'::text AS slug, 6::int AS order_index, 'quiz'::text AS card_template,
+         'Around the candle'::text AS title, $ta_json${"card_type": "quiz", "format": "multi", "card_label": null, "badge_label": "Question 3 of 8", "title": "Around the candle", "question": "Arjun sees a long green candle. What should he check before writing about it in his notebook?", "instruction": "Select all that apply", "options": [{"id": "a", "text": "Whether the price was rising or falling before", "is_correct": true}, {"id": "b", "text": "How it compares in size with recent candles", "is_correct": true}, {"id": "c", "text": "Whether its price is a round number", "is_correct": false}, {"id": "d", "text": "Whether more shares than usual changed hands", "is_correct": true}, {"id": "e", "text": "Whether his friends own the share", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "The trend before, the size and the volume all describe what buyers and sellers did. A round number says nothing by itself. What friends own is about them, and it can push you to see what you hope to see.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-07-narrative'::text AS slug, 7::int AS order_index, 'narrative'::text AS card_template,
+         'A map of the patterns'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "A map of the patterns", "chapter_label": "Chapter 3", "figure": {"kind": "live3_ta1m5", "title": "The pattern deck"}, "steps": [{"step_id": "c3s1", "badge_label": "Two piles", "heading": "One candle or many", "body": "Over the years, traders have given names to candle shapes they kept seeing. These are called [[candlestick pattern]]s. Sort the deck and you get two piles. Some patterns need just one candle. Others need two, three or more in a row, read together. This course covers the one-candle pile. The next course takes the other one.", "stat": null, "annotation": null, "glossary_terms": [{"term": "candlestick pattern", "definition": "A candle shape, or a few candles in a row, that traders have named and watch for. It suggests what might happen. It can't promise it.", "example": null}], "interaction": null}, {"step_id": "c3s2", "badge_label": "The family", "heading": "Five shapes to meet", "body": "Here's the one-candle family. Tap a card to see its name. Some have long bodies, some have almost none, and some have one very long wick. You already know how to read those parts. The next three modules take the shapes one by one: what happened that day, why traders watch it, and where it fails.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c3s3", "badge_label": "Clouds", "heading": "A hint, like dark clouds", "body": "Arjun sees dark clouds and carries an umbrella. Some days it rains. Some days it stays dry. He wasn't silly to carry it, and the clouds weren't lying. A pattern works like that. A [[bullish pattern]] makes traders expect a rise. A [[bearish pattern]] makes them expect a fall. Sometimes the sky clears anyway.", "stat": null, "annotation": null, "glossary_terms": [{"term": "bullish pattern", "definition": "A pattern that makes traders expect the price might rise.", "example": null}, {"term": "bearish pattern", "definition": "A pattern that makes traders expect the price might fall.", "example": null}], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-08-quiz'::text AS slug, 8::int AS order_index, 'quiz'::text AS card_template,
+         'Which pile?'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 4 of 8", "title": "Which pile?", "question": "Arjun's friend shows him a pattern. It needs Monday's small red candle and Tuesday's big green one, read together. What kind of pattern is it?", "instruction": null, "options": [{"id": "a", "text": "A one-candle pattern, because Tuesday matters most", "is_correct": false}, {"id": "b", "text": "A pattern of two or more candles", "is_correct": true}, {"id": "c", "text": "Not a pattern, because the colours differ", "is_correct": false}, {"id": "d", "text": "A weekly candle, since it covers several days", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "It needs two candles side by side, so it belongs in the second pile. A is tempting because the big green candle stands out, but without Monday's candle the pattern isn't there. A weekly candle folds days into one. Here both days stay separate.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-09-narrative'::text AS slug, 9::int AS order_index, 'narrative'::text AS card_template,
+         'Three rules traders use'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Three rules traders use", "chapter_label": "Chapter 4", "figure": {"kind": "live4_ta1m5", "title": "The candle rulebook"}, "steps": [{"step_id": "c4s1", "badge_label": "Rule 1", "heading": "Let the colour agree", "body": "Traders who use candles often follow three rules. The first is about colour. If a plan hopes for a rise, wait for a day that closed green. If it expects a fall, wait for a red one. Arjun's practice plan hopes for a rise, so a red day keeps the gate shut. Waiting has a cost, though. By the time the day closes green, part of the rise is over.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c4s2", "badge_label": "Rule 2", "heading": "Close enough, but measure", "body": "Textbook shapes are perfect. Real candles aren't. If a pattern says \"no wicks\" and this candle has a tiny one, does it count? The second rule allows a little give, as long as you put a number on it first. Arjun writes: wicks up to 10% of the candle's height. Drag the wick and see when it crosses his limit.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c4s3", "badge_label": "Rule 3", "heading": "What was it doing before?", "body": "The third rule is the one people skip. Check the [[prior trend]], the direction the price was going before the candle. Look at 6 March* by itself: one green day. Add five days and you see red candles before it. Add nine weeks and you see a long fall. Many patterns only count after a rise or after a fall, so this check comes first.", "stat": null, "annotation": null, "glossary_terms": [{"term": "prior trend", "definition": "The direction the price was moving before the candle or pattern you're looking at.", "example": null}], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-10-quiz'::text AS slug, 10::int AS order_index, 'quiz'::text AS card_template,
+         'Sort the notes'::text AS title, $ta_json${"card_type": "quiz", "format": "sort", "card_label": null, "badge_label": "Question 5 of 8", "title": "Sort the notes", "question": "These are lines from Arjun's notebook. Which rule was he using in each one?", "instruction": null, "options": [], "items": [{"id": "a", "label": "The wick is 4% of the candle. My limit is 10%.", "zone": "r2"}, {"id": "b", "label": "The price fell for five weeks before this day.", "zone": "r3"}, {"id": "c", "label": "My plan hopes for a rise. It closed red, so I'll wait.", "zone": "r1"}, {"id": "d", "label": "My cousin bought this share yesterday.", "zone": "none"}, {"id": "e", "label": "It went sideways for a month before this candle.", "zone": "r3"}], "zones": [{"id": "r1", "label": "Rule 1: colour agrees"}, {"id": "r2", "label": "Rule 2: measure it"}, {"id": "r3", "label": "Rule 3: prior trend"}, {"id": "none", "label": "None of the three"}], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "Measuring a wick is rule 2. Waiting for the right colour is rule 1. Anything about the weeks before is rule 3, even when those weeks went sideways. What his cousin bought isn't a rule at all, and it's the note most likely to nudge him.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-11-quiz'::text AS slug, 11::int AS order_index, 'quiz'::text AS card_template,
+         'Does it count?'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 6 of 8", "title": "Does it count?", "question": "Arjun allows wicks of up to 10% of a candle's height. A green candle runs from ₹50* to ₹60*. Its only wick is ₹0.5* long. Does it pass?", "instruction": null, "options": [{"id": "a", "text": "No, any wick at all breaks the pattern", "is_correct": false}, {"id": "b", "text": "No, the wick is 50% of the height", "is_correct": false}, {"id": "c", "text": "Nobody can say without the volume", "is_correct": false}, {"id": "d", "text": "Yes, the wick is 5% of the height", "is_correct": true}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "The candle is ₹10* tall and the wick is ₹0.5*, which is 5%. That's inside his limit. A is the strict textbook view, and it would throw out most real candles. Writing the limit down first keeps him from bending the rule later.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-12-narrative'::text AS slug, 12::int AS order_index, 'narrative'::text AS card_template,
+         'Where trends fool people'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Where trends fool people", "chapter_label": "Chapter 5", "figure": {"kind": "live5_ta1m5", "title": "Three ways to get fooled"}, "steps": [{"step_id": "c5s1", "badge_label": "The fog", "heading": "Clear only afterwards", "body": "Trends look obvious on an old chart. They don't on the day. On 9 April*, Dabba Foods* has had six red days in a row. \"New downtrend,\" writes Arjun. Lift the fog. The price turned near ₹69*, the same area where it had turned before, and weeks later it was climbing. Six days felt like a trend. They were one swing inside a sideways stretch.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c5s2", "badge_label": "The eraser", "heading": "Who drew the circles?", "body": "A reel shows a pattern with three green circles. It worked every time! Now bring back what was rubbed out. The same pattern showed up eight times*, and five of those went nowhere or fell. Picking only the winners after the fact is easy, and old charts make it easier. When someone shows you three wins, ask how many times they looked.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c5s3", "badge_label": "The coin", "heading": "Even coins make trends", "body": "One last test. Toss a coin 90 times. Heads, the line goes up. Tails, it goes down. Look at the last stretch. It has higher peaks and higher dips, just like an uptrend. But a coin has no buyers and no plan. Some trends on real charts may be luck too, and they look the same.", "stat": null, "annotation": {"accent_type": "warning", "text": "Practice on made-up data only. Nothing here is a tip to buy or sell."}, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-13-quiz'::text AS slug, 13::int AS order_index, 'quiz'::text AS card_template,
+         'Three green circles'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 7 of 8", "title": "Three green circles", "question": "A reel circles three places where a pattern came just before a price rise. What does Arjun still need to know?", "instruction": null, "options": [{"id": "a", "text": "How often it appeared and failed", "is_correct": true}, {"id": "b", "text": "How big the three rises were", "is_correct": false}, {"id": "c", "text": "Which app was used for the chart", "is_correct": false}, {"id": "d", "text": "Who first gave the pattern its name", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "Three wins mean little if there were five failures nobody circled. B is tempting because bigger rises look more convincing, but they still leave out the misses. Ask for all the times it showed up.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-14-quiz'::text AS slug, 14::int AS order_index, 'quiz'::text AS card_template,
+         'Four red days'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 8 of 8", "title": "Four red days", "question": "After four red days in a row, Arjun writes \"new downtrend\". What's the problem with his note?", "instruction": null, "options": [{"id": "a", "text": "A downtrend only counts after a full year", "is_correct": false}, {"id": "b", "text": "Red days only happen in uptrends", "is_correct": false}, {"id": "c", "text": "He should have used a line chart", "is_correct": false}, {"id": "d", "text": "Four days could be a small dip in any trend", "is_correct": true}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "Red days turn up in uptrends and sideways stretches too. A downtrend needs peaks and dips that keep getting lower, and four days can't show that. A makes up a rule. There's no fixed length, which is part of what makes trends hard to call.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 5 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m5-15-completion'::text AS slug, 15::int AS order_index, 'completion'::text AS card_template,
+         'Module 5 done'::text AS title, $ta_json${"card_type": "completion", "card_label": null, "title": "Module 5 done", "subtitle": "You check what came before the candle.", "badge_icon": "🧭", "learnings": ["Uptrend: higher peaks and higher dips. Downtrend: lower ones. Sideways: neither.", "The same candle can mean different things. Check what came before it, its size and the volume.", "Three rules many traders use: let the colour agree, measure what counts as close enough, check the prior trend.", "Trends are easy to see afterwards, and even coin tosses can draw one."], "learnings_title": null, "pass_mark": null, "total_fincoins": null, "next_module_teaser": null, "poll_replay": null, "poll_replay_by_choice": {"next": "At the start you wanted to know how high it'll go next. No candle can tell you that. What came before it is something you can check.", "before": "At the start you wanted to know what the price was doing before. That's rule 3, and it's the one people skip.", "who": "At the start you asked who was buying. A chart can't show names, but it does show how busy the day was.", "dont_know": "At the start you weren't sure. Now you know where to look first: what the price was doing before the candle."}, "winterarc_action": null, "chip_replay": null, "arc": null, "cta_text": "Continue"}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+-- ---------------- Module 6: 15 cards ----------------
+INSERT INTO public.modules (course_id, title, description, order_index, slug, status)
+SELECT c.id, 'The marubozu and a first plan', 'A candle with almost no wicks, what it says about the day, and how traders plan an exit before they enter.', 6, 'ta-c1-m6', 'draft'
+FROM public.courses c WHERE c.slug = 'technical-analysis-1'
+  AND NOT EXISTS (SELECT 1 FROM public.modules m WHERE m.course_id = c.id AND m.order_index = 6);
+UPDATE public.modules m SET title = 'The marubozu and a first plan', description = 'A candle with almost no wicks, what it says about the day, and how traders plan an exit before they enter.' FROM public.courses c
+WHERE c.id = m.course_id AND c.slug = 'technical-analysis-1' AND m.order_index = 6;
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-01-hero'::text AS slug, 1::int AS order_index, 'hero'::text AS card_template,
+         'The marubozu and a first plan'::text AS title, $ta_json${"card_type": "hero", "badge": "Course 1 · Module 6", "short_title": "The marubozu and a first plan", "headline": "One candle, no wicks, and a plan", "subhead": "Arjun meets his first pattern. He also learns the part most reels skip: deciding where he'd get out before he gets in.", "read_time": "18 min", "meta_chips": ["5 chapters", "8 questions", "Live chart"], "warmup_label": "Before you start", "poll": {"id": "m6_poll", "prompt": "A share had a very strong day. What would you decide first?", "options": [{"id": "profit", "label": "How much I could make"}, {"id": "exit", "label": "Where I'd get out if I'm wrong"}, {"id": "amount", "label": "How many shares to buy"}, {"id": "dont_know", "label": "Not sure"}], "ack": "Noted. We'll come back to this at the end."}, "chip": null, "month": null, "note": "No right answers here. Tap whatever feels true.", "scroll_cta": "Scroll to begin", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-02-narrative'::text AS slug, 2::int AS order_index, 'narrative'::text AS card_template,
+         'A day with no wicks'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "A day with no wicks", "chapter_label": "Chapter 1", "figure": {"kind": "live1_ta1m6", "title": "One side, all day"}, "steps": [{"step_id": "c1s1", "badge_label": "The day", "heading": "Buyers never let go", "body": "Think of a trading day as a tug of war. On most days both sides win a few pulls, and that leaves wicks. Play this one. It opens at ₹72*. Buyers pull from the first minute and sellers never get it back. It closes at ₹75*, almost at the day's high. The candle is nearly all body.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c1s2", "badge_label": "The twin", "heading": "Now sellers pull", "body": "The same thing can happen the other way. It opens at ₹79*, sellers pull all day, and it closes at ₹75.7*, almost at the low. A candle with almost no wicks is called a [[marubozu]]. It's a Japanese word, often translated as \"bald\" or \"close-cropped\". Green one: buyers led all day. Red one: sellers did.", "stat": null, "annotation": null, "glossary_terms": [{"term": "marubozu", "definition": "A candle that is nearly all body, with almost no wicks. The day opened near one end of its range and closed near the other.", "example": null}], "interaction": null}, {"step_id": "c1s3", "badge_label": "Measure", "heading": "How little wick is \"almost none\"?", "body": "Arjun goes back to rule 2: put a number on it. He allows both wicks together to be at most 10% of the candle's height. Other traders pick other limits. Look at A, B and C.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": {"kind": "tap_guess", "prompt": "Which one passes his rule?", "options": [{"id": "a", "label": "A, because it has no lower wick", "feedback": "It has no lower wick, but the upper one takes up nearly half the candle.", "correct": false}, {"id": "b", "label": "B, because it's almost all body", "feedback": "Yes. Its wicks are about 5% of the height.", "correct": true}, {"id": "c", "label": "C, because the close is at the high", "feedback": "No upper wick, true. But the lower wick is far more than 10%.", "correct": false}]}}, {"step_id": "c1s4", "badge_label": "The chart", "heading": "Spot it on a real-looking chart", "body": "Here's Masala Mills*. On 20 February* it opened at ₹72* and closed at ₹75*, with tiny wicks. The price had been falling for three weeks. Many patterns need a trend before them. Traders often make an exception for this one, because a full day of one-sided pulling says something in any trend. Arjun still writes down what came before.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-03-quiz'::text AS slug, 3::int AS order_index, 'quiz'::text AS card_template,
+         'Find the red one'::text AS title, $ta_json${"card_type": "quiz", "format": "chart_pick", "card_label": null, "badge_label": "Question 1 of 8", "title": "Find the red one", "question": "One of these days is a red marubozu. It opened near the day's high and closed near its low, with almost no wicks. Tap it.", "instruction": "Tap a day, check your pick, then lock it in.", "options": [], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": {"series": "masala", "type": "candles", "show": {"volume": false}, "from": 28, "until": 52}, "pick": "bar", "bands": [], "accept": ["2026-04-06"], "explanation": "6 April* opened at ₹79* and closed at ₹75.7*, with wicks of just ₹0.1* at each end. The tall green candle on 20 March* is a marubozu too, but buyers led that day. Other red days have wicks you can see, so both sides won a few pulls.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 15, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-04-quiz'::text AS slug, 4::int AS order_index, 'quiz'::text AS card_template,
+         'Read the four prices'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 2 of 8", "title": "Read the four prices", "question": "Arjun reads four prices from a friend's message: open ₹50*, high ₹54.1*, low ₹49.9*, close ₹54*. What kind of day was it?", "instruction": null, "options": [{"id": "a", "text": "Sellers led, because the low is below the open", "is_correct": false}, {"id": "b", "text": "Nobody led, because there are two wicks", "is_correct": false}, {"id": "c", "text": "Buyers led nearly all day", "is_correct": true}, {"id": "d", "text": "Buyers led early, then sellers took over", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "It closed ₹4* above its open, and each wick is only ₹0.1*. That's a green marubozu. B is tempting because there are wicks, but together they're about 5% of the candle. If sellers had taken over late, the close would sit well below the high.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-05-narrative'::text AS slug, 5::int AS order_index, 'narrative'::text AS card_template,
+         'Now or tomorrow?'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Now or tomorrow?", "chapter_label": "Chapter 2", "figure": {"kind": "live2_ta1m6", "title": "When does it count?"}, "steps": [{"step_id": "c2s1", "badge_label": "3:20 pm", "heading": "The candle isn't finished", "body": "It's 3:20 pm and the candle looks perfect. Is it a marubozu yet? Regular trading runs till 3:30, so the close can still move. Try both endings. In one, the price holds. In the other, sellers show up late and leave a long upper wick. Checking just before the close is a guess about how the day will end.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c2s2", "badge_label": "Two ways", "heading": "Same day or next day", "body": "Say Arjun's practice plan hopes for a rise. Some traders act near the close on the same day. They pay about ₹75*. Others wait one more day, and act only if that day is green too. That's rule 1. Here they'd pay about ₹76.4*. Waiting gives one more clue. It also costs more, and the candle's low is further away.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c2s3", "badge_label": "Your guess", "heading": "The next strong candle", "body": "20 March*. Another green marubozu, from ₹80.1* to ₹83.3*. It looks just as strong as the February one.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": {"kind": "tap_guess", "prompt": "What do you think happened over the next few days?", "options": [{"id": "up", "label": "It climbed, as it did in February", "feedback": "The candle looked the same, but this time the price fell to ₹79.5* in two days.", "correct": false}, {"id": "down", "label": "It fell below where the candle started", "feedback": "Right. Two days later it closed at ₹79.5*, below the candle's low.", "correct": true}, {"id": "flat", "label": "Nothing much, it went sideways", "feedback": "It moved a lot, and downwards: ₹79.5* two days later.", "correct": false}]}}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-06-quiz'::text AS slug, 6::int AS order_index, 'quiz'::text AS card_template,
+         'Who would have bought?'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 3 of 8", "title": "Who would have bought?", "question": "After the 20 March* marubozu, the next day closed red. One trader buys on the same day. Another buys only if the next day is green. What happened to each?", "instruction": null, "options": [{"id": "a", "text": "Only the first one bought", "is_correct": true}, {"id": "b", "text": "Both bought, at different prices", "is_correct": false}, {"id": "c", "text": "The second one bought, at a lower price", "is_correct": false}, {"id": "d", "text": "Neither bought, because the candle failed", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "The next day was red, so the second trader's condition never came true. Waiting helped this time. In February it only made the price higher. Neither way is always better. D is tempting, but nobody knew on 20 March* that the candle would fail.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-07-narrative'::text AS slug, 7::int AS order_index, 'narrative'::text AS card_template,
+         'Plan the exit first'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Plan the exit first", "chapter_label": "Chapter 3", "figure": {"kind": "live3_ta1m6", "title": "Before anyone buys"}, "steps": [{"step_id": "c3s1", "badge_label": "The line", "heading": "Where would you be wrong?", "body": "A practice plan needs a line that says \"I was wrong, I'm out\". Traders call it a [[stop-loss]]. For a green marubozu, many put it at the candle's low. Why there? If the price falls below it, everything buyers won that day is gone. Here that's ₹71.9*. Bought at ₹75*, the plan risks ₹3.1* on each share.", "stat": null, "annotation": null, "glossary_terms": [{"term": "stop-loss", "definition": "A price, decided in advance, at which a trader plans to get out so that a loss doesn't keep growing.", "example": null}], "interaction": null}, {"step_id": "c3s2", "badge_label": "The jar", "heading": "How many shares?", "body": "₹3.1* sounds tiny. But how many shares? Slide it. With 20 shares, a hit stop-loss costs ₹62*. With 100, it's ₹310*. Arjun's own limit for one practice plan is ₹200*. So he starts from the loss he can live with, and works back to the number of shares. Most beginners start from the profit they hope for.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c3s3", "badge_label": "Selling first", "heading": "What about the red one?", "body": "Can someone gain when a price falls? That's [[short selling]]: borrow, sell, buy back later. Try it with a book. If the price rises, you lose, and there's no upper limit to how high it can go. In India's share market, short sellers usually have to buy back the same day. SEBI found that 7 in 10 people trading shares within the day lost money in 2022-23.", "stat": null, "annotation": null, "glossary_terms": [{"term": "short selling", "definition": "Selling something you've borrowed, hoping to buy it back cheaper later. If the price rises instead, you lose.", "example": null}], "interaction": null}, {"step_id": "c3s4", "badge_label": "The jump", "heading": "A stop-loss can be skipped", "body": "One more catch. A price can open far from where it closed, because news doesn't wait for the market. That jump is called a [[gap]]. Arjun's line is at ₹71.9*. It closes at ₹73.2*, and opens at ₹69.5* the next morning. The first price he can get is about ₹69.5*. He planned to lose ₹3.1* a share and lost ₹5.5*.", "stat": null, "annotation": null, "glossary_terms": [{"term": "gap", "definition": "When a price opens well above or below where it last closed, with no trading in between.", "example": null}], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-08-quiz'::text AS slug, 8::int AS order_index, 'quiz'::text AS card_template,
+         'Draw the line'::text AS title, $ta_json${"card_type": "quiz", "format": "chart_pick", "card_label": null, "badge_label": "Question 4 of 8", "title": "Draw the line", "question": "The last candle here is a green marubozu. Many traders put the stop-loss at the low of that candle. Tap the chart at that price.", "instruction": "Tap at the height you mean, check your pick, then lock it in.", "options": [], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": {"series": "masala", "type": "candles", "show": {"volume": false}, "from": 18, "until": 34}, "pick": "band", "bands": [{"id": "high", "lo": 83.8, "hi": 85.8, "label": "Above the candle, near ₹84.5*"}, {"id": "close", "lo": 82.4, "hi": 83.8, "label": "Near its close, ₹83.3*"}, {"id": "mid", "lo": 80.8, "hi": 82.4, "label": "The middle, near ₹81.6*"}, {"id": "low", "lo": 79.0, "hi": 80.8, "label": "Near its low, ₹80*"}], "accept": ["low"], "explanation": "The candle's low is ₹80*. Below that, the whole day's rise is undone, so the reason for the plan is gone. The middle looks safer because the loss is smaller, but normal daily wiggles would hit it more often. This is a common habit, and it doesn't stop a gap.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 15, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-09-quiz'::text AS slug, 9::int AS order_index, 'quiz'::text AS card_template,
+         'How many shares?'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 5 of 8", "title": "How many shares?", "question": "Arjun's plan: entry ₹90*, stop-loss ₹86*. He doesn't want to lose more than ₹200* on it. What's the most shares that fit, if the stop-loss works?", "instruction": null, "options": [{"id": "a", "text": "2 shares", "is_correct": false}, {"id": "b", "text": "20 shares", "is_correct": false}, {"id": "c", "text": "100 shares", "is_correct": false}, {"id": "d", "text": "50 shares", "is_correct": true}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "Each share risks ₹90* − ₹86* = ₹4*. ₹200* ÷ ₹4* = 50 shares. 100 shares would risk ₹400*. 2 comes from dividing ₹200* by ₹90*, which uses the price and forgets the stop-loss. A gap could still make the loss bigger than planned.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-10-narrative'::text AS slug, 10::int AS order_index, 'narrative'::text AS card_template,
+         'Too small, too big'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Too small, too big", "chapter_label": "Chapter 4", "figure": {"kind": "live4_ta1m6", "title": "Size matters"}, "steps": [{"step_id": "c4s1", "badge_label": "The gauge", "heading": "A strong shape on a sleepy day", "body": "Can a marubozu be too small? Slide the height. Under about 1% of the price, the day barely moved, so \"buyers won\" doesn't say much. Above about 10%, the day moved so much that the candle's low is very far away. Many traders skip both ends. These limits are rules of thumb, and Arjun notes them as his own.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c4s2", "badge_label": "On the chart", "heading": "Two he'd leave alone", "body": "Masala Mills* has one of each. On 16 April* the candle has no wicks at all, but it's only ₹0.5* tall. On 23 April* it's a giant, from ₹69.9* to ₹78.1*. Switch between them. A stop-loss at the giant's low means risking ₹8.1* a share. In February it was ₹3.1*. A bigger candle makes a bigger loss possible too.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-11-quiz'::text AS slug, 11::int AS order_index, 'quiz'::text AS card_template,
+         'Sort the candles'::text AS title, $ta_json${"card_type": "quiz", "format": "sort", "card_label": null, "badge_label": "Question 6 of 8", "title": "Sort the candles", "question": "Arjun's own limits: wicks up to 10% of the candle's height, and a height between 1% and 10% of the price. Where does each candle go?", "instruction": null, "options": [], "items": [{"id": "a", "label": "₹80* share, ₹3.2* tall, no wicks", "zone": "study"}, {"id": "b", "label": "₹200* share, ₹1* tall, no wicks", "zone": "small"}, {"id": "c", "label": "₹50* share, ₹6* tall, no wicks", "zone": "big"}, {"id": "d", "label": "₹80* share, ₹4* tall, ₹2* of it wicks", "zone": "wick"}, {"id": "e", "label": "₹50* share, ₹2* tall, wicks ₹0.1*", "zone": "study"}], "zones": [{"id": "study", "label": "Fits his rules"}, {"id": "small", "label": "Too small"}, {"id": "big", "label": "Too big"}, {"id": "wick", "label": "Too much wick"}], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "₹3.2* on ₹80* is 4%, and ₹2* on ₹50* is 4%, so both fit. ₹1* on ₹200* is only 0.5%. ₹6* on ₹50* is 12%. In the fourth candle, half the height is wick. Rupees alone can fool you: ₹1* is a lot for a ₹10* share and nothing for a ₹200* one.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-12-narrative'::text AS slug, 12::int AS order_index, 'narrative'::text AS card_template,
+         'Where it lets people down'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Where it lets people down", "chapter_label": "Chapter 5", "figure": {"kind": "live5_ta1m6", "title": "When the plan fails"}, "steps": [{"step_id": "c5s1", "badge_label": "The fog", "heading": "Out, and then it rises", "body": "30 April*. A green marubozu, entry at ₹77*, stop-loss at ₹73.9*. Three days later the price dips to ₹73.6* and the plan is over, with a ₹3.1* loss a share. Now lift the fog. It climbed to ₹84* without him. Annoying? Very. But he couldn't see that on the day, and moving the line down \"just this once\" is how small losses grow.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c5s2", "badge_label": "The signpost", "heading": "It never says how far", "body": "A marubozu hints at who was stronger that day. It says nothing about how far the price may go next, or for how long. Look at three endings: up ₹1*, up ₹9*, down ₹4*. All three started with the same candle. If someone gives you an exact target from one candle, ask where the number came from.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c5s3", "badge_label": "The notebook", "heading": "Twelve in a row", "body": "Arjun notes every green marubozu he finds on practice charts, even the ones that failed. After 12, he checks where each price was a week later.", "stat": null, "annotation": {"accent_type": "warning", "text": "Practice on made-up data only. Nothing here is a tip to buy or sell."}, "glossary_terms": [], "interaction": {"kind": "tap_guess", "prompt": "How many do you think were higher?", "options": [{"id": "all", "label": "All 12, since buyers were so strong", "feedback": "Strong for one day. A week later 5 of the 12* were lower.", "correct": false}, {"id": "seven", "label": "Around 7 of the 12", "feedback": "Yes, 7 of 12*. That's close to a coin toss, and 12 is too few to be sure of anything.", "correct": true}, {"id": "none", "label": "None, patterns never work", "feedback": "7 of the 12* were higher. That doesn't prove it works either: 12 is a small number.", "correct": false}]}}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-13-quiz'::text AS slug, 13::int AS order_index, 'quiz'::text AS card_template,
+         'Move the line?'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 7 of 8", "title": "Move the line?", "question": "Arjun's stop-loss is ₹73.9*. The price is ₹74.2* and falling. A friend says, \"Lower it to ₹70*, it'll bounce.\" What's the problem with that?", "instruction": null, "options": [{"id": "a", "text": "The friend can't know where today will close", "is_correct": false}, {"id": "b", "text": "It can turn a small loss into a big one", "is_correct": true}, {"id": "c", "text": "A stop-loss can never be changed once set", "is_correct": false}, {"id": "d", "text": "₹70* is too round a number to use", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "The line was set when he was calm. Lowering it adds ₹3.9* of loss a share for a hope. It might bounce, which is why this is tempting. Traders can change a stop-loss, so C is false. The trouble is doing it to avoid being wrong.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-14-quiz'::text AS slug, 14::int AS order_index, 'quiz'::text AS card_template,
+         'Seven of twelve'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 8 of 8", "title": "Seven of twelve", "question": "7 of Arjun's 12 practice marubozus* were higher a week later. What can he fairly write in his notebook?", "instruction": null, "options": [{"id": "a", "text": "The pattern works 7 times out of 12 on any share", "is_correct": false}, {"id": "b", "text": "The pattern is useless and he should stop looking", "is_correct": false}, {"id": "c", "text": "The next marubozu is more likely to fail", "is_correct": false}, {"id": "d", "text": "It's too few to say, so he should keep counting", "is_correct": true}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "Twelve coin tosses can easily give 7 heads. A takes a tiny count and treats it like a rule. C is the mistake of thinking results must even out. More examples, including the failures, would tell him more.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 6 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m6-15-completion'::text AS slug, 15::int AS order_index, 'completion'::text AS card_template,
+         'Module 6 done'::text AS title, $ta_json${"card_type": "completion", "card_label": null, "title": "Module 6 done", "subtitle": "You planned the exit before the entry.", "badge_icon": "🪢", "learnings": ["A marubozu is nearly all body: one side led from the open to the close.", "Traders often put a stop-loss at the candle's low. It limits a loss, but a gap can jump past it.", "Risk per share times the number of shares is what a wrong plan could cost. Start there.", "One candle doesn't say how far the price will go, and it fails often."], "learnings_title": null, "pass_mark": null, "total_fincoins": null, "next_module_teaser": null, "poll_replay": null, "poll_replay_by_choice": {"profit": "At the start you'd have decided how much you could make. A candle can't tell you that. It can show where the plan is wrong.", "exit": "At the start you'd have decided where to get out. That's the stop-loss, and it's where Arjun's plan starts too.", "amount": "At the start you'd have decided how many shares. You can now work it out from the loss you could live with.", "dont_know": "At the start you weren't sure. Now you have an order: the exit first, then the number of shares."}, "winterarc_action": null, "chip_replay": null, "arc": null, "cta_text": "Continue"}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+-- ---------------- Module 7: 15 cards ----------------
+INSERT INTO public.modules (course_id, title, description, order_index, slug, status)
+SELECT c.id, 'Spinning tops and doji', 'Candles with hardly any body: what a day nobody won can tell you, and what it can''t.', 7, 'ta-c1-m7', 'draft'
+FROM public.courses c WHERE c.slug = 'technical-analysis-1'
+  AND NOT EXISTS (SELECT 1 FROM public.modules m WHERE m.course_id = c.id AND m.order_index = 7);
+UPDATE public.modules m SET title = 'Spinning tops and doji', description = 'Candles with hardly any body: what a day nobody won can tell you, and what it can''t.' FROM public.courses c
+WHERE c.id = m.course_id AND c.slug = 'technical-analysis-1' AND m.order_index = 7;
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-01-hero'::text AS slug, 1::int AS order_index, 'hero'::text AS card_template,
+         'Spinning tops and doji'::text AS title, $ta_json${"card_type": "hero", "badge": "Course 1 · Module 7", "short_title": "Spinning tops and doji", "headline": "The days nobody won", "subhead": "Some candles have hardly any body at all. Arjun wants to know if they're trying to tell him something.", "read_time": "18 min", "meta_chips": ["5 chapters", "8 questions", "Live chart"], "warmup_label": "Before you start", "poll": {"id": "m7_poll", "prompt": "A price rises and falls all day, then closes almost where it opened. What does that tell you?", "options": [{"id": "nothing", "label": "Nothing, the day didn't matter"}, {"id": "stuck", "label": "Buyers and sellers were evenly matched"}, {"id": "turn", "label": "The price is about to turn"}, {"id": "dont_know", "label": "Not sure"}], "ack": "Noted. We'll come back to this at the end."}, "chip": null, "month": null, "note": "No right answers here. Tap whatever feels true.", "scroll_cta": "Scroll to begin", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-02-narrative'::text AS slug, 2::int AS order_index, 'narrative'::text AS card_template,
+         'A fight with no winner'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "A fight with no winner", "chapter_label": "Chapter 1", "figure": {"kind": "live1_ta1m7", "title": "Who won the day?"}, "steps": [{"step_id": "c1s1", "badge_label": "The kites", "heading": "Up, down, and back again", "body": "Two kites, one sky. Buyers pull the price up to ₹66.1*. Sellers drag it down to ₹61.9*. Back and forth, all day. It opened at ₹64* and closed at ₹64.3*. Play it and watch the candle beside the kites. After all that pulling, the body is tiny. A long body tells you who won. This one tells you nobody did.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c1s2", "badge_label": "The parts", "heading": "Small body, wicks both ways", "body": "This shape is called a [[spinning top]], after the toy. Tap each part. The upper wick is where buyers got to and couldn't stay. The lower wick is where sellers got to and couldn't stay. The small body is the progress that was left at the end. Traders read it as [[indecision]].", "stat": null, "annotation": null, "glossary_terms": [{"term": "spinning top", "definition": "A candle with a small body in the middle and wicks of similar length above and below.", "example": null}, {"term": "indecision", "definition": "When neither buyers nor sellers clearly win, so the price ends near where it started.", "example": null}], "interaction": null}, {"step_id": "c1s3", "badge_label": "Your guess", "heading": "Green top, red top", "body": "Here are two spinning tops. Both opened at ₹64*, with the same high and low. One closed at ₹64.3*, so it's green. The other closed at ₹63.7*, so it's red.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": {"kind": "tap_guess", "prompt": "How much should the colour matter here?", "options": [{"id": "lot", "label": "A lot, green means buyers won", "feedback": "Buyers \"won\" by ₹0.3*, on a day when the price moved ₹4.2*. That's hardly a win.", "correct": false}, {"id": "little", "label": "Very little, both days ended near the start", "feedback": "Right. The closes are ₹0.6* apart. Both days say the same thing: nobody won.", "correct": true}, {"id": "red", "label": "Only the red one matters", "feedback": "The red one fell by just ₹0.3*. It's as undecided as the green one.", "correct": false}]}}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-03-quiz'::text AS slug, 3::int AS order_index, 'quiz'::text AS card_template,
+         'Read the day'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 1 of 8", "title": "Read the day", "question": "A candle opened at ₹50*, touched ₹53* and ₹47*, and closed at ₹50.4*. What's the fairest note Arjun can write?", "instruction": null, "options": [{"id": "a", "text": "Buyers won clearly, since it closed higher", "is_correct": false}, {"id": "b", "text": "Both sides pushed hard and neither won", "is_correct": true}, {"id": "c", "text": "Nothing happened, the price stayed at ₹50*", "is_correct": false}, {"id": "d", "text": "Sellers won, since it touched ₹47*", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "The price moved ₹6* from low to high but ended only ₹0.4* from its open. A is tempting because the candle is green, but ₹0.4* is tiny next to ₹6*. C misses the point: a lot happened, and it cancelled out.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-04-narrative'::text AS slug, 4::int AS order_index, 'narrative'::text AS card_template,
+         'After a fall'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "After a fall", "chapter_label": "Chapter 2", "figure": {"kind": "live2_ta1m7", "title": "A pause on the way down"}, "steps": [{"step_id": "c2s1", "badge_label": "The bench", "heading": "A runner stops", "body": "Someone runs downhill for a long time, then stops at a bench. Why? Maybe they're catching their breath and will run on. Maybe they've had enough and will turn back. From the bench alone, you can't tell. A spinning top after a long fall is like that stop. Sellers were in charge for weeks, and today they couldn't push further.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c2s2", "badge_label": "The chart", "heading": "Three in a row", "body": "Patang Kites* fell from ₹74* to about ₹60* in 17 days. Then came three spinning tops in a row. Three days of nobody winning. Something may be changing, because sellers aren't pushing the price down as easily. But buyers haven't taken over either. That's all these candles say.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c2s3", "badge_label": "Your guess", "heading": "What came next?", "body": "Same chart, same three candles. After you guess, you'll be able to switch between two endings.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": {"kind": "tap_guess", "prompt": "What do three spinning tops after a fall tell you about the next move?", "options": [{"id": "up", "label": "It'll rise, the fall is over", "feedback": "In one ending it did. In the other, the same candles came before another ₹9* fall.", "correct": false}, {"id": "down", "label": "It'll keep falling, that's the trend", "feedback": "In one ending it did. In the other, the price climbed to ₹70.2*.", "correct": false}, {"id": "either", "label": "It could go either way", "feedback": "Yes. Both endings start with exactly the same 20 days. Only later days differ.", "correct": true}]}}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-05-quiz'::text AS slug, 5::int AS order_index, 'quiz'::text AS card_template,
+         'A friend''s message'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 2 of 8", "title": "A friend's message", "question": "A share has fallen for weeks and today made a spinning top. Arjun's friend says, \"That's the bottom!\" What's the best reply?", "instruction": null, "options": [{"id": "a", "text": "\"Yes, sellers are finished now.\"", "is_correct": false}, {"id": "b", "text": "\"No, it always falls again after this.\"", "is_correct": false}, {"id": "c", "text": "\"No, a spinning top only works on green days.\"", "is_correct": false}, {"id": "d", "text": "\"It might be, or it could just be a pause.\"", "is_correct": true}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "One undecided day after a fall shows sellers didn't make progress that day. It doesn't show buyers have taken over. A and B both claim to know the next move. C is a mix-up: colour hardly matters when the body is this small.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-06-quiz'::text AS slug, 6::int AS order_index, 'quiz'::text AS card_template,
+         'Fair or not?'::text AS title, $ta_json${"card_type": "quiz", "format": "multi", "card_label": null, "badge_label": "Question 3 of 8", "title": "Fair or not?", "question": "Arjun sees three spinning tops after a long fall. Which notes are fair?", "instruction": "Select all that apply", "options": [{"id": "a", "text": "Sellers didn't get far on these days", "is_correct": true}, {"id": "b", "text": "The price will rise this week", "is_correct": false}, {"id": "c", "text": "I'll wait to see which side takes over", "is_correct": true}, {"id": "d", "text": "What came before these candles was a fall", "is_correct": true}, {"id": "e", "text": "Three in a row makes a rise certain", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "The fair notes describe what happened, or say what he'll wait for. The other two promise a rise. Three candles are a stronger pause than one, but the same three came before a climb in one ending and a fall in the other.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-07-narrative'::text AS slug, 7::int AS order_index, 'narrative'::text AS card_template,
+         'After a climb'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "After a climb", "chapter_label": "Chapter 3", "figure": {"kind": "live3_ta1m7", "title": "A pause on the way up"}, "steps": [{"step_id": "c3s1", "badge_label": "Your guess", "heading": "Now flip it", "body": "This time Patang Kites* has climbed from ₹58* to ₹73* in 17 days. Then the same three spinning tops. Say someone already owns the share and is sitting on a gain.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": {"kind": "tap_guess", "prompt": "What do these candles tell that person?", "options": [{"id": "sell", "label": "The climb is over, everyone will sell", "feedback": "It fell in one ending. In the other it climbed to ₹83*.", "correct": false}, {"id": "pause", "label": "Buyers have slowed down, for now", "feedback": "Right. That's a reason to pay attention. It isn't a reason to be sure.", "correct": true}, {"id": "more", "label": "The climb is safe, it's just resting", "feedback": "In one ending it did carry on. In the other it fell to ₹63*.", "correct": false}]}}, {"step_id": "c3s2", "badge_label": "Unsure", "heading": "Smaller, when unsure", "body": "What do traders do when a chart won't decide? Some wait. Some act with fewer shares than usual. Slide it. With 100 shares, a ₹3* fall costs ₹300*. With 50, it costs ₹150*. But look at the green bar too: the possible gain halves as well. Going smaller doesn't improve the guess. It makes a wrong guess cheaper.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-08-quiz'::text AS slug, 8::int AS order_index, 'quiz'::text AS card_template,
+         'Half the shares'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 4 of 8", "title": "Half the shares", "question": "Arjun's practice plan was 80 shares. He sees spinning tops, feels unsure and cuts it to 40. What has changed?", "instruction": null, "options": [{"id": "a", "text": "Both the possible loss and gain are halved", "is_correct": true}, {"id": "b", "text": "His chance of being right has doubled", "is_correct": false}, {"id": "c", "text": "The loss is halved, the gain stays the same", "is_correct": false}, {"id": "d", "text": "The price is now less likely to fall", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "Half the shares means half of whatever happens, good or bad. C is what people hope for, and it's the most common mix-up. The number of shares he holds in a practice plan has no effect on where the price goes.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-09-narrative'::text AS slug, 9::int AS order_index, 'narrative'::text AS card_template,
+         'The thinnest body'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "The thinnest body", "chapter_label": "Chapter 4", "figure": {"kind": "live4_ta1m7", "title": "Open equals close"}, "steps": [{"step_id": "c4s1", "badge_label": "The door", "heading": "Back where you started", "body": "Arjun leaves home, walks to the market and the park, and comes back to the same door. A full day, and he ends exactly where he began. A price can do that too. It opens at ₹64*, wanders, and closes at ₹64*. The body becomes a thin line. That candle is called a [[doji]].", "stat": null, "annotation": null, "glossary_terms": [{"term": "doji", "definition": "A candle whose open and close are the same or almost the same, so its body is just a thin line.", "example": null}], "interaction": null}, {"step_id": "c4s2", "badge_label": "Measure", "heading": "How thin is thin?", "body": "A perfect doji, with open and close exactly equal, is rare. So traders allow a little body. How much? There's no official number. Arjun sets his own: up to a quarter of the candle's height is a spinning top, and up to a tenth is a doji. Slide the body thinner and watch the name change.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c4s3", "badge_label": "The chart", "heading": "One on the chart", "body": "On 6 April* Patang Kites* opened at ₹64.2*, went up to ₹66.1*, down to ₹62.3*, and closed at ₹64.2*. A doji, after a two-week fall. This time the price climbed afterwards. Traders read a doji much like a spinning top: nobody won. Many treat it as a slightly stronger sign of the same thing.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-10-quiz'::text AS slug, 10::int AS order_index, 'quiz'::text AS card_template,
+         'Name that candle'::text AS title, $ta_json${"card_type": "quiz", "format": "sort", "card_label": null, "badge_label": "Question 5 of 8", "title": "Name that candle", "question": "Use Arjun's limits. Body up to a tenth of the height: doji. Up to a quarter: spinning top. Wicks up to a tenth in all: marubozu. Where does each candle go?", "instruction": null, "options": [], "items": [{"id": "a", "label": "₹5* tall, body ₹0.2* in the middle", "zone": "doji"}, {"id": "b", "label": "₹5* tall, body ₹1* in the middle", "zone": "top"}, {"id": "c", "label": "₹5* tall, body ₹4.8*", "zone": "maru"}, {"id": "d", "label": "₹5* tall, body ₹2.5* in the middle", "zone": "none"}, {"id": "e", "label": "₹10* tall, body ₹2* in the middle", "zone": "top"}], "zones": [{"id": "doji", "label": "Doji"}, {"id": "top", "label": "Spinning top"}, {"id": "maru", "label": "Marubozu"}, {"id": "none", "label": "None of these"}], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "₹0.2* of ₹5* is 4%. ₹1* of ₹5* and ₹2* of ₹10* are both 20%, so size in rupees doesn't decide it. ₹4.8* leaves just 4% for wicks. ₹2.5* is half the height, an ordinary candle, and most candles are ordinary.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-11-quiz'::text AS slug, 11::int AS order_index, 'quiz'::text AS card_template,
+         'Find the doji'::text AS title, $ta_json${"card_type": "quiz", "format": "chart_pick", "card_label": null, "badge_label": "Question 6 of 8", "title": "Find the doji", "question": "One day here is a clear doji. It opened and closed at almost the same price, with long wicks both ways. Tap it.", "instruction": "Tap a day, check your pick, then lock it in.", "options": [], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": {"series": "patang", "type": "candles", "show": {"volume": false}, "from": 33, "until": 48}, "pick": "bar", "bands": [], "accept": ["2026-04-28"], "explanation": "On 28 April* it opened at ₹75.8* and closed at ₹75.9*, after touching ₹77.9* and ₹73.9*. The body is about 3% of the height. 6 May* also has a small body, but it's about 16% of the height, so by Arjun's limits it's a spinning top.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 15, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-12-narrative'::text AS slug, 12::int AS order_index, 'narrative'::text AS card_template,
+         'Where they mislead'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Where they mislead", "chapter_label": "Chapter 5", "figure": {"kind": "live5_ta1m7", "title": "Not every pause means something"}, "steps": [{"step_id": "c5s1", "badge_label": "Two days", "heading": "A crowd, or an empty street", "body": "Switch between these two days. The candles are the same. On the busy day, 90,000* shares changed hands, so lots of people argued and nobody won. On the sleepy day only 6,000* did. The body is small there because hardly anyone turned up. That's why traders check the volume before reading much into a small body.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c5s2", "badge_label": "The count", "heading": "Count all of them", "body": "Here are 64 days of Patang Kites*. By Arjun's limits, 13 of them have a small body with wicks on both sides. How many were right next to a big turn? Switch and see: 4. The other 9 came and went, and the price carried on. Small bodies are common. If each one meant a turn, prices would never go anywhere.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c5s3", "badge_label": "The card", "heading": "What he writes down", "body": "So are these candles useless? Arjun doesn't think so. They're a nudge to look closer. He fills in a card for the three spinning tops after the fall: what came before, the body, the volume, what he knows. Then the last line, the one most people leave out: what he doesn't know.", "stat": null, "annotation": {"accent_type": "warning", "text": "Practice on made-up data only. Nothing here is a tip to buy or sell."}, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-13-quiz'::text AS slug, 13::int AS order_index, 'quiz'::text AS card_template,
+         'The quiet day'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 7 of 8", "title": "The quiet day", "question": "A share usually sees 80,000* shares traded a day. Today only 5,000* were, and the candle is a doji. How should Arjun read it?", "instruction": null, "options": [{"id": "a", "text": "As a strong sign that the trend will turn", "is_correct": false}, {"id": "b", "text": "As proof that buyers and sellers fought hard", "is_correct": false}, {"id": "c", "text": "With care, since few people traded", "is_correct": true}, {"id": "d", "text": "As a marubozu, because the day was quiet", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "With so few shares traded, a thin body may only mean nobody was around. B is the usual reading of a doji, and it's tempting, but it needs a crowd to be true. A small body on a quiet day is weak evidence of anything.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-14-quiz'::text AS slug, 14::int AS order_index, 'quiz'::text AS card_template,
+         '13 and 4'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 8 of 8", "title": "13 and 4", "question": "On one chart, 13 candles had small bodies and 4 of them were next to a big turn. What should Arjun take from this?", "instruction": null, "options": [{"id": "a", "text": "A small body means a turn is coming", "is_correct": false}, {"id": "b", "text": "Most small bodies weren't near a turn", "is_correct": true}, {"id": "c", "text": "Small bodies stop a price from turning", "is_correct": false}, {"id": "d", "text": "The other 9 candles were read wrongly", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "4 of 13 were near a turn, so 9 weren't. People remember the 4 because the turn makes them stand out later. D is tempting if you believe the pattern must work. Those 9 were real small bodies. They just didn't lead to a turn.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 7 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m7-15-completion'::text AS slug, 15::int AS order_index, 'completion'::text AS card_template,
+         'Module 7 done'::text AS title, $ta_json${"card_type": "completion", "card_label": null, "title": "Module 7 done", "subtitle": "You can read a day nobody won.", "badge_icon": "🪁", "learnings": ["A spinning top has a small body and wicks both ways: both sides pushed, neither won.", "A doji is thinner still. The open and close are almost the same.", "After a fall or a climb, these candles show a pause. The price can go either way from there.", "Small bodies are common, and quiet days make them too. Check the volume and wait."], "learnings_title": null, "pass_mark": null, "total_fincoins": null, "next_module_teaser": null, "poll_replay": null, "poll_replay_by_choice": {"nothing": "At the start you said the day didn't matter. It's a small clue: both sides pushed and neither won.", "stuck": "At the start you said buyers and sellers were evenly matched. That's how traders read it, as long as enough people were trading.", "turn": "At the start you said the price is about to turn. Sometimes it does. On this chart it was 4 times out of 13*.", "dont_know": "At the start you weren't sure. A small body means nobody won that day, and it leaves the next move open."}, "winterarc_action": null, "chip_replay": null, "arc": null, "cta_text": "Continue"}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+-- ---------------- Module 8: 15 cards ----------------
+INSERT INTO public.modules (course_id, title, description, order_index, slug, status)
+SELECT c.id, 'Hammer, hanging man, shooting star', 'One candle shape with a long wick that gets a different name depending on where it shows up, and a checklist for all of them.', 8, 'ta-c1-m8', 'draft'
+FROM public.courses c WHERE c.slug = 'technical-analysis-1'
+  AND NOT EXISTS (SELECT 1 FROM public.modules m WHERE m.course_id = c.id AND m.order_index = 8);
+UPDATE public.modules m SET title = 'Hammer, hanging man, shooting star', description = 'One candle shape with a long wick that gets a different name depending on where it shows up, and a checklist for all of them.' FROM public.courses c
+WHERE c.id = m.course_id AND c.slug = 'technical-analysis-1' AND m.order_index = 8;
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-01-hero'::text AS slug, 1::int AS order_index, 'hero'::text AS card_template,
+         'Hammer, hanging man, shooting star'::text AS title, $ta_json${"card_type": "hero", "badge": "Course 1 · Module 8", "short_title": "Hammer, hanging man, shooting star", "headline": "One long wick, three names", "subhead": "The last module of this course. Arjun meets a candle that changes its name depending on where it shows up.", "read_time": "18 min", "meta_chips": ["5 chapters", "8 questions", "Live chart"], "warmup_label": "Before you start", "poll": {"id": "m8_poll", "prompt": "A price crashes in the morning and recovers fully by the close. What would you think?", "options": [{"id": "buyers", "label": "Buyers came back strongly"}, {"id": "nothing", "label": "Nothing changed, it ended where it began"}, {"id": "trouble", "label": "The crash is a warning"}, {"id": "dont_know", "label": "Not sure"}], "ack": "Noted. We'll come back to this at the end."}, "chip": null, "month": null, "note": "No right answers here. Tap whatever feels true.", "scroll_cta": "Scroll to begin", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-02-narrative'::text AS slug, 2::int AS order_index, 'narrative'::text AS card_template,
+         'The umbrella day'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "The umbrella day", "chapter_label": "Chapter 1", "figure": {"kind": "live1_ta1m8", "title": "Down and back"}, "steps": [{"step_id": "c1s1", "badge_label": "The day", "heading": "A crash that got undone", "body": "The price opens at ₹60*. Sellers push it all the way down to ₹56.4*. Then buyers step in, and by the close it's at ₹60.9*. What does the candle look like? A small body on top with a long wick below. Turn it into a drawing and you get an open umbrella. So traders call it a [[paper umbrella]].", "stat": null, "annotation": null, "glossary_terms": [{"term": "paper umbrella", "definition": "A candle with a small body at the top, a long lower wick, and almost no upper wick.", "example": null}], "interaction": null}, {"step_id": "c1s2", "badge_label": "Measure", "heading": "How long is a long wick?", "body": "Rule 2 again: measure it. A common rule of thumb is that the lower wick should be at least twice as long as the body. Here the wick is ₹3.6*. Make the body bigger and see how many bodies fit into the wick. Once fewer than two fit, it stops counting. Arjun also wants almost no wick on top: at most a tenth of the height.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-03-quiz'::text AS slug, 3::int AS order_index, 'quiz'::text AS card_template,
+         'Do the sum'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 1 of 8", "title": "Do the sum", "question": "A candle opened at ₹80*, closed at ₹81*, touched a low of ₹77.5* and a high of ₹81.1*. Is the lower wick at least twice the body?", "instruction": null, "options": [{"id": "a", "text": "No, the wick is ₹1* and the body is ₹2.5*", "is_correct": false}, {"id": "b", "text": "No, both of them are the same length", "is_correct": false}, {"id": "c", "text": "Yes, it's two and a half times as long", "is_correct": true}, {"id": "d", "text": "You can't tell without the volume figure", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "The body is ₹81* − ₹80* = ₹1*. The lower wick runs from the bottom of the body, ₹80*, down to ₹77.5*, so it's ₹2.5*. That's 2.5 times the body. A swaps the two. The volume matters too, but it can't change the lengths.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-04-quiz'::text AS slug, 4::int AS order_index, 'quiz'::text AS card_template,
+         'Umbrella or not?'::text AS title, $ta_json${"card_type": "quiz", "format": "sort", "card_label": null, "badge_label": "Question 2 of 8", "title": "Umbrella or not?", "question": "Arjun's limits for a paper umbrella: lower wick at least twice the body, and upper wick at most a tenth of the height. Sort these candles.", "instruction": null, "options": [], "items": [{"id": "a", "label": "Body ₹1*, lower wick ₹3*, upper ₹0.1*", "zone": "yes"}, {"id": "b", "label": "Body ₹2*, lower wick ₹3*, upper ₹0.2*", "zone": "short"}, {"id": "c", "label": "Body ₹1*, lower wick ₹3*, upper ₹2*", "zone": "top"}, {"id": "d", "label": "Body ₹2*, lower wick ₹1*, upper ₹2*", "zone": "both"}, {"id": "e", "label": "Body ₹0.5*, lower wick ₹2*, upper ₹0*", "zone": "yes"}], "zones": [{"id": "yes", "label": "Paper umbrella"}, {"id": "short", "label": "Lower wick too short"}, {"id": "top", "label": "Upper wick too long"}, {"id": "both", "label": "Fails both limits"}], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "₹3* is three times ₹1*, and ₹2* is four times ₹0.5*, so both pass. ₹3* is only one and a half times ₹2*. In the third candle the lower wick is fine, but ₹2* of a ₹6* candle sits on top. That's closer to a spinning top.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-05-narrative'::text AS slug, 5::int AS order_index, 'narrative'::text AS card_template,
+         'After a fall: the hammer'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "After a fall: the hammer", "chapter_label": "Chapter 2", "figure": {"kind": "live2_ta1m8", "title": "The hammer"}, "steps": [{"step_id": "c2s1", "badge_label": "The name", "heading": "When it follows a fall", "body": "Tiffin House* slid from ₹90* to about ₹78* in 16 days. Then, on 28 April*, came an umbrella. After a fall, traders call it a [[hammer]]. The story they read: sellers pushed hard, as they had for weeks, but this time buyers took it all back in a day. Is the fall ending? Maybe. The colour matters less here than the long wick.", "stat": null, "annotation": null, "glossary_terms": [{"term": "hammer", "definition": "A paper umbrella that appears after a fall. Traders watch it as a hint that buyers may be coming back.", "example": null}], "interaction": null}, {"step_id": "c2s2", "badge_label": "The plan", "heading": "Where would he be wrong?", "body": "Arjun writes a practice plan the way he learned in Module 6. Entry near the close, ₹78.2*. Stop-loss at the hammer's low, ₹74.2*. Why the low? The whole story is \"buyers defended this level\". If the price goes below it, the story is over. That's ₹4* at risk on each share, and the long wick is why it's so much.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c2s3", "badge_label": "Your guess", "heading": "Did it work?", "body": "The fall was there. The shape passed his limits. The next day's candle is about to open. After your guess, you can compare this hammer with a second one.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": {"kind": "tap_guess", "prompt": "What do you think happened after 28 April?", "options": [{"id": "rise", "label": "It climbed, the hammer was clear", "feedback": "It fell to ₹73.7* in two days and hit the stop-loss. A clear shape can still fail.", "correct": false}, {"id": "fall", "label": "It kept falling", "feedback": "Right. The stop-loss was hit within two days. Now look at 12 May*: same shape, and that one climbed.", "correct": true}, {"id": "flat", "label": "It went sideways", "feedback": "It kept moving: down to ₹73.7* in two days.", "correct": false}]}}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-06-quiz'::text AS slug, 6::int AS order_index, 'quiz'::text AS card_template,
+         'Find the hammer'::text AS title, $ta_json${"card_type": "quiz", "format": "chart_pick", "card_label": null, "badge_label": "Question 3 of 8", "title": "Find the hammer", "question": "Two candles here have the umbrella shape. Only one of them is a hammer. Tap it.", "instruction": "Look at what came before each one. Tap a day, then lock it in.", "options": [], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": {"series": "tiffin_q", "type": "candles", "show": {"volume": false}}, "pick": "bar", "bands": [], "accept": ["2026-05-06"], "explanation": "6 May* came after a fall from about ₹67* to ₹57*, so it's a hammer. 17 April* has the same shape, but it came after a climb. Same candle, different place, and as you're about to see, a different name.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 15, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-07-narrative'::text AS slug, 7::int AS order_index, 'narrative'::text AS card_template,
+         'After a climb: the hanging man'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "After a climb: the hanging man", "chapter_label": "Chapter 3", "figure": {"kind": "live3_ta1m8", "title": "Same shape, new name"}, "steps": [{"step_id": "c3s1", "badge_label": "Two places", "heading": "It moved, so it's renamed", "body": "Slide the umbrella from the valley to the hilltop. Nothing about the candle changed. But after a climb, traders give it a grimmer name: the [[hanging man]]. Up here, the question is about sellers. Buyers have been in charge for weeks, and suddenly there was a deep fall during the day. It recovered, but someone was selling hard.", "stat": null, "annotation": null, "glossary_terms": [{"term": "hanging man", "definition": "A paper umbrella that appears after a climb. Traders watch it as a hint that sellers may be getting stronger.", "example": null}], "interaction": null}, {"step_id": "c3s2", "badge_label": "Your guess", "heading": "On the chart", "body": "Tiffin House* climbed from ₹68* to about ₹80* in three weeks. On 2 June* a hanging man appeared.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": {"kind": "tap_guess", "prompt": "What do you think came next?", "options": [{"id": "fall", "label": "A fall, because it's a warning sign", "feedback": "The price climbed to ₹83.8* over the next six days. The warning came to nothing this time.", "correct": false}, {"id": "climb", "label": "The climb carried on", "feedback": "Yes, up to ₹83.8* in six days. Buyers had pulled the price back up that day, and they kept going.", "correct": true}, {"id": "same", "label": "It stayed at ₹80*", "feedback": "It kept climbing, to ₹83.8* in six days.", "correct": false}]}}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-08-quiz'::text AS slug, 8::int AS order_index, 'quiz'::text AS card_template,
+         'Two umbrellas'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 4 of 8", "title": "Two umbrellas", "question": "Arjun spots the same umbrella candle on two charts. One came after a month of falling, the other after a month of climbing. What should he do?", "instruction": null, "options": [{"id": "a", "text": "Treat both as a sign of a coming rise", "is_correct": false}, {"id": "b", "text": "Ignore both, since the shapes are the same", "is_correct": false}, {"id": "c", "text": "Trust only the one that closed green", "is_correct": false}, {"id": "d", "text": "Ask a different question about each one", "is_correct": true}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "After the fall he'd ask whether buyers are back. After the climb he'd ask whether sellers are getting stronger. A is tempting because buyers did pull the price back up on both days. But what that means depends on who was in charge before.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-09-narrative'::text AS slug, 9::int AS order_index, 'narrative'::text AS card_template,
+         'Upside down: the shooting star'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Upside down: the shooting star", "chapter_label": "Chapter 4", "figure": {"kind": "live4_ta1m8", "title": "The shooting star"}, "steps": [{"step_id": "c4s1", "badge_label": "The flip", "heading": "Turn the umbrella over", "body": "Now flip the day. The price climbs hard, then sellers push it back to where it began. The body is small and at the bottom, and the long wick points up. After a climb, traders call this a [[shooting star]]. Buyers reached for something higher and couldn't hold it. The same limit applies: the long wick is at least twice the body.", "stat": null, "annotation": null, "glossary_terms": [{"term": "shooting star", "definition": "A candle with a small body at the bottom and a long upper wick, seen after a climb. Traders watch it as a hint that buyers are running out of push.", "example": null}], "interaction": null}, {"step_id": "c4s2", "badge_label": "The chart", "heading": "One that did come before a fall", "body": "On 11 June* Tiffin House* shot up to ₹88.6* and closed back at ₹84*. Over the next nine days it slid to ₹74.9*. It looks so obvious now. But remember the hanging man on 2 June*: that warning failed. On the day, nobody could tell which of the two would matter.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c4s3", "badge_label": "Two people", "heading": "Who cares about a star?", "body": "It depends on who's looking. Someone who already owns the share may check their stop-loss. Someone who wants to sell first and buy back later would put a stop-loss above the high, ₹88.6*. And in India's share market, that trade usually has to be closed the same day. So a plan that needs many days of falling doesn't fit it.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-10-quiz'::text AS slug, 10::int AS order_index, 'quiz'::text AS card_template,
+         'Replay the day'::text AS title, $ta_json${"card_type": "quiz", "format": "order", "card_label": null, "badge_label": "Question 5 of 8", "title": "Replay the day", "question": "A shooting star formed today. Put the day's story in order, from the morning to the close.", "instruction": null, "options": [], "items": [{"id": "sell", "label": "Sellers push it back down", "zone": null}, {"id": "open", "label": "It opens near yesterday's close", "zone": null}, {"id": "close", "label": "It closes near the day's low", "zone": null}, {"id": "push", "label": "Buyers push it to the day's high", "zone": null}], "zones": [], "correct_order": ["open", "push", "sell", "close"], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "The long upper wick is the trip up and back. It opened low, buyers took it to the high, sellers brought it back, and it closed near the low. If sellers had gone first and buyers later, the long wick would be at the bottom: a paper umbrella.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-11-quiz'::text AS slug, 11::int AS order_index, 'quiz'::text AS card_template,
+         'Where does the line go?'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 6 of 8", "title": "Where does the line go?", "question": "In a practice plan, Arjun imagines selling first after a shooting star. Its high was ₹62*, its low ₹58*, its close ₹58.5*. Where would many traders put the stop-loss?", "instruction": null, "options": [{"id": "a", "text": "Just above ₹62*, the high", "is_correct": true}, {"id": "b", "text": "Just below ₹58*, the low", "is_correct": false}, {"id": "c", "text": "At ₹58.5*, the close", "is_correct": false}, {"id": "d", "text": "Nowhere, since stars always fall", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "Someone who sells first loses if the price rises. The star's story is \"buyers couldn't hold ₹62*\", so a move above it proves the story wrong. B is where the line goes for a hammer, when the plan hopes for a rise. No candle always works.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-12-narrative'::text AS slug, 12::int AS order_index, 'narrative'::text AS card_template,
+         'Where it all fails, and what to keep'::text AS title, $ta_json${"card_type": "narrative", "card_label": null, "title": "Where it all fails, and what to keep", "chapter_label": "Chapter 5", "figure": {"kind": "live5_ta1m8", "title": "The full checklist"}, "steps": [{"step_id": "c5s1", "badge_label": "Your guess", "heading": "Right shape, wrong place?", "body": "Tiffin House* has been drifting around ₹75* for two weeks, with no climb and no fall. On 8 July* there's a perfect umbrella.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": {"kind": "tap_guess", "prompt": "What would you call it?", "options": [{"id": "hammer", "label": "A hammer, the shape is perfect", "feedback": "A hammer needs a fall before it. Here there was no fall to end.", "correct": false}, {"id": "hanging", "label": "A hanging man, it's near the top", "feedback": "It isn't after a climb either. The price has been going sideways.", "correct": false}, {"id": "neither", "label": "Neither, there was no trend before it", "feedback": "Right. And afterwards it just kept drifting around ₹75*.", "correct": true}]}}, {"step_id": "c5s2", "badge_label": "The list", "heading": "Six questions, every time", "body": "Here's everything Arjun has collected in this course, on one card. Tick them off. Notice that a pattern's name isn't on the list. A name is easy to learn. These questions are slower, and they're the part that stops him from jumping at every candle he recognises. Even with all six ticked, a plan can fail.", "stat": null, "annotation": null, "glossary_terms": [], "interaction": null}, {"step_id": "c5s3", "badge_label": "The family", "heading": "What one candle can do", "body": "Tap through the five shapes you've met. Each one sums up a day, and gives you a question to ask. None of them tells you tomorrow's price. They fail often, and they look clearer on old charts than they ever do live. In the next course, candles come in pairs and threes.", "stat": null, "annotation": {"accent_type": "warning", "text": "Practice on made-up data only. Nothing here is a tip to buy or sell."}, "glossary_terms": [], "interaction": null}], "cta_text": "Continue", "allotted_fincoins": 0}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-13-quiz'::text AS slug, 13::int AS order_index, 'quiz'::text AS card_template,
+         'The perfect shape'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 7 of 8", "title": "The perfect shape", "question": "Arjun finds a perfect umbrella on a chart that has gone sideways for a month. His friend shouts \"Hammer!\" What's the best reply?", "instruction": null, "options": [{"id": "a", "text": "\"Yes, look at that long lower wick.\"", "is_correct": false}, {"id": "b", "text": "\"Yes, but only if it closed green.\"", "is_correct": false}, {"id": "c", "text": "\"No, there was no fall before it.\"", "is_correct": true}, {"id": "d", "text": "\"No, it needs a longer upper wick.\"", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "A hammer is the umbrella shape plus a fall before it. Sideways, there's nothing to turn around. A is the most common mistake: matching the shape and skipping the place. D describes a shooting star.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-14-quiz'::text AS slug, 14::int AS order_index, 'quiz'::text AS card_template,
+         'The best record'::text AS title, $ta_json${"card_type": "quiz", "format": "choice", "card_label": null, "badge_label": "Question 8 of 8", "title": "The best record", "question": "A video shows five hammers, and all five were followed by big rises. What should Arjun ask first?", "instruction": null, "options": [{"id": "a", "text": "How many hammers were left out of it", "is_correct": true}, {"id": "b", "text": "Which shares those five charts were of", "is_correct": false}, {"id": "c", "text": "How to find hammers faster than others", "is_correct": false}, {"id": "d", "text": "Whether all five closed green", "is_correct": false}], "items": [], "zones": [], "correct_order": [], "book": null, "control": null, "correct": null, "chart": null, "pick": null, "bands": [], "accept": [], "explanation": "On Arjun's own chart one hammer failed and one worked. Five wins shown one after another probably means the failures were cut. C is what the video wants him to ask. Without the full count, five wins say very little.", "cta_text": "Continue", "allotted_fincoins": 0, "unlock_after_s": 20, "ticket_id": null}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
+WITH m AS (
+  SELECT m.id FROM public.modules m JOIN public.courses c ON c.id = m.course_id
+  WHERE c.slug = 'technical-analysis-1' AND m.order_index = 8 ORDER BY m.id LIMIT 1
+), d AS (
+  SELECT 'ta-c1-m8-15-completion'::text AS slug, 15::int AS order_index, 'completion'::text AS card_template,
+         'Module 8 done'::text AS title, $ta_json${"card_type": "completion", "card_label": null, "title": "Module 8 done", "subtitle": "You've finished Reading Charts.", "badge_icon": "☂️", "learnings": ["A paper umbrella has a small body on top and a lower wick at least twice as long.", "After a fall it's called a hammer. After a climb, a hanging man. In a sideways stretch, neither.", "A shooting star is the shape upside down, after a climb: buyers couldn't hold the high.", "Every one of these fails often. The checklist matters more than the names."], "learnings_title": null, "pass_mark": null, "total_fincoins": null, "next_module_teaser": null, "poll_replay": null, "poll_replay_by_choice": {"buyers": "At the start you'd have thought buyers came back strongly. That's the story behind a hammer, if there was a fall before it.", "nothing": "At the start you'd have said nothing changed. The body agrees with you, but the long wick shows a fight.", "trouble": "At the start you'd have seen the crash as a warning. After a climb, that's how traders read a hanging man.", "dont_know": "At the start you weren't sure. Now you know what to ask first: what was the price doing before that day?"}, "winterarc_action": null, "chip_replay": null, "arc": null, "cta_text": "Continue"}$ta_json$::jsonb AS card_data
+), upd AS (
+  UPDATE public.cards k SET module_id = m.id, order_index = d.order_index, card_template = d.card_template,
+         title = d.title, card_data = d.card_data
+  FROM d, m WHERE k.slug = d.slug RETURNING k.card_id
+)
+INSERT INTO public.cards (module_id, order_index, card_template, title, slug, card_data)
+SELECT m.id, d.order_index, d.card_template, d.title, d.slug, d.card_data FROM d, m
+WHERE NOT EXISTS (SELECT 1 FROM upd) AND NOT EXISTS (SELECT 1 FROM public.cards k WHERE k.slug = d.slug);
+
 COMMIT;
 
 -- ---------------- Check ----------------

@@ -22,6 +22,7 @@
 import { useLayoutEffect } from "react";
 
 const MIN_TEXT = 170; // px of text always left below the figure (title + ~3 lines)
+const MIN_TEXT_UNSCALED = 125; // ...when the figure can't be scaled down (chart courses)
 const MIN_ZOOM = 0.72;
 const NEAR_MISS_ZOOM = 0.9;
 const BREATHING_ROOM = 56; // spare px a figure may take so it isn't drawn edge to edge
@@ -79,8 +80,11 @@ export default function useReelsFit(sectionRef, enabled, activeStep) {
       } else {
         // A near miss: if drawing the figure at 90% or more makes the whole
         // step fit one screen, do that rather than make the reader scroll.
+        // Chart courses are never scaled (scrolly-bigchart.css), so there it
+        // would cut off the caption instead.
         const snug = available - textNeed;
-        figH = (snug - chrome) / vizNeed >= NEAR_MISS_ZOOM ? snug : Math.min(figNeed, available - MIN_TEXT);
+        const scales = !section.classList.contains("is-bigchart");
+        figH = scales && (snug - chrome) / vizNeed >= NEAR_MISS_ZOOM ? snug : Math.min(figNeed, available - (scales ? MIN_TEXT : MIN_TEXT_UNSCALED));
         if (figNeed > figH) zoom = Math.max(MIN_ZOOM, (figH - chrome) / vizNeed);
       }
       const key = `${Math.round(figH)}|${zoom.toFixed(3)}`;

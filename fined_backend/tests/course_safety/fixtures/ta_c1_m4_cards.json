@@ -1,0 +1,551 @@
+[
+  {
+    "card_type": "hero",
+    "badge": "Course 1 · Module 4",
+    "short_title": "Timeframes",
+    "headline": "Timeframes: same share, different zoom",
+    "subhead": "Arjun's phone says a share is climbing. His cousin's phone says it's falling. Both are right.",
+    "read_time": "18 min",
+    "meta_chips": [
+      "4 chapters",
+      "8 questions",
+      "Live chart"
+    ],
+    "poll": {
+      "id": "m4_poll",
+      "prompt": "Two people open the same share. One sees it rising, the other sees it falling. What's going on?",
+      "options": [
+        {
+          "id": "broken",
+          "label": "One of the apps is wrong"
+        },
+        {
+          "id": "zoom",
+          "label": "They're looking at different lengths of time"
+        },
+        {
+          "id": "other",
+          "label": "They're looking at different shares"
+        },
+        {
+          "id": "dont_know",
+          "label": "Not sure"
+        }
+      ]
+    }
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 1",
+    "title": "Two phones, one share",
+    "figure": {
+      "kind": "live1_ta1m4",
+      "title": "Kulhad Co.* on two phones"
+    },
+    "steps": [
+      {
+        "step_id": "c1s1",
+        "badge_label": "The argument",
+        "heading": "Climbing or falling?",
+        "body": "It's Thursday afternoon, 4 September*. Arjun shows his cousin the Kulhad* chart. \"Look, it's climbing.\" His cousin holds up the same share on another phone. \"It's been falling for weeks.\" Arjun isn't buying anything. He keeps a practice notebook, and he wants to write down what this share is doing. So whose phone should he believe?",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c1s2",
+        "badge_label": "The setting",
+        "heading": "Look at the small button",
+        "body": "Both. Look at the small button on each screen. Arjun's says 15m, so each candle covers 15 minutes of trading. His cousin's says 1W, so each candle covers a whole week. This setting is called the [[timeframe]]. Change either phone and watch. When the buttons match, the pictures match too.",
+        "glossary_terms": [
+          {
+            "term": "timeframe",
+            "definition": "How much time each candle covers: 15 minutes, a day, a week and so on. Also called the candle's interval."
+          }
+        ]
+      },
+      {
+        "step_id": "c1s3",
+        "badge_label": "Folding",
+        "heading": "Five days in one candle",
+        "body": "How can one candle hold a whole week? The same way a daily candle holds a day. Take 1 to 5 September*. Monday's open, ₹75.8*, is the week's open. Friday's close, ₹74.9*, is the week's close. The highest and lowest prices from all five days become the tips of the wicks. Five candles fold into one.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c1s4",
+        "badge_label": "On the chart",
+        "heading": "Daily, weekly, monthly",
+        "body": "Now switch between the three yourself. These are the same four months each time, folded differently. On the daily chart, the drop on 22 August* is hard to miss. On the monthly chart, August is a green candle. It opened at ₹73.4* and closed at ₹76.1*. The climb to ₹82.1* and the drop after it are packed into one long upper wick.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 1 of 8",
+    "title": "One week, one candle",
+    "question": "Kulhad* opens on Monday at ₹70*, touches ₹76* on Wednesday, slips to ₹68* on Thursday and closes on Friday at ₹73*. What does its weekly candle look like?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Opens at ₹70*, closes at ₹76*, wick down to ₹68*",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "Opens at ₹70*, closes at ₹73*, wicks to ₹68* and ₹76*",
+        "is_correct": true
+      },
+      {
+        "id": "c",
+        "text": "Opens at ₹68*, closes at ₹76*, with no wicks on either side",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Opens at ₹70*, closes at ₹73*, with no wicks on either side",
+        "is_correct": false
+      }
+    ],
+    "explanation": "A weekly candle takes Monday's open and Friday's close, so the body runs from ₹70* to ₹73*. The week's highest and lowest prices become the wicks. A is tempting because ₹76* was the best price of the week, but the price didn't finish there.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 2",
+    "title": "How many candles?",
+    "figure": {
+      "kind": "live2_ta1m4",
+      "title": "Counting candles"
+    },
+    "steps": [
+      {
+        "step_id": "c2s1",
+        "badge_label": "One year",
+        "heading": "Pour a year into a tray",
+        "body": "A longer timeframe gives you fewer candles. Pour one year into the tray and count. Monthly candles: 12. Weekly candles: 52. Daily candles: about 250, because the market is shut on weekends and holidays. The trades are the same in all three trays. Each candle just covers a different stretch of time.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c2s2",
+        "badge_label": "Your guess",
+        "heading": "Now slice up a day",
+        "body": "A day can be cut into smaller candles too. Charts with candles shorter than a day are called [[intraday]] charts. On a normal day, shares trade from 9:15 am to 3:30 pm. That's 375 minutes.",
+        "glossary_terms": [
+          {
+            "term": "intraday",
+            "definition": "Within one trading day. An intraday chart uses candles shorter than a day, such as 5 or 15 minutes."
+          }
+        ],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "About how many 15-minute candles fit in one trading day?",
+          "options": [
+            {
+              "id": "six",
+              "label": "About 6",
+              "feedback": "That's close to one candle an hour. Each hour holds four 15-minute candles.",
+              "correct": false
+            },
+            {
+              "id": "tf25",
+              "label": "About 25",
+              "feedback": "Yes. 375 minutes ÷ 15 = 25 candles.",
+              "correct": true
+            },
+            {
+              "id": "sf75",
+              "label": "About 75",
+              "feedback": "That's how many 5-minute candles fit: 375 ÷ 5 = 75.",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "step_id": "c2s3",
+        "badge_label": "Same day",
+        "heading": "Results day, three ways",
+        "body": "Here's Kulhad's* results day again, 15 July*. With 5-minute candles it takes 75 of them to draw the day. With 15-minute candles it takes 25. The shorter candles show every small turn. The longer ones hide some turns, but the jump after noon is easier to spot.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c2s4",
+        "badge_label": "The catch",
+        "heading": "Why not always the shortest?",
+        "body": "Shorter candles show more detail, so why not always use them? Draw a whole year in 5-minute candles and see. That's about 18,750 of them. Nobody can read that wall. More candles give Arjun more to look at, and he still has to work out which ones matter.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 2 of 8",
+    "title": "Switching candles",
+    "question": "Arjun switches one day's chart from 5-minute candles to 15-minute candles. What changes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The day's highest price gets lower",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "There are three times as many candles",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "Fewer candles, each covering more time",
+        "is_correct": true
+      },
+      {
+        "id": "d",
+        "text": "The chart now includes the day before",
+        "is_correct": false
+      }
+    ],
+    "explanation": "Three 5-minute candles fold into each 15-minute one, so 75 candles become 25. B has it backwards. The day's high stays the same, because folding keeps the highest price inside a wick.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "chart_pick",
+    "badge_label": "Question 3 of 8",
+    "title": "Find the peak week",
+    "question": "Arjun wants the week in which Kulhad* touched its highest price. Switch the chart to weekly candles, then tap that week.",
+    "instruction": "Press 1W first. Tap a candle, check your pick, then lock it in.",
+    "chart": {
+      "series": "kulhad",
+      "type": "candles",
+      "from": 129,
+      "until": 217,
+      "show": {
+        "volume": false
+      },
+      "tools": [
+        "tf"
+      ]
+    },
+    "pick": "bar",
+    "accept": [
+      "2025-08-18",
+      "2025-08-20"
+    ],
+    "explanation": "The week of 18 August* touched ₹82.1*, the highest wick on the chart. The week before is tempting because it closed higher, at ₹80.2* against ₹77*. But the highest price of a week is the tip of its wick, wherever the week closed.",
+    "unlock_after_s": 15
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 3",
+    "title": "Information or noise?",
+    "figure": {
+      "kind": "live3_ta1m4",
+      "title": "What each zoom shows"
+    },
+    "steps": [
+      {
+        "step_id": "c3s1",
+        "badge_label": "Every wiggle",
+        "heading": "Two hours of feelings",
+        "body": "It's 1 pm on results day and the big jump is over. Arjun keeps watching the 5-minute candles. One goes up and he grins. One goes down and he groans. The price changes direction 13 times. By 3 pm it has gone from ₹69.6* to ₹69.8*. That's 20 paise*. Small moves like these, which tell you very little, are called [[noise]].",
+        "glossary_terms": [
+          {
+            "term": "noise",
+            "definition": "Small price moves that come and go without telling you much. Shorter candles show more of it."
+          }
+        ]
+      },
+      {
+        "step_id": "c3s2",
+        "badge_label": "Turn the dial",
+        "heading": "Less crackle",
+        "body": "Think of an old radio. Turn the dial and the crackle fades until you can hear the song. Longer candles do something similar. Over results day*, the 5-minute closes change direction 28 times. The 15-minute closes do it 6 times. The 30-minute closes, twice. You see fewer small moves, so the day's big one stands out.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c3s3",
+        "badge_label": "Who uses what",
+        "heading": "How long will you hold?",
+        "body": "So which timeframe do people use? Traders often match it to how long they plan to hold. Someone in and out on the same day often looks at 5 or 15-minute candles. Someone holding for a few weeks often uses daily ones. Someone holding for years may only check weekly or monthly. These are common habits, and people do mix them.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c3s4",
+        "badge_label": "Zoom out first",
+        "heading": "City, area, lane",
+        "body": "Many traders check one zoom higher before they start. It works like a map. You find the city, then the area, then the lane. Start in the lane and you can walk quickly the wrong way. So before reading a daily chart, they look at the weekly one to see which way the bigger move is going.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "sort",
+    "badge_label": "Question 4 of 8",
+    "title": "Pick the zoom",
+    "question": "Match each person to the candles that fit what they're doing.",
+    "zones": [
+      {
+        "id": "min",
+        "label": "5 to 15-minute"
+      },
+      {
+        "id": "day",
+        "label": "Daily"
+      },
+      {
+        "id": "long",
+        "label": "Weekly or monthly"
+      },
+      {
+        "id": "none",
+        "label": "No price chart"
+      }
+    ],
+    "items": [
+      {
+        "id": "a",
+        "label": "Plans to buy and sell before 3:30 today",
+        "zone": "min"
+      },
+      {
+        "id": "b",
+        "label": "Plans to hold for about three weeks",
+        "zone": "day"
+      },
+      {
+        "id": "c",
+        "label": "Checks a ten-year holding twice a year",
+        "zone": "long"
+      },
+      {
+        "id": "d",
+        "label": "Wants to know why a company's profit fell",
+        "zone": "none"
+      },
+      {
+        "id": "e",
+        "label": "Wants the direction over the last five years",
+        "zone": "long"
+      }
+    ],
+    "explanation": "The longer the plan, the longer the candle people usually choose. Five years of daily candles would be more than 1,200 of them, so weekly or monthly is easier to read. The question about profit needs the company's results. No timeframe shows why.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 5 of 8",
+    "title": "An hour of watching",
+    "question": "Arjun is practising a plan that lasts weeks. He watches 5-minute candles for an hour: ₹64.7*, ₹64.9*, ₹64.6*, ₹64.8*. What is he mostly looking at?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Noise, for a plan that lasts weeks",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "The start of a steady rise",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "A sign that sellers are giving up",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "The shape of the final weekly candle",
+        "is_correct": false
+      }
+    ],
+    "explanation": "The price moved a few paise each way and ended close to where it began. For a plan that lasts weeks, that says very little. B is tempting because the last price is above the first, but only by 10 paise*. Someone trading within the hour might care more.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 4",
+    "title": "Where timeframes mislead",
+    "figure": {
+      "kind": "live4_ta1m4",
+      "title": "Zoom out and check"
+    },
+    "steps": [
+      {
+        "step_id": "c4s1",
+        "badge_label": "Your guess",
+        "heading": "A good-looking day",
+        "body": "It's 12 September*. On Arjun's 15-minute chart, Kulhad* dips to ₹71.8* before 10 am. Then it climbs for most of the day and closes at ₹73.3*. He's about to write \"going up\" in his notebook.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "What do the weekly candles show right now?",
+          "options": [
+            {
+              "id": "up",
+              "label": "Rising, because today rose",
+              "feedback": "One day is only a part of the week. It can rise while the weeks around it fall.",
+              "correct": false
+            },
+            {
+              "id": "cant",
+              "label": "You can't tell from this chart",
+              "feedback": "Right. This chart shows a single day. To know about the weeks, he has to look at them.",
+              "correct": true
+            },
+            {
+              "id": "down",
+              "label": "Falling, because the day began with a dip",
+              "feedback": "A dip before 10 am tells you about that morning. It can't tell you about the weeks.",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "step_id": "c4s2",
+        "badge_label": "Zoom out",
+        "heading": "A good day in a long fall",
+        "body": "Now the weekly chart. Four red candles in a row. That good day was a small climb inside a longer fall, and three more red weeks followed. But the bigger picture makes no promises either. After that, Kulhad* turned, and by the end of October* it was back at ₹75.1*. The weekly chart showed him where he was. It couldn't show what came next.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c4s3",
+        "badge_label": "The trap",
+        "heading": "Shopping for a yes",
+        "body": "Arjun was hoping for \"up\". The weekly chart says down, so he flips. The daily chart says down, so he flips again. The 15-minute chart says up. \"Found it!\" But he chose that chart only because it agreed with him. One simple habit helps: decide your timeframe before you open the chart, then write it next to your note.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c4s4",
+        "badge_label": "No best one",
+        "heading": "Early and jumpy, or calm and late",
+        "body": "Is there a best timeframe? No. Look at the climb from 15 July* to 21 August*. The daily chart showed 8 red candles on the way up, and none of them was the turn. The monthly chart stayed calm. But its first red candle after the peak was only complete on 30 September*, when the price was already down to ₹67.3*. Each one costs you something.",
+        "glossary_terms": [],
+        "annotation": {
+          "accent_type": "warning",
+          "text": "Practice on made-up data only. Nothing here is a tip to buy or sell."
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 6 of 8",
+    "title": "Two charts disagree",
+    "question": "Kulhad's* 15-minute chart rose all day. Its weekly chart has been falling for a month. Arjun's friend says one of them must be wrong. What's the best reply?",
+    "options": [
+      {
+        "id": "a",
+        "text": "\"The weekly one is wrong, because it's out of date\"",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "\"The 15-minute one is wrong, because it's too short\"",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "\"Average the two, so the share is moving sideways\"",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "\"Both are right. It's a good day in a bad month\"",
+        "is_correct": true
+      }
+    ],
+    "explanation": "Both charts use the same trades and cover different lengths of time. A share can rise for a day while the month falls. B is tempting because short candles carry more noise, but the rise that day really happened.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "multi",
+    "badge_label": "Question 7 of 8",
+    "title": "Honest habits",
+    "question": "Arjun wants to stop picking whichever chart agrees with him. Which habits help?",
+    "instruction": "Select all that apply",
+    "options": [
+      {
+        "id": "a",
+        "text": "Choosing the timeframe before opening the chart",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "Checking one longer timeframe first",
+        "is_correct": true
+      },
+      {
+        "id": "c",
+        "text": "Flipping timeframes until one looks right",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Writing the timeframe next to each note",
+        "is_correct": true
+      },
+      {
+        "id": "e",
+        "text": "Using the shortest candles so he misses nothing",
+        "is_correct": false
+      }
+    ],
+    "explanation": "Deciding first, zooming out and writing it down all make it harder to fool yourself. Flipping until one looks right is the trap itself. The shortest candles feel thorough, but they mostly add noise.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 8 of 8",
+    "title": "The calm chart",
+    "question": "Arjun's cousin uses only monthly candles, because they're calm. What does his cousin give up?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The month's highest and lowest prices",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "Seeing a turn early",
+        "is_correct": true
+      },
+      {
+        "id": "c",
+        "text": "The price at the end of each month",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Any sign of months when the price fell",
+        "is_correct": false
+      }
+    ],
+    "explanation": "A monthly candle isn't complete until the month ends, so a turn can be weeks old before it shows clearly. A is tempting, but the wicks still carry the month's high and low. The calm view has a cost, and the cost is time.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "completion",
+    "title": "Module 4 done",
+    "subtitle": "You can choose a zoom and say why.",
+    "badge_icon": "🔎",
+    "learnings": [
+      "The timeframe is how much time each candle covers. The same share can rise on one and fall on another.",
+      "Longer candles are shorter ones folded together: first open, last close, highest high, lowest low.",
+      "Short timeframes show turns early but carry more noise. Long ones are calmer and later.",
+      "Pick your timeframe before you look, and check one zoom higher. Neither tells you what comes next."
+    ],
+    "poll_replay_by_choice": {
+      "broken": "At the start you thought one app was wrong. Now you know both can be right: each one covers a different length of time.",
+      "zoom": "At the start you said they were looking at different lengths of time. Spot on. That's the timeframe.",
+      "other": "At the start you thought they were different shares. It can be the same share, seen on two timeframes.",
+      "dont_know": "At the start you weren't sure. Now you know: the same share can rise on one timeframe and fall on another."
+    }
+  }
+]
