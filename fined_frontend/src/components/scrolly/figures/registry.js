@@ -58,6 +58,7 @@ import { WA21V2_CH1_PONZI, WA21V2_CH2_INBOX, WA21V2_CH3_VERIFY } from "./wintera
 import { WA22V2_CH1_LENS } from "./winterarcDay22v2Figures";
 import { WA22V3_CH0_INTRO, WA22V3_CH2_LIVE, WA22V3_CH3_LIVE, WA23V3_CH2_WEEK, WA23V3_CH3_TREND, WA24V3_CH1_LEVELS, WA24V3_CH2_AVERAGE, WA24V3_CH3_PLAN } from "./liveChartConfigs";
 import { WA23V2_CH1_CANDLE } from "./winterarcDay23v2Figures";
+import { WA25V2_CH1_KEYS, WA25V2_CH2_ORDERS, WA25V2_CH3_SETTLE } from "./winterarcDay25v2Figures";
 import { TA1M1_CH1, TA1M1_CH2, TA1M1_CH3, TA1M1_CH4 } from "./taC1M1Figures";
 import { TA1M2_CH1, TA1M2_CH2, TA1M2_CH3, TA1M2_CH4 } from "./taC1M2Figures";
 import { TA1M3_CH1, TA1M3_CH2, TA1M3_CH3, TA1M3_CH4, TA1M3_CH5 } from "./taC1M3Figures";
@@ -908,6 +909,24 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./LiveChartFigure")),
     config: WA24V3_CH3_PLAN,
+  },
+  keys_wa25v2: {
+    label: "Three accounts: open three doors, match jobs to accounts, follow a share to the demat — WinterArc Day 25 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./AccountKeys")),
+    config: WA25V2_CH1_KEYS,
+  },
+  orders_wa25v2: {
+    label: "Market or limit: a market order eats the queue, a limit order waits and expires, set your limit — WinterArc Day 25 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./OrderQueue")),
+    config: WA25V2_CH2_ORDERS,
+  },
+  settle_wa25v2: {
+    label: "After you press Buy: T+1 money and shares, the contract note, costs by pace — WinterArc Day 25 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./SettleClock")),
+    config: WA25V2_CH3_SETTLE,
   },
   cup_wa16v2: {
     label: "What one cup earns: split ₹20, one outlet's month, the company's thin margin — WinterArc Day 16 v2 §1",

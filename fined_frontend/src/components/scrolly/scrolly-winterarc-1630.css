@@ -459,3 +459,52 @@
 .nc-root .wk23-ohlc small { font-family: var(--font-body, inherit); font-size: 0.62rem; color: #fff; opacity: 0.7; }
 .nc-root .wk23-cal { display: inline-flex; vertical-align: -2px; }
 
+/* ── Day 25 · trading ────────────────────────────────────────────────── */
+.nc-root .wk25-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.nc-root .wk25-door-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.nc-root .wk25-door-wrap strong { font-size: 0.78rem; color: var(--ink); }
+.nc-root .wk25-door-wrap em { font-style: normal; padding: 3px 6px; border-radius: 6px; background: #f3f0ff; font-size: 0.66rem; font-weight: 700; color: var(--ink-2); }
+.nc-root .wk25-frame { position: relative; width: 74px; height: 96px; border: 4px solid #7c3f00; border-radius: 8px 8px 0 0; background: #fff9db; perspective: 400px; }
+.nc-root .wk25-inside { position: absolute; inset: 0 0 0 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #5f3dc4; font-size: 1.8rem; }
+.nc-root .wk25-inside small { font-size: 0.66rem; font-weight: 800; color: var(--ink-2); }
+.nc-root .wk25-door { position: absolute; inset: 0; border-radius: 4px 4px 0 0; background: linear-gradient(90deg, #b5532a, #d9480f); box-shadow: inset -6px 0 0 rgba(0, 0, 0, 0.15); }
+.nc-root .wk25-key { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid #f59f00; border-radius: 50%; background: #fff9db; color: #e67700; font-size: 1.3rem; cursor: pointer; }
+.nc-root .wk25-key.is-on { background: #fab005; color: #fff; }
+.nc-root .wk25-skip { opacity: 0.5; stroke-dasharray: 4 3; }
+.nc-root .wk25-skip-t { font-size: 8.5px; font-weight: 700; fill: var(--ink-3); }
+.nc-root .wk25-book { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.nc-root .wk25-side { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.nc-root .wk25-row { display: grid; grid-template-columns: 64px 1fr 52px; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.nc-root .wk25-row b { font-family: var(--font-display); font-size: 0.86rem; }
+.nc-root .wk25-row.is-ask b { color: #c92a2a; }
+.nc-root .wk25-row.is-bid b { color: #2b8a3e; }
+.nc-root .wk25-row small { font-size: 0.74rem; font-weight: 800; color: var(--ink-2); text-align: right; }
+.nc-root .wk25-bar { position: relative; height: 18px; border-radius: 6px; background: #f1f3f5; overflow: hidden; }
+.nc-root .wk25-bar i { position: absolute; inset: 0 auto 0 0; display: block; border-radius: 6px; }
+.nc-root .wk25-row.is-ask .wk25-bar i { background: #ffa8a8; }
+.nc-root .wk25-row.is-bid .wk25-bar i { background: #b2f2bb; }
+.nc-root .wk25-row.is-mine .wk25-bar i { background: #b197fc; }
+.nc-root .wk25-row.is-mine b, .nc-root .wk25-row.is-mine small { color: #5f3dc4; }
+.nc-root .wk25-bar em { position: absolute; right: 6px; top: 1px; font-style: normal; font-size: 0.7rem; font-weight: 800; color: #c92a2a; }
+.nc-root .wk25-clock { display: inline-flex; align-items: center; gap: 6px; align-self: flex-end; padding: 4px 10px; border-radius: var(--radius-pill); background: #1a1033; color: #ffd43b; font-size: 0.76rem; font-weight: 800; }
+.nc-root .wk25-vault { color: #5f3dc4; }
+.nc-root .wk25-dial { fill: #fff; stroke: #495057; stroke-width: 3; }
+.nc-root .wk25-daytxt { font-family: var(--font-display); font-size: 13px; font-weight: 800; fill: var(--ink); }
+.nc-root .wk25-note { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 10px; border-radius: var(--radius-md); background: #fff; box-shadow: var(--shadow-sm); font-variant-numeric: tabular-nums; }
+.nc-root .wk25-note-head { display: flex; justify-content: space-between; padding: 4px 2px; font-size: 0.82rem; font-weight: 800; color: var(--ink); border-bottom: 1px dashed var(--border); }
+.nc-root .wk25-note-head.is-total { border-bottom: 0; border-top: 1px dashed var(--border); color: #c92a2a; }
+.nc-root .wk25-line { display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 4px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--surface); font-family: inherit; font-size: 0.78rem; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+.nc-root .wk25-line.is-on { border-color: #ffa8a8; background: #fff5f5; color: var(--ink); }
+.nc-root .wk25-line b { color: #c92a2a; }
+.nc-root .wk25-line small { color: var(--purple); font-weight: 800; }
+.nc-root .wk25-pace { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.nc-root .wk25-pace-row { display: grid; grid-template-columns: 90px 1fr 74px; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800; color: var(--ink-2); }
+.nc-root .wk25-pace-row.is-on { color: var(--ink); }
+.nc-root .wk25-pace-row b { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .nc-root .wk25-frame { width: 60px; height: 80px; }
+  .nc-root .wk25-inside { left: 12px; }
+  .nc-root .wk25-inside small { font-size: 0.58rem; }
+  .nc-root .wk25-row { grid-template-columns: 58px 1fr 44px; }
+  .nc-root .wk25-pace-row { grid-template-columns: 76px 1fr 64px; }
+}

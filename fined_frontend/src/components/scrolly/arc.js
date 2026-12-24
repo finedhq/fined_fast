@@ -50,6 +50,7 @@ export const ARC_CHAPTERS = {
   wa22v3: { lens: "wa-d22-ch1-lens", chart: "wa-d22v3-ch2-live", coin: "wa-d22v3-ch3-live" },
   wa23v2: { candle: "wa-d23-ch1-candle", week: "wa-d23-ch2-week", trend: "wa-d23-ch3-trend" },
   wa24v3: { levels: "wa-d24v3-ch1-levels", avg: "wa-d24v3-ch2-average", plan: "wa-d24v3-ch3-plan" },
+  wa25v2: { keys: "wa-d25-ch1-keys", orders: "wa-d25-ch2-orders", settle: "wa-d25-ch3-settle" },
   wa12: { sip: "wa-d12-ch1-sip", mgr: "wa-d12-ch2-pick-star" },
   wa13: { seesaw: "wa-d13-ch2-seesaw", lenders: "wa-d13-ch3-rate-rise" },
   wa14: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", battle: "wa-d14-ch3-card-battle" },
@@ -379,6 +380,19 @@ const STATS = {
       { label: "The 15 July break", value: brk ? (brk === "up" ? "Called it" : "Missed it") : "No guess" },
       { label: "Tools read", value: "Levels, volume, average, RSI" },
       { label: "RSI near 90", value: rsi ? (rsi === "either" ? "Didn't over-trust it" : "Took it as a sure thing") : "No guess" },
+    ];
+  },
+  wa25v2(steps) {
+    const ch = ARC_CHAPTERS.wa25v2;
+    const call = (slug, id, right) => {
+      const g = guessed(steps, slug, id);
+      return g ? (g === right ? "Right" : "Wrong") : "No guess";
+    };
+    const mine = steps[ch.orders]?.orders?.mine;
+    return [
+      { label: "Where shares live", value: call(ch.keys, "s1-3", "demat") },
+      { label: "Limit at ₹59.80", value: call(ch.orders, "s2-2", "waits") },
+      { label: "Your limit", value: mine != null ? `₹${mine.toFixed(2)}` : "Not set" },
     ];
   },
   wa16v2(steps) {
