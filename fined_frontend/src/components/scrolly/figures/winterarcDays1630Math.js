@@ -95,3 +95,29 @@ export const rulesFor = (picks, event) => picks.filter((p) => event.covers.inclu
 // ── Day 21 · scams ──────────────────────────────────────────────────
 /** Monthly % compounded to a yearly %. */
 export const monthlyToYearly = (m, months = 12) => ((1 + m / 100) ** months - 1) * 100;
+
+// ── Day 25 · orders and charges ─────────────────────────────────────
+/** Buy `qty` from a queue [{price, qty}] (cheapest first) up to `limit`. */
+export function fillOrder(queue, qty, limit = Infinity) {
+  let left = qty;
+  let cost = 0;
+  for (const lv of queue) {
+    if (lv.price > limit + 1e-9 || left <= 0) break;
+    const take = Math.min(left, lv.qty);
+    cost += take * lv.price;
+    left -= take;
+  }
+  const filled = qty - left;
+  return { filled, avg: filled ? cost / filled : 0 };
+}
+
+/** Delivery charges on one side of a trade (rates in %; fees in ₹). */
+export function charges(amount, r, side = "buy") {
+  const stt = (amount * r.stt) / 100;
+  const exch = (amount * r.exchange) / 100;
+  const sebi = (amount * r.sebi) / 100;
+  const stamp = side === "buy" ? (amount * r.stamp) / 100 : 0;
+  const dp = side === "sell" ? r.dp || 0 : 0;
+  const gst = ((r.broker + exch + sebi) * r.gst) / 100;
+  return { broker: r.broker, stt, exch: exch + sebi, stamp, dp, gst, total: r.broker + stt + exch + sebi + stamp + dp + gst };
+}
