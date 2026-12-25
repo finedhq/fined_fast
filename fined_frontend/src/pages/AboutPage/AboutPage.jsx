@@ -2,11 +2,11 @@
 // illustrated world). Top to bottom: hero over the road-to-the-temple scene →
 // a facts card resting on the hero's edge → why we built FinEd (what school
 // taught us vs what it didn't) → our mission (a purple panel: simple, practical,
-// accessible) → how you learn on FinEd → the founders → the expert authors
-// (every author except the founders, from the authors list, in a sideways row
-// like the landing page) → education, not advice → partnerships.
+// accessible) → how you learn on FinEd → the founders → "Guided by" (the
+// two advisors) → the expert authors (everyone else on the authors list, in a
+// sideways row like the landing page) → education, not advice → partnerships.
 // Facts match the rest of the site: the learner count matches the landing
-// page, the course numbers match the course page, the authors come from the
+// page, the article count matches the live site, the authors come from the
 // authors list.
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -27,7 +27,7 @@ import {
   PiToolboxBold,
 } from "react-icons/pi";
 import { fetchAuthors } from "../../services/api";
-import { FOUNDER_SLUGS, authorBlurb, authorTitle } from "../../lib/authorTitles";
+import { ADVISOR_SLUGS, authorBlurb, authorTitle, isExpert } from "../../lib/authorTitles";
 import CertificatePreview from "../../components/Certificate/CertificatePreview";
 import sceneImg from "../../assets/file_000000008f747208b046fb7821caefc9.webp";
 import imgCourses from "../../assets/wf-interactivelearning.webp";
@@ -35,6 +35,7 @@ import imgArticles from "../../assets/wf-bite-size-lessons.webp";
 import imgLens from "../../assets/wf-personalrecommend.webp";
 import imgRewards from "../../assets/wf-rewards&LeaderBoard.webp";
 import imgPartner from "../../assets/institutional-partnerships.webp";
+import AdvisorsSection from "./AdvisorsSection";
 import "./AboutPage.css";
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -139,12 +140,13 @@ function Hero() {
 }
 
 // Four facts on one card that rests on the hero's bottom edge. The experts
-// count waits for the authors list (a placeholder bar holds its place).
+// count waits for the authors list (a placeholder bar holds its place). The
+// college count is the owner's; articles were counted on 22 Dec 2026.
 function Facts({ expertCount, loading }) {
   const facts = [
     { big: "2,000+", text: "learners building their financial future" },
-    { big: "₹0", text: "to learn. Every course and article is free" },
-    { big: "12", text: "modules in Basics of Stock Market, a new one every Monday" },
+    { big: "70+", text: "colleges our students come from" },
+    { big: "75+", text: "articles on investing, tax, credit and the economy, free to read" },
   ];
   if (loading || expertCount > 0) facts.push({ big: loading ? null : String(expertCount), text: "finance experts writing for FinEd" });
 
@@ -390,8 +392,8 @@ function Founders({ authors }) {
   );
 }
 
-// Every author except the founders, in one row that scrolls sideways (swipe,
-// trackpad or the arrow buttons). Each arrow switches off at its end.
+// Every author except the founders and advisors, in one row that scrolls
+// sideways (swipe, trackpad or the arrow buttons). Each arrow switches off at its end.
 function Experts({ experts, loading }) {
   const reduce = useReducedMotion();
   const trackRef = useRef(null);
@@ -559,7 +561,7 @@ export default function AboutPage() {
   }, []);
 
   const named = authors.filter((a) => a?.name && a.slug);
-  const experts = named.filter((a) => !FOUNDER_SLUGS.has(a.slug));
+  const experts = named.filter(isExpert);
 
   return (
     <div className="ab">
@@ -569,7 +571,8 @@ export default function AboutPage() {
       <Mission />
       <Learn />
       <Founders authors={named} />
-      <Experts experts={experts} loading={loading} />
+      <AdvisorsSection authors={named} loading={loading} />
+      <Experts experts={experts.filter((a) => !ADVISOR_SLUGS.has(a.slug))} loading={loading} />
       <AdviceNote />
       <Partner />
     </div>

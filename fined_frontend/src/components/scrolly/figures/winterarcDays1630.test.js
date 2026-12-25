@@ -212,3 +212,26 @@ describe("Day 21 v2 · scams", async () => {
     expect(V.runners.mentor.upi).not.toMatch(/@valid/);
   });
 });
+
+describe("Day 25 v2 · orders and charges", async () => {
+  const { WA25V2_CH2_ORDERS: O, WA25V2_CH3_SETTLE: S } = await import("./winterarcDay25v2Figures");
+  const { fillOrder, charges } = await import("./winterarcDays1630Math");
+  it("market order for 100 → ₹60.10 average; ₹59.80 limit fills nothing", () => {
+    const r = fillOrder(O.sellers, 100);
+    expect(r.filled).toBe(100);
+    expect(r.avg).toBeCloseTo(60.1);
+    expect(fillOrder(O.sellers, 100, O.limitGuess).filled).toBe(0);
+    expect(fillOrder(O.sellers, 100, 60.1).filled).toBe(50);
+  });
+  it("buying ₹6,000: STT ₹6, stamp ₹0.90, total ≈ ₹30.7; a buy-and-sell ≈ ₹75.5", () => {
+    const b = charges(S.amount, S.rates, "buy");
+    expect(b.stt).toBeCloseTo(6);
+    expect(b.stamp).toBeCloseTo(0.9);
+    expect(b.total).toBeCloseTo(30.7, 0);
+    const s = charges(S.amount, S.rates, "sell");
+    expect(b.dp).toBe(0);
+    expect(s.dp).toBe(15);
+    expect(b.total + s.total).toBeCloseTo(75.5, 0);
+    expect(Math.round(b.total + s.total)).toBe(76);
+  });
+});
