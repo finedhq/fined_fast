@@ -121,3 +121,12 @@ export function charges(amount, r, side = "buy") {
   const gst = ((r.broker + exch + sebi) * r.gst) / 100;
   return { broker: r.broker, stt, exch: exch + sebi, stamp, dp, gst, total: r.broker + stt + exch + sebi + stamp + dp + gst };
 }
+
+// ── Day 26 · mixes ──────────────────────────────────────────────────
+/** Total change (%) of a mix {id: share%} given each part's return (%). */
+export const mixReturn = (mix, rets) => Object.entries(mix).reduce((s, [k, w]) => s + (w * (rets[k] ?? 0)) / 100, 0);
+/** Sample equity share (%) from years to goal and nerves; a rule of thumb, not advice. */
+export function sampleEquity(years, nerves, rule) {
+  const base = rule.base[years] ?? 0;
+  return Math.max(0, Math.min(rule.max, base + (rule.nerves[nerves] ?? 0)));
+}

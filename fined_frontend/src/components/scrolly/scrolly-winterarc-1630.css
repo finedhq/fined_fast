@@ -508,3 +508,45 @@
   .nc-root .wk25-row { grid-template-columns: 58px 1fr 44px; }
   .nc-root .wk25-pace-row { grid-template-columns: 76px 1fr 64px; }
 }
+
+/* ── Day 26 · portfolio ──────────────────────────────────────────────── */
+.nc-root .wk26-row { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; flex-wrap: wrap; }
+.nc-root .wk26-donut { max-width: 190px; height: auto; }
+.nc-root .wk26-ring { fill: none; stroke: #f1f3f5; stroke-width: 26; }
+.nc-root .wk26-seg { fill: none; stroke-width: 26; }
+.nc-root .wk26-seg.is-equity { stroke: #7048e8; }
+.nc-root .wk26-seg.is-equity2 { stroke: #9775fa; }
+.nc-root .wk26-seg.is-debt { stroke: #1c7ed6; }
+.nc-root .wk26-seg.is-cash { stroke: #40c057; }
+.nc-root .wk26-seg.is-gold { stroke: #fab005; }
+.nc-root .wk26-center { font-family: var(--font-display); font-size: 20px; font-weight: 800; fill: var(--ink); }
+.nc-root .wk26-sub { font-size: 10px; font-weight: 700; fill: var(--ink-3); }
+.nc-root .wk26-jars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 1; min-width: 200px; }
+.nc-root .wk26-jar { display: grid; grid-template-columns: 22px 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface); text-align: left; font-family: inherit; cursor: pointer; }
+.nc-root .wk26-jar svg { grid-row: span 2; font-size: 1.3rem; }
+.nc-root .wk26-jar span { font-size: 0.7rem; font-weight: 700; color: var(--ink-2); line-height: 1.2; }
+.nc-root .wk26-jar b { font-size: 0.8rem; color: var(--ink); }
+.nc-root .wk26-jar:disabled { cursor: default; }
+.nc-root .wk26-jar.is-on { background: #f8f9fa; }
+.nc-root .wk26-jar.is-equity svg { color: #7048e8; }
+.nc-root .wk26-jar.is-equity2 svg { color: #9775fa; }
+.nc-root .wk26-jar.is-debt svg { color: #1c7ed6; }
+.nc-root .wk26-jar.is-cash svg { color: #40c057; }
+.nc-root .wk26-jar.is-gold svg { color: #fab005; }
+.nc-root .wk26-year { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.nc-root .wk26-year span { display: flex; flex-direction: column; padding: 6px 8px; border-radius: var(--radius-md); background: #fff; font-size: 0.7rem; font-weight: 700; color: var(--ink-2); }
+.nc-root .wk26-year b { font-family: var(--font-display); font-size: 0.95rem; color: var(--ink); }
+.nc-root .wk26-year .is-equity b { color: #c92a2a; }
+.nc-root .wk26-loss { display: grid; grid-template-columns: 100px 1fr 64px; align-items: center; gap: 8px; width: 100%; font-size: 0.8rem; font-weight: 800; color: var(--ink-2); }
+.nc-root .wk26-loss strong { font-family: var(--font-display); font-size: 1.1rem; color: #c92a2a; text-align: right; }
+.nc-root .wk26-amts { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 150px; max-width: 250px; }
+.nc-root .wk26-amts span { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: var(--radius-md); background: #fff; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+.nc-root .wk26-amts span b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.nc-root .wk26-amts .is-equity { box-shadow: inset 4px 0 0 #7048e8; }
+.nc-root .wk26-amts .is-debt { box-shadow: inset 4px 0 0 #1c7ed6; }
+.nc-root .wk26-amts .is-warn { background: #fff5f5; color: #c92a2a; font-size: 0.74rem; }
+.nc-root .wk26-coins { position: absolute; left: 40%; top: 6px; font-style: normal; font-weight: 800; color: #e67700; }
+@media (max-width: 600px) {
+  .nc-root .wk26-donut { max-width: 150px; }
+  .nc-root .wk26-year { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
