@@ -1,6 +1,6 @@
 // Landing hero: the illustrated path-to-the-temple scene, the headline and the
 // two CTAs on the left, and on the right Module 1 playing itself (see
-// ModulePreview), so "Try Module 1" points at something you can already see.
+// ModulePreview). "Try a free demo" opens the /try story.
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
@@ -109,7 +109,7 @@ export default function HeroSection({ bundle }) {
               className="lp-btn lp-btn-primary"
               onClick={() => navigate("/try")}
             >
-              Try Module 1 <PiArrowRightBold aria-hidden="true" />
+              Try a free demo <PiArrowRightBold aria-hidden="true" />
             </button>
             <motion.button
               type="button"

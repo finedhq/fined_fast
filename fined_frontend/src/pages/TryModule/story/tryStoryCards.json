@@ -1,0 +1,512 @@
+[
+  {
+    "card_id": "try-hero",
+    "slug": "try-hero",
+    "order_index": 1,
+    "card_template": "hero",
+    "title": "Arjun just saved his first ₹1 lakh. Now everyone has advice.",
+    "card_data": {
+      "card_type": "hero",
+      "badge": "A 5-minute story",
+      "short_title": "Arjun's first ₹1 lakh",
+      "headline": "Arjun just saved his first ₹1 lakh. Now everyone has advice.",
+      "subhead": "He's 23 and one year into his first job. His friends have a tip. So does a stranger. Spend a few days with him, and check things for yourself.",
+      "read_time": "5 min",
+      "meta_chips": [
+        "5 short chapters",
+        "4 challenges",
+        "No sign-up needed"
+      ],
+      "warmup_label": "Before you start",
+      "poll": {
+        "id": "try_poll",
+        "prompt": "₹1 lakh lands in your account. What's your first move?",
+        "options": [
+          {
+            "id": "bank",
+            "label": "Leave it in the bank"
+          },
+          {
+            "id": "shares",
+            "label": "Buy some shares"
+          },
+          {
+            "id": "friends",
+            "label": "Ask my friends"
+          },
+          {
+            "id": "dont_know",
+            "label": "Honestly, no idea"
+          }
+        ],
+        "ack": "Noted. We'll come back to this at the end."
+      },
+      "note": "No right answers here. Tap whatever feels true.",
+      "scroll_cta": "Scroll to begin",
+      "demo_note": "This is a sample demo module. It's a short taste of how lessons work on FinEd. Full courses go deeper, one idea at a time."
+    }
+  },
+  {
+    "card_id": "try-ch1",
+    "slug": "try-ch1",
+    "order_index": 2,
+    "card_template": "narrative",
+    "title": "The quiet leak",
+    "card_data": {
+      "card_type": "narrative",
+      "chapter_label": "Chapter 1",
+      "title": "The quiet leak",
+      "figure": {
+        "kind": "basket_try",
+        "title": "What ₹1,00,000 buys, ten years apart"
+      },
+      "steps": [
+        {
+          "step_id": "t1s1",
+          "badge_label": "Meet Arjun",
+          "heading": "₹1,00,000. Now what?",
+          "body": "Arjun checks his balance twice. ₹1,00,000. It took him a full year of saying no to things. His plan is to leave it in the bank and think about it later. Today, that money fills this whole basket.",
+          "glossary_terms": []
+        },
+        {
+          "step_id": "t1s2",
+          "badge_label": "Your guess",
+          "heading": "What will it buy in 10 years?",
+          "body": "But prices don't sit still. Say they rise about 5% a year. Ten years from now, Arjun's cash will still say ₹1,00,000. How much of today's basket will it buy? Drag the slider before you scroll.",
+          "glossary_terms": []
+        },
+        {
+          "step_id": "t1s3",
+          "badge_label": "The reveal",
+          "heading": "About ₹61,000 worth.",
+          "body": "Nobody took a rupee from him. The things in the basket just got more expensive, a little every year. This is [[inflation]]. A savings account's interest slows the leak, but at about 2.5% a year it doesn't close it. So Arjun starts asking what else people do with their money. That's when his phone buzzes.",
+          "glossary_terms": [
+            {
+              "term": "inflation",
+              "definition": "Prices rising over time, so the same money buys less."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "card_id": "try-ch2",
+    "slug": "try-ch2",
+    "order_index": 3,
+    "card_template": "narrative",
+    "title": "The group chat",
+    "card_data": {
+      "card_type": "narrative",
+      "chapter_label": "Chapter 2",
+      "title": "The group chat",
+      "figure": {
+        "kind": "chat_try",
+        "title": "Kulhad Co.*"
+      },
+      "steps": [
+        {
+          "step_id": "t2s1",
+          "badge_label": "Saturday, 9:14 pm",
+          "heading": "\"Bro, you're missing out.\"",
+          "body": "The college group is talking about Kulhad Co.*, which makes clay chai cups. It was so busy in August, they say, that everyone must want in. Arjun has never bought a share in his life.",
+          "glossary_terms": [],
+          "interaction": {
+            "kind": "tap_guess",
+            "prompt": "What should Arjun type?",
+            "options": [
+              {
+                "id": "in",
+                "label": "\"I'm in. How do I buy?\"",
+                "feedback": "That's how a lot of people buy their first share. He still doesn't know what he'd be buying.",
+                "correct": false
+              },
+              {
+                "id": "look",
+                "label": "\"Let me look first.\"",
+                "feedback": "A minute of looking costs him nothing. Let's look with him.",
+                "correct": true
+              },
+              {
+                "id": "mute",
+                "label": "Nothing. Mute the group.",
+                "feedback": "Tempting. But then he'd never find out if they were right.",
+                "correct": false
+              }
+            ]
+          }
+        },
+        {
+          "step_id": "t2s2",
+          "badge_label": "Looking first",
+          "heading": "A chart is just a diary",
+          "body": "So he opens Kulhad's* chart. The line is the price at the end of each day. The bars at the bottom are the [[volume]]: how many shares changed hands that day. Taller bar, busier day. If his friends are right about August, he should be able to find that busy day himself.",
+          "glossary_terms": [
+            {
+              "term": "volume",
+              "definition": "How many shares changed hands in a day. A taller bar means a busier day."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "card_id": "try-q1",
+    "slug": "try-q1",
+    "order_index": 4,
+    "card_template": "quiz",
+    "title": "Find the busy day",
+    "card_data": {
+      "card_type": "quiz",
+      "format": "chart_pick",
+      "badge_label": "Challenge 1 of 4",
+      "title": "Find the busy day",
+      "allotted_fincoins": 10,
+      "question": "Help Arjun out. Tap the day when the most Kulhad* shares changed hands.",
+      "instruction": "Look at the bars, not the line. Tap a day, check your pick, then lock it in.",
+      "chart": {
+        "series": "kulhad",
+        "from": 152,
+        "until": 187,
+        "type": "line",
+        "show": {
+          "volume": true
+        }
+      },
+      "pick": "bar",
+      "accept": [
+        "2025-08-22"
+      ],
+      "explanation": "22 August has the tallest bar: 3,41,000* shares, on a chart where a usual day is around 1,00,000*. So his friends were right that it was busy. Now look at what the line did that same day."
+    }
+  },
+  {
+    "card_id": "try-ch3",
+    "slug": "try-ch3",
+    "order_index": 5,
+    "card_template": "narrative",
+    "title": "The busy day",
+    "card_data": {
+      "card_type": "narrative",
+      "chapter_label": "Chapter 3",
+      "title": "The busy day",
+      "figure": {
+        "kind": "candle_try",
+        "title": "22 August, up close"
+      },
+      "steps": [
+        {
+          "step_id": "t3s1",
+          "badge_label": "Rewind",
+          "heading": "Play the day back",
+          "body": "The line dropped on the busiest day. That's not what the group chat said. Arjun wants to see the whole day, so he rewinds it. Press play. The dot is the price, moment by moment. The shape growing beside it is called a [[candle]]: one full day, squeezed into one drawing.",
+          "glossary_terms": [
+            {
+              "term": "candle",
+              "definition": "One day of prices in one shape. The box runs from the opening price to the closing price. The thin lines reach the day's highest and lowest."
+            }
+          ]
+        },
+        {
+          "step_id": "t3s2",
+          "badge_label": "Your guess",
+          "heading": "What colour is this day?",
+          "body": "The day opened at ₹81.4* and closed at ₹77*. The box joins those two prices. On most charts, green means the price closed higher than it opened, and red means it closed lower.",
+          "glossary_terms": [],
+          "interaction": {
+            "kind": "tap_guess",
+            "prompt": "Colour it in:",
+            "options": [
+              {
+                "id": "green",
+                "label": "Green, it was busy",
+                "feedback": "Busy doesn't pick the colour. It closed ₹4.4 below where it opened, so it's red.",
+                "correct": false
+              },
+              {
+                "id": "red",
+                "label": "Red, it closed lower",
+                "feedback": "Yes. ₹81.4 at the start, ₹77 at the end. A red day.",
+                "correct": true
+              }
+            ]
+          }
+        },
+        {
+          "step_id": "t3s3",
+          "badge_label": "Your turn",
+          "heading": "Watch the candle change colour",
+          "body": "Kulhad* opens at ₹80*. You choose where it closes. Tap each price and watch the colour. **Close above ₹80 and it turns green**, because the price rose that day. **Close below ₹80 and it turns red**, because it fell. Close at exactly ₹80 and the box almost disappears: the day ended where it began.",
+          "glossary_terms": []
+        }
+      ]
+    }
+  },
+  {
+    "card_id": "try-q2",
+    "slug": "try-q2",
+    "order_index": 6,
+    "card_template": "quiz",
+    "title": "Reply to the group",
+    "card_data": {
+      "card_type": "quiz",
+      "badge_label": "Challenge 2 of 4",
+      "title": "Reply to the group",
+      "allotted_fincoins": 10,
+      "question": "His friend insists: \"Busiest day in weeks! Everyone wanted to buy.\" What did 22 August really show?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Buyers rushed in, so the price will rise soon",
+          "is_correct": false
+        },
+        {
+          "id": "b",
+          "text": "Only sellers were trading that day",
+          "is_correct": false
+        },
+        {
+          "id": "c",
+          "text": "Many shares changed hands, at falling prices",
+          "is_correct": true
+        },
+        {
+          "id": "d",
+          "text": "The company did something wrong",
+          "is_correct": false
+        }
+      ],
+      "explanation": "Every share sold that day was also bought by someone, so \"everyone was buying\" can't be the whole story. Buyers only agreed to lower and lower prices. The chart shows that it happened. It doesn't say why, and it can't say what comes next."
+    }
+  },
+  {
+    "card_id": "try-ch4",
+    "slug": "try-ch4",
+    "order_index": 7,
+    "card_template": "narrative",
+    "title": "The other side",
+    "card_data": {
+      "card_type": "narrative",
+      "chapter_label": "Chapter 4",
+      "title": "The other side",
+      "figure": {
+        "kind": "orders_try",
+        "title": "A practice order"
+      },
+      "steps": [
+        {
+          "step_id": "t4s1",
+          "badge_label": "Monday, lunch break",
+          "heading": "What does Buy even do?",
+          "body": "The group goes quiet. But one question stays with Arjun: when you press Buy, who sells to you? So on Monday he opens a practice app, with no real money in it. Sellers wait in a line, cheapest first. He asks for 10 shares at whatever price is on offer, a [[market order]]. Send it.",
+          "glossary_terms": [
+            {
+              "term": "market order",
+              "definition": "\"Buy now, at the best prices on offer.\" It fills fast, but you don't choose the price."
+            }
+          ]
+        },
+        {
+          "step_id": "t4s2",
+          "badge_label": "Your guess",
+          "heading": "What happens to this order?",
+          "body": "He tries again, this time with a [[limit order]]: \"₹69.90*, not a paisa more.\" The cheapest seller wants ₹70.10*.",
+          "glossary_terms": [
+            {
+              "term": "limit order",
+              "definition": "\"Buy only at this price or lower.\" You choose the price, but it may never fill."
+            }
+          ],
+          "interaction": {
+            "kind": "tap_guess",
+            "options": [
+              {
+                "id": "fill",
+                "label": "It fills at ₹69.90",
+                "feedback": "Nobody is selling at ₹69.90 yet. Now send it and see where it goes.",
+                "correct": false
+              },
+              {
+                "id": "wait",
+                "label": "It waits in line",
+                "feedback": "Yes. It joins the buyers' line until a seller agrees. Send it and see.",
+                "correct": true
+              },
+              {
+                "id": "cancel",
+                "label": "The app rejects it",
+                "feedback": "It's a perfectly good order. It just needs someone to agree. Send it and see.",
+                "correct": false
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "card_id": "try-q3",
+    "slug": "try-q3",
+    "order_index": 8,
+    "card_template": "quiz",
+    "title": "Set the order",
+    "card_data": {
+      "card_type": "quiz",
+      "badge_label": "Challenge 3 of 4",
+      "title": "Set the order",
+      "allotted_fincoins": 10,
+      "question": "Sellers are asking ₹70.10* and up. Arjun wants shares today, but refuses to pay more than ₹70.30* for any of them. What should he send?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A limit order at ₹70.30",
+          "is_correct": true
+        },
+        {
+          "id": "b",
+          "text": "A market order",
+          "is_correct": false
+        },
+        {
+          "id": "c",
+          "text": "A limit order at ₹69",
+          "is_correct": false
+        },
+        {
+          "id": "d",
+          "text": "A limit order at ₹75",
+          "is_correct": false
+        }
+      ],
+      "explanation": "A limit of ₹70.30 can fill right away from sellers at ₹70.10, and it can never cost him more than ₹70.30 a share. A market order is quick, but has no ceiling. ₹69 would probably just wait. ₹75 lets the price go well past what he's willing to pay."
+    }
+  },
+  {
+    "card_id": "try-ch5",
+    "slug": "try-ch5",
+    "order_index": 9,
+    "card_template": "narrative",
+    "title": "The stranger",
+    "card_data": {
+      "card_type": "narrative",
+      "chapter_label": "Chapter 5",
+      "title": "The stranger",
+      "figure": {
+        "kind": "inbox_try",
+        "title": "Arjun's phone, the next morning"
+      },
+      "steps": [
+        {
+          "step_id": "t5s1",
+          "badge_label": "Tuesday, 7:02 am",
+          "heading": "Somebody heard he has money",
+          "body": "Arjun wakes up to a full inbox. Some of it is boring. Some of it is very, very exciting. Tap a message, then stamp it: red flag, or looks OK?",
+          "glossary_terms": []
+        },
+        {
+          "step_id": "t5s2",
+          "badge_label": "Your guess",
+          "heading": "Which one gives it away?",
+          "body": "The scam messages all sound different, but they use the same few tricks. Any one of them is a reason to stop and check. One gives the scam away faster than the rest.",
+          "glossary_terms": [],
+          "interaction": {
+            "kind": "tap_guess",
+            "prompt": "Which is the clearest giveaway?",
+            "options": [
+              {
+                "id": "hurry",
+                "label": "\"Only 2 seats left\"",
+                "feedback": "A hurry is a bad sign, but honest shops run last-day sales too. Look for a promise nobody can keep.",
+                "correct": false
+              },
+              {
+                "id": "guarantee",
+                "label": "\"Guaranteed 30% a month\"",
+                "feedback": "Yes. Nobody can promise that. SEBI doesn't let registered advisers guarantee returns at all.",
+                "correct": true
+              },
+              {
+                "id": "famous",
+                "label": "A famous face",
+                "feedback": "Famous faces do appear in real ads. In scams they're often borrowed or faked. Look for the impossible promise.",
+                "correct": false
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "card_id": "try-q4",
+    "slug": "try-q4",
+    "order_index": 10,
+    "card_template": "quiz",
+    "title": "One last message",
+    "card_data": {
+      "card_type": "quiz",
+      "format": "multi",
+      "badge_label": "Challenge 4 of 4",
+      "title": "One last message",
+      "allotted_fincoins": 10,
+      "question": "One more arrives: \"Kulhad* staff offer! Put in ₹2,000 today, get ₹3,000 on Friday, zero risk. Pay to my personal UPI.\" Which parts are red flags?",
+      "instruction": "Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "₹3,000 on Friday, zero risk",
+          "is_correct": true
+        },
+        {
+          "id": "b",
+          "text": "It's about a company he knows",
+          "is_correct": false
+        },
+        {
+          "id": "c",
+          "text": "It has to be today",
+          "is_correct": true
+        },
+        {
+          "id": "d",
+          "text": "Pay to my personal UPI",
+          "is_correct": true
+        }
+      ],
+      "submit_label": "Check my answer",
+      "explanation": "A sure 50% in a few days, a deadline, and money going to a person instead of a firm. A name he knows isn't a red flag by itself, but it isn't proof either. That's why scammers use it."
+    }
+  },
+  {
+    "card_id": "try-done",
+    "slug": "try-done",
+    "order_index": 11,
+    "card_template": "completion",
+    "title": "Arjun still has his ₹1 lakh. And better questions.",
+    "card_data": {
+      "card_type": "completion",
+      "title": "Arjun still has his ₹1 lakh. And better questions.",
+      "subtitle": "The story so far",
+      "badge_icon": "",
+      "learnings_title": "What Arjun can do now",
+      "learnings": [
+        "He knows cash that sits still slowly buys less.",
+        "He can open a chart and check a claim for himself: a busy day isn't always a good day.",
+        "He knows someone is on the other side of every Buy, and that a limit order lets him name his price.",
+        "He can spot a promise that nobody can keep."
+      ],
+      "poll_replay_by_choice": {
+        "bank": "You said you'd leave it in the bank. It's easy to reach there, and it slowly buys less. Now you know both halves.",
+        "shares": "You said you'd buy shares. You've now read a chart, met the sellers and seen what a limit does. What to buy, or whether to, is a longer story.",
+        "friends": "You said you'd ask your friends. Arjun's friends were half right: August was busy. You found the other half in a minute.",
+        "dont_know": "You said you had no idea. Neither did Arjun. You've since checked a rumour, read a candle and turned down a scam."
+      },
+      "next_module_teaser": {
+        "label": "Arjun's story continues",
+        "title": "Sign up to explore and unlock all courses",
+        "description": "This was only a sample. In the full courses, Arjun learns what a share is, how to read a whole chart and how to make a plan. Your account is free."
+      }
+    }
+  }
+]

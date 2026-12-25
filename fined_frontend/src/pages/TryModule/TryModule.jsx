@@ -1,5 +1,5 @@
 // Public: Module 1 of the stock-market course for visitors without an account
-// (linked from the landing page). Drawn exactly like the real module page, but
+// at /try/module (linked from the course page and the end of the /try story). Drawn exactly like the real module page, but
 // nothing is saved; the completion's "Up next" box asks them to sign up.
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";

@@ -74,6 +74,7 @@ import { WA11_CH1_FUND, WA11_CH2_VAULT, WA11_CH3_MENU } from "./winterarcDay11Fi
 import { WA12_CH1_SIP, WA12_CH2_MANAGERS, WA12_CH3_INDEX_FUND } from "./winterarcDay12Figures";
 import { WA13_CH1_BOND, WA13_CH2_SEESAW, WA13_CH3_LENDERS } from "./winterarcDay13Figures";
 import { WA14_CH1_GOLD, WA14_CH2_LOCKS, WA14_CH3_BATTLE } from "./winterarcDay14Figures";
+import { TRY_CANDLE, TRY_CHAT, TRY_INBOX, TRY_ORDERS } from "../../../pages/TryModule/story/tryFigures";
 import { WA15_CH1_TABLE, WA15_CH2_PLANS, WA15_CH3_RIDE } from "./winterarcDay15Figures";
 
 export const FIGURES = {
@@ -1136,5 +1137,35 @@ export const FIGURES = {
     steps: 4,
     component: lazy(() => import("./SteadyRide")),
     config: WA15_CH3_RIDE,
+  },
+  // The public /try story, "Arjun's first ₹1 lakh" (pages/TryModule/story)
+  basket_try: {
+    label: "A drawn basket: ten things drop in, the guess slider, ten years empty it: /try story §1",
+    steps: 3,
+    component: lazy(() => import("./TryBasket")),
+  },
+  chat_try: {
+    label: "The group chat, then the chart he opens to check it: /try story §2",
+    steps: 2,
+    component: lazy(() => import("./TryChat")),
+    config: TRY_CHAT,
+  },
+  candle_try: {
+    label: "The busy day played back as a candle, colour after the guess, set your own close: /try story §3",
+    steps: 3,
+    component: lazy(() => import("./CandleBuilder")),
+    config: TRY_CANDLE,
+  },
+  orders_try: {
+    label: "A practice order: 10 shares at the market, then a limit that waits: /try story §4",
+    steps: 2,
+    component: lazy(() => import("./OrderQueue")),
+    config: TRY_ORDERS,
+  },
+  inbox_try: {
+    label: "Stamp six messages, then the four tricks: /try story §5",
+    steps: 2,
+    component: lazy(() => import("./ScamInbox")),
+    config: TRY_INBOX,
   },
 };

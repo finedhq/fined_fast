@@ -16,11 +16,16 @@ import { Seg } from "./WaKit";
 import { NONE, SPRING, useTicker } from "./waMotion";
 import { saver, stepAt } from "./waState";
 
-const LO = 56;
-const HI = 66;
-const y = (v) => 180 - ((v - LO) / (HI - LO)) * 160;
+// `config.ticks`, `scale` and `hideColour` (grey until the guess) are optional:
+// the /try story plays another day.
+const SCALE = { lo: 56, hi: 66, grid: [56, 58, 60, 62, 64, 66] };
+const yFor = ({ lo, hi }) => (v) => 180 - ((v - lo) / (hi - lo)) * 160;
 
-function Candle({ o, h, l, c, tone, labels }) {
+// The body eases instead of springing: a spring overshoots to a negative height
+// when the box shrinks to almost nothing (close = open).
+const BODY = { duration: 0.35, ease: "easeOut" };
+
+function Candle({ o, h, l, c, tone, labels, y }) {
   const reduce = useReducedMotion();
   const top = y(Math.max(o, c));
   const bot = y(Math.min(o, c));
@@ -28,7 +33,7 @@ function Candle({ o, h, l, c, tone, labels }) {
   return (
     <g>
       <motion.line x1="252" x2="252" initial={false} animate={{ y1: y(h), y2: y(l) }} transition={reduce ? NONE : SPRING} className={`wk23-wick ${cls}`} />
-      <motion.rect x="230" width="44" rx="4" initial={false} animate={{ y: top, height: Math.max(2, bot - top) }} transition={reduce ? NONE : SPRING} className={`wk23-body ${cls}`} />
+      <motion.rect x="230" width="44" rx="4" initial={false} animate={{ y: top, height: Math.max(2, bot - top) }} transition={reduce ? NONE : BODY} className={`wk23-body ${cls}`} />
       <AnimatePresence>
         {labels &&
           [
@@ -58,10 +63,10 @@ function Candle({ o, h, l, c, tone, labels }) {
   );
 }
 
-function Scale() {
+function Scale({ grid, y }) {
   return (
     <g>
-      {[56, 58, 60, 62, 64, 66].map((v) => (
+      {grid.map((v) => (
         <g key={v}>
           <line x1="40" x2="320" y1={y(v)} y2={y(v)} className="wk22-grid" />
           <text x="34" y={y(v) + 3} textAnchor="end" className="wk22-axis">₹{v}</text>
@@ -73,38 +78,41 @@ function Scale() {
 
 export default function CandleBuilder({ step, steps, state = {}, onState, config: c }) {
   const at = stepAt(step, 2);
+  const ticks = c.ticks || DAY_TICKS;
+  const scale = c.scale || SCALE;
+  const y = yFor(scale);
   const s = state.candle || {};
   const save = saver(onState, "candle");
   const reduce = useReducedMotion();
   const [runKey, setRunKey] = useState(0);
-  const p = useTicker(DAY_TICKS.length, 140, runKey, !!s.played);
-  const full = { o: DAY_TICKS[0], h: Math.max(...DAY_TICKS), l: Math.min(...DAY_TICKS), c: DAY_TICKS.at(-1) };
+  const p = useTicker(ticks.length, 140, runKey, !!s.played);
+  const full = { o: ticks[0], h: Math.max(...ticks), l: Math.min(...ticks), c: ticks.at(-1) };
 
   if (at === 0) {
-    const n = runKey ? Math.max(1, p) : s.played ? DAY_TICKS.length : 1;
-    const seen = DAY_TICKS.slice(0, n);
+    const n = runKey ? Math.max(1, p) : s.played ? ticks.length : 1;
+    const seen = ticks.slice(0, n);
     const cur = seen.at(-1);
-    const done = n === DAY_TICKS.length && (s.played || runKey);
+    const done = n === ticks.length && (s.played || runKey);
     return (
       <div className="wf-figure">
         <p className="wf-note">{c.notes[0]}</p>
         <div className="wk10v-stage wk23-stage">
           <svg viewBox="0 0 340 200" className="wk22-chart" role="img" aria-label={`Price now ₹${cur}; high ${Math.max(...seen)}, low ${Math.min(...seen)}`}>
-            <Scale />
+            <Scale grid={scale.grid} y={y} />
             <motion.path
               d={seen.map((v, i) => `${i ? "L" : "M"}${48 + i * 5} ${y(v)}`).join(" ")}
               className="wk23-ticks"
               initial={false}
             />
             <motion.circle r="6" className="wk23-dot" initial={false} animate={{ cx: 48 + (n - 1) * 5, cy: y(cur) }} transition={reduce ? NONE : { type: "spring", stiffness: 300, damping: 22 }} />
-            <Candle o={DAY_TICKS[0]} h={Math.max(...seen)} l={Math.min(...seen)} c={cur} labels={done} />
+            <Candle y={y} o={ticks[0]} h={Math.max(...seen)} l={Math.min(...seen)} c={cur} labels={done} tone={c.hideColour ? "is-grey" : undefined} />
           </svg>
         </div>
         <motion.button
           type="button"
           className="wf-act"
           whileTap={{ scale: 0.97 }}
-          disabled={runKey > 0 && p < DAY_TICKS.length}
+          disabled={runKey > 0 && p < ticks.length}
           onClick={() => {
             setRunKey((k) => k + 1);
             save({ played: true });
@@ -123,9 +131,9 @@ export default function CandleBuilder({ step, steps, state = {}, onState, config
       <div className="wf-figure">
         <p className="wf-note">{c.notes[1]}</p>
         <div className="wk10v-stage wk23-stage">
-          <svg viewBox="0 0 340 200" className="wk22-chart" role="img" aria-label={guessed ? "A green candle: open ₹60, close ₹63" : "A grey candle, colour hidden"}>
-            <Scale />
-            <Candle {...full} tone={guessed ? undefined : "is-grey"} labels />
+          <svg viewBox="0 0 340 200" className="wk22-chart" role="img" aria-label={guessed ? `A ${full.c > full.o ? "green" : "red"} candle: open ₹${full.o}, close ₹${full.c}` : "A grey candle, colour hidden"}>
+            <Scale grid={scale.grid} y={y} />
+            <Candle y={y} {...full} tone={guessed ? undefined : "is-grey"} labels />
           </svg>
         </div>
         <p className="wf-out" aria-live="polite">{guessed ? c.texts.green : c.texts.guess_first}</p>
@@ -133,15 +141,15 @@ export default function CandleBuilder({ step, steps, state = {}, onState, config
     );
   }
 
-  const close = s.close ?? 57;
+  const close = s.close ?? c.closes[0];
   const k = { o: c.open, h: Math.max(c.open, close) + 1.2, l: Math.min(c.open, close) - 1, c: close };
   return (
     <div className="wf-figure">
       <p className="wf-note">{c.notes[2]}</p>
       <div className="wk10v-stage wk23-stage">
-        <svg viewBox="0 0 340 200" className="wk22-chart" role="img" aria-label={`Open ₹60, close ₹${close}`}>
-          <Scale />
-          <Candle {...k} labels />
+        <svg viewBox="0 0 340 200" className="wk22-chart" role="img" aria-label={`Open ₹${c.open}, close ₹${close}`}>
+          <Scale grid={scale.grid} y={y} />
+          <Candle y={y} {...k} labels />
         </svg>
       </div>
       <Seg label="Closing price" value={close} onPick={(v) => save({ close: v })} options={c.closes.map((v) => ({ id: v, label: `Close ₹${v}` }))} />

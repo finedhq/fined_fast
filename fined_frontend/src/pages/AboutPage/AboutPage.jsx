@@ -125,7 +125,7 @@ function Hero() {
         </motion.p>
         <motion.div className="ab-hero-ctas" {...rise(0.3)}>
           <button type="button" className="ab-btn ab-btn-primary" onClick={() => navigate("/try")}>
-            Try Module 1 <PiArrowRightBold aria-hidden="true" />
+            Try a free demo <PiArrowRightBold aria-hidden="true" />
           </button>
           <button type="button" className="ab-btn ab-btn-ghost" onClick={scrollToTeam}>
             Meet the team

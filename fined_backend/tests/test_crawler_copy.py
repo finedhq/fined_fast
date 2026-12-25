@@ -54,7 +54,7 @@ def home_lines():
         "More courses coming soon...", "Stay tuned for new financial lessons", "Explore all courses",
         "Explore all articles", "The experts behind FinEd", "Every path leads somewhere",
         "See what learners achieved after taking their first step.", "Your financial journey starts here.",
-        "Small steps today. Bigger opportunities tomorrow.", "Try Module 1",
+        "Small steps today. Bigger opportunities tomorrow.", "Try a free demo",
     ]
 
 

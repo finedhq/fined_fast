@@ -481,7 +481,7 @@ def _course_href(course: dict) -> str:
 
 
 def home_page_body(course: dict | None, articles: list, authors: list) -> str:
-    try_link = f'<a href="{SITE}/try">Try Module 1</a>'
+    try_link = f'<a href="{SITE}/try">Try a free demo</a>'
     articles_link = f'<a href="{SITE}/articles">Explore Articles</a>'
     topics = "".join(f"<li>{esc(t)}</li>" for t in _HOME_TOPICS)
     parts = [
