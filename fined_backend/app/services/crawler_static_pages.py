@@ -101,7 +101,7 @@ def about_page_body(authors: list) -> str:
     parts = [
         "<main>",
         f"<section><h1>{esc(ABOUT_H1)}</h1><p>{esc(ABOUT_SUB)}</p>",
-        f"<p>{_link('/try', 'Try Module 1')}</p></section>",
+        f"<p>{_link('/try', 'Try a free demo')}</p></section>",
         f"<ul>{fact_items}</ul>",
         f"<section><h2>Why we built FinEd</h2><p>{esc(ABOUT_STORY_SUB)}</p>",
         "<h3>What school taught us</h3><ul>" + "".join(f"<li>{esc(t)}</li>" for t in SCHOOL_TAUGHT) + "</ul>",

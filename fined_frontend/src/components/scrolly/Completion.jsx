@@ -68,7 +68,7 @@ function SkippedLine({ open, onGoTo }) {
 // ("points") instead of FinCoins, with the warm-up chip's line under the poll
 // replay (`chipAmount`, completion `chip_replay`) and the day's own end
 // (`children`: progress, the day's action, back links) in place of "Up next".
-export default function Completion({ card, moduleNumber, heroPoll, pollChoice, stars, maxStars, open, nextHref, comingSoon, certificate, onSignup, test, onRetake, retakeError, onGoTo, onReviewTop, onReached, unit = "FinCoins", chipAmount, arc, children }) {
+export default function Completion({ card, moduleNumber, heroPoll, pollChoice, stars, maxStars, open, nextHref, comingSoon, certificate, onSignup, signupLabel = "Sign up free to keep going", test, onRetake, retakeError, onGoTo, onReviewTop, onReached, unit = "FinCoins", chipAmount, arc, children }) {
   const d = card.card_data || {};
   const sectionRef = useRef(null);
   const [revealed, setRevealed] = useState(false);
@@ -180,7 +180,7 @@ export default function Completion({ card, moduleNumber, heroPoll, pollChoice, s
           {onSignup ? (
             <button type="button" className="next-module-card nc-signup-card" onClick={onSignup}>
               {teaserBody}
-              <span className="nc-signup-pill">Sign up free to keep going →</span>
+              <span className="nc-signup-pill">{signupLabel} →</span>
             </button>
           ) : certificate && !open.length && test && !test.passed ? (
             <div className="next-module-card nc-cert-card nc-cert-locked">

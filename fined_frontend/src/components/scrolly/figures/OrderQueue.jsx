@@ -18,7 +18,7 @@ import { fill, fillOrder } from "./winterarcDays1630Math";
 
 function Book({ c, taken, mine, waitAt }) {
   const reduce = useReducedMotion();
-  const max = 120;
+  const max = c.max || 120;
   return (
     <div className="wk25-book">
       <span className="wk25-side">Sellers</span>
@@ -39,7 +39,7 @@ function Book({ c, taken, mine, waitAt }) {
         );
       })}
       <span className="wk25-side">Buyers</span>
-      {[...(mine != null ? [{ price: mine, qty: 100, mine: true }] : []), ...c.buyers].sort((a, b) => b.price - a.price).map((lv) => (
+      {[...(mine != null ? [{ price: mine, qty: c.qty, mine: true }] : []), ...c.buyers].sort((a, b) => b.price - a.price).map((lv) => (
         <motion.div key={`${lv.price}-${lv.mine ? "m" : "o"}`} className={`wk25-row is-bid${lv.mine ? " is-mine" : ""}`} initial={lv.mine && !reduce ? { x: 40, opacity: 0 } : false} animate={{ x: 0, opacity: 1 }} transition={reduce ? NONE : SPRING}>
           <b>₹{lv.price.toFixed(2)}</b>
           <span className="wk25-bar">

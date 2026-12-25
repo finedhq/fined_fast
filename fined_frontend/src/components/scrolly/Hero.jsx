@@ -108,6 +108,7 @@ export default function Hero({ card, maxStars, answers, onAnswer, firstSectionSe
           <p className="hero-subhead">
             <SafeText text={d.subhead} />
           </p>
+          {d.demo_note && <p className="hero-demo-note">{d.demo_note}</p>}
           <ul className="hero-meta">
             {meta.map((c) => (
               <li key={c}>{c}</li>

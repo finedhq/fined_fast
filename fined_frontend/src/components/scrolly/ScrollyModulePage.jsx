@@ -15,6 +15,10 @@
 // `embedded` (admin card preview): no top bar, and the window isn't scrolled.
 // `onSignup` (visitor trying a module, used with `preview`): the completion's
 // "Up next" box asks them to sign up.
+// `story` (the public /try story, pages/TryModule/TryStory.jsx, with `preview`):
+// { tag, end, signupLabel, onProgress }: no module tour, points instead of
+// FinCoins, `tag` in the top bar and `end` under the sign-up box; onProgress
+// gets { reached, checks, points } as the visitor moves on (for analytics).
 // `challenge` (a WinterArc day, pages/WinterArc/WinterArcDay.jsx): questions
 // are marked by the server through challenge.onAnswer, nothing is saved
 // through the course endpoint, the page counts points instead of FinCoins,
@@ -56,7 +60,7 @@ import "./scrolly-tour.css";
 import "./scrolly-bigchart.css";
 import "./scrolly-ta.css";
 
-export default function ScrollyModulePage({ bundle, focusSlug, email, preview = false, embedded = false, backTo: backToOverride, onSignup, challenge }) {
+export default function ScrollyModulePage({ bundle, focusSlug, email, preview = false, embedded = false, backTo: backToOverride, onSignup, challenge, story }) {
   const rootRef = useRef(null);
   const moduleId = bundle.module_id;
   // Phones get the Reels layout (scrolly-reels.css): the whole page snaps a
@@ -85,7 +89,7 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
   const bigCharts = useMemo(() => chapters.some((c) => FIGURES[c.card_data?.figure?.kind]?.big), [chapters]);
   const chapterLinks = useMemo(() => chapters.map((c) => ({ slug: c.slug, title: c.card_data?.title || c.title })), [chapters]);
   const maxStars = challenge ? challenge.maxPoints : marking ? marking.maxCoins : moduleMaxStars(cards);
-  const unit = challenge ? "points" : COIN_UNIT;
+  const unit = challenge || story ? "points" : COIN_UNIT;
 
   // The learner's saved answers, with this tab's in-progress state on top.
   // (A WinterArc day never restores quick-check picks from this tab: only
@@ -133,6 +137,11 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
   const bonus = useContentBonus("module", moduleId, moduleFinished, !preview && !onSignup && !challenge && !!email);
   const open = openParts(saved, page);
   const test = testScore(saved, page);
+
+  const onStoryProgress = story?.onProgress;
+  useEffect(() => {
+    onStoryProgress?.({ reached, checks: page.checks, points: stars });
+  }, [onStoryProgress, reached, page.checks, stars]);
 
   // Retake the course test: the server clears the answers (never paying stars
   // twice), then the page reloads from the top with the questions open again.
@@ -207,10 +216,10 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
   const openTour = () => setTour({ reels, steps: tourSteps(rootRef.current, reels) });
   const openedAtTop = !focusSlug || focusSlug === hero?.slug;
   useEffect(() => {
-    if (embedded || !openedAtTop || !hero || tourSeen()) return undefined;
+    if (embedded || story || !openedAtTop || !hero || tourSeen()) return undefined;
     const t = setTimeout(() => setTour({ reels, steps: tourSteps(rootRef.current, reels) }), 900); // let the page settle first
     return () => clearTimeout(t);
-  }, [embedded, openedAtTop, hero, moduleId, reels]);
+  }, [embedded, story, openedAtTop, hero, moduleId, reels]);
 
   const backTo = backToOverride || (bundle.course_slug ? `/courses/${bundle.course_slug}` : "/courses");
   const firstSection = chapters[0] ? `#section-${CSS.escape(chapters[0].slug)}` : ".scrolly-section, .checkpoint-section";
@@ -291,6 +300,7 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
             key={card.card_id}
             card={card}
             picked={page.checks[card.slug]}
+            unit={unit}
             onPick={(optionId) => setPage((p) => ({ ...p, checks: { ...p.checks, [card.slug]: optionId } }))}
           />
         );
@@ -332,18 +342,22 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
             arc={arcCard(card, page)}
             stars={stars}
             maxStars={maxStars}
-            open={open}
+            unit={story ? "Points" : undefined}
+            open={story ? [] : open}
             nextHref={nextSlug && !preview ? `/cards/${nextSlug}` : null}
             comingSoon={!nextSlug && !preview && !bundle.is_final_module}
             certificate={bundle.is_final_module && !preview && !onSignup ? { courseSlug: bundle.course_slug, courseTitle: bundle.course_title } : null}
             onSignup={onSignup}
+            signupLabel={story?.signupLabel}
             test={test}
             onRetake={preview ? null : retake}
             retakeError={retakeError}
             onReached={() => markReached(card.slug)}
             onGoTo={goToPart}
             onReviewTop={() => scrollToElement(rootRef.current?.querySelector(".nc-hero"))}
-          />
+          >
+            {story?.end}
+          </Completion>
         );
       default:
         return null; // older card types never appear in a v2 module
@@ -361,7 +375,8 @@ export default function ScrollyModulePage({ bundle, focusSlug, email, preview = 
           questions={questions}
           stars={stars}
           backTo={backTo}
-          onHelp={openTour}
+          onHelp={story ? undefined : openTour}
+          tag={story?.tag}
           unit={unit}
         />
       )}

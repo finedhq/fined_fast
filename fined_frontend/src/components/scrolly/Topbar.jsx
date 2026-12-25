@@ -9,7 +9,7 @@ import { Link } from "react-router-dom";
 import { scrollToElement } from "./scroll";
 
 // `onHelp` adds a "?" button that replays the module tour (ModuleTour.jsx).
-export default function Topbar({ rootRef, moduleNumber, title, chapters, questions = [], stars, backTo, onHelp, unit = "FinCoins" }) {
+export default function Topbar({ rootRef, moduleNumber, title, chapters, questions = [], stars, backTo, onHelp, tag, unit = "FinCoins" }) {
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
   const [chapterProgress, setChapterProgress] = useState(() => chapters.map(() => 0));
@@ -89,7 +89,7 @@ export default function Topbar({ rootRef, moduleNumber, title, chapters, questio
         </a>
         <span className="nc-nav-divider" aria-hidden="true"></span>
         <div className="module-tag">
-          <span className="module-tag-num">Module {moduleNumber}</span>
+          <span className="module-tag-num">{tag || `Module ${moduleNumber}`}</span>
           <span className="module-tag-title">{title}</span>
         </div>
       </div>
@@ -143,7 +143,7 @@ export default function Topbar({ rootRef, moduleNumber, title, chapters, questio
         <div
           key={pulses}
           className={`fincoins-pill${pulses > 0 ? " pulse" : ""}`}
-          title={unit === "FinCoins" ? "Earn FinCoins from the quick checks" : `Your ${unit} for today`}
+          title={tag ? "Points from the challenges" : unit === "FinCoins" ? "Earn FinCoins from the quick checks" : `Your ${unit} for today`}
         >
           <span className="nc-fs-display">{stars}</span>
           <span className="fs-label">{unit}</span>

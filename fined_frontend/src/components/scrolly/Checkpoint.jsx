@@ -309,7 +309,7 @@ function challengeReward(c) {
 
 const ANSWERS = { choice: ChoiceAnswer, multi: MultiAnswer, order: OrderAnswer, sort: SortAnswer, order_book: BookAnswer, chart_pick: ChartPickAnswer };
 
-export default function Checkpoint({ card, picked, onPick, challenge }) {
+export default function Checkpoint({ card, picked, onPick, challenge, unit = "FinCoins" }) {
   const d = card.card_data || {};
   const format = quizFormat(d);
   const Answer = ANSWERS[format] || ChoiceAnswer;
@@ -336,7 +336,7 @@ export default function Checkpoint({ card, picked, onPick, challenge }) {
         )}
         <div className="checkpoint-badge">
           <span>{d.badge_label || "Quick check"}</span>
-          <span className="checkpoint-reward">{challenge ? challengeReward(challenge) : `+${getCardFincoins(d, "quiz")} FinCoins`}</span>
+          <span className="checkpoint-reward">{challenge ? challengeReward(challenge) : `+${getCardFincoins(d, "quiz")} ${unit}`}</span>
         </div>
         <h2 className="checkpoint-question">
           <NoteText text={d.question} />

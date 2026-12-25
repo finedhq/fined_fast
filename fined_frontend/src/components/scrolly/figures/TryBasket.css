@@ -1,0 +1,9 @@
+.nc-root .tryb-handle { fill: none; stroke: #c08457; stroke-width: 7; stroke-linecap: round; }
+.nc-root .tryb-basket { fill: #e0a878; stroke: #a86b3c; stroke-width: 3; stroke-linejoin: round; }
+.nc-root .tryb-weave { stroke: #a86b3c; stroke-width: 2; opacity: 0.45; }
+.nc-root .tryb-item circle { fill: #fff; stroke: currentColor; stroke-width: 2.5; }
+.nc-root .tryb-item.is-chai { color: #b45309; }
+.nc-root .tryb-item.is-auto { color: #2b8a3e; }
+.nc-root .tryb-item.is-thali { color: #d9480f; }
+.nc-root .tryb-item.is-data { color: #4100bc; }
+.nc-root .tryb-item.is-movie { color: #c2255c; }

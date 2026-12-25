@@ -164,7 +164,7 @@ export default function CourseOverview() {
     }
   }, [email, courseSlug]);
 
-  // Logged-out visitors can play this course's Module 1 at /try without an account.
+  // Logged-out visitors can play this course's Module 1 at /try/module without an account.
   // Same rule the backend's /courses/sample-module uses to pick the course.
   const hasFreeTry = courseTitle.toLowerCase().includes('stock market');
 
@@ -428,7 +428,7 @@ export default function CourseOverview() {
 
                       const handleLaunchModule = () => {
                         if (isGuest && isFirstModule && hasFreeTry) {
-                          navigate('/try');
+                          navigate('/try/module');
                           return;
                         }
                         if (isGuest) {
@@ -785,7 +785,7 @@ export default function CourseOverview() {
               <button
                 type="button"
                 className="co-signin-try"
-                onClick={() => navigate('/try')}
+                onClick={() => navigate('/try/module')}
               >
                 Not ready? Try Module 1 free, no sign-up <PiArrowRightBold aria-hidden="true" />
               </button>
