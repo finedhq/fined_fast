@@ -1,0 +1,599 @@
+[
+  {
+    "card_type": "hero",
+    "badge": "Course 1 · Module 6",
+    "short_title": "The marubozu and a first plan",
+    "headline": "One candle, no wicks, and a plan",
+    "subhead": "Arjun meets his first pattern. He also learns the part most reels skip: deciding where he'd get out before he gets in.",
+    "read_time": "18 min",
+    "meta_chips": [
+      "5 chapters",
+      "8 questions",
+      "Live chart"
+    ],
+    "poll": {
+      "id": "m6_poll",
+      "prompt": "A share had a very strong day. What would you decide first?",
+      "options": [
+        {
+          "id": "profit",
+          "label": "How much I could make"
+        },
+        {
+          "id": "exit",
+          "label": "Where I'd get out if I'm wrong"
+        },
+        {
+          "id": "amount",
+          "label": "How many shares to buy"
+        },
+        {
+          "id": "dont_know",
+          "label": "Not sure"
+        }
+      ]
+    }
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 1",
+    "title": "A day with no wicks",
+    "figure": {
+      "kind": "live1_ta1m6",
+      "title": "One side, all day"
+    },
+    "steps": [
+      {
+        "step_id": "c1s1",
+        "badge_label": "The day",
+        "heading": "Buyers never let go",
+        "body": "Think of a trading day as a tug of war. On most days both sides win a few pulls, and that leaves wicks. Play this one. It opens at ₹72*. Buyers pull from the first minute and sellers never get it back. It closes at ₹75*, almost at the day's high. The candle is nearly all body.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c1s2",
+        "badge_label": "The twin",
+        "heading": "Now sellers pull",
+        "body": "The same thing can happen the other way. It opens at ₹79*, sellers pull all day, and it closes at ₹75.7*, almost at the low. A candle with almost no wicks is called a [[marubozu]]. It's a Japanese word, often translated as \"bald\" or \"close-cropped\". Green one: buyers led all day. Red one: sellers did.",
+        "glossary_terms": [
+          {
+            "term": "marubozu",
+            "definition": "A candle that is nearly all body, with almost no wicks. The day opened near one end of its range and closed near the other."
+          }
+        ]
+      },
+      {
+        "step_id": "c1s3",
+        "badge_label": "Measure",
+        "heading": "How little wick is \"almost none\"?",
+        "body": "Arjun goes back to rule 2: put a number on it. He allows both wicks together to be at most 10% of the candle's height. Other traders pick other limits. Look at A, B and C.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "Which one passes his rule?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A, because it has no lower wick",
+              "feedback": "It has no lower wick, but the upper one takes up nearly half the candle.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "B, because it's almost all body",
+              "feedback": "Yes. Its wicks are about 5% of the height.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "C, because the close is at the high",
+              "feedback": "No upper wick, true. But the lower wick is far more than 10%.",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "step_id": "c1s4",
+        "badge_label": "The chart",
+        "heading": "Spot it on a real-looking chart",
+        "body": "Here's Masala Mills*. On 20 February* it opened at ₹72* and closed at ₹75*, with tiny wicks. The price had been falling for three weeks. Many patterns need a trend before them. Traders often make an exception for this one, because a full day of one-sided pulling says something in any trend. Arjun still writes down what came before.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "chart_pick",
+    "badge_label": "Question 1 of 8",
+    "title": "Find the red one",
+    "question": "One of these days is a red marubozu. It opened near the day's high and closed near its low, with almost no wicks. Tap it.",
+    "instruction": "Tap a day, check your pick, then lock it in.",
+    "chart": {
+      "series": "masala",
+      "type": "candles",
+      "show": {
+        "volume": false
+      },
+      "from": 28,
+      "until": 52
+    },
+    "pick": "bar",
+    "accept": [
+      "2026-04-06"
+    ],
+    "explanation": "6 April* opened at ₹79* and closed at ₹75.7*, with wicks of just ₹0.1* at each end. The tall green candle on 20 March* is a marubozu too, but buyers led that day. Other red days have wicks you can see, so both sides won a few pulls.",
+    "unlock_after_s": 15
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 2 of 8",
+    "title": "Read the four prices",
+    "question": "Arjun reads four prices from a friend's message: open ₹50*, high ₹54.1*, low ₹49.9*, close ₹54*. What kind of day was it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sellers led, because the low is below the open",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "Nobody led, because there are two wicks",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "Buyers led nearly all day",
+        "is_correct": true
+      },
+      {
+        "id": "d",
+        "text": "Buyers led early, then sellers took over",
+        "is_correct": false
+      }
+    ],
+    "explanation": "It closed ₹4* above its open, and each wick is only ₹0.1*. That's a green marubozu. B is tempting because there are wicks, but together they're about 5% of the candle. If sellers had taken over late, the close would sit well below the high.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 2",
+    "title": "Now or tomorrow?",
+    "figure": {
+      "kind": "live2_ta1m6",
+      "title": "When does it count?"
+    },
+    "steps": [
+      {
+        "step_id": "c2s1",
+        "badge_label": "3:20 pm",
+        "heading": "The candle isn't finished",
+        "body": "It's 3:20 pm and the candle looks perfect. Is it a marubozu yet? Regular trading runs till 3:30, so the close can still move. Try both endings. In one, the price holds. In the other, sellers show up late and leave a long upper wick. Checking just before the close is a guess about how the day will end.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c2s2",
+        "badge_label": "Two ways",
+        "heading": "Same day or next day",
+        "body": "Say Arjun's practice plan hopes for a rise. Some traders act near the close on the same day. They pay about ₹75*. Others wait one more day, and act only if that day is green too. That's rule 1. Here they'd pay about ₹76.4*. Waiting gives one more clue. It also costs more, and the candle's low is further away.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c2s3",
+        "badge_label": "Your guess",
+        "heading": "The next strong candle",
+        "body": "20 March*. Another green marubozu, from ₹80.1* to ₹83.3*. It looks just as strong as the February one.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "What do you think happened over the next few days?",
+          "options": [
+            {
+              "id": "up",
+              "label": "It climbed, as it did in February",
+              "feedback": "The candle looked the same, but this time the price fell to ₹79.5* in two days.",
+              "correct": false
+            },
+            {
+              "id": "down",
+              "label": "It fell below where the candle started",
+              "feedback": "Right. Two days later it closed at ₹79.5*, below the candle's low.",
+              "correct": true
+            },
+            {
+              "id": "flat",
+              "label": "Nothing much, it went sideways",
+              "feedback": "It moved a lot, and downwards: ₹79.5* two days later.",
+              "correct": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 3 of 8",
+    "title": "Who would have bought?",
+    "question": "After the 20 March* marubozu, the next day closed red. One trader buys on the same day. Another buys only if the next day is green. What happened to each?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only the first one bought",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "Both bought, at different prices",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "The second one bought, at a lower price",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Neither bought, because the candle failed",
+        "is_correct": false
+      }
+    ],
+    "explanation": "The next day was red, so the second trader's condition never came true. Waiting helped this time. In February it only made the price higher. Neither way is always better. D is tempting, but nobody knew on 20 March* that the candle would fail.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 3",
+    "title": "Plan the exit first",
+    "figure": {
+      "kind": "live3_ta1m6",
+      "title": "Before anyone buys"
+    },
+    "steps": [
+      {
+        "step_id": "c3s1",
+        "badge_label": "The line",
+        "heading": "Where would you be wrong?",
+        "body": "A practice plan needs a line that says \"I was wrong, I'm out\". Traders call it a [[stop-loss]]. For a green marubozu, many put it at the candle's low. Why there? If the price falls below it, everything buyers won that day is gone. Here that's ₹71.9*. Bought at ₹75*, the plan risks ₹3.1* on each share.",
+        "glossary_terms": [
+          {
+            "term": "stop-loss",
+            "definition": "A price, decided in advance, at which a trader plans to get out so that a loss doesn't keep growing."
+          }
+        ]
+      },
+      {
+        "step_id": "c3s2",
+        "badge_label": "The jar",
+        "heading": "How many shares?",
+        "body": "₹3.1* sounds tiny. But how many shares? Slide it. With 20 shares, a hit stop-loss costs ₹62*. With 100, it's ₹310*. Arjun's own limit for one practice plan is ₹200*. So he starts from the loss he can live with, and works back to the number of shares. Most beginners start from the profit they hope for.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c3s3",
+        "badge_label": "Selling first",
+        "heading": "What about the red one?",
+        "body": "Can someone gain when a price falls? That's [[short selling]]: borrow, sell, buy back later. Try it with a book. If the price rises, you lose, and there's no upper limit to how high it can go. In India's share market, short sellers usually have to buy back the same day. SEBI found that 7 in 10 people trading shares within the day lost money in 2022-23.",
+        "glossary_terms": [
+          {
+            "term": "short selling",
+            "definition": "Selling something you've borrowed, hoping to buy it back cheaper later. If the price rises instead, you lose."
+          }
+        ]
+      },
+      {
+        "step_id": "c3s4",
+        "badge_label": "The jump",
+        "heading": "A stop-loss can be skipped",
+        "body": "One more catch. A price can open far from where it closed, because news doesn't wait for the market. That jump is called a [[gap]]. Arjun's line is at ₹71.9*. It closes at ₹73.2*, and opens at ₹69.5* the next morning. The first price he can get is about ₹69.5*. He planned to lose ₹3.1* a share and lost ₹5.5*.",
+        "glossary_terms": [
+          {
+            "term": "gap",
+            "definition": "When a price opens well above or below where it last closed, with no trading in between."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "chart_pick",
+    "badge_label": "Question 4 of 8",
+    "title": "Draw the line",
+    "question": "The last candle here is a green marubozu. Many traders put the stop-loss at the low of that candle. Tap the chart at that price.",
+    "instruction": "Tap at the height you mean, check your pick, then lock it in.",
+    "chart": {
+      "series": "masala",
+      "type": "candles",
+      "show": {
+        "volume": false
+      },
+      "from": 18,
+      "until": 34
+    },
+    "pick": "band",
+    "bands": [
+      {
+        "id": "high",
+        "lo": 83.8,
+        "hi": 85.8,
+        "label": "Above the candle, near ₹84.5*"
+      },
+      {
+        "id": "close",
+        "lo": 82.4,
+        "hi": 83.8,
+        "label": "Near its close, ₹83.3*"
+      },
+      {
+        "id": "mid",
+        "lo": 80.8,
+        "hi": 82.4,
+        "label": "The middle, near ₹81.6*"
+      },
+      {
+        "id": "low",
+        "lo": 79,
+        "hi": 80.8,
+        "label": "Near its low, ₹80*"
+      }
+    ],
+    "accept": [
+      "low"
+    ],
+    "explanation": "The candle's low is ₹80*. Below that, the whole day's rise is undone, so the reason for the plan is gone. The middle looks safer because the loss is smaller, but normal daily wiggles would hit it more often. This is a common habit, and it doesn't stop a gap.",
+    "unlock_after_s": 15
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 5 of 8",
+    "title": "How many shares?",
+    "question": "Arjun's plan: entry ₹90*, stop-loss ₹86*. He doesn't want to lose more than ₹200* on it. What's the most shares that fit, if the stop-loss works?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2 shares",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "20 shares",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "100 shares",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "50 shares",
+        "is_correct": true
+      }
+    ],
+    "explanation": "Each share risks ₹90* − ₹86* = ₹4*. ₹200* ÷ ₹4* = 50 shares. 100 shares would risk ₹400*. 2 comes from dividing ₹200* by ₹90*, which uses the price and forgets the stop-loss. A gap could still make the loss bigger than planned.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 4",
+    "title": "Too small, too big",
+    "figure": {
+      "kind": "live4_ta1m6",
+      "title": "Size matters"
+    },
+    "steps": [
+      {
+        "step_id": "c4s1",
+        "badge_label": "The gauge",
+        "heading": "A strong shape on a sleepy day",
+        "body": "Can a marubozu be too small? Slide the height. Under about 1% of the price, the day barely moved, so \"buyers won\" doesn't say much. Above about 10%, the day moved so much that the candle's low is very far away. Many traders skip both ends. These limits are rules of thumb, and Arjun notes them as his own.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c4s2",
+        "badge_label": "On the chart",
+        "heading": "Two he'd leave alone",
+        "body": "Masala Mills* has one of each. On 16 April* the candle has no wicks at all, but it's only ₹0.5* tall. On 23 April* it's a giant, from ₹69.9* to ₹78.1*. Switch between them. A stop-loss at the giant's low means risking ₹8.1* a share. In February it was ₹3.1*. A bigger candle makes a bigger loss possible too.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "sort",
+    "badge_label": "Question 6 of 8",
+    "title": "Sort the candles",
+    "question": "Arjun's own limits: wicks up to 10% of the candle's height, and a height between 1% and 10% of the price. Where does each candle go?",
+    "zones": [
+      {
+        "id": "study",
+        "label": "Fits his rules"
+      },
+      {
+        "id": "small",
+        "label": "Too small"
+      },
+      {
+        "id": "big",
+        "label": "Too big"
+      },
+      {
+        "id": "wick",
+        "label": "Too much wick"
+      }
+    ],
+    "items": [
+      {
+        "id": "a",
+        "label": "₹80* share, ₹3.2* tall, no wicks",
+        "zone": "study"
+      },
+      {
+        "id": "b",
+        "label": "₹200* share, ₹1* tall, no wicks",
+        "zone": "small"
+      },
+      {
+        "id": "c",
+        "label": "₹50* share, ₹6* tall, no wicks",
+        "zone": "big"
+      },
+      {
+        "id": "d",
+        "label": "₹80* share, ₹4* tall, ₹2* of it wicks",
+        "zone": "wick"
+      },
+      {
+        "id": "e",
+        "label": "₹50* share, ₹2* tall, wicks ₹0.1*",
+        "zone": "study"
+      }
+    ],
+    "explanation": "₹3.2* on ₹80* is 4%, and ₹2* on ₹50* is 4%, so both fit. ₹1* on ₹200* is only 0.5%. ₹6* on ₹50* is 12%. In the fourth candle, half the height is wick. Rupees alone can fool you: ₹1* is a lot for a ₹10* share and nothing for a ₹200* one.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 5",
+    "title": "Where it lets people down",
+    "figure": {
+      "kind": "live5_ta1m6",
+      "title": "When the plan fails"
+    },
+    "steps": [
+      {
+        "step_id": "c5s1",
+        "badge_label": "The fog",
+        "heading": "Out, and then it rises",
+        "body": "30 April*. A green marubozu, entry at ₹77*, stop-loss at ₹73.9*. Three days later the price dips to ₹73.6* and the plan is over, with a ₹3.1* loss a share. Now lift the fog. It climbed to ₹84* without him. Annoying? Very. But he couldn't see that on the day, and moving the line down \"just this once\" is how small losses grow.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c5s2",
+        "badge_label": "The signpost",
+        "heading": "It never says how far",
+        "body": "A marubozu hints at who was stronger that day. It says nothing about how far the price may go next, or for how long. Look at three endings: up ₹1*, up ₹9*, down ₹4*. All three started with the same candle. If someone gives you an exact target from one candle, ask where the number came from.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c5s3",
+        "badge_label": "The notebook",
+        "heading": "Twelve in a row",
+        "body": "Arjun notes every green marubozu he finds on practice charts, even the ones that failed. After 12, he checks where each price was a week later.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "How many do you think were higher?",
+          "options": [
+            {
+              "id": "all",
+              "label": "All 12, since buyers were so strong",
+              "feedback": "Strong for one day. A week later 5 of the 12* were lower.",
+              "correct": false
+            },
+            {
+              "id": "seven",
+              "label": "Around 7 of the 12",
+              "feedback": "Yes, 7 of 12*. That's close to a coin toss, and 12 is too few to be sure of anything.",
+              "correct": true
+            },
+            {
+              "id": "none",
+              "label": "None, patterns never work",
+              "feedback": "7 of the 12* were higher. That doesn't prove it works either: 12 is a small number.",
+              "correct": false
+            }
+          ]
+        },
+        "annotation": {
+          "accent_type": "warning",
+          "text": "Practice on made-up data only. Nothing here is a tip to buy or sell."
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 7 of 8",
+    "title": "Move the line?",
+    "question": "Arjun's stop-loss is ₹73.9*. The price is ₹74.2* and falling. A friend says, \"Lower it to ₹70*, it'll bounce.\" What's the problem with that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The friend can't know where today will close",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "It can turn a small loss into a big one",
+        "is_correct": true
+      },
+      {
+        "id": "c",
+        "text": "A stop-loss can never be changed once set",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "₹70* is too round a number to use",
+        "is_correct": false
+      }
+    ],
+    "explanation": "The line was set when he was calm. Lowering it adds ₹3.9* of loss a share for a hope. It might bounce, which is why this is tempting. Traders can change a stop-loss, so C is false. The trouble is doing it to avoid being wrong.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 8 of 8",
+    "title": "Seven of twelve",
+    "question": "7 of Arjun's 12 practice marubozus* were higher a week later. What can he fairly write in his notebook?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The pattern works 7 times out of 12 on any share",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "The pattern is useless and he should stop looking",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "The next marubozu is more likely to fail",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "It's too few to say, so he should keep counting",
+        "is_correct": true
+      }
+    ],
+    "explanation": "Twelve coin tosses can easily give 7 heads. A takes a tiny count and treats it like a rule. C is the mistake of thinking results must even out. More examples, including the failures, would tell him more.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "completion",
+    "title": "Module 6 done",
+    "subtitle": "You planned the exit before the entry.",
+    "badge_icon": "🪢",
+    "learnings": [
+      "A marubozu is nearly all body: one side led from the open to the close.",
+      "Traders often put a stop-loss at the candle's low. It limits a loss, but a gap can jump past it.",
+      "Risk per share times the number of shares is what a wrong plan could cost. Start there.",
+      "One candle doesn't say how far the price will go, and it fails often."
+    ],
+    "poll_replay_by_choice": {
+      "profit": "At the start you'd have decided how much you could make. A candle can't tell you that. It can show where the plan is wrong.",
+      "exit": "At the start you'd have decided where to get out. That's the stop-loss, and it's where Arjun's plan starts too.",
+      "amount": "At the start you'd have decided how many shares. You can now work it out from the loss you could live with.",
+      "dont_know": "At the start you weren't sure. Now you have an order: the exit first, then the number of shares."
+    }
+  }
+]

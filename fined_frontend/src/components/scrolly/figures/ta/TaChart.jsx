@@ -7,14 +7,17 @@
 //   risk    a red risk bar and a green hope bar for a practice plan
 //   switch  Line / Bar / Candle buttons that redraw the same bars
 //   squeeze "On a phone": the chart narrows until the bars blur
+//   views   buttons that swap parts of the setup (a timeframe, an ending):
+//           { options: [{ label, text, ...chart props }], afterGuess }
 // Before the step's guess is answered, `before` props replace the chart's.
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { PiEyeBold, PiPlayFill, PiDeviceMobileBold, PiNewspaperFill } from "react-icons/pi";
 import LiveChart from "../../../livechart/LiveChart";
-import { barsFor } from "../../../livechart/series";
+import { barsFor, symbolFor } from "../../../livechart/series";
 import { NONE, SPRING, useTicker } from "../waMotion";
 
+const NO_LEVELS = [];
 const has = (s, k) => (s.extras || []).some((e) => e.kind === k);
 const get = (s, k) => (s.extras || []).find((e) => e.kind === k);
 
@@ -41,9 +44,15 @@ export default function TaChart({ s, revealed, done, save }) {
   const play = get(s, "play");
   const fog = get(s, "fog");
   const pile = get(s, "pile");
+  const views = get(s, "views");
+  const viewsOn = !!views && (revealed || !views.afterGuess);
+  const vi = viewsOn ? done.view ?? (views.start || 0) : null;
   const [type, setType] = useState(s.type || "line");
   const [squeeze, setSqueeze] = useState(false);
-  const base = useMemo(() => (revealed ? s : { ...s, ...(s.before || {}) }), [revealed, s]);
+  const base = useMemo(() => {
+    const b = revealed ? s : { ...s, ...(s.before || {}) };
+    return vi == null ? b : { ...b, ...views.options[vi] };
+  }, [revealed, s, vi, views]);
   const full = useMemo(() => barsFor(base), [base]);
   const shown = useTicker(full.length, 12, play && done.played ? 1 : 0, !play || done.played);
   let bars = full;
@@ -66,14 +75,15 @@ export default function TaChart({ s, revealed, done, save }) {
           bars={bars}
           type={has(s, "switch") ? type : base.type || "candles"}
           show={base.show || { volume: false }}
-          levels={revealed || !s.before?.levels ? base.levels || [] : s.before.levels}
+          levels={base.levels || NO_LEVELS}
+          symbol={symbolFor(base.series)}
           markers={markers}
           interactive={!!base.explore}
           embedded
           callouts={base.callouts || []}
           longLegend={!!base.longLegend}
           timeframe={base.tf || "1D"}
-          fitKey={`${bars.length}-${type}-${squeeze}`}
+          fitKey={`${bars.length}-${type}-${squeeze}-${vi}`}
           height={380}
         />
         {fog && !done.lifted && <div className="ta-fog" aria-hidden="true"><span>?</span></div>}
@@ -85,6 +95,14 @@ export default function TaChart({ s, revealed, done, save }) {
           </div>
         )}
       </div>
+      {viewsOn && (
+        <div className="ta-seg" role="group" aria-label={views.label || "Switch the chart"}>
+          {views.options.map((o, k) => (
+            <button key={o.label} type="button" aria-pressed={vi === k} className={vi === k ? "is-on" : ""} onClick={() => save({ view: k })}>{o.label}</button>
+          ))}
+        </div>
+      )}
+      {viewsOn && views.options[vi].text && <p className="ta-caption" aria-live="polite">{views.options[vi].text}</p>}
       {play && !done.played && <button type="button" className="wf-act" onClick={() => save({ played: true })}><PiPlayFill aria-hidden="true" /> {play.label || "Play the year"}</button>}
       {pile && !done.played && <button type="button" className="wf-act" onClick={() => save({ played: true })}><PiPlayFill aria-hidden="true" /> {pile.label || "Play on"}</button>}
       {pile && done.played && <p className="ta-tag is-red">{pile.after}</p>}

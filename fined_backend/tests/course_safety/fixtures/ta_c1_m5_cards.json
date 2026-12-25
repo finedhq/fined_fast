@@ -1,0 +1,594 @@
+[
+  {
+    "card_type": "hero",
+    "badge": "Course 1 · Module 5",
+    "short_title": "Trends and the candle rulebook",
+    "headline": "Trends: what came before the candle",
+    "subhead": "Arjun spots a big green candle and gets excited. First he has to learn what to check around it.",
+    "read_time": "18 min",
+    "meta_chips": [
+      "5 chapters",
+      "8 questions",
+      "Live chart"
+    ],
+    "poll": {
+      "id": "m5_poll",
+      "prompt": "You see one big green candle on a chart. What would you want to know first?",
+      "options": [
+        {
+          "id": "next",
+          "label": "How high it'll go next"
+        },
+        {
+          "id": "before",
+          "label": "What the price was doing before it"
+        },
+        {
+          "id": "who",
+          "label": "Who was buying that day"
+        },
+        {
+          "id": "dont_know",
+          "label": "Not sure"
+        }
+      ]
+    }
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 1",
+    "title": "Up, down, or going nowhere",
+    "figure": {
+      "kind": "live1_ta1m5",
+      "title": "Which way is it going?"
+    },
+    "steps": [
+      {
+        "step_id": "c1s1",
+        "badge_label": "The walk",
+        "heading": "Peaks and dips",
+        "body": "Prices rarely move in a straight line. They climb a bit, slip a bit, then climb again. So how do you tell the direction? Look at the peaks and the dips. If both keep getting higher, traders call it an [[uptrend]]. If both keep getting lower, it's a [[downtrend]]. If they stay near the same levels, the price is moving [[sideways]].",
+        "glossary_terms": [
+          {
+            "term": "uptrend",
+            "definition": "A stretch where the price keeps making higher peaks and higher dips."
+          },
+          {
+            "term": "downtrend",
+            "definition": "A stretch where the price keeps making lower peaks and lower dips."
+          },
+          {
+            "term": "sideways",
+            "definition": "A stretch where the price moves back and forth between similar levels, with no clear direction."
+          }
+        ]
+      },
+      {
+        "step_id": "c1s2",
+        "badge_label": "Down",
+        "heading": "Nine weeks at Dabba Foods*",
+        "body": "Arjun opens a new practice chart: Dabba Foods*. Switch between its peaks and its dips. The peaks go ₹91.9*, ₹86.4*, ₹78.8*. The dips go ₹87.3*, ₹80.9*, ₹74.5*. Both keep getting lower, so this stretch is a downtrend. There were plenty of green days inside it too. A downtrend doesn't mean every day is red.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c1s3",
+        "badge_label": "Sideways",
+        "heading": "Then it goes nowhere",
+        "body": "For the next seven weeks the price bounces between about ₹69* and ₹75*. Each time it nears the top, it slips back. Each time it nears the bottom, it recovers. The peaks and dips stay at similar levels, so nobody can call this up or down. Prices can spend long stretches like this.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c1s4",
+        "badge_label": "Your guess",
+        "heading": "And the last stretch?",
+        "body": "Here are the last eight weeks. There are two clear slips along the way, and the last few days drift down.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "What would you call this stretch?",
+          "options": [
+            {
+              "id": "down",
+              "label": "A downtrend, because the last days fell",
+              "feedback": "A few weak days aren't enough. The dips are still getting higher: ₹69.7*, ₹73.6*, ₹79.5*.",
+              "correct": false
+            },
+            {
+              "id": "side",
+              "label": "Sideways, because it slipped twice",
+              "feedback": "It slipped, but each dip stopped higher than the one before.",
+              "correct": false
+            },
+            {
+              "id": "up",
+              "label": "An uptrend, with slips along the way",
+              "feedback": "Yes. The dips go ₹69.7*, ₹73.6*, ₹79.5*, and the peaks rise too.",
+              "correct": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "chart_pick",
+    "badge_label": "Question 1 of 8",
+    "title": "Find the falling stretch",
+    "question": "Each candle here is one week of Dabba Foods*. Tap any week that belongs to the downtrend, where peaks and dips keep getting lower.",
+    "instruction": "Tap a candle, check your pick, then lock it in.",
+    "chart": {
+      "series": "dabba",
+      "type": "candles",
+      "tf": "1W",
+      "show": {
+        "volume": false
+      }
+    },
+    "pick": "bar",
+    "accept": [
+      "2026-02-09",
+      "2026-01-05",
+      "2026-01-12",
+      "2026-01-19",
+      "2026-01-26",
+      "2026-02-02",
+      "2026-02-16",
+      "2026-02-23",
+      "2026-03-02"
+    ],
+    "explanation": "The first nine weeks, up to the week of 2 March*, make lower peaks and lower dips. Even the green weeks in there belong to the downtrend. A red week later on is a tempting pick, but the price around it was moving sideways or climbing.",
+    "unlock_after_s": 15
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 2",
+    "title": "Same candle, different story",
+    "figure": {
+      "kind": "live2_ta1m5",
+      "title": "What surrounds a candle"
+    },
+    "steps": [
+      {
+        "step_id": "c2s1",
+        "badge_label": "The stall",
+        "heading": "Why was it so busy?",
+        "body": "The chai stall near Arjun's college has a huge line today. Why? It's raining. Exams just ended. The stall next door is shut. Add each one and watch the line grow. A busy day usually has several reasons. If you noticed only the line, you'd miss most of the story.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c2s2",
+        "badge_label": "The candle",
+        "heading": "Three things to check",
+        "body": "A candle works the same way. Its shape is just the line outside the stall. Traders look at what's around it too. What was the price doing before? Is this candle bigger than the usual ones? Was the [[volume]] higher than on a normal day? Add each one to the candle and see how much more it tells you.",
+        "glossary_terms": [
+          {
+            "term": "volume",
+            "definition": "How many shares changed hands in a period, such as a day."
+          }
+        ]
+      },
+      {
+        "step_id": "c2s3",
+        "badge_label": "Your guess",
+        "heading": "Hilltop or valley",
+        "body": "Take one big green candle. Put it in a valley, after weeks of falling. Now put the same candle on a hilltop, after weeks of climbing.",
+        "glossary_terms": [],
+        "interaction": {
+          "kind": "tap_guess",
+          "prompt": "Does it tell the same story in both places?",
+          "options": [
+            {
+              "id": "same",
+              "label": "Yes, a green candle is a green candle",
+              "feedback": "The shape is the same. But the people trading that day are in very different spots.",
+              "correct": false
+            },
+            {
+              "id": "diff",
+              "label": "No, what came before changes the story",
+              "feedback": "Right. After a fall it hints that buyers are back. After a climb it's one more strong day, at a higher price.",
+              "correct": true
+            },
+            {
+              "id": "bigger",
+              "label": "Only if one of them is bigger",
+              "feedback": "Size matters, but here the two candles are identical. The place is what changed.",
+              "correct": false
+            }
+          ]
+        }
+      },
+      {
+        "step_id": "c2s4",
+        "badge_label": "Ten times",
+        "heading": "Same setup, mixed results",
+        "body": "Say Arjun finds the same setup ten times: a fall, then a big green candle. Play all ten. In this example the price rose afterwards 6 times* and fell 4 times*. The setup was identical. So even a pattern that works more often than not will be wrong often. Nobody knows in advance which kind this one is.",
+        "glossary_terms": []
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 2 of 8",
+    "title": "Two green candles",
+    "question": "Arjun finds two green candles of the same size. One follows a three-month fall. The other follows a three-month climb. How should he read them?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The same way, because their shapes match",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "Only the one with the brighter green counts",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "Each one along with what came before it",
+        "is_correct": true
+      },
+      {
+        "id": "d",
+        "text": "Both as a sign that prices will rise",
+        "is_correct": false
+      }
+    ],
+    "explanation": "The candle is one day. What came before tells him who was winning until then. A is tempting because the shapes really do match, but after a fall that candle is a change, and after a climb it's more of the same. D turns one day into a promise.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "multi",
+    "badge_label": "Question 3 of 8",
+    "title": "Around the candle",
+    "question": "Arjun sees a long green candle. What should he check before writing about it in his notebook?",
+    "instruction": "Select all that apply",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whether the price was rising or falling before",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "How it compares in size with recent candles",
+        "is_correct": true
+      },
+      {
+        "id": "c",
+        "text": "Whether its price is a round number",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Whether more shares than usual changed hands",
+        "is_correct": true
+      },
+      {
+        "id": "e",
+        "text": "Whether his friends own the share",
+        "is_correct": false
+      }
+    ],
+    "explanation": "The trend before, the size and the volume all describe what buyers and sellers did. A round number says nothing by itself. What friends own is about them, and it can push you to see what you hope to see.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 3",
+    "title": "A map of the patterns",
+    "figure": {
+      "kind": "live3_ta1m5",
+      "title": "The pattern deck"
+    },
+    "steps": [
+      {
+        "step_id": "c3s1",
+        "badge_label": "Two piles",
+        "heading": "One candle or many",
+        "body": "Over the years, traders have given names to candle shapes they kept seeing. These are called [[candlestick pattern]]s. Sort the deck and you get two piles. Some patterns need just one candle. Others need two, three or more in a row, read together. This course covers the one-candle pile. The next course takes the other one.",
+        "glossary_terms": [
+          {
+            "term": "candlestick pattern",
+            "definition": "A candle shape, or a few candles in a row, that traders have named and watch for. It suggests what might happen. It can't promise it."
+          }
+        ]
+      },
+      {
+        "step_id": "c3s2",
+        "badge_label": "The family",
+        "heading": "Five shapes to meet",
+        "body": "Here's the one-candle family. Tap a card to see its name. Some have long bodies, some have almost none, and some have one very long wick. You already know how to read those parts. The next three modules take the shapes one by one: what happened that day, why traders watch it, and where it fails.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c3s3",
+        "badge_label": "Clouds",
+        "heading": "A hint, like dark clouds",
+        "body": "Arjun sees dark clouds and carries an umbrella. Some days it rains. Some days it stays dry. He wasn't silly to carry it, and the clouds weren't lying. A pattern works like that. A [[bullish pattern]] makes traders expect a rise. A [[bearish pattern]] makes them expect a fall. Sometimes the sky clears anyway.",
+        "glossary_terms": [
+          {
+            "term": "bullish pattern",
+            "definition": "A pattern that makes traders expect the price might rise."
+          },
+          {
+            "term": "bearish pattern",
+            "definition": "A pattern that makes traders expect the price might fall."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 4 of 8",
+    "title": "Which pile?",
+    "question": "Arjun's friend shows him a pattern. It needs Monday's small red candle and Tuesday's big green one, read together. What kind of pattern is it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A one-candle pattern, because Tuesday matters most",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "A pattern of two or more candles",
+        "is_correct": true
+      },
+      {
+        "id": "c",
+        "text": "Not a pattern, because the colours differ",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "A weekly candle, since it covers several days",
+        "is_correct": false
+      }
+    ],
+    "explanation": "It needs two candles side by side, so it belongs in the second pile. A is tempting because the big green candle stands out, but without Monday's candle the pattern isn't there. A weekly candle folds days into one. Here both days stay separate.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 4",
+    "title": "Three rules traders use",
+    "figure": {
+      "kind": "live4_ta1m5",
+      "title": "The candle rulebook"
+    },
+    "steps": [
+      {
+        "step_id": "c4s1",
+        "badge_label": "Rule 1",
+        "heading": "Let the colour agree",
+        "body": "Traders who use candles often follow three rules. The first is about colour. If a plan hopes for a rise, wait for a day that closed green. If it expects a fall, wait for a red one. Arjun's practice plan hopes for a rise, so a red day keeps the gate shut. Waiting has a cost, though. By the time the day closes green, part of the rise is over.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c4s2",
+        "badge_label": "Rule 2",
+        "heading": "Close enough, but measure",
+        "body": "Textbook shapes are perfect. Real candles aren't. If a pattern says \"no wicks\" and this candle has a tiny one, does it count? The second rule allows a little give, as long as you put a number on it first. Arjun writes: wicks up to 10% of the candle's height. Drag the wick and see when it crosses his limit.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c4s3",
+        "badge_label": "Rule 3",
+        "heading": "What was it doing before?",
+        "body": "The third rule is the one people skip. Check the [[prior trend]], the direction the price was going before the candle. Look at 6 March* by itself: one green day. Add five days and you see red candles before it. Add nine weeks and you see a long fall. Many patterns only count after a rise or after a fall, so this check comes first.",
+        "glossary_terms": [
+          {
+            "term": "prior trend",
+            "definition": "The direction the price was moving before the candle or pattern you're looking at."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "sort",
+    "badge_label": "Question 5 of 8",
+    "title": "Sort the notes",
+    "question": "These are lines from Arjun's notebook. Which rule was he using in each one?",
+    "zones": [
+      {
+        "id": "r1",
+        "label": "Rule 1: colour agrees"
+      },
+      {
+        "id": "r2",
+        "label": "Rule 2: measure it"
+      },
+      {
+        "id": "r3",
+        "label": "Rule 3: prior trend"
+      },
+      {
+        "id": "none",
+        "label": "None of the three"
+      }
+    ],
+    "items": [
+      {
+        "id": "a",
+        "label": "The wick is 4% of the candle. My limit is 10%.",
+        "zone": "r2"
+      },
+      {
+        "id": "b",
+        "label": "The price fell for five weeks before this day.",
+        "zone": "r3"
+      },
+      {
+        "id": "c",
+        "label": "My plan hopes for a rise. It closed red, so I'll wait.",
+        "zone": "r1"
+      },
+      {
+        "id": "d",
+        "label": "My cousin bought this share yesterday.",
+        "zone": "none"
+      },
+      {
+        "id": "e",
+        "label": "It went sideways for a month before this candle.",
+        "zone": "r3"
+      }
+    ],
+    "explanation": "Measuring a wick is rule 2. Waiting for the right colour is rule 1. Anything about the weeks before is rule 3, even when those weeks went sideways. What his cousin bought isn't a rule at all, and it's the note most likely to nudge him.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 6 of 8",
+    "title": "Does it count?",
+    "question": "Arjun allows wicks of up to 10% of a candle's height. A green candle runs from ₹50* to ₹60*. Its only wick is ₹0.5* long. Does it pass?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No, any wick at all breaks the pattern",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "No, the wick is 50% of the height",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "Nobody can say without the volume",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Yes, the wick is 5% of the height",
+        "is_correct": true
+      }
+    ],
+    "explanation": "The candle is ₹10* tall and the wick is ₹0.5*, which is 5%. That's inside his limit. A is the strict textbook view, and it would throw out most real candles. Writing the limit down first keeps him from bending the rule later.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "narrative",
+    "chapter_label": "Chapter 5",
+    "title": "Where trends fool people",
+    "figure": {
+      "kind": "live5_ta1m5",
+      "title": "Three ways to get fooled"
+    },
+    "steps": [
+      {
+        "step_id": "c5s1",
+        "badge_label": "The fog",
+        "heading": "Clear only afterwards",
+        "body": "Trends look obvious on an old chart. They don't on the day. On 9 April*, Dabba Foods* has had six red days in a row. \"New downtrend,\" writes Arjun. Lift the fog. The price turned near ₹69*, the same area where it had turned before, and weeks later it was climbing. Six days felt like a trend. They were one swing inside a sideways stretch.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c5s2",
+        "badge_label": "The eraser",
+        "heading": "Who drew the circles?",
+        "body": "A reel shows a pattern with three green circles. It worked every time! Now bring back what was rubbed out. The same pattern showed up eight times*, and five of those went nowhere or fell. Picking only the winners after the fact is easy, and old charts make it easier. When someone shows you three wins, ask how many times they looked.",
+        "glossary_terms": []
+      },
+      {
+        "step_id": "c5s3",
+        "badge_label": "The coin",
+        "heading": "Even coins make trends",
+        "body": "One last test. Toss a coin 90 times. Heads, the line goes up. Tails, it goes down. Look at the last stretch. It has higher peaks and higher dips, just like an uptrend. But a coin has no buyers and no plan. Some trends on real charts may be luck too, and they look the same.",
+        "glossary_terms": [],
+        "annotation": {
+          "accent_type": "warning",
+          "text": "Practice on made-up data only. Nothing here is a tip to buy or sell."
+        }
+      }
+    ]
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 7 of 8",
+    "title": "Three green circles",
+    "question": "A reel circles three places where a pattern came just before a price rise. What does Arjun still need to know?",
+    "options": [
+      {
+        "id": "a",
+        "text": "How often it appeared and failed",
+        "is_correct": true
+      },
+      {
+        "id": "b",
+        "text": "How big the three rises were",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "Which app was used for the chart",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Who first gave the pattern its name",
+        "is_correct": false
+      }
+    ],
+    "explanation": "Three wins mean little if there were five failures nobody circled. B is tempting because bigger rises look more convincing, but they still leave out the misses. Ask for all the times it showed up.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "quiz",
+    "format": "choice",
+    "badge_label": "Question 8 of 8",
+    "title": "Four red days",
+    "question": "After four red days in a row, Arjun writes \"new downtrend\". What's the problem with his note?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A downtrend only counts after a full year",
+        "is_correct": false
+      },
+      {
+        "id": "b",
+        "text": "Red days only happen in uptrends",
+        "is_correct": false
+      },
+      {
+        "id": "c",
+        "text": "He should have used a line chart",
+        "is_correct": false
+      },
+      {
+        "id": "d",
+        "text": "Four days could be a small dip in any trend",
+        "is_correct": true
+      }
+    ],
+    "explanation": "Red days turn up in uptrends and sideways stretches too. A downtrend needs peaks and dips that keep getting lower, and four days can't show that. A makes up a rule. There's no fixed length, which is part of what makes trends hard to call.",
+    "unlock_after_s": 20
+  },
+  {
+    "card_type": "completion",
+    "title": "Module 5 done",
+    "subtitle": "You check what came before the candle.",
+    "badge_icon": "🧭",
+    "learnings": [
+      "Uptrend: higher peaks and higher dips. Downtrend: lower ones. Sideways: neither.",
+      "The same candle can mean different things. Check what came before it, its size and the volume.",
+      "Three rules many traders use: let the colour agree, measure what counts as close enough, check the prior trend.",
+      "Trends are easy to see afterwards, and even coin tosses can draw one."
+    ],
+    "poll_replay_by_choice": {
+      "next": "At the start you wanted to know how high it'll go next. No candle can tell you that. What came before it is something you can check.",
+      "before": "At the start you wanted to know what the price was doing before. That's rule 3, and it's the one people skip.",
+      "who": "At the start you asked who was buying. A chart can't show names, but it does show how busy the day was.",
+      "dont_know": "At the start you weren't sure. Now you know where to look first: what the price was doing before the candle."
+    }
+  }
+]

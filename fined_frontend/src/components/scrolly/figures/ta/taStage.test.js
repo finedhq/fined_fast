@@ -5,10 +5,16 @@ import { describe, expect, it } from "vitest";
 import * as M1 from "../taC1M1Figures";
 import * as M2 from "../taC1M2Figures";
 import * as M3 from "../taC1M3Figures";
+import * as M4 from "../taC1M4Figures";
+import * as M5 from "../taC1M5Figures";
+import * as M6 from "../taC1M6Figures";
+import * as M7 from "../taC1M7Figures";
+import * as M8 from "../taC1M8Figures";
 import { VIEWS } from "./taViews";
 
 const load = (n) => JSON.parse(readFileSync(new URL(`../../../../../../fined_backend/tests/course_safety/fixtures/ta_c1_m${n}_cards.json`, import.meta.url), "utf8"));
-const mods = [[1, [M1.TA1M1_CH1, M1.TA1M1_CH2, M1.TA1M1_CH3, M1.TA1M1_CH4]], [2, [M2.TA1M2_CH1, M2.TA1M2_CH2, M2.TA1M2_CH3, M2.TA1M2_CH4]], [3, [M3.TA1M3_CH1, M3.TA1M3_CH2, M3.TA1M3_CH3, M3.TA1M3_CH4, M3.TA1M3_CH5]]];
+const chaptersOf = (m) => Object.entries(m).filter(([k]) => k.startsWith("TA1M")).sort().map(([, v]) => v);
+const mods = [[1, [M1.TA1M1_CH1, M1.TA1M1_CH2, M1.TA1M1_CH3, M1.TA1M1_CH4]], [2, [M2.TA1M2_CH1, M2.TA1M2_CH2, M2.TA1M2_CH3, M2.TA1M2_CH4]], [3, [M3.TA1M3_CH1, M3.TA1M3_CH2, M3.TA1M3_CH3, M3.TA1M3_CH4, M3.TA1M3_CH5]], [4, chaptersOf(M4)], [5, chaptersOf(M5)], [6, chaptersOf(M6)], [7, chaptersOf(M7)], [8, chaptersOf(M8)]];
 
 describe("TA scenes", () => {
   for (const [n, chapters] of mods) {
