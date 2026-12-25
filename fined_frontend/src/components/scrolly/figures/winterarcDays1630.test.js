@@ -235,3 +235,27 @@ describe("Day 25 v2 · orders and charges", async () => {
     expect(Math.round(b.total + s.total)).toBe(76);
   });
 });
+
+describe("Day 26 v2 · mixes", async () => {
+  const { WA26V2_CH1_PIE: P, WA26V2_CH2_DRIFT: D, WA26V2_CH3_MIX: M } = await import("./winterarcDay26v2Figures");
+  const { mixReturn, sampleEquity } = await import("./winterarcDays1630Math");
+  it("jars add to ₹1 lakh; equity 50%; a bad year costs the mix 6.8%", () => {
+    expect(P.jars.reduce((s, j) => s + j.amount, 0)).toBe(100000);
+    expect(P.jars.filter((j) => j.type === "equity").reduce((s, j) => s + j.amount, 0)).toBe(50000);
+    expect(mixReturn({ equity: 50, debt: 25, cash: 15, gold: 10 }, P.badYear)).toBeCloseTo(-6.8);
+  });
+  it("60/40 drifts to ₹78,000 / ₹42,800 (≈64.6%); rebalance moves ≈ ₹5,520", () => {
+    const eq = D.start.equity * 1.3;
+    const debt = D.start.debt * 1.07;
+    expect(eq).toBeCloseTo(78000);
+    expect(debt).toBeCloseTo(42800);
+    expect((eq / (eq + debt)) * 100).toBeCloseTo(64.57, 1);
+    expect(eq - 0.6 * (eq + debt)).toBeCloseTo(5520);
+  });
+  it("sample rule stays 0–90% and rises with time; stress test of 70% equity ≈ −18.9%", () => {
+    expect(sampleEquity(1, "sell", M.rule)).toBe(0);
+    expect(sampleEquity(15, "shrug", M.rule)).toBe(80);
+    expect(sampleEquity(5, "hold", M.rule)).toBe(40);
+    expect(mixReturn({ equity: 70, rest: 30 }, { equity: -30, rest: 7 })).toBeCloseTo(-18.9);
+  });
+});

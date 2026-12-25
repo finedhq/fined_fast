@@ -59,6 +59,7 @@ import { WA22V2_CH1_LENS } from "./winterarcDay22v2Figures";
 import { WA22V3_CH0_INTRO, WA22V3_CH2_LIVE, WA22V3_CH3_LIVE, WA23V3_CH2_WEEK, WA23V3_CH3_TREND, WA24V3_CH1_LEVELS, WA24V3_CH2_AVERAGE, WA24V3_CH3_PLAN } from "./liveChartConfigs";
 import { WA23V2_CH1_CANDLE } from "./winterarcDay23v2Figures";
 import { WA25V2_CH1_KEYS, WA25V2_CH2_ORDERS, WA25V2_CH3_SETTLE } from "./winterarcDay25v2Figures";
+import { WA26V2_CH1_PIE, WA26V2_CH2_DRIFT, WA26V2_CH3_MIX } from "./winterarcDay26v2Figures";
 import { TA1M1_CH1, TA1M1_CH2, TA1M1_CH3, TA1M1_CH4 } from "./taC1M1Figures";
 import { TA1M2_CH1, TA1M2_CH2, TA1M2_CH3, TA1M2_CH4 } from "./taC1M2Figures";
 import { TA1M3_CH1, TA1M3_CH2, TA1M3_CH3, TA1M3_CH4, TA1M3_CH5 } from "./taC1M3Figures";
@@ -1101,6 +1102,24 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./SettleClock")),
     config: WA25V2_CH3_SETTLE,
+  },
+  pie_wa26v2: {
+    label: "One pile, many jars: pour jars into a donut, regroup by type, a bad year for a mix — WinterArc Day 26 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./JarPie")),
+    config: WA26V2_CH1_PIE,
+  },
+  drift_wa26v2: {
+    label: "Drift and rebalance: a 60/40 plan drifts after a year, more risk, rebalance — WinterArc Day 26 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./DriftPie")),
+    config: WA26V2_CH2_DRIFT,
+  },
+  mix_wa26v2: {
+    label: "Your sample mix: goal years, nerves, a stress test (no marks, not advice) — WinterArc Day 26 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./MixBuilder")),
+    config: WA26V2_CH3_MIX,
   },
   cup_wa16v2: {
     label: "What one cup earns: split ₹20, one outlet's month, the company's thin margin — WinterArc Day 16 v2 §1",

@@ -51,6 +51,7 @@ export const ARC_CHAPTERS = {
   wa23v2: { candle: "wa-d23-ch1-candle", week: "wa-d23-ch2-week", trend: "wa-d23-ch3-trend" },
   wa24v3: { levels: "wa-d24v3-ch1-levels", avg: "wa-d24v3-ch2-average", plan: "wa-d24v3-ch3-plan" },
   wa25v2: { keys: "wa-d25-ch1-keys", orders: "wa-d25-ch2-orders", settle: "wa-d25-ch3-settle" },
+  wa26v2: { pile: "wa-d26-ch1-pile", drift: "wa-d26-ch2-drift", mix: "wa-d26-ch3-mix" },
   wa12: { sip: "wa-d12-ch1-sip", mgr: "wa-d12-ch2-pick-star" },
   wa13: { seesaw: "wa-d13-ch2-seesaw", lenders: "wa-d13-ch3-rate-rise" },
   wa14: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", battle: "wa-d14-ch3-card-battle" },
@@ -393,6 +394,19 @@ const STATS = {
       { label: "Where shares live", value: call(ch.keys, "s1-3", "demat") },
       { label: "Limit at ₹59.80", value: call(ch.orders, "s2-2", "waits") },
       { label: "Your limit", value: mine != null ? `₹${mine.toFixed(2)}` : "Not set" },
+    ];
+  },
+  wa26v2(steps) {
+    const ch = ARC_CHAPTERS.wa26v2;
+    const call = (slug, id, right) => {
+      const g = guessed(steps, slug, id);
+      return g ? (g === right ? "Right" : "Wrong") : "No guess";
+    };
+    const mix = steps[ch.mix]?.mix || {};
+    return [
+      { label: "Equity share guess", value: call(ch.pile, "s1-2", "50") },
+      { label: "After the drift", value: call(ch.drift, "s2-2", "more") },
+      { label: "Your sample mix", value: mix.equity != null ? `${mix.equity}% equity` : mix.years ? `${mix.years === 15 ? "15+" : mix.years}-year goal` : "Not built" },
     ];
   },
   wa16v2(steps) {
