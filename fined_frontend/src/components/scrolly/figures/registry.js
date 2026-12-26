@@ -60,6 +60,9 @@ import { WA22V3_CH0_INTRO, WA22V3_CH2_LIVE, WA22V3_CH3_LIVE, WA23V3_CH2_WEEK, WA
 import { WA23V2_CH1_CANDLE } from "./winterarcDay23v2Figures";
 import { WA25V2_CH1_KEYS, WA25V2_CH2_ORDERS, WA25V2_CH3_SETTLE } from "./winterarcDay25v2Figures";
 import { WA26V2_CH1_PIE, WA26V2_CH2_DRIFT, WA26V2_CH3_MIX } from "./winterarcDay26v2Figures";
+import { WA27V2_CH1_CTC, WA27V2_CH2_SLIP, WA27V2_CH3_AUTO } from "./winterarcDay27v2Figures";
+import { WA28V2_CH1_STAIRS, WA28V2_CH2_CLOCK, WA28V2_CH3_JARS } from "./winterarcDay28v2Figures";
+import { WA29V2_CH1_PAGE, WA29V2_CH2_PATHS, WA29V2_CH3_BUILDER } from "./winterarcDay29v2Figures";
 import { TA1M1_CH1, TA1M1_CH2, TA1M1_CH3, TA1M1_CH4 } from "./taC1M1Figures";
 import { TA1M2_CH1, TA1M2_CH2, TA1M2_CH3, TA1M2_CH4 } from "./taC1M2Figures";
 import { TA1M3_CH1, TA1M3_CH2, TA1M3_CH3, TA1M3_CH4, TA1M3_CH5 } from "./taC1M3Figures";
@@ -1120,6 +1123,60 @@ export const FIGURES = {
     steps: 3,
     component: lazy(() => import("./MixBuilder")),
     config: WA26V2_CH3_MIX,
+  },
+  ctc_wa27v2: {
+    label: "CTC isn't in-hand: unwrap a ₹6 lakh CTC, variable pay, two offers in a bad year — WinterArc Day 27 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./CtcUnwrap")),
+    config: WA27V2_CH1_CTC,
+  },
+  payslip_wa27v2: {
+    label: "Read the payslip: tap each line, PF coins into the EPF vault, TDS at ₹0 — WinterArc Day 27 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./PayslipCard")),
+    config: WA27V2_CH2_SLIP,
+  },
+  autopilot_wa27v2: {
+    label: "Salary-day autopilot: spend first vs save first, split a raise, start at 22 vs 32 — WinterArc Day 27 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./SalaryDay")),
+    config: WA27V2_CH3_AUTO,
+  },
+  stairs_wa28v2: {
+    label: "Salary on the stairs: standard deduction, the rebate, a ₹15 lakh salary on four slabs — WinterArc Day 28 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./TaxStairs")),
+    config: WA28V2_CH1_STAIRS,
+  },
+  clock_wa28v2: {
+    label: "Short or long: the 12-month dial, the same gain at 8 and 14 months, the ₹1.25 lakh bucket — WinterArc Day 28 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./HoldingClock")),
+    config: WA28V2_CH2_CLOCK,
+  },
+  jars_wa28v2: {
+    label: "Different jars, different tax: five flip jars, split sales over two tax years, a pre-sale checklist — WinterArc Day 28 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./TaxJars")),
+    config: WA28V2_CH3_JARS,
+  },
+  plan_wa29v2: {
+    label: "Arjun's page: the plan written line by line, the missing target, the jar's months — WinterArc Day 29 v2 §1",
+    steps: 3,
+    component: lazy(() => import("./PlanPage")),
+    config: WA29V2_CH1_PAGE,
+  },
+  paths_wa29v2: {
+    label: "Three starting points: 50/30/20 for each, a jar race that ties, first steps — WinterArc Day 29 v2 §2",
+    steps: 3,
+    component: lazy(() => import("./ThreePaths")),
+    config: WA29V2_CH2_PATHS,
+  },
+  builder_wa29v2: {
+    label: "Build your plan: money in, one goal, a sample mix, a PNG to keep — WinterArc Day 29 v2 §3",
+    steps: 3,
+    component: lazy(() => import("./PlanBuilder")),
+    config: WA29V2_CH3_BUILDER,
   },
   cup_wa16v2: {
     label: "What one cup earns: split ₹20, one outlet's month, the company's thin margin — WinterArc Day 16 v2 §1",

@@ -130,3 +130,41 @@ export function sampleEquity(years, nerves, rule) {
   const base = rule.base[years] ?? 0;
   return Math.max(0, Math.min(rule.max, base + (rule.nerves[nerves] ?? 0)));
 }
+
+// ── Day 28 · tax (tax year 2026-27, new regime) ─────────────────────
+export const SLABS = [0, 5, 10, 15, 20, 25, 30].map((rate, i) => ({ from: i * 400000, to: i === 6 ? Infinity : (i + 1) * 400000, rate }));
+/** The rupees of `income` that sit on each slab, and the tax they pay. */
+export const slabParts = (income) => SLABS.map((s) => {
+  const amount = Math.max(0, Math.min(income, s.to) - s.from);
+  return { ...s, amount, tax: (amount * s.rate) / 100 };
+});
+/** Salary tax: ₹75,000 standard deduction, slabs, rebate up to ₹12 lakh, 4% cess. */
+export function salaryTax(pay) {
+  const taxable = Math.max(0, pay - 75000);
+  const slab = slabParts(taxable).reduce((t, p) => t + p.tax, 0);
+  const rebate = taxable <= 1200000 ? Math.min(slab, 60000) : 0;
+  return { taxable, slab, rebate, total: (slab - rebate) * 1.04 };
+}
+export const LTCG_LIMIT = 125000;
+/** Equity gains tax before cess: 20% short-term, 12.5% above ₹1.25 lakh long-term. */
+export const equityTax = (gain, months) => (months > 12 ? Math.max(0, gain - LTCG_LIMIT) * 0.125 : gain * 0.2);
+/** Long-term sales split over two tax years: {id: "now" | "next"}. Gold has no limit. */
+export function planTax(sales, when) {
+  const years = ["now", "next"].map((y) => sales.filter((s) => s.equity && (when[s.id] || "now") === y).reduce((t, s) => t + s.gain, 0));
+  const spill = years.reduce((t, g) => t + Math.max(0, g - LTCG_LIMIT), 0);
+  const other = sales.filter((s) => !s.equity).reduce((t, s) => t + s.gain, 0);
+  return { years, spill, tax: (spill + other) * 0.125 };
+}
+
+// ── Day 29 · the plan ───────────────────────────────────────────────
+/** Whole months to get from `have` to `target` at `add` a month (null if never). */
+export const monthsToFill = (target, have, add) => (add > 0 ? Math.ceil((target - have) / add) : null);
+/** The reader's plan: half for needs, `share`% saved, the rest wants; the goal is funded first. */
+export function moneyPlan({ income, share, cost, months }) {
+  const save = (income * share) / 100;
+  const needs = income / 2;
+  const goal = Math.ceil(cost / months);
+  const left = save - goal;
+  const target = needs * 3;
+  return { save, needs, wants: income - needs - save, goal, left, target, jarMonths: monthsToFill(target, 0, left) };
+}

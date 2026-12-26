@@ -259,3 +259,89 @@ describe("Day 26 v2 · mixes", async () => {
     expect(mixReturn({ equity: 70, rest: 30 }, { equity: -30, rest: 7 })).toBeCloseTo(-18.9);
   });
 });
+
+describe("Day 27 v2 · first salary", async () => {
+  const { WA27V2_CH1_CTC: C, WA27V2_CH2_SLIP: P, WA27V2_CH3_AUTO: A } = await import("./winterarcDay27v2Figures");
+  const { monthlyPot } = await import("./winterarcDays815Math");
+  it("₹6 lakh → ₹4,95,600 fixed → ₹41,300 a month → ₹38,100 in hand", () => {
+    const fixed = C.ctc - C.layers.reduce((t, l) => t + l.amount, 0);
+    expect(fixed).toBe(495600);
+    expect(fixed / 12).toBe(41300);
+    expect(fixed / 12 - C.deductions.reduce((t, d) => t + d.amount, 0)).toBe(38100);
+  });
+  it("payslip earnings ₹41,300, PF 12% of basic, net ₹38,100", () => {
+    expect(P.earnings.reduce((t, r) => t + r.amount, 0)).toBe(41300);
+    expect(P.earnings.find((r) => r.id === "basic").amount * 0.12).toBe(3000);
+    expect(P.earnings.find((r) => r.id === "basic").amount / 41300).toBeGreaterThanOrEqual(0.5 * 0.99);
+    expect(41300 - P.deductions.reduce((t, r) => t + r.amount, 0)).toBe(38100);
+  });
+  it("bonus years and offers: ₹5,43,600 / ₹5,24,400; A bad ₹5.52 lakh < B ₹5.6 lakh", () => {
+    expect(495600 + 48000).toBe(543600);
+    expect(495600 + 48000 * 0.6).toBe(524400);
+    expect(C.offers.a.fixed + C.offers.a.variable * 0.6).toBe(552000);
+    expect(C.offers.b.fixed).toBe(560000);
+  });
+  it("salary-day plans each add to ₹38,100", () => {
+    for (const plan of Object.values(A.plans)) expect(plan.reduce((t, j) => t + j.amount, 0)).toBe(A.salary);
+  });
+  it("₹5,000 a month at 10%: from 22 ≈ ₹2.60 crore, from 32 ≈ ₹92 lakh", () => {
+    const a = monthlyPot({ monthly: 5000, rate: 10, payMonths: 456, totalMonths: 456 });
+    const b = monthlyPot({ monthly: 5000, rate: 10, payMonths: 336, totalMonths: 336 });
+    expect(a / 1e7).toBeCloseTo(2.6, 1);
+    expect(Math.round(b / 1e5)).toBe(92);
+    expect(1 - b / a).toBeGreaterThan(0.6);
+  });
+});
+
+describe("Day 28 v2 · tax", async () => {
+  const { WA28V2_CH1_STAIRS: T, WA28V2_CH2_CLOCK: K, WA28V2_CH3_JARS: J } = await import("./winterarcDay28v2Figures");
+  const { equityTax, planTax, salaryTax, slabParts } = await import("./winterarcDays1630Math");
+  it("₹5.4 lakh pay: ₹4,65,000 taxable, ₹3,250 on the slabs, ₹0 after the rebate", () => {
+    expect(salaryTax(T.arjun)).toEqual({ taxable: 465000, slab: 3250, rebate: 3250, total: 0 });
+  });
+  it("₹15 lakh pay: 0 + 20,000 + 40,000 + 33,750 = ₹93,750, ₹97,500 with cess (6.5%)", () => {
+    const t = salaryTax(T.friend);
+    expect(slabParts(t.taxable).map((p) => p.tax)).toEqual([0, 20000, 40000, 33750, 0, 0, 0]);
+    expect(t.rebate).toBe(0);
+    expect(t.total).toBeCloseTo(97500);
+    expect((t.total / T.friend) * 100).toBeCloseTo(6.5);
+  });
+  it("the rebate reaches its ₹60,000 maximum at ₹12 lakh taxable (₹12.75 lakh salary)", () => {
+    expect(salaryTax(1275000)).toMatchObject({ slab: 60000, rebate: 60000, total: 0 });
+  });
+  it("equity gains: 20% up to and including 12 months, then 12.5% above ₹1.25 lakh", () => {
+    expect(equityTax(K.gain, 8)).toBe(2000);
+    expect(equityTax(K.gain, 12)).toBe(2000);
+    expect(equityTax(K.gain, 14)).toBe(0);
+    expect(equityTax(200000, 24)).toBe(9375);
+    expect(equityTax(165000, 24)).toBe(5000);
+  });
+  it("mum's three sales: ₹9,375 together, ₹5,000 (gold only) once the funds are split", () => {
+    expect(planTax(J.sales, {})).toMatchObject({ spill: 35000, tax: 9375 });
+    expect(planTax(J.sales, { large: "next" })).toMatchObject({ spill: 0, tax: 5000 });
+    expect(100 * (72 - 60) * 0.2).toBe(240);
+  });
+});
+
+describe("Day 29 v2 · the money plan", async () => {
+  const { WA29V2_CH1_PAGE: P, WA29V2_CH2_PATHS: T, WA29V2_CH3_BUILDER: B } = await import("./winterarcDay29v2Figures");
+  const { moneyPlan, monthsToFill } = await import("./winterarcDays1630Math");
+  const rupees = (s) => Number(s.replace(/[^0-9]/g, ""));
+  it("Arjun's four lines add up to his ₹38,100 in hand", () => {
+    const [money, ...out] = P.lines.map((l) => rupees(l.value));
+    expect(out.reduce((a, b) => a + b, 0)).toBe(money);
+  });
+  it("the jar's ₹66,000 target takes 17, 12 or 9 months, and fun can pay for it", () => {
+    expect(P.adds.map((a) => monthsToFill(P.bills * 3, P.have, a))).toEqual([17, 12, 9]);
+    expect(P.fun - (P.adds[2] - P.adds[0])).toBe(5100);
+  });
+  it("on 50/30/20 every path fills three months of needs in the 8th month", () => {
+    T.paths.forEach((p) => expect(monthsToFill(p.income * 1.5, 0, p.income * 0.2)).toBe(8));
+    expect(T.paths.map((p) => p.income * 0.2)).toEqual([600, 3000, 9000]);
+  });
+  it("the builder: goal first, the rest to the jar, and a warning when it's short", () => {
+    expect(moneyPlan({ income: 15000, share: 20, cost: 12000, months: 12 })).toEqual({ save: 3000, needs: 7500, wants: 4500, goal: 1000, left: 2000, target: 22500, jarMonths: 12 });
+    expect(moneyPlan({ income: 3000, share: 20, cost: 40000, months: 6 })).toMatchObject({ goal: 6667, jarMonths: null });
+    T.paths.forEach((p) => expect(B.incomes).toContain(p.income));
+  });
+});
