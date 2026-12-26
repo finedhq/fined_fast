@@ -1759,6 +1759,12 @@
   width: clamp(140px, 36vw, 520px);
 }
 .nc-root .question-segs { display: flex; gap: 3px; width: 100%; }
+/* phones: keep the bar clear of the logo and the ? button */
+@media (max-width: 600px) {
+  .nc-root .question-nav { flex: none; width: 112px; margin-left: 10px; }
+  .nc-root .question-nav .question-segs { gap: 2px; }
+  .nc-root .question-nav .question-count { font-size: 0.66rem; white-space: nowrap; }
+}
 .nc-root .question-seg {
   flex: 1;
   height: 5px;

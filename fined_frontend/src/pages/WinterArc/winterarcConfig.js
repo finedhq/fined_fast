@@ -15,7 +15,7 @@ export const WINTERARC = {
   // PLACEHOLDER values (still being simulated)
   pointsPerQuestion: 10,
   questionsPerDay: 3,
-  finalePoints: 60,
+  finalePoints: 150,
   streakBonuses: [
     { days: 7, points: 10 },
     { days: 14, points: 20 },
@@ -205,7 +205,7 @@ export const WINTERARC = {
     { day: 24, short: "Indicators", title: "Basic Technical Analysis Concepts", learn: "Support, resistance, volume, chart patterns, and a brief look at RSI, MACD and moving averages." },
     { day: 25, short: "Trading", title: "How Stock Market Trading Works", learn: "Demat accounts, brokers, market orders, limit orders and settlement." },
     { day: 26, short: "Portfolio", title: "Portfolio Management", learn: "Asset allocation, diversification and rebalancing." },
-    { day: 27, short: "Retirement", title: "Retirement and Long-Term Planning", learn: "PPF, EPF, NPS, retirement planning and long-term wealth creation." },
+    { day: 27, short: "Salary", title: "Your First Salary", learn: "CTC vs in-hand pay, reading a payslip, PF, TDS and saving on salary day." },
     { day: 28, short: "Tax", title: "Taxation for Investors in India", learn: "Income tax basics, capital gains, STCG, LTCG and tax implications." },
     { day: 29, short: "Money plan", title: "Your First Money Plan", learn: "Pocket money, internships, first salary, goals, risk tolerance and a sample asset mix." },
     { day: 30, short: "Finale", title: "Finale Quiz", learn: "One final quiz across all 30 days." },
@@ -249,7 +249,7 @@ export const CROSS_SELL = {
     17: { title: "How to Read a Company's Profit & Loss Statement", href: "/articles/how-to-read-a-profit-and-loss-statement" },
     18: { title: "Why Is P/E Ratio Such an Important Metric for Investors?", href: "/articles/why-is-p-e-ratio-such-an-important-metric-for-investors" },
     25: { title: "Basics of Stock Market (course)", href: "/courses/basics-of-stock-market" },
-    28: { title: "TDS on Salary Explained: Why It's Not an Extra Tax", href: "/articles/why-your-payslip-tds-is-not-extra-tax" },
+    27: { title: "TDS on Salary Explained: Why It's Not an Extra Tax", href: "/articles/why-your-payslip-tds-is-not-extra-tax" },
   },
   // Day 30 finish screen
   finale: {

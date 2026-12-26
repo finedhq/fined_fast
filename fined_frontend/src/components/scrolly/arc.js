@@ -23,6 +23,8 @@ import { WA16V2_CH2_MOAT, WA16V2_CH3_DEBT } from "./figures/winterarcDay16v2Figu
 import { WA17V2_CH2_BALANCE } from "./figures/winterarcDay17v2Figures";
 import { WA18V2_CH3_TRAP } from "./figures/winterarcDay18v2Figures";
 import { matches } from "./figures/winterarcDays1630Math";
+import { WA28V2_CH3_JARS } from "./figures/winterarcDay28v2Figures";
+import { planTax } from "./figures/winterarcDays1630Math";
 import { basketSummary, indexLevel, inrBig, monthlyPot, pct, real, savingsValues } from "./figures/winterarcDays815Math";
 
 export const ARC_CHAPTERS = {
@@ -52,6 +54,9 @@ export const ARC_CHAPTERS = {
   wa24v3: { levels: "wa-d24v3-ch1-levels", avg: "wa-d24v3-ch2-average", plan: "wa-d24v3-ch3-plan" },
   wa25v2: { keys: "wa-d25-ch1-keys", orders: "wa-d25-ch2-orders", settle: "wa-d25-ch3-settle" },
   wa26v2: { pile: "wa-d26-ch1-pile", drift: "wa-d26-ch2-drift", mix: "wa-d26-ch3-mix" },
+  wa27v2: { ctc: "wa-d27-ch1-ctc", slip: "wa-d27-ch2-payslip", auto: "wa-d27-ch3-autopilot" },
+  wa28v2: { stairs: "wa-d28-ch1-stairs", clock: "wa-d28-ch2-clock", jars: "wa-d28-ch3-jars" },
+  wa29v2: { plan: "wa-d29-ch1-plan", paths: "wa-d29-ch2-paths", builder: "wa-d29-ch3-builder" },
   wa12: { sip: "wa-d12-ch1-sip", mgr: "wa-d12-ch2-pick-star" },
   wa13: { seesaw: "wa-d13-ch2-seesaw", lenders: "wa-d13-ch3-rate-rise" },
   wa14: { gold: "wa-d14-ch1-gold", locks: "wa-d14-ch2-locked", battle: "wa-d14-ch3-card-battle" },
@@ -407,6 +412,43 @@ const STATS = {
       { label: "Equity share guess", value: call(ch.pile, "s1-2", "50") },
       { label: "After the drift", value: call(ch.drift, "s2-2", "more") },
       { label: "Your sample mix", value: mix.equity != null ? `${mix.equity}% equity` : mix.years ? `${mix.years === 15 ? "15+" : mix.years}-year goal` : "Not built" },
+    ];
+  },
+  wa27v2(steps) {
+    const ch = ARC_CHAPTERS.wa27v2;
+    const call = (slug, id, right) => {
+      const g = guessed(steps, slug, id);
+      return g ? (g === right ? "Right" : "Wrong") : "No guess";
+    };
+    const auto = steps[ch.auto]?.auto || {};
+    return [
+      { label: "Biggest cut from CTC", value: call(ch.ctc, "s1-1", "var") },
+      { label: "TDS", value: call(ch.slip, "s2-3", "advance") },
+      { label: "Raise to SIP", value: auto.share != null ? `${auto.share}%` : "Not chosen" },
+    ];
+  },
+  wa28v2(steps) {
+    const ch = ARC_CHAPTERS.wa28v2;
+    const call = (slug, id, right) => {
+      const g = guessed(steps, slug, id);
+      return g ? (g === right ? "Right" : "Wrong") : "No guess";
+    };
+    const when = steps[ch.jars]?.jars?.when;
+    return [
+      { label: "₹15 lakh tax guess", value: call(ch.stairs, "s1-3", "98") },
+      { label: "Sold at 8 months", value: call(ch.clock, "s2-2", "2000") },
+      { label: "Mum's sale plan", value: when ? `${inr(planTax(WA28V2_CH3_JARS.sales, when).tax)} tax` : "Not tried" },
+    ];
+  },
+  wa29v2(steps) {
+    const ch = ARC_CHAPTERS.wa29v2;
+    const g = guessed(steps, ch.plan, "s1-2");
+    const START = { pocket: "Pocket money", intern: "Internship", salary: "First salary" };
+    const plan = steps[ch.builder]?.plan;
+    return [
+      { label: "Spotted the gap", value: g ? (g === "target" ? "Right" : "Wrong") : "No guess" },
+      { label: "Starting point", value: START[steps[ch.paths]?.paths?.path] || "Not picked" },
+      { label: "My plan", value: plan ? "Built" : "Not built yet" },
     ];
   },
   wa16v2(steps) {

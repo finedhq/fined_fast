@@ -409,7 +409,7 @@ class NextModuleTeaser(BaseModel):
 # WinterArc Days 5–7: the day's collectible "Arc card" on the completion
 # screen, filled from the reader's own games on the page (frontend arc.js).
 class ArcCard(BaseModel):
-    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa9v2", "wa10", "wa10v2", "wa11", "wa11v2", "wa12v2", "wa13v2", "wa14v2", "wa15v2", "wa16v2", "wa17v2", "wa18v2", "wa19v2", "wa20v2", "wa21v2", "wa22v3", "wa23v2", "wa24v3", "wa25v2", "wa26v2", "wa12", "wa13", "wa14", "wa15"]
+    kind: Literal["wa5", "wa6", "wa7", "wa7v2", "wa8", "wa9", "wa9v2", "wa10", "wa10v2", "wa11", "wa11v2", "wa12v2", "wa13v2", "wa14v2", "wa15v2", "wa16v2", "wa17v2", "wa18v2", "wa19v2", "wa20v2", "wa21v2", "wa22v3", "wa23v2", "wa24v3", "wa25v2", "wa26v2", "wa27v2", "wa28v2", "wa29v2", "wa12", "wa13", "wa14", "wa15"]
     label: str = Field(max_length=40)
 
 class CompletionCardData(BaseModel):
@@ -497,6 +497,9 @@ FigureKind = Literal[
     "candle_wa23v2",  # WinterArc Day 23 §1 (CandleBuilder)
     "keys_wa25v2", "orders_wa25v2", "settle_wa25v2",  # WinterArc Day 25 v2
     "pie_wa26v2", "drift_wa26v2", "mix_wa26v2",  # WinterArc Day 26 v2
+    "ctc_wa27v2", "payslip_wa27v2", "autopilot_wa27v2",  # WinterArc Day 27 v2
+    "stairs_wa28v2", "clock_wa28v2", "jars_wa28v2",  # WinterArc Day 28 v2
+    "plan_wa29v2", "paths_wa29v2", "builder_wa29v2",  # WinterArc Day 29 v2
     "live1_ta1m1", "live2_ta1m1", "live3_ta1m1", "live4_ta1m1", "live1_ta1m2", "live2_ta1m2", "live3_ta1m2", "live4_ta1m2", "live1_ta1m3", "live2_ta1m3", "live3_ta1m3", "live4_ta1m3", "live5_ta1m3", "live1_ta1m4", "live2_ta1m4", "live3_ta1m4", "live4_ta1m4", "live1_ta1m5", "live2_ta1m5", "live3_ta1m5", "live4_ta1m5", "live5_ta1m5", "live1_ta1m6", "live2_ta1m6", "live3_ta1m6", "live4_ta1m6", "live5_ta1m6", "live1_ta1m7", "live2_ta1m7", "live3_ta1m7", "live4_ta1m7", "live5_ta1m7", "live1_ta1m8", "live2_ta1m8", "live3_ta1m8", "live4_ta1m8", "live5_ta1m8",  # TA Course 1 · Modules 1–8 (LiveChartFigure, large-chart layout)
     "sip_sim_wa12", "manager_pick_wa12", "index_fund_wa12",  # WinterArc Day 12
     "bond_card_wa13", "bond_seesaw_wa13", "three_lenders_wa13",  # WinterArc Day 13
@@ -634,6 +637,15 @@ FIGURE_STEP_COUNTS = {
     "pie_wa26v2": 3,
     "drift_wa26v2": 3,
     "mix_wa26v2": 3,
+    "ctc_wa27v2": 3,
+    "payslip_wa27v2": 3,
+    "autopilot_wa27v2": 3,
+    "stairs_wa28v2": 3,
+    "clock_wa28v2": 3,
+    "jars_wa28v2": 3,
+    "plan_wa29v2": 3,
+    "paths_wa29v2": 3,
+    "builder_wa29v2": 3,
     "live1_ta1m1": 4,
     "live2_ta1m1": 4,
     "live3_ta1m1": 4,

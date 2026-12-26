@@ -23,7 +23,7 @@ const topicOf = (n) => W.topics.find((t) => t.day === n);
 // Leaderboard moments worth calling out on a day (nothing on ordinary days)
 function eventNote(info) {
   if (info.n === 1) return "Day 1. Your arc begins.";
-  if (info.finale) return `Worth ${W.finalePoints} points. The final leaderboard closes tonight.`;
+  if (info.finale) return `Worth ${W.finalePoints} points. The last day of WinterArc.`;
   if (info.cutoff) return `The ${info.week} leaderboard closes tonight.`;
   if (info.weekday === "Mon") return "A new leaderboard week starts today.";
   return null;
