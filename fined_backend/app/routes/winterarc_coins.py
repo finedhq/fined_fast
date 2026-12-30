@@ -135,6 +135,9 @@ def wallet(email: str) -> dict:
         print(f"[winterarc] wallet unavailable (migration 030?): {exc}")
         return {**head, "enabled": False}
     states = C.item_states(bal["balance"], items)
+    # The certificate can also be had for ₹199, paid to the team (migration 038)
+    from app.routes import winterarc_certificate_requests as cert_requests  # late: it imports this module
+    cert_request = cert_requests.member_view(email)
 
     # Per reward: mine already (once, or this week for cash), sold out this week
     try:
@@ -157,11 +160,12 @@ def wallet(email: str) -> dict:
         s["sold_out"] = bool(s["limited"]) and C.stock_left(s["key"], week, stock, used) <= 0
         if s["key"] == C.CERT_ITEM:
             s["days_left"] = C.cert_days_left(done)
+            s["redeemed"] = s["redeemed"] or cert_request["status"] == "paid"
     # The joining bonus is released with Day 16 (16 Dec 00:00 IST); the site's
     # one-time welcome popup waits for this
     ready = C.phase2(now)
     return {**head, "enabled": True, **bal, "bonus_ready": ready, "items": states, "next": C.next_reward(states),
-            "days_done": done, "phone_missing": phone_missing}
+            "days_done": done, "phone_missing": phone_missing, "cert_request": cert_request}
 
 
 @router.get("/wallet")
@@ -198,6 +202,9 @@ async def redeem(body: RedeemRequest, user: AuthUser = Depends(get_current_user)
 
     # The certificate needs 60% of WinterArc done first (owner, 16 Dec)
     if item["key"] == C.CERT_ITEM:
+        from app.routes.winterarc_certificate_requests import has_paid
+        if await asyncio.to_thread(has_paid, email):
+            raise HTTPException(status.HTTP_409_CONFLICT, "You've already paid for your certificate. Keep your coins.")
         done = await asyncio.to_thread(days_done, email)
         left = C.cert_days_left(done)
         if left:

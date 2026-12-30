@@ -63,6 +63,7 @@ const WinterArcRewards = lazy(() => import("./pages/WinterArc/WinterArcRewards")
 const FinCoinsStore = lazy(() => import("./pages/WinterArc/FinCoinsStore"));
 const FinCoinsWelcome = lazy(() => import("./pages/WinterArc/FinCoinsWelcome"));
 const AdminWinterArcRewards = lazy(() => import("./pages/Admin/AdminWinterArcRewards"));
+const AdminWinterArcCertificates = lazy(() => import("./pages/Admin/AdminWinterArcCertificates"));
 const AdminWinterArcCoins = lazy(() => import("./pages/Admin/AdminWinterArcCoins"));
 const AdminWinterArc = lazy(() => import("./pages/Admin/AdminWinterArc"));
 const AdminWinterArcMetrics = lazy(() => import("./pages/Admin/AdminWinterArcMetrics"));
@@ -148,6 +149,7 @@ function App() {
                     <Route path="winterarc/people" element={<AdminWinterArcPeople />} />
                     <Route path="winterarc/calls" element={<AdminWinterArcCalls />} />
                     <Route path="winterarc/rewards" element={<AdminWinterArcRewards />} />
+                    <Route path="winterarc/certificates" element={<AdminWinterArcCertificates />} />
                     <Route path="winterarc/coins" element={<AdminWinterArcCoins />} />
                     <Route path="certificate-preview" element={<CertificatePreviewPage />} />
                     <Route index element={<AdminDashboard />} />

@@ -679,6 +679,12 @@ export function getWinterArcWallet() {
   return request("/winterarc/wallet");
 }
 
+// Ask to buy the WinterArc certificate (₹199): the team sends the UPI QR and
+// unlocks it once paid (migration 038): { ok, wallet }
+export function requestWinterArcCertificate() {
+  return request("/winterarc/certificate/request", { method: "POST" });
+}
+
 // Spend FinCoins on a store reward (Phase 2 Drop 2): { ok, message, wallet, certificate }
 export function redeemFinCoins(item) {
   return request("/winterarc/store/redeem", {

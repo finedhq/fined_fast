@@ -454,7 +454,7 @@ function Faqs() {
         <Faq q="Does it cost anything?">
           No. Entry is free and you can {isPhase2() ? `earn and spend ${PHASE2.coinName}` : "win"} without paying anything.
           {W.show.certificatePrice &&
-            ` The only paid extra is the optional completion certificate (${W.certificatePrice}), which you can choose once you've finished.`}
+            ` The only paid extra is the optional completion certificate (${W.certificatePrice}, or ${W.certificatePartnerPrice} for E-Cell RBU, FCC VJTI and FinEd community members), which you can choose once you've done ${W.certificateMinDays} days.`}
         </Faq>
         <Faq q="How long does a day take?">A few minutes: one short read and {isPhase2() ? 8 : W.questionsPerDay} questions.</Faq>
         <Faq q="What if I miss a day?">
@@ -476,9 +476,9 @@ function Faqs() {
         {W.show.certificate && (
           <Faq q="Is there a certificate?">
             If you complete at least {W.certificateMinDays} of the {W.totalDays} days, you can get a completion
-            certificate after the challenge ends. It records that you finished WinterArc; it is not an accredited
+            certificate. It records that you finished WinterArc; it is not an accredited
             qualification{isPhase2() ? `. You can also get it for ${PHASE2.rewards.find((r) => r.key === "certificate")?.cost} ${PHASE2.coinName}` : ", and getting one does not change your score, rank or prizes"}.
-            {W.show.certificatePrice && ` It's optional and costs ${W.certificatePrice}, paid only after the challenge ends.`}
+            {W.show.certificatePrice && ` ${isPhase2() ? "Or" : "It's optional and you can"} buy it for ${W.certificatePrice} (${W.certificatePartnerPrice} for E-Cell RBU, FCC VJTI and FinEd community members): ask in the ${PHASE2.storeName}, our team sends you a UPI QR, and it unlocks once we confirm your payment.`}
           </Faq>
         )}
         <Faq q="Is this investment advice?">No. WinterArc teaches how money works. It does not tell you what to buy or sell.</Faq>

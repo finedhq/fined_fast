@@ -51,9 +51,12 @@ export const WINTERARC = {
   // 60% of the 30 days (owner, 16 Dec 2026; was 21). The FinCoins Store's
   // certificate uses the same number (backend CERT_MIN_DAYS)
   certificateMinDays: 18,
-  // Owner decided 27 Nov 2026 to show the price on all pages while payment
-  // gateway approval is pending.
+  // No payment gateway (owner, 30 Dec 2026): people ask in the FinCoins Store,
+  // the team sends a UPI QR and an admin marks it paid. The backend's PRICE in
+  // routes/winterarc_certificate_requests.py must match.
   certificatePrice: "₹199",
+  // E-Cell RBU (ECP), FCC VJTI and FinEd community members (owner, 30 Dec 2026; backend PARTNER_PRICE)
+  certificatePartnerPrice: "₹99",
 
   // Prize pool and its split (DECIDED 2026-11-15). The parts add up to the pool.
   // ₹25,000 + Imagicaa's ₹30,000 of passes (2026-12-05)

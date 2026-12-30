@@ -38,6 +38,10 @@ export const sendRewards = (personIds, prize, note) => post("/winterarc/admin/re
 export const getRewards = () => request("/winterarc/admin/rewards");
 export const rewardStep = (id, step) => post(`/winterarc/admin/rewards/${id}/step`, { step });
 
+// ₹199 certificate requests (routes/winterarc_certificate_requests.py)
+export const getCertificateRequests = () => request("/winterarc/admin/certificate-requests");
+export const certificateRequestStep = (id, step) => post(`/winterarc/admin/certificate-requests/${id}/step`, { step });
+
 // Call list: every member, who has dropped off, and the team's call log
 export const getCallList = () => request("/winterarc/admin/call-list");
 export const getCalls = (id) => request(`/winterarc/admin/people/${id}/calls`);
