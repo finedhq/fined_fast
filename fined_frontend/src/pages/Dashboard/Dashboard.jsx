@@ -13,6 +13,7 @@ import UsernameReminder from "../../components/UsernameReminder/UsernameReminder
 import WinterArcPopup from "../WinterArc/WinterArcPopup";
 import useWinterArcStatus from "../WinterArc/useWinterArcStatus";
 import PresentedBy from "../WinterArc/PresentedBy";
+import CertificateHomeCard from "../WinterArc/CertificateHomeCard";
 import { PHASE2, WINTERARC as WA, isBeforeStart, isChallengeOver, isPhase2 } from "../WinterArc/winterarcConfig";
 import { trackCrossSell } from "../../utils/analytics";
 import {
@@ -375,6 +376,9 @@ const Dashboard = () => {
               </div>
             </section>
           )}
+
+          {/* The WinterArc certificate: days to go, buy it, or where the request is */}
+          {winterArc.checked && winterArc.joined && <CertificateHomeCard name={user?.name || userData?.name} />}
 
           {/* Not on WinterArc yet: a small join card until the challenge ends */}
           {winterArc.checked && !winterArc.joined && !isChallengeOver() && (
