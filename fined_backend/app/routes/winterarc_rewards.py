@@ -188,7 +188,7 @@ async def send_rewards(body: SendRequest, tasks: BackgroundTasks, user: AuthUser
 def _all_people(page: int = 1000) -> list:
     out, start = [], 0
     while True:
-        batch = supabase.from_(WAITLIST).select("id, email, name, college, phone").range(start, start + page - 1).execute().data or []
+        batch = supabase.from_(WAITLIST).select("id, email, name, college, phone, heard_from").range(start, start + page - 1).execute().data or []
         out += batch
         if len(batch) < page:
             return out

@@ -272,6 +272,18 @@
 .wa .fs-rule.is-met { background: rgba(22, 163, 74, 0.1); }
 .wa .fs-rule.is-met svg { color: var(--wa-green); }
 
+/* The ₹199 way to the certificate */
+.fs-pay { margin-top: 10px; }
+.wa .fs-pay p {
+  display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 14px;
+  background: #FFF6DB; font: 600 0.86rem/1.4 var(--wa-body); color: var(--wa-ink-2);
+}
+.wa .fs-pay p.fs-deal, .wa .fs-deal { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 0; background: none; font: 800 1rem var(--wa-action); color: var(--wa-ink); }
+.fs-was { font-weight: 600; opacity: 0.6; }
+.fs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fs-pay svg { flex: none; margin-top: 2px; }
+.wa .fs-pay strong { color: var(--wa-ink); }
+
 .wa .fs-phone-note {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; padding: 12px 16px;
   border-radius: 16px; background: #FFF6DB; border: 2px solid var(--wa-amber); font: 700 0.92rem var(--wa-action); color: var(--wa-ink);

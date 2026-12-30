@@ -36,6 +36,7 @@ const ADMIN_NAV = [
       { to: "/admin/winterarc/calls", label: "Call list" },
       { to: "/admin/winterarc/referrals", label: "Referral checks" },
       { to: "/admin/winterarc/rewards", label: "Prizes" },
+      { to: "/admin/winterarc/certificates", label: "Certificate requests" },
     ],
   },
   {

@@ -255,11 +255,12 @@ export default function WinterArcRules() {
               <section id="certificate">
                 <h2>10. Completion certificate</h2>
                 <ul>
-                  <li>Anyone who completes at least {W.certificateMinDays} of the {W.totalDays} days can get a completion certificate after the challenge ends.</li>
+                  <li>Anyone who completes at least {W.certificateMinDays} of the {W.totalDays} days can get a completion certificate.</li>
                   {isPhase2() && <li>From 18 Dec you can also unlock it in the {PHASE2.storeName} with {PHASE2.coinName}. It unlocks as soon as you redeem it, as long as you have done at least {W.certificateMinDays} days by then.</li>}
                   <li>It records that you completed {W.name}. It is not an accredited qualification.</li>
                   <li>Getting a certificate never changes your points, rank or prize chances.</li>
-                  <li>The certificate is paid. The expected price is {W.certificatePrice}, confirmed when it goes on sale.</li>
+                  <li>Without {PHASE2.coinName}, the certificate costs {W.certificatePrice}, or {W.certificatePartnerPrice} for E-Cell RBU, FCC VJTI and FinEd community members (club membership is checked against the club's member list). Ask for it in the {PHASE2.storeName}. Our team sends a UPI QR to your number within 48 hours, and the certificate unlocks once we confirm your payment.</li>
+                  <li>We never ask for your OTP, UPI PIN or card number.</li>
                 </ul>
               </section>
             )}

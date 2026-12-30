@@ -4,7 +4,9 @@
    and what earns coins. Redeeming (Drop 2, migration 032) is open from
    wallet.redeem_opens_at: Redeem -> confirm -> (mobile number if missing) ->
    done. The certificate needs wallet.cert_min_days of 30 days done and, once
-   redeemed, opens the site's certificate flow straight away.
+   redeemed, opens the site's certificate flow straight away. It can also be
+   had for ₹199 (migration 038): ask here -> the team sends the UPI QR -> an
+   admin marks it paid -> it unlocks here.
    Members only (WinterArcGate). Stock numbers are never shown. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -15,7 +17,7 @@ import {
   PiArrowRightBold, PiBookOpenTextBold, PiCertificateBold, PiCheckBold, PiClockCountdownBold, PiDropBold, PiLinkedinLogoFill,
   PiLockSimpleBold, PiMoneyBold, PiPhoneBold, PiSealCheckBold, PiTicketBold, PiUsersThreeBold, PiWarningCircleBold, PiXBold,
 } from "react-icons/pi";
-import { fetchAuthors, getFinCoinsFeed, getWinterArcStatus, getWinterArcWallet, redeemFinCoins } from "../../services/api";
+import { fetchAuthors, getFinCoinsFeed, getWinterArcStatus, getWinterArcWallet, redeemFinCoins, requestWinterArcCertificate } from "../../services/api";
 import CertificatePreview from "../../components/Certificate/CertificatePreview";
 import CertificateModal from "../../components/Certificate/CertificateModal";
 import { PhoneModal } from "./PhonePrompt";
@@ -30,6 +32,7 @@ const EASE = [0.16, 1, 0.3, 1];
 const CERT_SLUG = "winterarc";
 const opensOn = (w) => new Date(w.redeem_opens_at || "2026-12-18T00:00:00+05:30")
   .toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+const storeClosed = (w) => !!w.store_closes_at && new Date(w.now || Date.now()) >= new Date(w.store_closes_at);
 const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
 // Short names for tight spots (the road, the card)
 const SHORT = { shoutout: "Founders' shout-out", aguafuel: "Aguafuel", cash50: "₹50 UPI", certificate: "Certificate", imagicaa: "Imagicaa" };
@@ -195,6 +198,49 @@ function CertRule({ it, wallet }) {
   );
 }
 
+/* ₹199, or the club price with ₹199 struck out */
+function Price({ req }) {
+  if (!(req.full_price > req.price)) return <>₹{req.price}</>;
+  return (
+    <>
+      <s className="fs-was"><span className="fs-sr">Usual price </span>₹{req.full_price}</s>{" "}
+      <span className="fs-sr">Your price </span>₹{req.price}
+    </>
+  );
+}
+
+/* The paid way to the certificate, once the 18 days are done. Club members see
+   their price before that too. */
+function PayOption({ it, wallet, onPay }) {
+  const req = wallet.cert_request;
+  if (!req?.enabled || it.redeemed) return null;
+  if (it.days_left > 0) {
+    return req.discount ? <p className="fs-deal"><span className="fs-tag">{req.discount}</span> <Price req={req} /></p> : null;
+  }
+  if (req.status) {
+    return (
+      <div className="fs-pay" role="status">
+        <p>
+          <PiClockCountdownBold aria-hidden="true" />
+          <span>
+            <strong>{req.status === "contacted" ? "Waiting for your payment." : "Request received."}</strong>{" "}
+            {req.status === "contacted"
+              ? "The FinEd team has contacted you with the payment QR."
+              : `The FinEd team will send you a payment QR within 48 hours${req.phone ? `, on your number ${req.phone}` : ""}.`}{" "}
+            Your certificate unlocks here once we confirm your payment of <Price req={req} />{req.discount ? ` (${req.discount})` : ""}.
+          </span>
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="fs-pay">
+      {req.discount && <p className="fs-deal"><span className="fs-tag">{req.discount}</span></p>}
+      <button type="button" className="wa-btn wa-btn-ghost fs-redeem" onClick={() => onPay(it)}><span>Get it for <Price req={req} /></span></button>
+    </div>
+  );
+}
+
 function State({ it, wallet, onRedeem, onCert }) {
   const open = wallet.redeem_open;
   const cert = it.key === "certificate";
@@ -233,6 +279,13 @@ function State({ it, wallet, onRedeem, onCert }) {
     return (
       <div className="fs-state is-wait">
         <p><PiLockSimpleBold aria-hidden="true" /> {it.days_left} more {it.days_left === 1 ? "day" : "days"} to unlock it.</p>
+      </div>
+    );
+  }
+  if (!open && storeClosed(wallet)) {
+    return (
+      <div className="fs-state is-wait">
+        <p><PiLockSimpleBold aria-hidden="true" /> Redeeming with FinCoins has closed.</p>
       </div>
     );
   }
@@ -326,11 +379,11 @@ const COPY = {
   imagicaa: { title: "Imagicaa passes", body: "Our top reward. It takes near-perfect learning plus friends you bring in." },
   aguafuel: { title: "Aguafuel, 2 bottles", body: "Protein water from our presenting partner. Your first big reward." },
   cash50: { title: "₹50 by UPI", body: "Real money for real learning. Once a week, while the week's batch lasts." },
-  certificate: { title: "Your WinterArc certificate", body: "Normally ₹199. Shareable, verifiable, with your name on it." },
+  certificate: { title: "Your WinterArc certificate", body: "Use FinCoins or pay by UPI. Shareable, verifiable, with your name on it." },
   shoutout: { title: "A shout-out or recommendation from our founders", body: "Shravan and Anish write about you on LinkedIn: a shout-out post or a recommendation on your profile. Your first reward." },
 };
 
-function Catalogue({ wallet, founders, name, onRedeem, onCert }) {
+function Catalogue({ wallet, founders, name, onRedeem, onCert, onPay }) {
   const reduce = useReducedMotion();
   // Fixed bento order: the big prize leads, cheap and quick ones follow
   const order = ["imagicaa", "aguafuel", "cash50", "shoutout", "certificate"];
@@ -345,8 +398,10 @@ function Catalogue({ wallet, founders, name, onRedeem, onCert }) {
           return (
             <motion.article
               key={k}
+              id={k === "certificate" ? "certificate" : undefined}
               className={`fs-tile fs-tile-${k}${it.to_go === 0 ? " is-ready" : ""}`}
-              initial={reduce ? false : { opacity: 0, y: 28 }}
+              // no fade-in when a link jumps straight to it: it must never be blank
+              initial={reduce || (k === "certificate" && window.location.hash === "#certificate") ? false : { opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.6, delay: i * 0.07, ease: EASE }}
@@ -358,6 +413,7 @@ function Catalogue({ wallet, founders, name, onRedeem, onCert }) {
                 <p className="fs-tile-copy">{c.body}</p>
                 {k === "certificate" && <CertRule it={it} wallet={wallet} />}
                 <State it={it} wallet={wallet} onRedeem={onRedeem} onCert={onCert} />
+                {k === "certificate" && <PayOption it={it} wallet={wallet} onPay={onPay} />}
               </div>
             </motion.article>
           );
@@ -412,7 +468,7 @@ function FinePrint({ wallet }) {
         <li>Limited rewards come in a new batch every Monday.</li>
         <li>You need a mobile number on your WinterArc profile to redeem.</li>
         <li>The FinEd team contacts you within 48 hours. Rewards can take 24 hours to 30 days to reach you.</li>
-        <li>The certificate needs {wallet.cert_min_days || W.certificateMinDays} of the 30 days done (60%). It unlocks as soon as you redeem it.</li>
+        <li>The certificate needs {wallet.cert_min_days || W.certificateMinDays} of the 30 days done (60%). It unlocks as soon as you redeem it, or once we confirm your payment ({W.certificatePrice}, or {W.certificatePartnerPrice} for E-Cell RBU, FCC VJTI and FinEd community members).</li>
       </ul>
       <Link to="/winterarc/rules#fincoins">All {PHASE2.coinName} rules</Link>
     </section>
@@ -530,6 +586,75 @@ function RedeemSheet({ it, wallet, onClose, onDone, onCert, onNeedPhone }) {
   );
 }
 
+/* Ask to buy the certificate: confirm -> working -> sent (or a clear error). */
+function PaySheet({ req, onClose, onDone, onNeedPhone }) {
+  const [step, setStep] = useState("confirm"); // confirm | busy | done | error
+  const [msg, setMsg] = useState("");
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e) => e.key === "Escape" && step !== "busy" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, step]);
+
+  const go = async () => {
+    setStep("busy");
+    try {
+      const res = await requestWinterArcCertificate();
+      trackEvent("certificate_request", { price: req.price });
+      setStep("done");
+      onDone(res.wallet);
+    } catch (err) {
+      if (err.status === 409 && /mobile number/i.test(err.message || "")) {
+        onNeedPhone();
+        return;
+      }
+      setMsg(err.message || "Couldn't send your request. Please try again.");
+      setStep("error");
+    }
+  };
+
+  return createPortal(
+    <div className="wa fs-sheet-overlay" onMouseDown={(e) => e.target === e.currentTarget && step !== "busy" && onClose()}>
+      <div className="fs-sheet" role="dialog" aria-modal="true" aria-labelledby="fs-pay-title">
+        <button ref={closeRef} type="button" className="fs-sheet-close" onClick={onClose} disabled={step === "busy"} aria-label="Close">
+          <PiXBold aria-hidden="true" />
+        </button>
+        {step === "done" ? (
+          <motion.div className="fs-sheet-done" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4, ease: EASE }}>
+            <span className="fs-sheet-seal" aria-hidden="true"><PiSealCheckBold /></span>
+            <h2 id="fs-pay-title">Request received</h2>
+            <p>The FinEd team will send you a payment QR within 48 hours. Your certificate unlocks on this page once we confirm your payment.</p>
+            <button type="button" className="wa-btn wa-btn-primary" onClick={onClose}>Done</button>
+          </motion.div>
+        ) : (
+          <>
+            <p className="fs-sheet-kicker">WinterArc certificate</p>
+            <h2 id="fs-pay-title">Get your certificate for <Price req={req} />?</h2>
+            {req.discount && <p className="fs-deal"><span className="fs-tag">{req.discount}</span></p>}
+            <ul className="fs-sheet-notes">
+              <li><PiPhoneBold aria-hidden="true" /> The FinEd team sends a UPI QR to your number within 48 hours.</li>
+              <li>Once we confirm your payment, your certificate unlocks here.</li>
+              <li>You don&apos;t pay anything now, and your {PHASE2.coinName} stay yours.</li>
+              <li className="fs-sheet-small">We never ask for your OTP, UPI PIN or card number.</li>
+            </ul>
+            {step === "error" && <p className="fs-sheet-error" role="alert"><PiWarningCircleBold aria-hidden="true" /> {msg}</p>}
+            <div className="fs-sheet-actions">
+              <button type="button" className="wa-btn wa-btn-ghost" onClick={onClose} disabled={step === "busy"}>Not now</button>
+              <button type="button" className="wa-btn wa-btn-primary" onClick={go} disabled={step === "busy"}>
+                {step === "busy" ? "Sending…" : "Send request"}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 function Skeleton() {
   return (
     <div className="fs-skeleton" aria-busy="true" aria-label="Loading your FinCoins">
@@ -546,6 +671,7 @@ function Store() {
   const [today, setToday] = useState(null);
   const [feed, setFeed] = useState([]);
   const [picked, setPicked] = useState(null);     // the reward being redeemed
+  const [paying, setPaying] = useState(false);    // `picked` is being bought with money, not with coins
   const [askPhone, setAskPhone] = useState(false);
   const [certOpen, setCertOpen] = useState(false);
   const phoneSaved = useRef(false);
@@ -570,11 +696,21 @@ function Store() {
     return () => { live = false; };
   }, []);
 
+  // /fincoins#certificate (notification, landing page): the tile only exists once the wallet has loaded
+  const ready = !!wallet?.enabled;
+  useEffect(() => {
+    if (!ready || window.location.hash !== "#certificate") return undefined;
+    // twice: images above it can still move the page after the first jump
+    const ts = [120, 800].map((ms) => setTimeout(() => document.getElementById("certificate")?.scrollIntoView({ block: "center", behavior: "instant" }), ms));
+    return () => ts.forEach(clearTimeout);
+  }, [ready]);
+
   const name = user?.name || user?.given_name || "";
 
   // Redeem: a missing mobile number is asked for first, then the sheet opens
-  const startRedeem = (it) => {
+  const startRedeem = (it, pay = false) => {
     phoneSaved.current = false;
+    setPaying(pay);
     if (wallet?.phone_missing) {
       setPicked(it);
       setAskPhone(true);
@@ -645,18 +781,26 @@ function Store() {
           <button type="button" className="fs-link" onClick={() => setAskPhone(true)}>Add number</button>
         </p>
       )}
-      <Catalogue wallet={wallet} founders={founders} name={name} onRedeem={startRedeem} onCert={openCert} />
+      <Catalogue wallet={wallet} founders={founders} name={name} onRedeem={(it) => startRedeem(it)} onCert={openCert} onPay={(it) => startRedeem(it, true)} />
       <Earn today={today} />
       <FinePrint wallet={wallet} />
       {!wallet.redeem_open && (
-        <p className="fs-soon"><PiLockSimpleBold aria-hidden="true" /> Redeeming opens on {opensOn(wallet)}. Everything you earn until then is kept.</p>
+        <p className="fs-soon"><PiLockSimpleBold aria-hidden="true" /> {storeClosed(wallet)
+          ? `The ${PHASE2.storeName} closed at the end of ${PHASE2.storeCloses}.`
+          : `Redeeming opens on ${opensOn(wallet)}. Everything you earn until then is kept.`}</p>
       )}
 
       {askPhone && (
         <PhoneModal
           onClose={closePhone}
           onSaved={onPhoneSaved}
-          copy={{
+          copy={paying ? {
+            text: "The FinEd team sends your payment QR to this number.",
+            why: "Only the FinEd team sees it.",
+            done: "Saved. You can send your request now.",
+            later: "Not now",
+            placement: "certificate_request",
+          } : {
             text: "You need it to redeem. The FinEd team calls or messages you on it within 48 hours to send your reward.",
             why: "Only the FinEd team sees it. One number can redeem each reward once.",
             done: "Saved. You can redeem now.",
@@ -665,7 +809,19 @@ function Store() {
           }}
         />
       )}
-      {picked && !askPhone && (
+      {picked && paying && !askPhone && (
+        <PaySheet
+          req={wallet.cert_request}
+          onClose={() => setPicked(null)}
+          onDone={(next) => next && setWallet(next)}
+          onNeedPhone={() => {
+            phoneSaved.current = false;
+            setWallet((w) => ({ ...w, phone_missing: true }));
+            setAskPhone(true);
+          }}
+        />
+      )}
+      {picked && !paying && !askPhone && (
         <RedeemSheet
           it={picked}
           wallet={wallet}

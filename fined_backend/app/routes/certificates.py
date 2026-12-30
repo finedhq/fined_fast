@@ -118,8 +118,10 @@ def _course_by_slug(slug: str) -> Optional[dict]:
 
 def winterarc_state(email: str) -> dict:
     """The WinterArc certificate: unlocked by redeeming it in the FinCoins
-    Store, which needs 18 of the 30 days done (owner, 16 Dec). modules_count
+    Store, or by paying ₹199 (₹99 for partner clubs) to the team (an admin marks the request paid).
+    Either way it needs 18 of the 30 days done (owner, 16 Dec). modules_count
     is the number of days done."""
+    from app.routes.winterarc_certificate_requests import has_paid
     from app.routes import winterarc_days as days_api  # late: winterarc imports are heavy
     from app.services import winterarc_coins as C
 
@@ -129,14 +131,14 @@ def winterarc_state(email: str) -> dict:
     rows = (supabase.from_("winterarc_store_redemptions").select("email")
             .eq("item", C.CERT_ITEM).execute().data or [])
     redeemed = any(days_api.canonical_email(r.get("email") or "") == canon for r in rows)
-    eligible = redeemed and len(done) >= C.CERT_MIN_DAYS
+    eligible = len(done) >= C.CERT_MIN_DAYS and (redeemed or has_paid(email))
     if eligible:
         reason = None
     elif len(done) < C.CERT_MIN_DAYS:
         reason = (f"The WinterArc certificate needs {C.CERT_MIN_DAYS} of 30 days done. "
                   f"You've done {len(done)}.")
     else:
-        reason = "Unlock the WinterArc certificate in the FinCoins Store."
+        reason = "Get the WinterArc certificate in the FinCoins Store, with FinCoins or by paying our team."
     return {
         "eligible": eligible,
         "completed_at": max(done).isoformat() if (eligible and done) else None,

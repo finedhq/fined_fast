@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getAdminOverview, getWinterArcCalendar, getWinterArcMetrics } from "../../services/api";
-import { getCallList, getReferrals, getRewards, when } from "./winterarcAdminApi";
+import { getCallList, getCertificateRequests, getReferrals, getRewards, when } from "./winterarcAdminApi";
 import { getInbox } from "./adminInboxApi";
 import { WINTERARC as W } from "../WinterArc/winterarcConfig";
 import AdminBars from "./AdminBars";
@@ -42,7 +42,7 @@ function Failed({ what }) {
   return <p className="adm-empty">Couldn't load {what}.</p>;
 }
 
-function Todo({ cal, calls, refs, rewards, inbox, dayNow }) {
+function Todo({ cal, calls, refs, rewards, certs, inbox, dayNow }) {
   const items = [];
   const days = cal.data?.days || [];
   const today = days.find((d) => d.day === dayNow);
@@ -69,6 +69,10 @@ function Todo({ cal, calls, refs, rewards, inbox, dayNow }) {
   if (ready) {
     items.push({ text: <><b>{ready}</b> {ready === 1 ? "referral is" : "referrals are"} ready to approve or reject.</>, to: "/admin/winterarc/referrals", go: "Referral checks" });
   }
+  const certAsks = certs.data?.counts?.requested;
+  if (certAsks) {
+    items.push({ text: <><b>{certAsks}</b> {certAsks === 1 ? "person is" : "people are"} waiting for the certificate payment QR.</>, to: "/admin/winterarc/certificates", go: "Certificate requests" });
+  }
   const prizeCalls = rewards.data?.counts?.to_call;
   if (prizeCalls) {
     items.push({ text: <><b>{prizeCalls}</b> {prizeCalls === 1 ? "winner is" : "winners are"} waiting for a call about their prize.</>, to: "/admin/winterarc/rewards", go: "Prizes" });
@@ -79,8 +83,8 @@ function Todo({ cal, calls, refs, rewards, inbox, dayNow }) {
     items.push({ text: <><b>{fresh}</b> new {fresh === 1 ? "message or feedback form is" : "messages and feedback forms are"} waiting in the inbox.</>, to: "/admin/inbox", go: "Inbox" });
   }
 
-  const loading = [cal, calls, refs, rewards, inbox].some((s) => !s.data && !s.error);
-  const failed = [["the calendar", cal], ["the call list", calls], ["referrals", refs], ["prizes", rewards], ["the inbox", inbox]].filter(([, s]) => s.error);
+  const loading = [cal, calls, refs, rewards, certs, inbox].some((s) => !s.data && !s.error);
+  const failed = [["the calendar", cal], ["the call list", calls], ["referrals", refs], ["prizes", rewards], ["certificate requests", certs], ["the inbox", inbox]].filter(([, s]) => s.error);
 
   return (
     <section className="adm-card">
@@ -289,6 +293,7 @@ function AdminDashboard() {
   const calls = useLoad(getCallList);
   const refs = useLoad(getReferrals);
   const rewards = useLoad(getRewards);
+  const certs = useLoad(getCertificateRequests);
   const inbox = useLoad(getInbox);
 
   const [now] = useState(() => Date.now());
@@ -313,7 +318,7 @@ function AdminDashboard() {
           </div>
         </header>
 
-        <Todo cal={cal} calls={calls} refs={refs} rewards={rewards} inbox={inbox} dayNow={dayNow} />
+        <Todo cal={cal} calls={calls} refs={refs} rewards={rewards} certs={certs} inbox={inbox} dayNow={dayNow} />
         <WinterArcToday metrics={metrics} calls={calls} dayNow={dayNow} todayIso={todayIso} />
         <SiteNumbers overview={overview} />
         <div className="adm-cols">

@@ -25,6 +25,7 @@ from app.routes.winterarc_admin import router as winterarc_admin_router
 from app.routes.winterarc_rewards import router as winterarc_rewards_router
 from app.routes.winterarc_rush import router as winterarc_rush_router
 from app.routes.winterarc_coins import router as winterarc_coins_router
+from app.routes.winterarc_certificate_requests import router as winterarc_certificate_requests_router
 
 api_router = APIRouter()
 
@@ -51,6 +52,7 @@ api_router.include_router(winterarc_admin_router)
 api_router.include_router(winterarc_rewards_router)
 api_router.include_router(winterarc_rush_router)
 api_router.include_router(winterarc_coins_router)
+api_router.include_router(winterarc_certificate_requests_router)
 
 
 
