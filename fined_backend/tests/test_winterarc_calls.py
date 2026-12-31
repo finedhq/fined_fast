@@ -147,3 +147,44 @@ def test_without_migration_022_the_list_still_works(db, monkeypatch):
         run(wadm.log_call("gone", wadm.CallRequest(outcome="talked"), ADMIN))
     assert e.value.status_code == 503
     assert run(wadm.person_calls("gone", ADMIN)) == {"calls": [], "calls_ready": False}
+
+
+@pytest.fixture
+def cert_db(db):
+    """Five people with 18 days done (one through a Gmail alias) and one with 17."""
+    now = ist(20, 11)
+    for m in db.tables["modules"]:
+        m["status"] = "published"
+    people = [person("ready", "ready@x.com"), person("club", "club@x.com", heard_from="ecell_rbu"),
+              person("asked", "a.sked@gmail.com"), person("paid", "paid@x.com"), person("coins", "coins@x.com"),
+              person("short", "short@x.com"), person("out", "out@x.com", disqualified_at="2026-12-19")]
+    db.tables["winterarc_waitlist"] = people
+    db.tables["winterarc_answers"] = [
+        a for p in people for d in range(1, 18 if p["id"] == "short" else 19)
+        for a in finished(p["email"], d, ist(d, 20).isoformat())]
+    db.tables["winterarc_certificate_requests"] = [
+        {"id": "r1", "email": "asked@gmail.com", "contacted_at": None, "paid_at": None},
+        {"id": "r2", "email": "paid@x.com", "contacted_at": "2026-12-20", "paid_at": "2026-12-20"}]
+    db.tables["winterarc_store_redemptions"] = [
+        {"id": "s1", "email": "coins@x.com", "item": "certificate"},
+        {"id": "s2", "email": "ready@x.com", "item": "cash50"}]  # another reward doesn't count
+    return db, now
+
+
+def test_who_can_be_asked_to_buy_the_certificate(cert_db, monkeypatch):
+    at(monkeypatch, cert_db[1])
+    res = run(wadm.call_list(ADMIN))
+    assert {i: r["certificate"] for i, r in rows_by_id(res).items()} == {
+        "ready": "ready", "club": "ready", "asked": "requested", "paid": "paid", "coins": "coins",
+        "short": None, "out": None}
+    assert rows_by_id(res)["ready"]["certificate_price"] == 199
+    assert rows_by_id(res)["club"]["certificate_price"] == 99
+    assert res["certificates_ready"] is True and res["certificate_min_days"] == 18
+
+
+def test_nobody_is_asked_when_certificates_cant_be_read(cert_db, monkeypatch):
+    cert_db[0].missing.add("winterarc_certificate_requests")
+    at(monkeypatch, cert_db[1])
+    res = run(wadm.call_list(ADMIN))
+    assert res["certificates_ready"] is False
+    assert all(r["certificate"] is None for r in res["rows"])
