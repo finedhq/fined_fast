@@ -150,6 +150,12 @@ const CertificateDesign = forwardRef(function CertificateDesign(
 
           <p className="fcert-lead">{actionText}</p>
           <h2 className="fcert-course">{courseTitle || 'Course name'}</h2>
+          {winterArc && (
+            <>
+              <p className="fcert-lead fcert-skill">demonstrating a strong understanding of</p>
+              <p className="fcert-subject">Personal Finance and Investing Basics</p>
+            </>
+          )}
         </div>
 
         <div className="fcert-footer">
