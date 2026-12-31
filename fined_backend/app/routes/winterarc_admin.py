@@ -16,7 +16,9 @@
 #                    "E Cell, RBU" (the list is never stored), and mark or
 #                    unmark someone as an ECP member.
 #   Call list        every member with their progress, who has dropped off,
-#                    and a log of the team's calls to them (migration 022).
+#                    and a log of the team's calls to them (migration 022);
+#                    also who has done enough days for the certificate but
+#                    hasn't asked for it yet.
 #
 # Nothing is deleted except a rejection being undone (it carries 0 points).
 # Awards land in the current week, never in one that has closed.
@@ -615,6 +617,38 @@ def _activity():
     return days_api._cached(("call_list_activity",), load)
 
 
+def _certificates() -> Optional[dict]:
+    """Inbox -> where its certificate stands: "requested" (asked to pay),
+    "contacted" (QR sent), "paid" or "coins" (unlocked with FinCoins). None if
+    it can't be read, so nobody who already has it is asked to buy it."""
+    from app.routes import winterarc_certificate_requests as cert  # late: heavy imports
+    try:
+        requests = _all(cert.TABLE, cert.COLUMNS)
+        redeemed = _all(cert.store.REDEMPTIONS, "id, email, item", item=COINS.CERT_ITEM)
+    except Exception as exc:
+        print(f"[winterarc] certificate status unavailable for the call list: {exc}")
+        return None
+    out = {canonical_email(r["email"]): cert.request_status(r) for r in requests}
+    for r in redeemed:
+        canon = canonical_email(r.get("email") or "")
+        if out.get(canon) != "paid":
+            out[canon] = "coins"
+    return out
+
+
+def add_certificates(rows: list, statuses: Optional[dict]) -> list:
+    """Each row's certificate status ("ready" = enough days done and not asked
+    for yet, None = not enough days) and the price they'd pay."""
+    from app.routes.winterarc_certificate_requests import price_for
+    for r in rows:
+        r["certificate"] = None
+        if statuses is not None:
+            r["certificate"] = statuses.get(canonical_email(r["email"] or "")) or (
+                "ready" if r["days_done"] >= COINS.CERT_MIN_DAYS and not r["disqualified"] else None)
+        r["certificate_price"] = price_for(r["heard_from"])[0]
+    return rows
+
+
 def _open_days(now: datetime) -> dict:
     """Open day number -> its number of questions."""
     course = days_api._course()
@@ -713,17 +747,20 @@ def call_list_rows(people: list, answers: list, extra: list, calls: Optional[lis
 @router.get("/call-list")
 async def call_list(user: AuthUser = Depends(require_outreach)):
     now = days_api._now()
-    people, activity, calls, open_days = await asyncio.gather(
+    people, activity, calls, open_days, certificates = await asyncio.gather(
         asyncio.to_thread(_all, WAITLIST, WAITLIST_COLUMNS),
         asyncio.to_thread(_activity),
         asyncio.to_thread(_calls),
         asyncio.to_thread(_open_days, now),
+        asyncio.to_thread(_certificates),
     )
     answers, extra = activity
-    rows = call_list_rows(people, answers, extra, calls, open_days, now)
+    rows = add_certificates(call_list_rows(people, answers, extra, calls, open_days, now), certificates)
     return {
         "rows": rows,
         "calls_ready": calls is not None,
+        "certificates_ready": certificates is not None,
+        "certificate_min_days": COINS.CERT_MIN_DAYS,
         "drop_hours": DROP_HOURS,
         "today": R.challenge_day(now),
         "counts": {

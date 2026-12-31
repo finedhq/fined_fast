@@ -26,11 +26,37 @@ const FILTERS = [
   ["dropped", "Dropped off", (r) => r.dropped],
   ["not_contacted", "Not contacted", (r) => !r.disqualified && !r.contacted],
   ["contacted", "Contacted", (r) => r.contacted],
+  // Enough days for the certificate, but hasn't asked for it or unlocked it
+  ["certificate", "Certificate not bought", (r) => r.certificate === "ready"],
   ["all", "Everyone", () => true],
 ];
 
 // "+919876543210" -> "98765 43210"
 const showPhone = (p) => (p && p.length === 13 ? `${p.slice(3, 8)} ${p.slice(8)}` : p || "");
+
+// Opens WhatsApp with the certificate message filled in; nothing is sent until
+// the team presses send there
+function CertificateMessage({ row, className = "" }) {
+  if (!row.phone) return null;
+  const first = (row.name || "").trim().split(/\s+/)[0];
+  const text = [
+    `Hi${first ? ` ${first}` : ""}! 🎉 You've finished ${row.days_done} of the 30 WinterArc days. Don't let that effort go to waste: get your WinterArc 2026 certificate and add it to your resume and LinkedIn.`,
+    "It shows you have a strong understanding of personal finance and investing basics. It's also verifiable, so a recruiter can scan the QR code and see it's real.",
+    `Get it for ₹${row.certificate_price} here: https://myfined.com/fincoins#certificate\nLog in with your WinterArc email and tap "Get it for ₹${row.certificate_price}". We'll then send you the payment QR.`,
+    "Team FinEd",
+  ].join("\n\n");
+  return (
+    <a
+      className={`adm-btn ${className}`}
+      href={`https://wa.me/${row.phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`}
+      target="_blank"
+      rel="noreferrer"
+      onClick={(e) => e.stopPropagation()}
+    >
+      WhatsApp
+    </a>
+  );
+}
 
 function CallLog({ id, ready, onSaved, nextId }) {
   const [calls, setCalls] = useState(null);
@@ -188,7 +214,10 @@ export default function AdminWinterArcCalls() {
                 </div>
               </div>
               {row.phone ? (
-                <a className="adm-btn adm-btn--primary waa-call-btn" href={`tel:${row.phone}`}>Call {showPhone(row.phone)}</a>
+                <div className="adm-actions">
+                  {row.certificate === "ready" && <CertificateMessage row={row} className="waa-call-btn" />}
+                  <a className="adm-btn adm-btn--primary waa-call-btn" href={`tel:${row.phone}`}>Call {showPhone(row.phone)}</a>
+                </div>
               ) : <span className="adm-pill adm-pill--bad">No phone number</span>}
             </section>
           )}
@@ -220,12 +249,18 @@ export default function AdminWinterArcCalls() {
             <input className="adm-input waa-call-search" value={q} onChange={(e) => set({ q: e.target.value })} placeholder="Filter by name, email, phone, college" aria-label="Filter the list" />
           </div>
 
+          {filter === "certificate" && data && (
+            data.certificates_ready === false
+              ? <Notice kind="bad">Couldn't check who already has the certificate, so nobody is shown. Refresh in a minute.</Notice>
+              : <p className="adm-note" style={{ margin: "0 0 12px" }}>Finished {data.certificate_min_days ?? 18} or more days and hasn't asked for the certificate or unlocked it with FinCoins. WhatsApp opens with the message ready, showing their price.</p>
+          )}
+
           {!data ? <Loading /> : rows.length === 0 ? <div className="adm-empty">Nobody here.</div> : (
             <div className="adm-table-scroll">
               <table className="adm-table waa-call-table">
                 <thead>
                   <tr>
-                    <th>Name</th><th>Phone</th><th>Days done</th><th>Last finished a day</th><th className="num">Missed</th><th className="num">Points</th><th>Called</th>
+                    <th>Name</th><th>Phone</th><th>Days done</th><th>Last finished a day</th><th className="num">Missed</th><th className="num">Points</th><th>Called</th>{filter === "certificate" && <th>Message</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -251,6 +286,12 @@ export default function AdminWinterArcCalls() {
                             </>
                           ) : <span className="waa-sub">Not yet</span>}
                         </td>
+                        {filter === "certificate" && (
+                          <td className="waa-nowrap">
+                            <CertificateMessage row={r} />
+                            <small className="waa-sub">₹{r.certificate_price}</small>
+                          </td>
+                        )}
                       </tr>
                     );
                   })}
