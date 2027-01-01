@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PARTNERS, partnerOf } from "../WinterArc/winterarcConfig";
+import { readMessaged, setMessaged } from "./certMessaged";
 import { getCallList, getCalls, logCall, when } from "./winterarcAdminApi";
 import { Person } from "./AdminWinterArcPeople";
 import WinterArcAdminShell, { Loading, Notice } from "./WinterArcAdminShell";
@@ -29,6 +30,13 @@ const FILTERS = [
   // Enough days for the certificate, but hasn't asked for it or unlocked it
   ["certificate", "Certificate not bought", (r) => r.certificate === "ready"],
   ["all", "Everyone", () => true],
+];
+
+// Inside the certificate tab: who has been ticked as messaged
+const MESSAGED = [
+  ["", "All", () => true],
+  ["no", "Not messaged", (at) => !at],
+  ["yes", "Messaged", (at) => Boolean(at)],
 ];
 
 // "+919876543210" -> "98765 43210"
@@ -55,6 +63,16 @@ function CertificateMessage({ row, className = "" }) {
     >
       WhatsApp
     </a>
+  );
+}
+
+// Ticked by hand, since opening WhatsApp doesn't mean it was sent
+function MessagedTick({ row, at, onMark }) {
+  return (
+    <label className="waa-msgd" onClick={(e) => e.stopPropagation()}>
+      <input type="checkbox" checked={Boolean(at)} onChange={(e) => onMark(row.id, e.target.checked)} aria-label={`Messaged ${row.name || row.email}`} />
+      <span>{at ? "Messaged" : "Not messaged"}{at && <small className="waa-sub">{when(at)}</small>}</span>
+    </label>
   );
 }
 
@@ -147,6 +165,8 @@ export default function AdminWinterArcCalls() {
   const q = params.get("q") || "";
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [messaged, setMessagedState] = useState(readMessaged);
+  const msg = params.get("msg") || "";
 
   const load = useCallback(() => getCallList().then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message)), []);
   useEffect(() => {
@@ -160,20 +180,29 @@ export default function AdminWinterArcCalls() {
     setParams(next, { replace: !("id" in change) });
   };
 
+  const mark = (pid, on) => {
+    const next = setMessaged(pid, on);
+    if (next) setMessagedState(next);
+    setError(next ? "" : "This browser wouldn't save the tick. Check that it isn't in private mode or out of storage.");
+  };
+
   const rows = useMemo(() => {
     if (!data) return [];
     const test = (FILTERS.find((f) => f[0] === filter) || FILTERS[0])[2];
     const term = q.trim().toLowerCase();
-    return data.rows.filter((r) => test(r)
+    const byMessage = filter === "certificate" ? (MESSAGED.find((m) => m[0] === msg) || MESSAGED[0])[2] : () => true;
+    return data.rows.filter((r) => test(r) && (byMessage(messaged[r.id]) || r.id === id) // the open person stays, so "next" works after a tick
       && (!club || r.heard_from === club)
       && (!term || [r.name, r.email, r.phone, r.college].some((v) => (v || "").toLowerCase().includes(term))));
-  }, [data, filter, club, q]);
+  }, [data, filter, club, q, msg, id, messaged]);
 
   const counts = useMemo(() => {
     const out = {};
     for (const [k, , test] of FILTERS) out[k] = data ? data.rows.filter((r) => test(r) && (!club || r.heard_from === club)).length : 0;
     return out;
   }, [data, club]);
+
+  const messagedCount = (test) => (data ? data.rows.filter((r) => r.certificate === "ready" && test(messaged[r.id]) && (!club || r.heard_from === club)).length : 0);
 
   const at = rows.findIndex((r) => r.id === id);
   const nextId = at >= 0 && at + 1 < rows.length ? rows[at + 1].id : null;
@@ -215,6 +244,7 @@ export default function AdminWinterArcCalls() {
               </div>
               {row.phone ? (
                 <div className="adm-actions">
+                  {row.certificate === "ready" && <MessagedTick row={row} at={messaged[row.id]} onMark={mark} />}
                   {row.certificate === "ready" && <CertificateMessage row={row} className="waa-call-btn" />}
                   <a className="adm-btn adm-btn--primary waa-call-btn" href={`tel:${row.phone}`}>Call {showPhone(row.phone)}</a>
                 </div>
@@ -252,7 +282,18 @@ export default function AdminWinterArcCalls() {
           {filter === "certificate" && data && (
             data.certificates_ready === false
               ? <Notice kind="bad">Couldn't check who already has the certificate, so nobody is shown. Refresh in a minute.</Notice>
-              : <p className="adm-note" style={{ margin: "0 0 12px" }}>Finished {data.certificate_min_days ?? 18} or more days and hasn't asked for the certificate or unlocked it with FinCoins. WhatsApp opens with the message ready, showing their price.</p>
+              : (
+                <>
+                  <p className="adm-note" style={{ margin: "0 0 12px" }}>Finished {data.certificate_min_days ?? 18} or more days and hasn't asked for the certificate or unlocked it with FinCoins. WhatsApp opens with the message ready, showing their price. Tick them once you've sent it. Ticks are saved in this browser only.</p>
+                  <div className="adm-seg" role="group" aria-label="Messaged or not" style={{ margin: "0 0 12px" }}>
+                    {MESSAGED.map(([k, l, test]) => (
+                      <button key={l} type="button" className={msg === k ? "on" : ""} aria-pressed={msg === k} onClick={() => set({ msg: k })}>
+                        {l}<span className="adm-count">{messagedCount(test)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )
           )}
 
           {!data ? <Loading /> : rows.length === 0 ? <div className="adm-empty">Nobody here.</div> : (
@@ -260,7 +301,7 @@ export default function AdminWinterArcCalls() {
               <table className="adm-table waa-call-table">
                 <thead>
                   <tr>
-                    <th>Name</th><th>Phone</th><th>Days done</th><th>Last finished a day</th><th className="num">Missed</th><th className="num">Points</th><th>Called</th>{filter === "certificate" && <th>Message</th>}
+                    <th>Name</th><th>Phone</th><th>Days done</th><th>Last finished a day</th><th className="num">Missed</th><th className="num">Points</th><th>Called</th>{filter === "certificate" && <><th>Message</th><th>Messaged</th></>}
                   </tr>
                 </thead>
                 <tbody>
@@ -287,10 +328,15 @@ export default function AdminWinterArcCalls() {
                           ) : <span className="waa-sub">Not yet</span>}
                         </td>
                         {filter === "certificate" && (
-                          <td className="waa-nowrap">
-                            <CertificateMessage row={r} />
-                            <small className="waa-sub">₹{r.certificate_price}</small>
-                          </td>
+                          <>
+                            <td className="waa-nowrap">
+                              <CertificateMessage row={r} />
+                              <small className="waa-sub">₹{r.certificate_price}</small>
+                            </td>
+                            <td className="waa-nowrap" onClick={(e) => e.stopPropagation()}>
+                              <MessagedTick row={r} at={messaged[r.id]} onMark={mark} />
+                            </td>
+                          </>
                         )}
                       </tr>
                     );

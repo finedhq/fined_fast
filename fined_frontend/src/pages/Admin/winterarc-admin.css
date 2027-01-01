@@ -82,6 +82,8 @@
 .waa-call-table tbody tr:hover td { background: #faf5ff; }
 .waa-call-table tr.is-dq td { opacity: 0.6; }
 .waa-call-table small { display: block; }
+.waa-msgd { display: inline-flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: 14px; }
+.waa-msgd input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: #4100bc; cursor: pointer; }
 .waa-call-name { font-weight: 700; text-align: left; }
 .waa-nowrap { white-space: nowrap; }
 .waa-call-nav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
