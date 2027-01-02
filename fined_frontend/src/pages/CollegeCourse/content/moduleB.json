@@ -1,0 +1,387 @@
+{
+  "module": {
+    "slug": "college-w06-module-b",
+    "title": "Read it, name someone, claim it",
+    "description": "Read a policy summary, fill the form honestly, make a claim and handle a refusal.",
+    "order_index": 2
+  },
+  "cards": [
+    {
+      "slug": "cc6b-hero",
+      "title": "Read it, name someone, claim it",
+      "card_type": "hero",
+      "card_data": {
+        "card_type": "hero",
+        "badge": "Week 6 · Module B",
+        "short_title": "Read it, name someone, claim it",
+        "headline": "The policy arrives. Now what?",
+        "subhead": "Arjun is about to buy Nirmal Health*. Read its policy sheet, fill in the form with him, make a claim, and see what he can do if the insurer says no.",
+        "read_time": "30 min",
+        "meta_chips": [
+          "4 chapters",
+          "3 questions",
+          "Not marked"
+        ],
+        "warmup_label": "Before we start",
+        "poll": {
+          "id": "poll_form",
+          "prompt": "A health form asks Arjun about past illnesses. He had asthma at 15 and feels fine now. What should he do?",
+          "options": [
+            {
+              "id": "write",
+              "label": "Write it down"
+            },
+            {
+              "id": "skip",
+              "label": "Leave it out"
+            },
+            {
+              "id": "ask",
+              "label": "Ask the agent"
+            }
+          ],
+          "ack": "Keep your answer. We come back to it at the end."
+        },
+        "scroll_cta": "Scroll to begin",
+        "allotted_finstars": 0
+      },
+      "order_index": 1
+    },
+    {
+      "slug": "cc6b-ch1-policy",
+      "title": "The policy sheet",
+      "card_type": "narrative",
+      "card_data": {
+        "card_type": "narrative",
+        "title": "The policy sheet",
+        "figure": {
+          "kind": "policy_cc6",
+          "title": "Specimen policy sheet*"
+        },
+        "steps": [
+          {
+            "step_id": "cc6b_1_1",
+            "badge_label": "The document",
+            "heading": "Forty pages, or one sheet.",
+            "body": "The full policy has 40 pages*. But a health policy also comes with a short [[Customer Information Sheet]], and that is where Arjun starts. This one is laid out like a real one. Tap any underlined line. What does it mean for him?",
+            "glossary_terms": [
+              {
+                "term": "Customer Information Sheet",
+                "definition": "A short document that lists the main points of a policy, with the clause number for each one."
+              }
+            ]
+          },
+          {
+            "step_id": "cc6b_1_2",
+            "badge_label": "Find it",
+            "heading": "\"How much will you pay at most?\"",
+            "body": "This is Arjun's first question. One line on the sheet answers it. Find that line and tap it. If a hospital bill is bigger than the amount on that line, Arjun pays the rest himself."
+          },
+          {
+            "step_id": "cc6b_1_3",
+            "badge_label": "Find it",
+            "heading": "\"I get dengue next week. Am I covered?\"",
+            "body": "Arjun would be 7 days into his policy. Which line decides this? Look for the number of days. Then ask yourself: would a fall down the stairs be treated the same way?"
+          },
+          {
+            "step_id": "cc6b_1_4",
+            "badge_label": "Find it",
+            "heading": "\"What about my old asthma?\"",
+            "body": "Arjun had asthma before buying, so a different line applies. It has a much longer wait. It also has a condition at the end that is easy to miss. Tap the line, then read all of it."
+          },
+          {
+            "step_id": "cc6b_1_5",
+            "badge_label": "Find it",
+            "heading": "\"What will I pay even when you say yes?\"",
+            "body": "One line isn't enough this time. Even when the insurer agrees, part of the bill stays with Arjun. Three lines on the sheet say why. Think back to the claim machine, then find all three."
+          }
+        ],
+        "allotted_finstars": 0
+      },
+      "order_index": 2
+    },
+    {
+      "slug": "cc6b-q1",
+      "title": "Quick check",
+      "card_type": "quiz",
+      "card_data": {
+        "card_type": "quiz",
+        "title": "Quick check",
+        "badge_label": "Question 1 of 3",
+        "question": "Arjun's policy waits 30 days for illness, but covers accidents from day one. He bought it 12 days ago. Which bill can it pay?",
+        "explanation": "A fall is an accident, so the 30-day wait doesn't apply. Typhoid and dengue are illnesses inside the first 30 days. The hernia was there before he bought the policy, so it has a longer wait.",
+        "allotted_finstars": 0,
+        "options": [
+          {
+            "id": "a",
+            "text": "A stay for typhoid",
+            "is_correct": false
+          },
+          {
+            "id": "b",
+            "text": "Surgery for a hernia he has had for years",
+            "is_correct": false
+          },
+          {
+            "id": "c",
+            "text": "A stay for dengue",
+            "is_correct": false
+          },
+          {
+            "id": "d",
+            "text": "A wrist broken in a fall yesterday",
+            "is_correct": true
+          }
+        ]
+      },
+      "order_index": 3
+    },
+    {
+      "slug": "cc6b-ch2-form",
+      "title": "The form",
+      "card_type": "narrative",
+      "card_data": {
+        "card_type": "narrative",
+        "title": "The form",
+        "figure": {
+          "kind": "form_cc6",
+          "title": "Arjun's application"
+        },
+        "steps": [
+          {
+            "step_id": "cc6b_2_1",
+            "badge_label": "Guess first",
+            "heading": "\"Any past illness?\"",
+            "body": "Arjun reaches the health questions. He had asthma at 15 and hasn't used an inhaler in years. Writing it down might raise the price. Leaving it out feels harmless. What should he do?",
+            "interaction": {
+              "kind": "tap_guess",
+              "prompt": "What is the safest thing to write?",
+              "options": [
+                {
+                  "id": "out",
+                  "label": "Nothing, he feels fine now",
+                  "feedback": "The form asks about the past, so feeling fine now doesn't answer it.",
+                  "correct": false
+                },
+                {
+                  "id": "yes",
+                  "label": "Asthma at 15, no treatment now",
+                  "feedback": "Yes. He answers what was asked, and the insurer decides with the facts.",
+                  "correct": true
+                },
+                {
+                  "id": "later",
+                  "label": "Leave it out, mention it if he claims",
+                  "feedback": "By then the insurer can say he hid it when it mattered.",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          {
+            "step_id": "cc6b_2_2",
+            "badge_label": "Four years later",
+            "heading": "The same hospital bed, two endings.",
+            "body": "At 26, Arjun is admitted with breathing trouble. His 36-month* wait is over. But the insurer asks for his old records. Switch between the two forms and see what it finds. Which Arjun gets his claim paid?"
+          },
+          {
+            "step_id": "cc6b_2_3",
+            "badge_label": "One more box",
+            "heading": "Who gets the money?",
+            "body": "The form asks for a [[nominee]]. If Arjun dies, the insurer needs to know who receives the money. He can name his mother, name a friend, or leave it blank. Watch where the envelope goes each time.",
+            "glossary_terms": [
+              {
+                "term": "nominee",
+                "definition": "The person you name to receive the policy money if you die."
+              }
+            ]
+          },
+          {
+            "step_id": "cc6b_2_4",
+            "badge_label": "Keep it current",
+            "heading": "Names go out of date.",
+            "body": "Ten years on, Arjun is married with a child. But the form still has the name he wrote at 22. A nomination can be changed while the policy runs, and the insurer must be told in writing. Update it for him."
+          }
+        ],
+        "allotted_finstars": 0
+      },
+      "order_index": 4
+    },
+    {
+      "slug": "cc6b-ch3-claimday",
+      "title": "Claim day",
+      "card_type": "narrative",
+      "card_data": {
+        "card_type": "narrative",
+        "title": "Claim day",
+        "figure": {
+          "kind": "claimday_cc6",
+          "title": "From the hospital desk to home"
+        },
+        "steps": [
+          {
+            "step_id": "cc6b_3_1",
+            "badge_label": "Two ways",
+            "heading": "Who pays the hospital first?",
+            "body": "Arjun can go [[cashless]], where the insurer pays the hospital directly. Or he can pay first and ask for the money back. Follow the coins. Who needs to have the money ready today?",
+            "glossary_terms": [
+              {
+                "term": "cashless",
+                "definition": "The insurer pays the hospital directly for the approved part of the bill."
+              }
+            ]
+          },
+          {
+            "step_id": "cc6b_3_2",
+            "badge_label": "Cashless",
+            "heading": "Show the card before you pay.",
+            "body": "For cashless treatment, Arjun picks a hospital that works with his insurer. He shows his policy card at the insurance desk. The hospital then asks the insurer for approval. Move him along the path, one stop at a time."
+          },
+          {
+            "step_id": "cc6b_3_3",
+            "badge_label": "The clock",
+            "heading": "One hour in, three hours out.",
+            "body": "The rules set two clocks. The insurer must decide on a cashless request within one hour. When he is ready to go home, it has three hours to give the final approval. Start each clock to see what Arjun is waiting for."
+          },
+          {
+            "step_id": "cc6b_3_4",
+            "badge_label": "Pay first",
+            "heading": "No cashless? He can still claim.",
+            "body": "It is 2 am, and the nearest hospital doesn't work with his insurer. Arjun pays the bill himself. Later he sends a claim form with the papers, and the insurer pays back the approved part. This way is slower, so he needs savings to get through it."
+          },
+          {
+            "step_id": "cc6b_3_5",
+            "badge_label": "The folder",
+            "heading": "Five papers he shouldn't lose.",
+            "body": "When he pays first, the papers are his proof. Without the discharge summary, the insurer can't tell what he was treated for. Tap each paper to put it in the folder before Arjun leaves the hospital."
+          }
+        ],
+        "allotted_finstars": 0
+      },
+      "order_index": 5
+    },
+    {
+      "slug": "cc6b-q2",
+      "title": "Quick check",
+      "card_type": "quiz",
+      "card_data": {
+        "card_type": "quiz",
+        "title": "Quick check",
+        "badge_label": "Question 2 of 3",
+        "question": "Arjun is going in for a planned surgery and wants cashless treatment. What does he do first, next and last?",
+        "explanation": "He picks a hospital that works with his insurer, because cashless only works there. Then he shows his card, and the hospital asks for approval. The insurer's final approval comes when he is ready to leave.",
+        "allotted_finstars": 0,
+        "format": "order",
+        "instruction": "Tap the steps in order.",
+        "items": [
+          {
+            "id": "card",
+            "label": "Show his policy card at the desk"
+          },
+          {
+            "id": "final",
+            "label": "Insurer gives final approval, he goes home"
+          },
+          {
+            "id": "pick",
+            "label": "Pick a hospital that works with his insurer"
+          },
+          {
+            "id": "ask",
+            "label": "Hospital asks the insurer for approval"
+          }
+        ],
+        "correct_order": [
+          "pick",
+          "card",
+          "ask",
+          "final"
+        ]
+      },
+      "order_index": 6
+    },
+    {
+      "slug": "cc6b-ch4-refused",
+      "title": "When the answer is no",
+      "card_type": "narrative",
+      "card_data": {
+        "card_type": "narrative",
+        "title": "When the answer is no",
+        "figure": {
+          "kind": "ladder_cc6",
+          "title": "A refused claim, step by step"
+        },
+        "steps": [
+          {
+            "step_id": "cc6b_4_1",
+            "badge_label": "The letter",
+            "heading": "\"Your claim cannot be paid.\"",
+            "body": "Arjun opens the message at work. His claim of ₹40,000* has been refused, and there is no clear reason. Is that the end? No. Under the rules, a committee inside the insurer must approve every refusal. So someone had a reason."
+          },
+          {
+            "step_id": "cc6b_4_2",
+            "badge_label": "Step 1",
+            "heading": "Ask why, in writing.",
+            "body": "Arjun writes back and asks for the exact policy line behind the refusal. Sometimes a paper is missing, and sending it fixes the problem. Sometimes the policy really does say no. He can't tell which until he sees the line."
+          },
+          {
+            "step_id": "cc6b_4_3",
+            "badge_label": "Step 2",
+            "heading": "Complain to the insurer, and keep proof.",
+            "body": "The reason looks wrong to him. So he sends a written complaint to the insurer and saves the date. Now he gives them one month. Watch the days pass. What opens up when the month ends with no good answer?"
+          },
+          {
+            "step_id": "cc6b_4_4",
+            "badge_label": "Step 3",
+            "heading": "The Insurance Ombudsman.",
+            "body": "The [[Insurance Ombudsman]] settles disputes between people and insurers. It is free. Arjun must have complained to the insurer first, and must go within one year of the refusal. It hears claims up to ₹50 lakh. A nominee can complain too. It may still agree with the insurer.",
+            "glossary_terms": [
+              {
+                "term": "Insurance Ombudsman",
+                "definition": "A free service that settles complaints between people and insurance companies."
+              }
+            ]
+          }
+        ],
+        "allotted_finstars": 0
+      },
+      "order_index": 7
+    },
+    {
+      "slug": "cc6b-q3",
+      "title": "Quick check",
+      "card_type": "quiz",
+      "card_data": {
+        "card_type": "quiz",
+        "title": "Quick check",
+        "badge_label": "Question 3 of 3",
+        "question": "The insurer refused Arjun's claim. He complained in writing 10 days ago and has no reply yet. What should he do now?",
+        "explanation": "The insurer gets one month to reply. If that passes, or the reply doesn't satisfy him, the Ombudsman can take his complaint. Going on day 10 is too early, and a new policy won't cover an old bill.",
+        "allotted_finstars": 0,
+        "options": [
+          {
+            "id": "a",
+            "text": "Go to the Insurance Ombudsman today",
+            "is_correct": false
+          },
+          {
+            "id": "b",
+            "text": "Wait out the month, and keep his proof ready",
+            "is_correct": true
+          },
+          {
+            "id": "c",
+            "text": "Buy another policy and claim again",
+            "is_correct": false
+          },
+          {
+            "id": "d",
+            "text": "Ask the hospital to refund the bill",
+            "is_correct": false
+          }
+        ]
+      },
+      "order_index": 8
+    }
+  ]
+}

@@ -349,6 +349,47 @@ export const FIGURES = {
     component: lazy(() => import("./TradeMap")),
     config: WA4_CH3_MAP,
   },
+  // College course, Week 6 (local sample, pages/CollegeCourse)
+  pool_cc6: {
+    label: "College W6 A1: the hostel pool",
+    steps: 5,
+    component: lazy(() => import("./Cc6Pool")),
+  },
+  claim_cc6: {
+    label: "College W6 A2: the claim machine",
+    steps: 7,
+    component: lazy(() => import("./Cc6Claim")),
+  },
+  bigbill_cc6: {
+    label: "College W6 A3: a bill bigger than the cover",
+    steps: 3,
+    component: lazy(() => import("./Cc6BigBill")),
+  },
+  shield_cc6: {
+    label: "College W6 A4: what is worth insuring",
+    steps: 5,
+    component: lazy(() => import("./Cc6Shield")),
+  },
+  policy_cc6: {
+    label: "College W6 B1: the policy summary",
+    steps: 5,
+    component: lazy(() => import("./Cc6Policy")),
+  },
+  form_cc6: {
+    label: "College W6 B2: the form and the nominee",
+    steps: 4,
+    component: lazy(() => import("./Cc6Form")),
+  },
+  claimday_cc6: {
+    label: "College W6 B3: claim day",
+    steps: 5,
+    component: lazy(() => import("./Cc6ClaimDay")),
+  },
+  ladder_cc6: {
+    label: "College W6 B4: a refused claim",
+    steps: 4,
+    component: lazy(() => import("./Cc6Ladder")),
+  },
   // WinterArc Days 5–7: a game in every chapter (spec of 26 Nov)
   pool_wa5: {
     label: "The Pool: guess the share, join or go solo, play 5 years — WinterArc Day 5 §1",

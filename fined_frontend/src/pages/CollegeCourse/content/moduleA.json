@@ -1,0 +1,517 @@
+{
+  "module": {
+    "slug": "college-w06-module-a",
+    "title": "What insurance does",
+    "description": "How a pool pays a big bill, how a claim gets cut, and what is worth insuring.",
+    "order_index": 1
+  },
+  "cards": [
+    {
+      "slug": "cc6a-hero",
+      "title": "What insurance does",
+      "card_type": "hero",
+      "card_data": {
+        "card_type": "hero",
+        "badge": "Week 6 · Module A",
+        "short_title": "What insurance does",
+        "headline": "One bad day, shared by a hundred people.",
+        "subhead": "Arjun starts his first job with ₹50,000* saved. One hospital bill could take all of it. See how insurance covers a bill like that, and why it may still pay less than he expects.",
+        "read_time": "30 min",
+        "meta_chips": [
+          "4 chapters",
+          "4 questions",
+          "Not marked"
+        ],
+        "warmup_label": "Before we start",
+        "poll": {
+          "id": "poll_no_claim",
+          "prompt": "Arjun pays for health insurance for a year and never makes a claim. Did he waste the money?",
+          "options": [
+            {
+              "id": "wasted",
+              "label": "Yes, he got nothing back"
+            },
+            {
+              "id": "not_wasted",
+              "label": "No, he was protected all year"
+            },
+            {
+              "id": "unsure",
+              "label": "Depends on the policy"
+            }
+          ],
+          "ack": "Keep your answer. We come back to it at the end."
+        },
+        "scroll_cta": "Scroll to begin",
+        "allotted_finstars": 0
+      },
+      "order_index": 1
+    },
+    {
+      "slug": "cc6a-ch1-pool",
+      "title": "The hostel pool",
+      "card_type": "narrative",
+      "card_data": {
+        "card_type": "narrative",
+        "title": "The hostel pool",
+        "figure": {
+          "kind": "pool_cc6",
+          "title": "100 students, one year*"
+        },
+        "steps": [
+          {
+            "step_id": "cc6a_1_1",
+            "badge_label": "One bad day",
+            "heading": "₹2,00,000 for one hospital stay.",
+            "body": "Arjun still lives in a hostel with 99 others. In most years, a few of them land in hospital with a bill near ₹2,00,000*. That is four times his savings. Nobody knows whose turn is next. So what can 100 people do about it?"
+          },
+          {
+            "step_id": "cc6a_1_2",
+            "badge_label": "Guess first",
+            "heading": "What if everyone chips in?",
+            "body": "This year, three windows turned red. Each one got a ₹2,00,000* bill. All 100 students agree to split the cost equally. How much would each person put in? Pick your guess under the picture.",
+            "glossary_terms": [
+              {
+                "term": "premium",
+                "definition": "The price you pay an insurer to be covered for a period, usually a year."
+              }
+            ]
+          },
+          {
+            "step_id": "cc6a_1_3",
+            "badge_label": "Your call",
+            "heading": "Join the pool, or go alone?",
+            "body": "An equal split is ₹6,000*. But an insurer also pays staff, offices and agents, so its [[premium]] is ₹7,500* a year. Arjun can join, or keep the money. Choose for him, play five years, then try the other choice.",
+            "glossary_terms": [
+              {
+                "term": "premium",
+                "definition": "The price you pay an insurer to be covered for a period, usually a year."
+              }
+            ]
+          },
+          {
+            "step_id": "cc6a_1_4",
+            "badge_label": "The honest sum",
+            "heading": "He pays ₹1,500 extra for a small worst year.",
+            "body": "In one year, the pool takes in ₹7,50,000* and pays ₹6,00,000* in bills. The other ₹1,50,000* runs the insurer. So each person pays ₹1,500* more than an equal split. What does Arjun get for that? In his worst year he pays ₹7,500* instead of ₹2,00,000*."
+          },
+          {
+            "step_id": "cc6a_1_5",
+            "badge_label": "About that first question",
+            "heading": "97 people paid and claimed nothing.",
+            "body": "Look at the blue windows. They paid, stayed healthy and got no money back. But on the first day of the year, none of them knew which window they would be. That is what the premium bought: a whole year of being covered.",
+            "glossary_terms": [
+              {
+                "term": "claim",
+                "definition": "Asking the insurer to pay for a loss your policy covers."
+              }
+            ]
+          }
+        ],
+        "allotted_finstars": 0
+      },
+      "order_index": 2
+    },
+    {
+      "slug": "cc6a-ch2-claim",
+      "title": "The claim machine",
+      "card_type": "narrative",
+      "card_data": {
+        "card_type": "narrative",
+        "title": "The claim machine",
+        "figure": {
+          "kind": "claim_cc6",
+          "title": "Arjun's hospital bill*"
+        },
+        "steps": [
+          {
+            "step_id": "cc6a_2_1",
+            "badge_label": "The bill",
+            "heading": "Five days, one appendix, ₹1,50,000.",
+            "body": "Arjun joined, and now he needs his appendix out. He stays five days and the bill is ₹1,50,000*. His [[sum insured]] is ₹3,00,000*, so the bill fits easily. Will the insurer pay all of it?",
+            "glossary_terms": [
+              {
+                "term": "sum insured",
+                "definition": "The most a policy pays in one policy year. Also called the cover amount."
+              }
+            ]
+          },
+          {
+            "step_id": "cc6a_2_2",
+            "badge_label": "Guess first",
+            "heading": "How much will the insurer pay?",
+            "body": "Read the small policy card above the bill. It has three rules on it. Now set the amount you think the insurer will pay, and lock it in."
+          },
+          {
+            "step_id": "cc6a_2_3",
+            "badge_label": "Cut 1",
+            "heading": "The room cost too much.",
+            "body": "Arjun took a ₹6,000* room. His policy has a [[room limit]] of ₹4,000* a day, so he pays ₹2,000* a day for five days. That is ₹10,000*. In many real policies, a costlier room also cuts other charges. Ours keeps it simple.",
+            "glossary_terms": [
+              {
+                "term": "room limit",
+                "definition": "The most a policy pays per day for the hospital room."
+              }
+            ]
+          },
+          {
+            "step_id": "cc6a_2_4",
+            "badge_label": "Cut 2",
+            "heading": "Some items are never paid.",
+            "body": "Gloves, masks and other throwaway items came to ₹15,000*. Arjun's policy lists these as not paid, so the whole amount is his. Many policies have a list like this. It is usually near the end, where few people look."
+          },
+          {
+            "step_id": "cc6a_2_5",
+            "badge_label": "Cut 3",
+            "heading": "Then he pays 10% of the rest.",
+            "body": "₹1,25,000* is left. A 10% [[co-pay]] means Arjun pays 10% of it, which is ₹12,500*. The insurer pays ₹1,12,500*. So on a bill that fitted inside his cover, Arjun still pays ₹37,500*.",
+            "glossary_terms": [
+              {
+                "term": "co-pay",
+                "definition": "The share of an approved claim that you pay yourself."
+              }
+            ]
+          },
+          {
+            "step_id": "cc6a_2_6",
+            "badge_label": "Your turn",
+            "heading": "Rebuild the policy.",
+            "body": "Each rule makes the policy cheaper to buy and costlier to use. Remove a rule and watch both numbers. What does Arjun save at the hospital, and what does he pay for it every year?"
+          },
+          {
+            "step_id": "cc6a_2_7",
+            "badge_label": "Timing",
+            "heading": "Same bill, but he bought it two months ago.",
+            "body": "This time the surgery is a planned hernia repair. Arjun's policy has a [[waiting period]] of 24 months* for it. Change the age of the policy. When does the insurer start paying?",
+            "glossary_terms": [
+              {
+                "term": "waiting period",
+                "definition": "Time after you buy a policy when some illnesses or treatments are not covered yet."
+              }
+            ]
+          }
+        ],
+        "allotted_finstars": 0
+      },
+      "order_index": 3
+    },
+    {
+      "slug": "cc6a-q1",
+      "title": "Quick check",
+      "card_type": "quiz",
+      "card_data": {
+        "card_type": "quiz",
+        "title": "Quick check",
+        "badge_label": "Question 1 of 4",
+        "question": "Arjun's sister has a ₹80,000* hospital bill. ₹5,000* of it is for items her policy doesn't pay. She has a 20% co-pay. How much does the insurer pay?",
+        "explanation": "Take off the ₹5,000 first. That leaves ₹75,000. Her 20% share is ₹15,000, so the insurer pays ₹60,000. You get ₹64,000 if you take 20% off the whole bill and forget the unpaid items.",
+        "allotted_finstars": 0,
+        "options": [
+          {
+            "id": "a",
+            "text": "₹60,000",
+            "is_correct": true
+          },
+          {
+            "id": "b",
+            "text": "₹64,000",
+            "is_correct": false
+          },
+          {
+            "id": "c",
+            "text": "₹75,000",
+            "is_correct": false
+          },
+          {
+            "id": "d",
+            "text": "₹80,000",
+            "is_correct": false
+          }
+        ]
+      },
+      "order_index": 4
+    },
+    {
+      "slug": "cc6a-ch3-bigbill",
+      "title": "A bill bigger than the cover",
+      "card_type": "narrative",
+      "card_data": {
+        "card_type": "narrative",
+        "title": "A bill bigger than the cover",
+        "figure": {
+          "kind": "bigbill_cc6",
+          "title": "Cover of ₹3,00,000*"
+        },
+        "steps": [
+          {
+            "step_id": "cc6a_3_1",
+            "badge_label": "A worse year",
+            "heading": "This time, ₹3,60,000.",
+            "body": "A year later, Arjun has a bike accident and a long hospital stay. The bill is ₹3,60,000*. His policy covers every item on it, and this time he has no co-pay. But it pays at most ₹3,00,000* in a year."
+          },
+          {
+            "step_id": "cc6a_3_2",
+            "badge_label": "Guess first",
+            "heading": "What will Arjun pay himself?",
+            "body": "Think of the cover as a glass that holds ₹3,00,000*. A ₹3,60,000* bill is about to be poured in. What happens to the part that doesn't fit?",
+            "interaction": {
+              "kind": "tap_guess",
+              "prompt": "How much does Arjun pay?",
+              "options": [
+                {
+                  "id": "a",
+                  "label": "Nothing",
+                  "feedback": "The policy covers every item, but only up to ₹3,00,000. This bill is bigger than that.",
+                  "correct": false
+                },
+                {
+                  "id": "b",
+                  "label": "₹36,000",
+                  "feedback": "That would be a 10% co-pay. He has none this time. The cover limit is what matters.",
+                  "correct": false
+                },
+                {
+                  "id": "c",
+                  "label": "₹60,000",
+                  "feedback": "Right. The insurer stops at ₹3,00,000, so the other ₹60,000 is his.",
+                  "correct": true
+                },
+                {
+                  "id": "d",
+                  "label": "₹3,60,000",
+                  "feedback": "Going over the limit doesn't cancel the claim. The insurer still pays up to ₹3,00,000.",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          {
+            "step_id": "cc6a_3_3",
+            "badge_label": "Your turn",
+            "heading": "Would a bigger glass have helped?",
+            "body": "The glass held ₹3,00,000*, so ₹60,000* spilled onto Arjun. That is the whole sum. Now give him a bigger cover and pour the same bill again. How much does the bigger glass save him, and what does it cost each year?"
+          }
+        ],
+        "allotted_finstars": 0
+      },
+      "order_index": 5
+    },
+    {
+      "slug": "cc6a-q2",
+      "title": "Quick check",
+      "card_type": "quiz",
+      "card_data": {
+        "card_type": "quiz",
+        "title": "Quick check",
+        "badge_label": "Question 2 of 4",
+        "question": "Arjun's policy pays up to ₹4,000* a day for a room. It pays nothing for throwaway items or visitors' meals. Before his co-pay, what happens to each line?",
+        "explanation": "Treatment, medicines and tests are paid. The room is partly paid: ₹4,000 of every ₹5,500. Gloves and his mother's meals are on the unpaid list, however small they look.",
+        "allotted_finstars": 0,
+        "format": "sort",
+        "instruction": "Sort all six lines of the bill.",
+        "items": [
+          {
+            "id": "surgeon",
+            "label": "Surgeon, ₹60,000",
+            "zone": "paid"
+          },
+          {
+            "id": "room",
+            "label": "Room, ₹5,500 a day",
+            "zone": "part"
+          },
+          {
+            "id": "gloves",
+            "label": "Gloves and masks, ₹4,000",
+            "zone": "no"
+          },
+          {
+            "id": "meds",
+            "label": "Medicines, ₹12,000",
+            "zone": "paid"
+          },
+          {
+            "id": "meals",
+            "label": "His mother's meals, ₹1,500",
+            "zone": "no"
+          },
+          {
+            "id": "tests",
+            "label": "Blood tests, ₹3,000",
+            "zone": "paid"
+          }
+        ],
+        "zones": [
+          {
+            "id": "paid",
+            "label": "Paid"
+          },
+          {
+            "id": "part",
+            "label": "Partly paid"
+          },
+          {
+            "id": "no",
+            "label": "Not paid"
+          }
+        ]
+      },
+      "order_index": 6
+    },
+    {
+      "slug": "cc6a-q3",
+      "title": "Quick check",
+      "card_type": "quiz",
+      "card_data": {
+        "card_type": "quiz",
+        "title": "Quick check",
+        "badge_label": "Question 3 of 4",
+        "question": "Arjun's policy pays up to ₹5,00,000* a year and has no co-pay. His approved bill is ₹5,80,000*. What does he pay himself?",
+        "explanation": "The insurer pays up to ₹5,00,000. The ₹80,000 above that is his. Crossing the limit doesn't cancel the claim, so he never owes the whole bill.",
+        "allotted_finstars": 0,
+        "options": [
+          {
+            "id": "a",
+            "text": "Nothing, he has insurance",
+            "is_correct": false
+          },
+          {
+            "id": "b",
+            "text": "₹58,000",
+            "is_correct": false
+          },
+          {
+            "id": "c",
+            "text": "₹5,80,000",
+            "is_correct": false
+          },
+          {
+            "id": "d",
+            "text": "₹80,000",
+            "is_correct": true
+          }
+        ]
+      },
+      "order_index": 7
+    },
+    {
+      "slug": "cc6a-ch4-shield",
+      "title": "What is worth insuring?",
+      "card_type": "narrative",
+      "card_data": {
+        "card_type": "narrative",
+        "title": "What is worth insuring?",
+        "figure": {
+          "kind": "shield_cc6",
+          "title": "Arjun's choices*"
+        },
+        "steps": [
+          {
+            "step_id": "cc6a_4_1",
+            "badge_label": "Sort it",
+            "heading": "Insure it, save for it, or live with it?",
+            "body": "Arjun can't insure everything on a first salary. Here are six things that could go wrong this year. Put each one where you think it belongs. You can move them until you tap Done."
+          },
+          {
+            "step_id": "cc6a_4_2",
+            "badge_label": "The pattern",
+            "heading": "Rare and huge: insure. Small and common: save.",
+            "body": "Cards near the top could wreck his finances. Cards at the bottom are only annoying. Insurance helps most at the top. One card has no choice: if Arjun rides, the law requires [[third-party cover]] for people he might hurt.",
+            "glossary_terms": [
+              {
+                "term": "third-party cover",
+                "definition": "Vehicle insurance that pays for injury or damage you cause to other people."
+              }
+            ]
+          },
+          {
+            "step_id": "cc6a_4_3",
+            "badge_label": "Life cover",
+            "heading": "Who would miss his salary?",
+            "body": "Life cover pays money to someone if Arjun dies. So the question isn't about his age. Does anyone live on his income? Tap each situation and see what stops when his salary stops."
+          },
+          {
+            "step_id": "cc6a_4_4",
+            "badge_label": "Guess first",
+            "heading": "Two plans, the same ₹10,000 a year.",
+            "body": "Arjun compares two life plans at ₹10,000* a year each. The **cover-only** plan pays his family if he dies, and nothing if he lives. The **mixed** plan pays his family if he dies, and also gives him money back at the end. Say he dies in the first year.",
+            "interaction": {
+              "kind": "tap_guess",
+              "prompt": "Which plan gives his family more?",
+              "options": [
+                {
+                  "id": "same",
+                  "label": "About the same",
+                  "feedback": "The price is the same, but the mixed plan puts most of the money into savings.",
+                  "correct": false
+                },
+                {
+                  "id": "cover",
+                  "label": "The cover-only plan",
+                  "feedback": "Yes. All of the money buys cover, so there is much more of it. See what each plan does if he lives.",
+                  "correct": true
+                },
+                {
+                  "id": "mixed",
+                  "label": "The mixed plan",
+                  "feedback": "It does two jobs with one payment, so only a little of the money buys cover.",
+                  "correct": false
+                }
+              ]
+            }
+          },
+          {
+            "step_id": "cc6a_4_5",
+            "badge_label": "A way back",
+            "heading": "He can change his mind for 30 days.",
+            "body": "Arjun buys a policy, reads it at home and doesn't like the room limit. For policies of a year or more, he has a 30-day [[free look]] from the day he gets the document. Until then he can return it and get his money back, minus some costs. Watch the days run out.",
+            "glossary_terms": [
+              {
+                "term": "free look",
+                "definition": "Time after you receive a new policy when you can return it."
+              }
+            ]
+          }
+        ],
+        "allotted_finstars": 0
+      },
+      "order_index": 8
+    },
+    {
+      "slug": "cc6a-q4",
+      "title": "Quick check",
+      "card_type": "quiz",
+      "card_data": {
+        "card_type": "quiz",
+        "title": "Quick check",
+        "badge_label": "Question 4 of 4",
+        "question": "Arjun is single, and nobody lives on his salary. He can buy one cover this year. Which fits him best?",
+        "explanation": "A hospital bill could take everything he has, so it comes first. Life cover matters once someone depends on his income. He can save up for a phone screen or new earphones.",
+        "allotted_finstars": 0,
+        "options": [
+          {
+            "id": "a",
+            "text": "Life cover for ₹1 crore*",
+            "is_correct": false
+          },
+          {
+            "id": "b",
+            "text": "Health cover for a big hospital bill",
+            "is_correct": true
+          },
+          {
+            "id": "c",
+            "text": "Phone cover for a ₹6,000* screen",
+            "is_correct": false
+          },
+          {
+            "id": "d",
+            "text": "An extended warranty on his earphones",
+            "is_correct": false
+          }
+        ]
+      },
+      "order_index": 9
+    }
+  ]
+}

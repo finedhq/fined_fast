@@ -471,6 +471,8 @@ FigureKind = Literal[
     "trade_map_wa2_bank", "accounts_wa2",  # WinterArc Day 2
     "thali_wa3", "growth_lanes_wa3",  # WinterArc Day 3
     "emi_calendar_wa4", "card_statement_wa4", "trade_map_wa4_credit_record",  # WinterArc Day 4
+    "pool_cc6", "claim_cc6", "bigbill_cc6", "shield_cc6",  # College course Week 6
+    "policy_cc6", "form_cc6", "claimday_cc6", "ladder_cc6",
     "pool_wa5", "claim_wa5", "shield_wa5",  # WinterArc Day 5
     "shock_deck_wa6", "fund_sizer_wa6", "goal_forge_wa6",  # WinterArc Day 6
     "city_wa7", "routes_wa7", "complaints_wa7",  # WinterArc Day 7
@@ -557,6 +559,14 @@ FIGURE_STEP_COUNTS = {
     "growth_lanes_wa3": 4,
     "emi_calendar_wa4": 3,
     "card_statement_wa4": 4,
+    "pool_cc6": 5,
+    "claim_cc6": 7,
+    "bigbill_cc6": 3,
+    "shield_cc6": 5,
+    "policy_cc6": 5,
+    "form_cc6": 4,
+    "claimday_cc6": 5,
+    "ladder_cc6": 4,
     "pool_wa5": 5,
     "claim_wa5": 7,
     "shield_wa5": 5,
